@@ -372,9 +372,9 @@ function CompareCard({
     <div data-ui className={card} onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
         {match ? (
-          <CircleCheck className="size-4 text-[var(--color-leaf)]" aria-hidden />
+          <CircleCheck className="size-4 text-[var(--rating-good)]" aria-hidden />
         ) : (
-          <Lightbulb className="size-4 text-[var(--color-orange)]" aria-hidden />
+          <Lightbulb className="size-4 text-[var(--series-2)]" aria-hidden />
         )}
         <h2 className="m-0 font-serif text-lg font-semibold tracking-tight">
           {match ? t('run.compare.match') : t('run.compare.miss')}

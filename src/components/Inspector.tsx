@@ -324,8 +324,8 @@ const unitKey = (timeUnit: string) => {
 function LoopBadge({ loop }: { loop: DetectedLoop }) {
   return (
     <span
-      className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
-      style={{ background: LOOP_COLOR[loop.type] }}
+      className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold"
+      style={{ background: LOOP_COLOR[loop.type], color: 'var(--on-loop)' }}
     >
       {loop.code}
     </span>
@@ -467,8 +467,8 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
             {dominant.map((seg) => (
               <span
                 key={seg.from}
-                className="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular text-white"
-                style={{ background: LOOP_COLOR[loop.type] }}
+                className="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular"
+                style={{ background: LOOP_COLOR[loop.type], color: 'var(--on-loop)' }}
               >
                 {t('loops.dominance.period', { unit, from: Math.round(seg.from), to: Math.round(seg.to) })}
               </span>

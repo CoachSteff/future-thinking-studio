@@ -148,11 +148,11 @@ export function Timeline({
                 <polyline
                   points={pts.join(' ')}
                   fill="none"
-                  stroke={color}
+                  style={{ stroke: color }}
                   strokeWidth={watched ? 3 : 1.8}
                   strokeLinejoin="round"
                 />
-                <circle cx={tipX} cy={tipY} r={watched ? 3.5 : 2.5} fill={color} />
+                <circle cx={tipX} cy={tipY} r={watched ? 3.5 : 2.5} style={{ fill: color }} />
                 <text
                   x={tipX + 6}
                   y={labelY.get(f.id) ?? tipY + 3.5}
@@ -186,7 +186,7 @@ export function Timeline({
                 >
                   <rect x={x} y={PLOT_H} width={w} height={BAND_H} fill={b.color ?? 'var(--color-paper-alt)'} opacity={b.key ? 0.85 : 1} />
                   {b.label && w > 26 && (
-                    <text x={x + w / 2} y={PLOT_H + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#fff">
+                    <text x={x + w / 2} y={PLOT_H + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} style={{ fill: 'var(--on-loop)' }}>
                       {b.label}
                     </text>
                   )}

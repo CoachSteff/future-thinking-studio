@@ -630,8 +630,7 @@ function FlowDots({
         <circle
           key={i}
           r={4.2 + strength * 2.4}
-          fill={negative ? 'var(--color-surface)' : color}
-          stroke={color}
+          style={{ fill: negative ? 'var(--color-surface)' : color, stroke: color }}
           strokeWidth={negative ? 1.8 : 0}
         >
           <animateMotion dur={`${dur}s`} begin={`${(-i * dur) / count}s`} repeatCount="indefinite" path={path} />
