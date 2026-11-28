@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
@@ -22,6 +22,13 @@ export function blankModel(): ScenarioModel {
 
 /** For a loop, `id` is the loop's key (its variable ids). */
 export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string } | null;
+
+const pickStorage = () => (getEdition().persistLocally === false ? sessionStorage : localStorage);
+const editionStorage: StateStorage = {
+  getItem: (name) => pickStorage().getItem(name),
+  setItem: (name, value) => pickStorage().setItem(name, value),
+  removeItem: (name) => pickStorage().removeItem(name),
+};
 
 /** An edition's extra screen in the address: #/x-<id>. */
 const screenFromHash = (): string | null => {
@@ -53,6 +60,8 @@ interface StudioState {
   /** An edition's extra screen (see `Edition.screens`) shown instead of the step, or null. */
   screen: string | null;
   setScreen: (screen: string) => void;
+  /** Reads the step or extra screen from the address again; `mount()` calls it once the edition is known. */
+  syncAddress: () => void;
   loadModel: (model: ScenarioModel) => void;
   select: (selection: Selection) => void;
   /** Saves a snapshot for undo; call before a change that bypasses `edit` (a drag). */
@@ -113,6 +122,7 @@ export const useStudio = create<StudioState>()(
           if (screenFromHash() !== screen) window.location.hash = `/x-${screen}`;
           set({ screen, selection: null });
         },
+        syncAddress: () => set((s) => ({ step: stepFromHash() ?? s.step, screen: screenFromHash() })),
         loadModel: (model) => set({ model: structuredClone(model), selection: null, past: [], future: [] }),
         select: (selection) => set({ selection }),
         pushHistory: (snapshot) => set((s) => ({ past: [...s.past, snapshot].slice(-HISTORY_LIMIT), future: [] })),
@@ -234,8 +244,11 @@ export const useStudio = create<StudioState>()(
     {
       name: 'fts-studio',
       partialize: (s) => ({ model: s.model }),
-      // The edition decides whether work outlives the browser tab (see `Edition.persistLocally`).
-      storage: createJSONStorage(() => (getEdition().persistLocally === false ? sessionStorage : localStorage)),
+      // The edition decides whether work outlives the browser tab (see `Edition.persistLocally`). The store can
+      // be created by an import before `mount()` sets the edition, so the choice is made on every read and write,
+      // and saved work is only loaded when `mount()` calls `rehydrate()`.
+      storage: createJSONStorage(() => editionStorage),
+      skipHydration: true,
     },
   ),
 );

@@ -24,3 +24,21 @@ describe('Editions', () => {
     expect(translate('en', 'sim.open')).toBe('Simulate');
   });
 });
+
+describe('Mounting an edition after the store exists', () => {
+  it('loads saved work from the storage the edition chose, and finds its screen in the address', async () => {
+    const store = new Map<string, string>();
+    const fake = (m: Map<string, string>) =>
+      ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }) as Storage;
+    const tab = new Map<string, string>();
+    Object.assign(globalThis, { localStorage: fake(store), sessionStorage: fake(tab), window: { location: { hash: '#/x-settings' }, addEventListener: () => undefined } });
+    const { useStudio } = await import('./store/useStudio');
+    tab.set('fts-studio', JSON.stringify({ state: { model: { ...useStudio.getState().model, meta: { ...useStudio.getState().model.meta, title: 'In this tab' } } }, version: 0 }));
+    store.set('fts-studio', JSON.stringify({ state: { model: { ...useStudio.getState().model, meta: { ...useStudio.getState().model.meta, title: 'From before' } } }, version: 0 }));
+    setEdition({ id: 'hosted', persistLocally: false, screens: [{ id: 'settings', icon: (() => null) as never, label: 'x', render: () => null }] });
+    await useStudio.persist.rehydrate();
+    useStudio.getState().syncAddress();
+    expect(useStudio.getState().model.meta.title).toBe('In this tab');
+    expect(useStudio.getState().screen).toBe('settings');
+  });
+});
