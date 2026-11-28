@@ -25,3 +25,12 @@ export const tintFill = (t: FactorTint | undefined) => (t && t !== 'none' ? `lig
 
 /** The deeper line and dot colour, or undefined for a neutral variable. */
 export const tintLine = (t: FactorTint | undefined) => (t && t !== 'none' ? PALETTE[t].line : undefined);
+
+/**
+ * A lighter version of the card colour for comment boxes: `strength` of the pastel mixed into the plain card
+ * surface (0.33 is a third of a variable card's colour).
+ */
+export const tintWash = (t: FactorTint | undefined, strength = 0.33) => {
+  const fill = tintFill(t);
+  return fill ? `color-mix(in srgb, ${fill} ${Math.round(strength * 100)}%, var(--color-surface))` : undefined;
+};

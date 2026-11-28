@@ -4,7 +4,7 @@ import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
-import { tintFill, tintLine } from '../lib/tints';
+import { tintFill, tintLine, tintWash } from '../lib/tints';
 import type { Selection } from '../store/useStudio';
 import {
   arcGeometry,
@@ -562,7 +562,7 @@ function NoteBox({
         left: note.position.x,
         top: note.position.y,
         width: note.width,
-        background: tintFill(note.tint),
+        background: tintWash(note.tint),
         borderColor: selected ? undefined : tintLine(note.tint),
       }}
       onPointerDown={edit && !editing ? onPointerDown : (e) => e.stopPropagation()}
