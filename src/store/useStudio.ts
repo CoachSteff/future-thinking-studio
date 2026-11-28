@@ -1,0 +1,197 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { DEFAULT_CURVATURE } from '../canvas/geometry';
+import type { CausalLink, Factor, ScenarioModel } from '../engine/types';
+import { isStepId, type StepId } from '../lib/steps';
+import { BUILTIN_TEMPLATES } from '../templates/starters';
+
+export function blankModel(): ScenarioModel {
+  return {
+    schemaVersion: '1.0.0',
+    meta: { id: 'blank', title: 'Untitled model', description: '', timeUnit: 'Months', horizon: 24, dt: 0.1 },
+    factors: [],
+    links: [],
+    loopLabels: {},
+    scenarios: [{ id: 'baseline', name: 'Baseline', colorIndex: 0, overrides: {} }],
+    walkthrough: [],
+  };
+}
+
+export type Selection = { kind: 'factor' | 'link'; id: string } | null;
+
+const stepFromHash = (): StepId | null => {
+  const id = window.location.hash.replace(/^#\/?/, '');
+  return isStepId(id) ? id : null;
+};
+
+const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const HISTORY_LIMIT = 100;
+
+interface StudioState {
+  step: StepId;
+  model: ScenarioModel;
+  selection: Selection;
+  /** Present mode on a projector: sidebar and top bar hidden, browser in full screen where allowed. */
+  presenting: boolean;
+  setPresenting: (presenting: boolean) => void;
+  past: ScenarioModel[];
+  future: ScenarioModel[];
+  setStep: (step: StepId) => void;
+  loadModel: (model: ScenarioModel) => void;
+  select: (selection: Selection) => void;
+  /** Saves a snapshot for undo; call before a change that bypasses `edit` (a drag). */
+  pushHistory: (snapshot: ScenarioModel) => void;
+  /** Moves a factor without a history entry; the drag pushes one snapshot when it ends. */
+  moveFactor: (id: string, position: { x: number; y: number }) => void;
+  /** Live curvature while a handle is dragged; no history entry (the drag pushes one snapshot). */
+  setLinkCurvature: (id: string, curvature: number) => void;
+  addFactor: (position: { x: number; y: number }, label: string) => string;
+  updateFactor: (id: string, patch: Partial<Factor>) => void;
+  deleteFactor: (id: string) => void;
+  /** A new arrow. A bullet given here is kept; a missing one is picked automatically. */
+  addLink: (source: string, target: string, ports?: { sourcePort?: string; targetPort?: string }) => void;
+  /** Moves one end of an arrow to another bullet, possibly on another card. Refuses loops onto itself and duplicates. */
+  redockLink: (id: string, end: 'source' | 'target', factorId: string, port?: string) => void;
+  updateLink: (id: string, patch: Partial<CausalLink>) => void;
+  deleteLink: (id: string) => void;
+  /** Replaces parts of the model (scenario matrix, strategies) as one undo step. */
+  patchModel: (patch: Partial<ScenarioModel>) => void;
+  /** Names a feedback loop (empty removes the name). */
+  setLoopLabel: (key: string, label: string) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+/**
+ * The step lives in the URL hash (#/map) so the back button works; the model autosaves locally.
+ * Every edit goes through `edit`, which records one undo step.
+ */
+export const useStudio = create<StudioState>()(
+  persist(
+    (set, get) => {
+      const edit = (fn: (m: ScenarioModel) => ScenarioModel) => {
+        const { model, past } = get();
+        set({ model: fn(model), past: [...past, model].slice(-HISTORY_LIMIT), future: [] });
+      };
+      return {
+        step: stepFromHash() ?? 'frame',
+        model: structuredClone(BUILTIN_TEMPLATES[0]),
+        selection: null,
+        presenting: false,
+        setPresenting: (presenting) => set({ presenting }),
+        past: [],
+        future: [],
+        setStep: (step) => {
+          if (stepFromHash() !== step) window.location.hash = `/${step}`;
+          set({ step, selection: null });
+        },
+        loadModel: (model) => set({ model: structuredClone(model), selection: null, past: [], future: [] }),
+        select: (selection) => set({ selection }),
+        pushHistory: (snapshot) => set((s) => ({ past: [...s.past, snapshot].slice(-HISTORY_LIMIT), future: [] })),
+        moveFactor: (id, position) =>
+          set((s) => ({
+            model: { ...s.model, factors: s.model.factors.map((f) => (f.id === id ? { ...f, position } : f)) },
+          })),
+        setLinkCurvature: (id, curvature) =>
+          set((s) => ({
+            model: { ...s.model, links: s.model.links.map((l) => (l.id === id ? { ...l, curvature } : l)) },
+          })),
+        addFactor: (position, label) => {
+          const id = newId('f');
+          edit((m) => ({
+            ...m,
+            factors: [
+              ...m.factors,
+              { id, label, role: 'dynamic', tint: 'blue', initial: 0.5, inertia: 2, position, pinnedToChart: true },
+            ],
+          }));
+          set({ selection: { kind: 'factor', id } });
+          return id;
+        },
+        updateFactor: (id, patch) =>
+          edit((m) => ({ ...m, factors: m.factors.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+        deleteFactor: (id) => {
+          edit((m) => ({
+            ...m,
+            factors: m.factors.filter((f) => f.id !== id),
+            links: m.links.filter((l) => l.source !== id && l.target !== id),
+          }));
+          set({ selection: null });
+        },
+        addLink: (source, target, ports = {}) => {
+          const { model } = get();
+          if (source === target) return;
+          const existing = model.links.find((l) => l.source === source && l.target === target);
+          if (existing) {
+            set({ selection: { kind: 'link', id: existing.id } });
+            return;
+          }
+          const id = newId('l');
+          // A link back along an existing one has its chord reversed, so the same curvature bows it to the other side: a lens.
+          edit((m) => ({
+            ...m,
+            links: [
+              ...m.links,
+              {
+                id,
+                source,
+                target,
+                polarity: 1,
+                strength: 'normal',
+                delay: 'instant',
+                curvature: DEFAULT_CURVATURE,
+                ...(ports.sourcePort ? { sourcePort: ports.sourcePort } : {}),
+                ...(ports.targetPort ? { targetPort: ports.targetPort } : {}),
+              },
+            ],
+          }));
+          set({ selection: { kind: 'link', id } });
+        },
+        redockLink: (id, end, factorId, port) => {
+          const { model } = get();
+          const link = model.links.find((l) => l.id === id);
+          if (!link) return;
+          const next =
+            end === 'source'
+              ? { ...link, source: factorId, sourcePort: port }
+              : { ...link, target: factorId, targetPort: port };
+          if (next.source === next.target) return;
+          if (model.links.some((l) => l.id !== id && l.source === next.source && l.target === next.target)) return;
+          edit((m) => ({ ...m, links: m.links.map((l) => (l.id === id ? next : l)) }));
+        },
+        updateLink: (id, patch) =>
+          edit((m) => ({ ...m, links: m.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
+        deleteLink: (id) => {
+          edit((m) => ({ ...m, links: m.links.filter((l) => l.id !== id) }));
+          set({ selection: null });
+        },
+        patchModel: (patch) => edit((m) => ({ ...m, ...patch })),
+        setLoopLabel: (key, label) =>
+          edit((m) => {
+            const loopLabels = { ...m.loopLabels };
+            if (label.trim()) loopLabels[key] = label.trim();
+            else delete loopLabels[key];
+            return { ...m, loopLabels };
+          }),
+        undo: () => {
+          const { past, model, future } = get();
+          const prev = past.at(-1);
+          if (!prev) return;
+          set({ model: prev, past: past.slice(0, -1), future: [model, ...future], selection: null });
+        },
+        redo: () => {
+          const { past, model, future } = get();
+          const next = future[0];
+          if (!next) return;
+          set({ model: next, past: [...past, model], future: future.slice(1), selection: null });
+        },
+      };
+    },
+    { name: 'fts-studio', partialize: (s) => ({ model: s.model }) },
+  ),
+);
+
+window.addEventListener('hashchange', () => {
+  const step = stepFromHash();
+  if (step) useStudio.setState({ step, selection: null });
+});

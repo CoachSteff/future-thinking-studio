@@ -1,0 +1,43 @@
+import { defineMessages } from '../define';
+
+export default defineMessages({
+  nl: {
+    'shell.brand.top': 'Future Thinking',
+    'shell.brand.bottom': 'Studio',
+    'shell.nav.label': 'Stappen',
+    'shell.nav.step': 'Stap {n}',
+    'shell.theme.label': 'Weergave',
+    'shell.theme.system': 'Systeem',
+    'shell.theme.light': 'Licht',
+    'shell.theme.dark': 'Donker',
+    'shell.language.label': 'Taal',
+    'shell.model.label': 'Huidig model',
+    'shell.model.none': 'Geen model',
+  },
+  en: {
+    'shell.brand.top': 'Future Thinking',
+    'shell.brand.bottom': 'Studio',
+    'shell.nav.label': 'Steps',
+    'shell.nav.step': 'Step {n}',
+    'shell.theme.label': 'Appearance',
+    'shell.theme.system': 'System',
+    'shell.theme.light': 'Light',
+    'shell.theme.dark': 'Dark',
+    'shell.language.label': 'Language',
+    'shell.model.label': 'Current model',
+    'shell.model.none': 'No model',
+  },
+  fr: {
+    'shell.brand.top': 'Future Thinking',
+    'shell.brand.bottom': 'Studio',
+    'shell.nav.label': 'Étapes',
+    'shell.nav.step': 'Étape {n}',
+    'shell.theme.label': 'Apparence',
+    'shell.theme.system': 'Système',
+    'shell.theme.light': 'Clair',
+    'shell.theme.dark': 'Sombre',
+    'shell.language.label': 'Langue',
+    'shell.model.label': 'Modèle actuel',
+    'shell.model.none': 'Aucun modèle',
+  },
+});

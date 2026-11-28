@@ -1,0 +1,241 @@
+import { ArrowRight, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
+import { windTunnel } from '../engine/windtunnel';
+import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
+import { type MessageKey, useT } from '../i18n';
+import { useReading } from '../lib/reading';
+import { useStudio } from '../store/useStudio';
+
+const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
+export const primaryButton =
+  'inline-flex items-center gap-1.5 self-start rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-fg hover:text-canvas disabled:opacity-40';
+
+/** The scenario matrix: two critical uncertainties on exogenous variables, four scenarios. */
+export function ScenariosStep() {
+  const { t } = useT();
+  const model = useStudio((s) => s.model);
+  const patchModel = useStudio((s) => s.patchModel);
+  const setStep = useStudio((s) => s.setStep);
+  const exo = model.factors.filter((f) => f.role === 'external');
+  const m = model.scenarioMatrix;
+  const tunnel = useMemo(() => windTunnel(model), [model]);
+
+  if (!m) {
+    if (exo.length < 2) {
+      return (
+        <div className="mx-auto flex max-w-[var(--measure)] flex-col gap-4 px-5 py-10">
+          <p className="m-0 text-fg-soft">{t('futures.needExo', { n: exo.length })}</p>
+          <button type="button" className={primaryButton} onClick={() => setStep('map')}>
+            {t('futures.toMap')}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </button>
+        </div>
+      );
+    }
+    return <MatrixSetup exo={exo} onCreate={(scenarioMatrix) => patchModel({ scenarioMatrix })} />;
+  }
+
+  const strategy = model.scenarios[0];
+  const setMatrix = (next: ScenarioMatrix) => patchModel({ scenarioMatrix: next });
+  const label = (id: string) => model.factors.find((f) => f.id === id)?.label ?? id;
+  const pole = (axis: 'x' | 'y', q: Quadrant) => {
+    const high = axis === 'x' ? q === 'q2' || q === 'q4' : q === 'q1' || q === 'q2';
+    return high ? m[axis].highLabel : m[axis].lowLabel;
+  };
+
+  return (
+    <div className="flex h-full flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+      <div className="px-5 py-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <div className="mx-auto flex max-w-4xl flex-col gap-4">
+          <p className="m-0 text-sm text-fg-soft">{t('futures.note')}</p>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-3">
+            <div className="row-span-2 flex flex-col items-center justify-between py-1 text-xs text-fg-soft">
+              <span className="font-semibold">{m.y.highLabel}</span>
+              <span className="rotate-180 font-semibold text-fg [writing-mode:vertical-rl]">{label(m.y.factorId)}</span>
+              <span className="font-semibold">{m.y.lowLabel}</span>
+            </div>
+            {QUADRANTS.map((q, i) => {
+              const cell = tunnel?.cells.find((c) => c.quadrant === q && c.strategyId === strategy?.id);
+              return (
+                <div key={q} className="flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand-strong">Q{i + 1}</span>
+                    <span className="min-w-0 truncate text-[11px] text-fg-faint">
+                      {label(m.y.factorId)}: {pole('y', q)} · {label(m.x.factorId)}: {pole('x', q)}
+                    </span>
+                  </div>
+                  <input
+                    key={`${q}-name-${m.scenarios[q].name}`}
+                    defaultValue={m.scenarios[q].name}
+                    placeholder={t('futures.name.placeholder')}
+                    onBlur={(e) =>
+                      e.currentTarget.value !== m.scenarios[q].name &&
+                      setMatrix({ ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], name: e.currentTarget.value } } })
+                    }
+                    onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                    className="w-full border-0 bg-transparent p-0 font-serif text-lg font-semibold tracking-tight text-fg outline-none placeholder:text-fg-faint"
+                  />
+                  <textarea
+                    key={`${q}-narrative-${m.scenarios[q].narrative}`}
+                    defaultValue={m.scenarios[q].narrative}
+                    placeholder={t('futures.narrative.placeholder')}
+                    rows={3}
+                    onBlur={(e) =>
+                      e.currentTarget.value !== m.scenarios[q].narrative &&
+                      setMatrix({ ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], narrative: e.currentTarget.value } } })
+                    }
+                    className="w-full resize-none border-0 bg-transparent p-0 text-sm text-fg-soft outline-none placeholder:text-fg-faint"
+                  />
+                  {cell && strategy && (
+                    <div className="mt-auto flex items-center gap-3 border-t border-line pt-2">
+                      <Sparkline series={cell.series} color={ratingColor(cell.rating)} className="h-7 flex-1" />
+                      <span className="text-right">
+                        <span className="block text-sm font-bold tabular" style={{ color: ratingColor(cell.rating) }}>
+                          {ratingSymbol(cell.rating)}
+                        </span>
+                        <span className="block max-w-28 truncate text-[10px] text-fg-faint">{t('futures.under', { strategy: strategy.name })}</span>
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <div />
+            <div className="col-span-2 flex items-center justify-between text-xs text-fg-soft">
+              <span className="font-semibold">{m.x.lowLabel}</span>
+              <span className="font-semibold text-fg">{label(m.x.factorId)}</span>
+              <span className="font-semibold">{m.x.highLabel}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside className="flex flex-col gap-5 border-t border-line bg-card p-4 lg:w-80 lg:overflow-y-auto lg:border-l lg:border-t-0">
+        <AxisEditor title={t('futures.axis.x')} axis={m.x} exo={exo} onChange={(x) => setMatrix({ ...m, x })} />
+        <AxisEditor title={t('futures.axis.y')} axis={m.y} exo={exo} onChange={(y) => setMatrix({ ...m, y })} />
+        <button
+          type="button"
+          onClick={() => patchModel({ scenarioMatrix: undefined })}
+          className="flex items-center gap-2 self-start rounded-md px-2 py-1.5 text-sm text-fg-soft hover:bg-canvas-alt hover:text-warn"
+        >
+          <Trash2 className="size-4" aria-hidden />
+          {t('futures.delete')}
+        </button>
+      </aside>
+    </div>
+  );
+}
+
+function MatrixSetup({ exo, onCreate }: { exo: Factor[]; onCreate: (m: ScenarioMatrix) => void }) {
+  const { t } = useT();
+  const [x, setX] = useState(exo[0].id);
+  const [y, setY] = useState(exo[1].id);
+  const axis = (factorId: string): CriticalUncertainty => ({
+    factorId,
+    lowLabel: t('level.low'),
+    highLabel: t('level.high'),
+    low: 0.2,
+    high: 0.8,
+  });
+  const empty = { name: '', narrative: '' };
+  return (
+    <div className="mx-auto flex max-w-[var(--measure)] flex-col gap-4 px-5 py-10">
+      <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t('futures.setup.title')}</h2>
+      <p className="m-0 text-fg-soft">{t('futures.setup.body')}</p>
+      {(
+        [
+          ['futures.axis.x', x, setX],
+          ['futures.axis.y', y, setY],
+        ] as const
+      ).map(([key, value, set]) => (
+        <label key={key} className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-fg-soft">{t(key)}</span>
+          <select className={field} value={value} onChange={(e) => set(e.currentTarget.value)}>
+            {exo.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <button
+        type="button"
+        className={primaryButton}
+        disabled={x === y}
+        onClick={() => onCreate({ x: axis(x), y: axis(y), scenarios: { q1: empty, q2: empty, q3: empty, q4: empty } })}
+      >
+        {t('futures.create')}
+      </button>
+    </div>
+  );
+}
+
+function AxisEditor({
+  title,
+  axis,
+  exo,
+  onChange,
+}: {
+  title: string;
+  axis: CriticalUncertainty;
+  exo: Factor[];
+  onChange: (axis: CriticalUncertainty) => void;
+}) {
+  const { t } = useT();
+  const reading = useReading();
+  const factor = exo.find((f) => f.id === axis.factorId);
+  const text = (key: 'lowLabel' | 'highLabel', labelKey: MessageKey) => (
+    <label className="flex flex-col gap-1">
+      <span className="text-xs font-semibold text-fg-soft">{t(labelKey)}</span>
+      <input
+        key={`${key}-${axis[key]}`}
+        className={field}
+        defaultValue={axis[key]}
+        onBlur={(e) => e.currentTarget.value !== axis[key] && onChange({ ...axis, [key]: e.currentTarget.value })}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+    </label>
+  );
+  const slider = (key: 'low' | 'high', labelKey: MessageKey) => (
+    <label className="flex flex-col gap-1">
+      <span className="flex text-xs font-semibold text-fg-soft">
+        <span className="flex-1">{t(labelKey)}</span>
+        <span className="font-normal">{factor ? reading(factor, axis[key]) : ''}</span>
+      </span>
+      <input
+        key={`${key}-${axis[key]}`}
+        type="range"
+        min={5}
+        max={95}
+        step={5}
+        defaultValue={Math.round(axis[key] * 100)}
+        className="accent-[var(--color-signature)]"
+        onPointerUp={(e) => onChange({ ...axis, [key]: Number(e.currentTarget.value) / 100 })}
+        onKeyUp={(e) => onChange({ ...axis, [key]: Number(e.currentTarget.value) / 100 })}
+      />
+    </label>
+  );
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="m-0 text-sm font-semibold">{title}</h3>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs font-semibold text-fg-soft">{t('futures.axis.variable')}</span>
+        <select className={field} value={axis.factorId} onChange={(e) => onChange({ ...axis, factorId: e.currentTarget.value })}>
+          {exo.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid grid-cols-2 gap-2">
+        {text('lowLabel', 'futures.axis.lowLabel')}
+        {text('highLabel', 'futures.axis.highLabel')}
+      </div>
+      {slider('low', 'futures.axis.low')}
+      {slider('high', 'futures.axis.high')}
+    </section>
+  );
+}

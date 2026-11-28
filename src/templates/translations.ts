@@ -1,0 +1,426 @@
+import type { Quadrant, ScenarioModel } from '../engine/types';
+import type { Locale } from '../i18n';
+
+/**
+ * The words of a starter model in one language. The structure (variables, links, values, positions) lives
+ * once in starters.ts, in English; these overlays only replace text. A test checks every key is present.
+ */
+export interface StarterText {
+  title: string;
+  description: string;
+  category: string;
+  factors: Record<string, { label: string; note: string }>;
+  loops: Record<string, string>;
+  strategies: Record<string, { name: string; description?: string }>;
+  matrix?: { x: [string, string]; y: [string, string]; scenarios: Record<Quadrant, { name: string; narrative: string }> };
+  walkthrough: Record<string, { title: string; note: string }>;
+}
+
+const nl: Record<string, StarterText> = {
+  'agency-growth-burnout': {
+    title: 'Groei en burn-out in een bureau',
+    description: 'Waarom snel klanten winnen ongemerkt de kwaliteit uitholt en na een vertraging klanten doet vertrekken.',
+    category: 'Grenzen aan de groei',
+    factors: {
+      marketing: { label: 'Marketinginspanning', note: 'De sales- en marketinginspanning die je zelf in de hand hebt. Een beleidsvariabele.' },
+      clients: { label: 'Actieve klanten', note: 'De huidige klantenportefeuille die omzet en werk oplevert.' },
+      workload: { label: 'Werkdruk van het team', note: 'Hoe zwaar de leveringscapaciteit belast is. Bij hoge werkdruk stijgen fouten en vermoeidheid.' },
+      quality: { label: 'Dienstkwaliteit', note: 'Vakmanschap en reactiesnelheid zoals de klant ze ervaart. Brokkelt langzaam af als de werkdruk hoog blijft.' },
+      wom: { label: 'Mond-tot-mondreclame', note: 'Spontane doorverwijzingen door tevreden klanten.' },
+      budgets: { label: 'Klantbudgetten', note: 'Hoeveel klanten in de markt kunnen uitgeven aan externe hulp. Een kritieke onzekerheid.' },
+      'ai-market': {
+        label: 'AI-adoptie in de markt',
+        note: 'Hoe ver klanten en concurrenten AI gebruiken. Verlaagt de inspanning per klant, maar laat klanten meer zelf doen. Een kritieke onzekerheid.',
+      },
+      capacity: { label: 'Leveringscapaciteit', note: 'Mensen, processen en gestandaardiseerd aanbod die klantwerk opvangen. Een beleidsvariabele.' },
+    },
+    loops: { 'clients>wom': 'Mond-tot-mondreclame', 'clients>workload>quality': 'De burn-outrem' },
+    strategies: {
+      baseline: { name: 'Huidig beleid', description: 'Gelijkmatige marketing met de huidige leveringscapaciteit.' },
+      'push-sales': { name: 'Verkoop opdrijven', description: 'Agressieve marketing zonder extra leveringscapaciteit.' },
+      'hire-early': { name: 'Eerst capaciteit bouwen', description: 'Gematigde marketing en vroeg investeren in mensen en gestandaardiseerde levering.' },
+    },
+    matrix: {
+      x: ['Traag', 'Snel'],
+      y: ['Krap', 'Groeiend'],
+      scenarios: {
+        q1: { name: 'Ambachtelijke premium', narrative: 'Budgetten groeien en AI verspreidt zich traag. Klanten betalen voor menselijk vakmanschap.' },
+        q2: { name: 'Groei door AI', narrative: 'Budgetten groeien en AI verspreidt zich snel. Levering schaalt, verwachtingen stijgen.' },
+        q3: { name: 'Langzaam knellen', narrative: 'Budgetten zijn krap en AI verspreidt zich traag. Over elke euro wordt onderhandeld.' },
+        q4: { name: 'Automatiseringsrace', narrative: 'Budgetten zijn krap en AI verspreidt zich snel. Klanten doen meer zelf.' },
+      },
+    },
+    walkthrough: {
+      'step-1': { title: '1. De groeimotor', note: 'Marketing brengt actieve klanten binnen, en tevreden klanten zorgen voor mond-tot-mondreclame.' },
+      'step-2': {
+        title: '2. De verborgen capaciteitsrem',
+        note: 'Meer klanten verhogen de werkdruk. Na een vertraging verliest een overbelast team kwaliteit en drogen doorverwijzingen op.',
+      },
+      'step-3': {
+        title: '3. Krachten en keuzes',
+        note: 'Klantbudgetten en AI-adoptie in de markt zijn kritieke onzekerheden die je niet in de hand hebt. Leveringscapaciteit is een beleidsvariabele die je wel in de hand hebt.',
+      },
+    },
+  },
+  'feast-famine-freelancer': {
+    title: 'Feest of hongersnood als freelancer',
+    description: 'Waarom stoppen met verkopen zodra je druk bent voorspelbare droge periodes in je omzet veroorzaakt.',
+    category: 'Balancerend proces met vertraging',
+    factors: {
+      'free-time': { label: 'Beschikbare tijd', note: 'Niet-geboekte uren voor prospectie en offertes.' },
+      outreach: { label: 'Wekelijkse prospectie', note: 'Gesprekken, netwerken en offertes naar potentiële klanten.' },
+      projects: { label: 'Geboekte projecten', note: 'Lopende betaalde klantprojecten. Het duurt weken voor prospectie omzet wordt.' },
+      cash: { label: 'Kasbuffer', note: 'Het aantal maanden dat je kunt overbruggen met je zakelijke rekening.' },
+    },
+    loops: { 'free-time>outreach>projects': 'De feest-of-hongersnoodschommel' },
+    strategies: {
+      baseline: { name: 'Reactief verkopen' },
+      'steady-outreach': { name: 'Vaste prospectiegewoonte' },
+    },
+    walkthrough: {
+      'ff-1': { title: '1. De vertraagde verkooplus', note: 'Als je tijd hebt, verkoop je. Projecten komen maanden later binnen en nemen je tijd om te verkopen weg.' },
+      'ff-2': { title: '2. De kas voelt de vertraging', note: 'Omdat facturatie achterloopt op geboekt werk, zakt de kas net wanneer je het drukst bent.' },
+    },
+  },
+  'discount-death-spiral': {
+    title: 'De kortingsspiraal',
+    description: 'Hoe noodkortingen deze maand redden en de waarde van je merk het volgende kwartaal verzwakken.',
+    category: 'Oplossingen die averechts werken',
+    factors: {
+      pressure: { label: 'Omzetdruk', note: 'De urgentie om voor het einde van de maand omzet binnen te halen.' },
+      discounts: { label: 'Prijskortingen', note: 'Hoe vaak en hoe diep je ad hoc korting geeft.' },
+      brand: { label: 'Ervaren waarde', note: 'De bereidheid van klanten om de volle prijs te betalen zonder te onderhandelen.' },
+      margin: { label: 'Gezonde marge', note: 'De winst per project na leveringskosten.' },
+    },
+    loops: { 'discounts>pressure': 'Snelle verlichting door korting', 'brand>pressure>discounts': 'De spiraal van eroderende waarde' },
+    strategies: {
+      baseline: { name: 'Korting geven onder druk' },
+      'hold-price': { name: 'Prijs houden en waarde toevoegen' },
+    },
+    walkthrough: {
+      'dd-1': { title: '1. De snelle oplossing', note: 'Als de omzet krap aanvoelt, haalt korting de directe druk snel weg.' },
+      'dd-2': {
+        title: '2. De vertraagde boemerang',
+        note: 'Herhaalde kortingen leren klanten ongemerkt te wachten op korting. De ervaren waarde daalt en de toekomstige druk stijgt.',
+      },
+    },
+  },
+  'ai-adoption-resistance': {
+    title: 'AI-adoptie en vertrouwen in het team',
+    description: 'Waarom AI-tools verplichten snel gebruikscijfers oplevert, maar de vaardigheden ondermijnt die adoptie echt maken.',
+    category: 'Verschuiving van de last',
+    factors: {
+      pressure: { label: 'Adoptiedruk', note: 'De gevoelde kloof tussen het AI-gebruik dat de leiding wil en wat er echt gebeurt: het probleemsymptoom.' },
+      mandates: { label: 'Verplicht toolgebruik', note: 'Regels en doelen van bovenaf om AI-tools te gebruiken: de symptomatische oplossing.' },
+      usage: { label: 'Zichtbaar toolgebruik', note: 'Logins, prompts en dashboards die tonen dat tools gebruikt worden.' },
+      coaching: { label: 'Begeleiding op de werkvloer', note: 'Tijd om samen AI te leren op echt werk: de fundamentele oplossing.' },
+      skills: { label: 'Vaardigheden en zelfvertrouwen', note: 'Wat mensen echt met AI kunnen, en hoe veilig ze zich voelen om te proberen.' },
+      adoption: { label: 'Echte adoptie in het werk', note: 'AI ingebouwd in hoe het werk echt gebeurt, niet alleen getoond.' },
+      safety: { label: 'Psychologische veiligheid', note: 'Of mensen durven te experimenteren, vragen te stellen en fouten toe te geven: het neveneffect van verplichtingen.' },
+      'mandate-policy': { label: 'Verplichtingsbeleid', note: 'Hoe streng de leiding toolgebruik afdwingt. Een beleidsvariabele.' },
+      'coaching-budget': { label: 'Begeleidingsbudget', note: 'Tijd en geld voor leren op de werkvloer. Een beleidsvariabele.' },
+    },
+    loops: {},
+    strategies: {
+      baseline: { name: 'Huidig beleid', description: 'Wat verplichtingen, wat begeleiding.' },
+      'mandate-only': { name: 'Alleen verplichten', description: 'Toolgebruik streng afdwingen en het begeleidingsbudget schrappen.' },
+      'coaching-first': { name: 'Eerst veiligheid en begeleiding', description: 'Lichte verplichtingen, een ruim begeleidingsbudget.' },
+    },
+    walkthrough: {
+      'ai-1': {
+        title: '1. De symptomatische oplossing',
+        note: 'Adoptiedruk leidt tot verplichtingen, verplichtingen tonen gebruik, en de druk zakt. Snel, en zichtbaar.',
+      },
+      'ai-2': {
+        title: '2. De fundamentele oplossing',
+        note: 'Begeleiding bouwt vaardigheden en zelfvertrouwen op, en die maken adoptie echt. Het werkt, maar pas na een lange vertraging.',
+      },
+      'ai-3': {
+        title: '3. Het neveneffect',
+        note: 'Verplichtingen tasten de psychologische veiligheid aan, en daarmee de vaardigheden die de fundamentele oplossing nodig heeft. De last verschuift.',
+      },
+    },
+  },
+  'shop-cash-inventory': {
+    title: 'Kas en leveringsvertraging in een winkel',
+    description: 'Hoe levertijden van leveranciers tegelijk lege rekken en een krappe kas veroorzaken.',
+    category: 'Balancerend proces met vertraging',
+    factors: {
+      demand: { label: 'Klantvraag', note: 'Lokale passage en seizoensgebonden koopzin.' },
+      stock: { label: 'Voorraad in de rekken', note: 'Goederen die vandaag verkocht kunnen worden.' },
+      orders: { label: 'Bestellingen bij leveranciers', note: 'Bestellingen die je plaatst als de voorraad laag wordt.' },
+      runway: { label: 'Kasreserve', note: 'De beschikbare kas na vooruitbetaling aan leveranciers.' },
+    },
+    loops: { 'orders>stock': 'De bevoorradingsvertraging' },
+    strategies: {
+      baseline: { name: 'Normale levertijd' },
+      'demand-spike': { name: 'Piek in de feestperiode' },
+    },
+    walkthrough: {
+      'sh-1': {
+        title: '1. De bevoorradingsvertraging',
+        note: 'Lege rekken leiden tot grote bestellingen die weken later aankomen. De voorraad schommelt tussen tekort en overschot.',
+      },
+      'sh-2': { title: '2. De kas komt onder druk', note: 'Leveranciers betalen voor de goederen er zijn, zet de kas net tijdens een drukke piek onder druk.' },
+    },
+  },
+  'consultancy-2x2-windtunnel': {
+    title: 'Toekomsten voor een adviesbureau',
+    description: 'Test facturatie per uur tegenover gestandaardiseerd advies in vier toekomsten van de markt.',
+    category: 'Scenario’s en windtunnelen',
+    factors: {
+      'ai-shift': { label: 'Commoditisering door AI', note: 'Hoe snel routineanalyses en deliverables geautomatiseerd worden. Een kritieke onzekerheid.' },
+      differentiation: { label: 'Unieke positionering', note: 'Eigen kaders, herbruikbare toolkits en een vertrouwde adviesniche.' },
+      'pricing-power': { label: 'Prijszettingsmacht', note: 'Het vermogen om gezonde tarieven te verdedigen zonder korting.' },
+      resilience: { label: 'Veerkracht van het bedrijf', note: 'Terugkerende stabiliteit en winst bij wisselende marktomstandigheden.' },
+      cbudgets: { label: 'Klantbudgetten', note: 'Hoeveel klanten kunnen uitgeven aan advieswerk. Een kritieke onzekerheid.' },
+      productisation: { label: 'Inzet op gestandaardiseerd aanbod', note: 'Investering in verpakte workshops, toolkits en herhaalbaar aanbod. Een beleidsvariabele.' },
+    },
+    loops: { 'differentiation>pricing-power>resilience': 'De herinvesteringsgracht' },
+    strategies: {
+      'hourly-billing': { name: 'Facturatie per uur', description: 'Generalist blijven en factureerbare uren verkopen.' },
+      'productised-advisory': { name: 'Gestandaardiseerd advies', description: 'Herhaalbare strategische workshops en toolkits verpakken.' },
+    },
+    matrix: {
+      x: ['Laag', 'Hoog'],
+      y: ['Krap', 'Groeiend'],
+      scenarios: {
+        q1: { name: 'Ambachtelijke premium', narrative: 'Budgetten groeien en routinewerk blijft mensenwerk. Vakmanschap wordt beloond.' },
+        q2: { name: 'Groei door AI', narrative: 'Budgetten groeien en routinewerk wordt geautomatiseerd. Inzicht wint van uren.' },
+        q3: { name: 'Langzaam knellen', narrative: 'Budgetten zijn krap en verandering gaat traag. Overal prijsdruk.' },
+        q4: { name: 'Automatiseringsrace', narrative: 'Budgetten zijn krap en routinewerk wordt geautomatiseerd. Uren verliezen hun waarde.' },
+      },
+    },
+    walkthrough: {
+      'cw-1': {
+        title: '1. De prijsdruk',
+        note: 'Commoditisering door AI en klantbudgetten, twee kritieke onzekerheden, duwen van buitenaf op de prijszettingsmacht.',
+      },
+      'cw-2': {
+        title: '2. De herinvesteringsgracht',
+        note: 'Prijszettingsmacht voedt veerkracht, veerkracht voedt unieke positionering, en positionering beschermt de prijszettingsmacht.',
+      },
+      'cw-3': {
+        title: '3. Je strategische keuze',
+        note: 'De inzet op gestandaardiseerd aanbod is de beleidsvariabele: hoeveel je investeert in verpakt, herhaalbaar aanbod.',
+      },
+    },
+  },
+};
+
+const fr: Record<string, StarterText> = {
+  'agency-growth-burnout': {
+    title: 'Croissance et épuisement dans une agence',
+    description: 'Pourquoi gagner vite des clients érode discrètement la qualité et provoque des départs après un retard.',
+    category: 'Limites à la croissance',
+    factors: {
+      marketing: { label: 'Effort marketing', note: 'L’effort commercial et marketing que vous maîtrisez directement. Une variable de décision.' },
+      clients: { label: 'Clients actifs', note: 'Le portefeuille actuel de clients qui génère du chiffre d’affaires et du travail.' },
+      workload: { label: 'Charge de travail de l’équipe', note: 'Le niveau de sollicitation de la capacité de production. Une charge élevée augmente erreurs et fatigue.' },
+      quality: { label: 'Qualité de service', note: 'Le savoir-faire et la réactivité perçus par le client. S’érode lentement si la charge reste élevée.' },
+      wom: { label: 'Bouche-à-oreille', note: 'Les recommandations spontanées de clients satisfaits.' },
+      budgets: { label: 'Budgets des clients', note: 'Ce que les clients du marché peuvent dépenser en aide extérieure. Une incertitude critique.' },
+      'ai-market': {
+        label: 'Adoption de l’IA sur le marché',
+        note: 'Le degré d’usage de l’IA chez les clients et les concurrents. Réduit l’effort par client, mais permet aux clients d’en faire plus eux-mêmes. Une incertitude critique.',
+      },
+      capacity: { label: 'Capacité de production', note: 'Personnes, processus et offres standardisées qui absorbent le travail client. Une variable de décision.' },
+    },
+    loops: { 'clients>wom': 'Bouche-à-oreille', 'clients>workload>quality': 'Le frein de l’épuisement' },
+    strategies: {
+      baseline: { name: 'Politique actuelle', description: 'Un marketing régulier avec la capacité de production actuelle.' },
+      'push-sales': { name: 'Pousser les ventes', description: 'Un marketing agressif sans capacité de production supplémentaire.' },
+      'hire-early': { name: 'D’abord la capacité', description: 'Un marketing modéré et des investissements précoces dans les personnes et une production standardisée.' },
+    },
+    matrix: {
+      x: ['Lente', 'Rapide'],
+      y: ['Serrés', 'En hausse'],
+      scenarios: {
+        q1: { name: 'Premium artisanal', narrative: 'Les budgets augmentent et l’IA se diffuse lentement. Les clients paient pour le savoir-faire humain.' },
+        q2: { name: 'Croissance par l’IA', narrative: 'Les budgets augmentent et l’IA se diffuse vite. La production passe à l’échelle, les attentes montent.' },
+        q3: { name: 'Lent étranglement', narrative: 'Les budgets sont serrés et l’IA se diffuse lentement. Chaque euro se négocie.' },
+        q4: { name: 'Course à l’automatisation', narrative: 'Les budgets sont serrés et l’IA se diffuse vite. Les clients en font plus eux-mêmes.' },
+      },
+    },
+    walkthrough: {
+      'step-1': { title: '1. Le moteur de croissance', note: 'Le marketing attire des clients actifs, et les clients satisfaits alimentent le bouche-à-oreille.' },
+      'step-2': {
+        title: '2. Le frein caché de la capacité',
+        note: 'Plus de clients augmente la charge de travail. Après un retard, une équipe surchargée perd en qualité et les recommandations se tarissent.',
+      },
+      'step-3': {
+        title: '3. Forces et choix',
+        note: 'Les budgets des clients et l’adoption de l’IA sur le marché sont des incertitudes critiques que vous ne maîtrisez pas. La capacité de production est une variable de décision que vous maîtrisez.',
+      },
+    },
+  },
+  'feast-famine-freelancer': {
+    title: 'Abondance ou disette pour un indépendant',
+    description: 'Pourquoi arrêter de vendre dès que vous êtes occupé crée des creux de chiffre d’affaires prévisibles.',
+    category: 'Processus d’équilibrage avec retard',
+    factors: {
+      'free-time': { label: 'Temps disponible', note: 'Les heures non réservées pour la prospection et les propositions.' },
+      outreach: { label: 'Prospection hebdomadaire', note: 'Appels, réseautage et propositions envoyées à des clients potentiels.' },
+      projects: { label: 'Projets réservés', note: 'Les projets clients payants en cours. La prospection met des semaines à se convertir.' },
+      cash: { label: 'Coussin de trésorerie', note: 'Le nombre de mois de trésorerie sur le compte professionnel.' },
+    },
+    loops: { 'free-time>outreach>projects': 'Le balancier abondance-disette' },
+    strategies: {
+      baseline: { name: 'Vendre en réaction' },
+      'steady-outreach': { name: 'Une habitude de prospection protégée' },
+    },
+    walkthrough: {
+      'ff-1': { title: '1. La boucle de vente retardée', note: 'Quand vous avez du temps, vous vendez. Les projets arrivent des mois plus tard et vous privent du temps pour vendre.' },
+      'ff-2': { title: '2. La trésorerie ressent le retard', note: 'Comme la facturation suit le travail réservé avec retard, la trésorerie baisse juste quand vous êtes le plus occupé.' },
+    },
+  },
+  'discount-death-spiral': {
+    title: 'La spirale des remises',
+    description: 'Comment les remises d’urgence sauvent ce mois-ci et affaiblissent la valeur de la marque au trimestre suivant.',
+    category: 'Solutions qui échouent',
+    factors: {
+      pressure: { label: 'Pression sur le chiffre d’affaires', note: 'L’urgence de conclure du chiffre d’affaires avant la fin du mois.' },
+      discounts: { label: 'Remises de prix', note: 'La fréquence et l’ampleur des remises ponctuelles.' },
+      brand: { label: 'Valeur perçue', note: 'La disposition des clients à payer le plein prix sans négocier.' },
+      margin: { label: 'Marge saine', note: 'Le bénéfice conservé par projet après les coûts de production.' },
+    },
+    loops: { 'discounts>pressure': 'Le soulagement rapide par la remise', 'brand>pressure>discounts': 'La spirale de l’érosion de la valeur' },
+    strategies: {
+      baseline: { name: 'Accorder des remises sous pression' },
+      'hold-price': { name: 'Tenir le prix et ajouter de la valeur' },
+    },
+    walkthrough: {
+      'dd-1': { title: '1. La solution rapide', note: 'Quand le chiffre d’affaires semble serré, une remise soulage vite la pression immédiate.' },
+      'dd-2': {
+        title: '2. Le boomerang retardé',
+        note: 'Des remises répétées apprennent aux clients à attendre les rabais. La valeur perçue baisse et la pression future augmente.',
+      },
+    },
+  },
+  'ai-adoption-resistance': {
+    title: 'Adoption de l’IA et confiance de l’équipe',
+    description: 'Pourquoi imposer des outils d’IA donne vite des chiffres d’usage, mais sape les compétences qui rendent l’adoption réelle.',
+    category: 'Transfert de charge',
+    factors: {
+      pressure: { label: 'Pression à l’adoption', note: 'L’écart ressenti entre l’usage de l’IA voulu par la direction et la réalité : le symptôme du problème.' },
+      mandates: { label: 'Usage imposé des outils', note: 'Règles et objectifs imposés d’en haut pour utiliser l’IA : la solution symptomatique.' },
+      usage: { label: 'Usage visible des outils', note: 'Connexions, prompts et tableaux de bord qui montrent que les outils sont utilisés.' },
+      coaching: { label: 'Accompagnement sur le terrain', note: 'Du temps pour apprendre l’IA ensemble sur du vrai travail : la solution fondamentale.' },
+      skills: { label: 'Compétences et confiance', note: 'Ce que les gens savent réellement faire avec l’IA, et à quel point ils se sentent en sécurité pour essayer.' },
+      adoption: { label: 'Adoption réelle dans le travail', note: 'L’IA intégrée dans la façon dont le travail se fait vraiment, pas seulement affichée.' },
+      safety: { label: 'Sécurité psychologique', note: 'Si les gens osent expérimenter, poser des questions et reconnaître leurs erreurs : l’effet secondaire des obligations.' },
+      'mandate-policy': { label: 'Politique d’obligation', note: 'La fermeté avec laquelle la direction impose l’usage des outils. Une variable de décision.' },
+      'coaching-budget': { label: 'Budget d’accompagnement', note: 'Le temps et l’argent réservés à l’apprentissage sur le terrain. Une variable de décision.' },
+    },
+    loops: {},
+    strategies: {
+      baseline: { name: 'Politique actuelle', description: 'Quelques obligations, un peu d’accompagnement.' },
+      'mandate-only': { name: 'Seulement imposer', description: 'Imposer fermement l’usage des outils et supprimer le budget d’accompagnement.' },
+      'coaching-first': { name: 'D’abord sécurité et accompagnement', description: 'Des obligations légères, un budget d’accompagnement généreux.' },
+    },
+    walkthrough: {
+      'ai-1': {
+        title: '1. La solution symptomatique',
+        note: 'La pression à l’adoption mène aux obligations, les obligations montrent de l’usage, et la pression baisse. Rapide, et visible.',
+      },
+      'ai-2': {
+        title: '2. La solution fondamentale',
+        note: 'L’accompagnement développe compétences et confiance, qui rendent l’adoption réelle. Cela fonctionne, mais seulement après un long retard.',
+      },
+      'ai-3': {
+        title: '3. L’effet secondaire',
+        note: 'Les obligations érodent la sécurité psychologique, et avec elle les compétences dont la solution fondamentale a besoin. La charge se déplace.',
+      },
+    },
+  },
+  'shop-cash-inventory': {
+    title: 'Trésorerie et délais de livraison d’un commerce',
+    description: 'Comment les délais des fournisseurs provoquent à la fois des rayons vides et une trésorerie tendue.',
+    category: 'Processus d’équilibrage avec retard',
+    factors: {
+      demand: { label: 'Demande des clients', note: 'La fréquentation locale et l’envie d’achat saisonnière.' },
+      stock: { label: 'Stock en rayon', note: 'Les marchandises prêtes à être vendues aujourd’hui.' },
+      orders: { label: 'Commandes aux fournisseurs', note: 'Les commandes passées quand le stock devient bas.' },
+      runway: { label: 'Réserve de trésorerie', note: 'La trésorerie disponible après le paiement anticipé des fournisseurs.' },
+    },
+    loops: { 'orders>stock': 'Le retard de réapprovisionnement' },
+    strategies: {
+      baseline: { name: 'Délai de livraison normal' },
+      'demand-spike': { name: 'Pic de demande pendant les fêtes' },
+    },
+    walkthrough: {
+      'sh-1': {
+        title: '1. Le retard de réapprovisionnement',
+        note: 'Des rayons vides déclenchent de grosses commandes qui arrivent des semaines plus tard. Le stock oscille entre rupture et surplus.',
+      },
+      'sh-2': { title: '2. La trésorerie sous tension', note: 'Payer les fournisseurs avant l’arrivée des marchandises met la trésorerie sous tension en pleine période chargée.' },
+    },
+  },
+  'consultancy-2x2-windtunnel': {
+    title: 'Futurs d’un cabinet de conseil',
+    description: 'Testez la facturation à l’heure face au conseil standardisé dans quatre futurs du marché.',
+    category: 'Scénarios et soufflerie',
+    factors: {
+      'ai-shift': { label: 'Banalisation par l’IA', note: 'La vitesse à laquelle les analyses de routine et les livrables sont automatisés. Une incertitude critique.' },
+      differentiation: { label: 'Positionnement unique', note: 'Des cadres propres, des boîtes à outils réutilisables et une niche de conseil reconnue.' },
+      'pricing-power': { label: 'Pouvoir de fixation des prix', note: 'La capacité à défendre des honoraires sains sans remise.' },
+      resilience: { label: 'Résilience de l’entreprise', note: 'Une stabilité et un bénéfice récurrents dans des conditions de marché changeantes.' },
+      cbudgets: { label: 'Budgets des clients', note: 'Ce que les clients peuvent dépenser en conseil. Une incertitude critique.' },
+      productisation: { label: 'Effort de standardisation', note: 'L’investissement dans des ateliers packagés, des boîtes à outils et des offres reproductibles. Une variable de décision.' },
+    },
+    loops: { 'differentiation>pricing-power>resilience': 'Le fossé du réinvestissement' },
+    strategies: {
+      'hourly-billing': { name: 'Facturation à l’heure', description: 'Rester généraliste et vendre des heures facturables.' },
+      'productised-advisory': { name: 'Conseil standardisé', description: 'Packager des ateliers stratégiques et des boîtes à outils reproductibles.' },
+    },
+    matrix: {
+      x: ['Faible', 'Forte'],
+      y: ['Serrés', 'En hausse'],
+      scenarios: {
+        q1: { name: 'Premium artisanal', narrative: 'Les budgets augmentent et le travail de routine reste humain. Le savoir-faire est récompensé.' },
+        q2: { name: 'Croissance par l’IA', narrative: 'Les budgets augmentent et le travail de routine est automatisé. La perspicacité l’emporte sur les heures.' },
+        q3: { name: 'Lent étranglement', narrative: 'Les budgets sont serrés et le changement est lent. Pression sur les prix partout.' },
+        q4: { name: 'Course à l’automatisation', narrative: 'Les budgets sont serrés et le travail de routine est automatisé. Les heures perdent leur valeur.' },
+      },
+    },
+    walkthrough: {
+      'cw-1': {
+        title: '1. La pression sur les prix',
+        note: 'La banalisation par l’IA et les budgets des clients, deux incertitudes critiques, pèsent de l’extérieur sur le pouvoir de fixation des prix.',
+      },
+      'cw-2': {
+        title: '2. Le fossé du réinvestissement',
+        note: 'Le pouvoir de fixation des prix nourrit la résilience, la résilience nourrit le positionnement unique, et le positionnement protège le pouvoir de fixation des prix.',
+      },
+      'cw-3': {
+        title: '3. Votre choix stratégique',
+        note: 'L’effort de standardisation est la variable de décision : combien vous investissez dans des offres packagées et reproductibles.',
+      },
+    },
+  },
+};
+
+export const STARTER_TEXT: Partial<Record<Locale, Record<string, StarterText>>> = { nl, fr };
+
+/** A starter model with its words in the given language; English (the source) when there is no overlay. */
+export function localizeStarter(model: ScenarioModel, locale: Locale): ScenarioModel {
+  const text = STARTER_TEXT[locale]?.[model.meta.id];
+  if (!text) return model;
+  const m = model.scenarioMatrix;
+  return {
+    ...model,
+    meta: { ...model.meta, title: text.title, description: text.description, category: text.category },
+    factors: model.factors.map((f) => ({ ...f, ...(text.factors[f.id] ?? {}) })),
+    loopLabels: { ...model.loopLabels, ...text.loops },
+    scenarios: model.scenarios.map((s) => ({ ...s, ...(text.strategies[s.id] ?? {}) })),
+    scenarioMatrix:
+      m && text.matrix
+        ? {
+            x: { ...m.x, lowLabel: text.matrix.x[0], highLabel: text.matrix.x[1] },
+            y: { ...m.y, lowLabel: text.matrix.y[0], highLabel: text.matrix.y[1] },
+            scenarios: text.matrix.scenarios,
+          }
+        : m,
+    walkthrough: model.walkthrough.map((w) => ({ ...w, ...(text.walkthrough[w.id] ?? {}) })),
+  };
+}

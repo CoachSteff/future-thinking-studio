@@ -1,0 +1,175 @@
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Canvas } from '../canvas/Canvas';
+import { loopMarker } from '../canvas/geometry';
+import { engineFor } from '../engine/engine';
+import type { DetectedLoop, ScenarioModel } from '../engine/types';
+import { type MessageKey, type Translate, useT } from '../i18n';
+import { useStudio } from '../store/useStudio';
+import { isTyping } from './MapStep';
+
+interface Reveal {
+  title: string;
+  note: string;
+  factorIds: string[];
+}
+
+/** Without a prepared walkthrough: build the diagram up feedback loop by feedback loop. */
+function loopByLoop(model: ScenarioModel, loops: DetectedLoop[], t: Translate): Reveal[] {
+  const shown = new Set<string>();
+  return loops.map((l) => {
+    for (const id of l.factorIds) shown.add(id);
+    const type = t(`loops.type.${l.type}` as MessageKey);
+    return {
+      title: l.label ? `${l.code} ${l.label}` : `${l.code} ${type}`,
+      note: t(`loops.type.${l.type}.explain` as MessageKey),
+      factorIds: model.factors.filter((f) => shown.has(f.id)).map((f) => f.id),
+    };
+  });
+}
+
+/** Full screen where the browser allows it; the app hides its own chrome either way. */
+async function enterFullscreen() {
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch {
+    // Inside some frames full screen is refused; the app still hides sidebar and top bar.
+  }
+}
+
+export function PresentStep() {
+  const { t } = useT();
+  const model = useStudio((s) => s.model);
+  const presenting = useStudio((s) => s.presenting);
+  const setPresenting = useStudio((s) => s.setPresenting);
+  const loops = useMemo(() => engineFor(model).loops(model), [model]);
+  const reveals: Reveal[] = useMemo(
+    () =>
+      model.walkthrough.length > 0
+        ? model.walkthrough.map((w) => ({ title: w.title, note: w.note, factorIds: w.visibleFactorIds }))
+        : loopByLoop(model, loops, t),
+    [model, loops, t],
+  );
+  // The last step is always the complete diagram.
+  const total = reveals.length + 1;
+  const [index, setIndex] = useState(0);
+  const at = Math.min(index, total - 1);
+  const isLast = at === total - 1;
+  const visible = new Set(isLast ? model.factors.map((f) => f.id) : reveals[at].factorIds);
+  const hidden = new Set(model.factors.filter((f) => !visible.has(f.id)).map((f) => f.id));
+  const markers = loops.filter((l) => l.factorIds.every((id) => visible.has(id))).flatMap((l) => loopMarker(model, l) ?? []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e)) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault();
+        setIndex((i) => Math.min(total - 1, i + 1));
+      } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        setIndex((i) => Math.max(0, i - 1));
+      } else if (e.key.toLowerCase() === 'f') {
+        if (useStudio.getState().presenting) exit();
+        else start();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setPresenting(false);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      setPresenting(false);
+    };
+  }, [setPresenting]);
+
+  const start = () => {
+    setPresenting(true);
+    void enterFullscreen();
+  };
+  const exit = () => {
+    setPresenting(false);
+    if (document.fullscreenElement) void document.exitFullscreen();
+  };
+
+  if (model.factors.length === 0) {
+    return (
+      <div className="mx-auto max-w-[var(--measure)] px-5 py-12">
+        <p className="m-0 text-lg text-fg-soft">{t('run.empty')}</p>
+      </div>
+    );
+  }
+
+  const title = isLast ? t('present.complete') : reveals[at].title;
+  const note = isLast ? t('present.complete.note', { n: loops.length }) : reveals[at].note;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <Canvas
+          model={model}
+          mode="run"
+          selection={null}
+          onSelect={() => undefined}
+          fitKey={`${model.meta.id}-${presenting}`}
+          maxZoom={presenting ? 1.9 : 1.4}
+          hidden={hidden}
+          markers={markers}
+        />
+      </div>
+      <section className="shrink-0 border-t border-line bg-card px-5 py-4 lg:px-8">
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 text-xs font-semibold uppercase tracking-[0.06em] text-fg-faint tabular">
+              {t('present.progress', { n: at + 1, total })}
+            </div>
+            <h2 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-3xl' : 'text-2xl'}`}>{title}</h2>
+            <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'}`}>{note}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIndex(Math.max(0, at - 1))}
+              disabled={at === 0}
+              title={t('present.prev')}
+              aria-label={t('present.prev')}
+              className="flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg disabled:opacity-35"
+            >
+              <ChevronLeft className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIndex(Math.min(total - 1, at + 1))}
+              disabled={isLast}
+              title={t('present.next')}
+              aria-label={t('present.next')}
+              className="flex size-10 items-center justify-center rounded-full bg-brand text-white hover:bg-fg hover:text-canvas disabled:opacity-35"
+            >
+              <ChevronRight className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={presenting ? exit : start}
+              title={presenting ? t('present.exit') : t('present.start')}
+              aria-label={presenting ? t('present.exit') : t('present.start')}
+              className="ml-2 flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg"
+            >
+              {presenting ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
+            </button>
+          </div>
+        </div>
+        <div className="mt-3 flex gap-1" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
+            <span key={i} className={`h-1 flex-1 rounded-full ${i <= at ? 'bg-brand' : 'bg-canvas-alt'}`} />
+          ))}
+        </div>
+        {!presenting && <p className="m-0 mt-2 text-xs text-fg-faint">{t('present.keys')}</p>}
+      </section>
+    </div>
+  );
+}

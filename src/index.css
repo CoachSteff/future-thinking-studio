@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+@import "./styles/tokens.css";
+@import "./styles/app.css";
+
+/* Tailwind utilities read the brand tokens, so components never hard-code a colour.
+   Same names and mapping as CoachSteff.live Studio. */
+@theme inline {
+  --font-sans: "Inter Variable", var(--font-body);
+  --font-serif: "Fraunces Variable", var(--font-display);
+
+  --color-canvas: var(--color-paper);
+  --color-canvas-alt: var(--color-paper-alt);
+  --color-card: var(--color-surface);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-strong);
+  --color-fg: var(--color-ink);
+  --color-fg-soft: var(--color-ink-soft);
+  --color-fg-faint: var(--color-ink-faint);
+  --color-brand: var(--color-signature);
+  --color-brand-strong: var(--color-signature-strong);
+  --color-brand-soft: var(--color-signature-soft);
+  --color-loop-r: var(--loop-reinforcing);
+  --color-loop-b: var(--loop-balancing);
+  --color-warn: var(--state-warning);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: "Inter Variable", var(--font-body);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
+  ::selection {
+    background: var(--color-signature-soft);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

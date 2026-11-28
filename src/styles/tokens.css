@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Brand tokens — mirrored from coachsteff-hq/site/design/tokens.css
+   (the single source of visual truth for coachsteff.live). Do not edit the
+   values here; change them there and re-sync. Studio-only additions live in
+   studio.css.
+   ========================================================================== */
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+:root {
+  /* --- Colour: backgrounds (light, dark) ---------------------------------- */
+  --color-paper:        light-dark(#FBF9F6, #393939); /* Paper / Background — page bg      */
+  --color-paper-alt:    light-dark(#F0EBE2, #2B2B2B); /* alternating section tint           */
+  --color-surface:      light-dark(#FFFFFF, #474747); /* cards, form fields                 */
+  --color-border:       light-dark(#E6DFD4, #575757); /* hairlines, field borders           */
+  --color-border-strong:light-dark(#CFC6B8, #6E6E6E); /* hover/focus borders                */
+
+  /* --- Colour: text (light, dark) ----------------------------------------- */
+  --color-ink:          light-dark(#1B1A17, #FBF9F6); /* primary text                       */
+  --color-ink-soft:     light-dark(#524C42, #C2BDB6); /* secondary text, captions           */
+  --color-ink-faint:    light-dark(#8A8378, #9E978D); /* muted labels, placeholders         */
+
+  /* --- Colour: signature = the accent (#00BFFF) --------------------------- */
+  --color-signature:      #00BFFF; /* THE brand + accent colour, both modes          */
+  --color-signature-strong:#0A9BD4;/* hover/active                                   */
+  --color-signature-soft: light-dark(#E3F4FB, #1E4250); /* sky tint — callouts, badges */
+  --color-on-signature:   #FFFFFF; /* white on blue fills — brand exception, 2.12:1   */
+
+  --color-accent:       var(--color-signature);        /* links, eyebrows, labels      */
+  --color-accent-hover: var(--color-signature-strong);
+  --color-accent-soft:  var(--color-signature-soft);
+  --color-on-accent:    var(--color-on-signature);
+
+  /* --- Colour: supporting palette ------------------------------------------
+     Accents beside the blue, one per piece by default. Same in both modes.
+     Text on fills (Steff's call, 2026-10-09): WHITE on everything except
+     SUNFLOWER, which carries ink. White on lime, orange and leaf is below AA:
+     owner-approved brand exceptions, reported by check.mjs, not gated.     */
+  --color-crimson:   #A61C38; /* white text 7.4:1 (AA)                         */
+  --color-purple:    #7E00FF; /* white text 6.3:1 (AA) — added 2026-10-09       */
+  --color-lime:      #AED002; /* white text 1.8:1 — brand exception             */
+  --color-orange:    #F37A21; /* white text 2.8:1 — brand exception             */
+  --color-leaf:      #659E2E; /* white text 3.2:1 — brand exception (AA large)  */
+  --color-sunflower: #FFCC01; /* ink text 11.5:1 (AA)                           */
+  --color-on-crimson:   #FFFFFF;
+  --color-on-purple:    #FFFFFF;
+  --color-on-lime:      #FFFFFF;
+  --color-on-orange:    #FFFFFF;
+  --color-on-leaf:      #FFFFFF;
+  --color-on-sunflower: #1B1A17; /* fixed near-black, NOT --color-ink (that flips in dark) */
+
+  /* --- Gradients (white text on top) -------------------------------------- */
+  --gradient-organic: linear-gradient(90deg, var(--color-crimson) 0%, var(--color-orange) 25%,
+                                      var(--color-lime) 60%, var(--color-signature) 100%);
+  --gradient-technic: linear-gradient(90deg, var(--color-crimson) 0%, var(--color-purple) 50%,
+                                      var(--color-signature) 100%);
+
+  /* --- Colour: semantic (light, dark) ------------------------------------- */
+  --color-success:      light-dark(#1F6B47, #7FD1A2); /* confirmations                    */
+  --color-error:        light-dark(#A62B2B, #FF9A9A); /* form errors                      */
+
+  /* --- Typography -------------------------------------------------------- */
+  /* Headings: Fraunces (humanist serif — warmth + character).
+     Body: Inter (clean, legible). Robust fallbacks so it holds up offline. */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                  Roboto, Helvetica, Arial, sans-serif;
+
+  /* Type scale — ~1.25 modular, rem-based (root = 16px) */
+  --text-xs:   0.75rem;   /* 12px — fine print          */
+  --text-sm:   0.875rem;  /* 14px — captions, labels     */
+  --text-base: 1rem;      /* 16px — body                 */
+  --text-lg:   1.125rem;  /* 18px — lead paragraph       */
+  --text-xl:   1.375rem;  /* 22px — card titles          */
+  --text-2xl:  1.75rem;   /* 28px — section headings     */
+  --text-3xl:  2.25rem;   /* 36px — major headings       */
+  --text-4xl:  3rem;      /* 48px — hero (mobile→up)     */
+
+  --leading-tight: 1.15;  /* headings                    */
+  --leading-snug:  1.35;  /* subheads                    */
+  --leading-body:  1.6;   /* body copy                   */
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --weight-bold:    700;
+
+  --tracking-tight: -0.02em; /* large display             */
+  --tracking-normal: 0;
+  --tracking-wide:  0.04em;  /* small caps / labels       */
+
+  /* --- Spacing — 4px base ------------------------------------------------ */
+  --space-1:  0.25rem;  /*  4px */
+  --space-2:  0.5rem;   /*  8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-24: 6rem;     /* 96px */
+
+  /* --- Radii ------------------------------------------------------------- */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-pill: 999px;
+
+  /* --- Shadows — soft, low, warm-grey ------------------------------------ */
+  --shadow-sm: 0 1px 2px rgba(27, 26, 23, 0.06);
+  --shadow-md: 0 4px 16px rgba(27, 26, 23, 0.08);
+  --shadow-lg: 0 12px 32px rgba(27, 26, 23, 0.10);
+
+  /* --- Layout ------------------------------------------------------------ */
+  --measure:        68ch;   /* readable line length                         */
+  --container-max:  1100px; /* page content width                           */
+  --container-pad:  var(--space-6);
+
+  /* --- Motion ------------------------------------------------------------ */
+  --ease:      cubic-bezier(0.2, 0.6, 0.2, 1);
+  --duration:  180ms;
+
+  /* --- Focus ------------------------------------------------------------- */
+  /* Signature blue, per the one-accent rule. A focus indicator should clear
+     3:1 (WCAG 2.2): #00BFFF does on dark (5.4:1) but not on light (2.0:1), so
+     the light-mode ring adds a 1px ink edge inside the blue to stay visible. */
+  --focus-ring: 0 0 0 1px var(--color-ink), 0 0 0 4px var(--color-signature);
+}

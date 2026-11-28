@@ -1,0 +1,645 @@
+import { Cloud, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Factor, ScenarioModel } from '../engine/types';
+import { useT } from '../i18n';
+import { useReading } from '../lib/reading';
+import type { Selection } from '../store/useStudio';
+import {
+  arcGeometry,
+  assignPorts,
+  CARD_H,
+  CARD_W,
+  curvatureFromPointer,
+  type LinkPorts,
+  type LoopMarker,
+  type Point,
+  PORTS,
+  portPoint,
+} from './geometry';
+
+export interface CanvasApi {
+  /** The world point at the centre of the visible canvas, for "add factor" from a toolbar. */
+  centerWorld: () => Point;
+  fit: () => void;
+}
+
+/** Where a dragged connection was dropped: a card, and the bullet if it landed on one. */
+export interface Drop {
+  factorId: string;
+  port?: string;
+}
+
+interface Props {
+  model: ScenarioModel;
+  mode: 'edit' | 'run';
+  selection: Selection;
+  onSelect: (selection: Selection) => void;
+  /** Run mode: the current value per factor; edit mode shows starting levels. */
+  values?: Record<string, number>;
+  /** Run mode: the current signal per link, which thickens active arrows. */
+  signals?: Record<string, number>;
+  /** The factor whose bar is drawn in the accent (the one being watched). */
+  watchId?: string;
+  /** Changes to this value refit the view (a new model). */
+  fitKey?: string;
+  /** Pixels on the right that a floating card covers; fitting keeps the model clear of them. */
+  reserveRight?: number;
+  /** Feedback loops step: links drawn in a loop colour, everything else dimmed. */
+  highlight?: { links: Map<string, string>; factors: Set<string> };
+  /** Standard loop identifiers (circular arrow with R1, B1) drawn inside the loops. */
+  markers?: LoopMarker[];
+  /** Present mode: variables not revealed yet. They keep their place, so the layout never jumps. */
+  hidden?: Set<string>;
+  /** Largest zoom when fitting; higher for a projector. */
+  maxZoom?: number;
+  activeMarker?: string;
+  onMarkerClick?: (key: string) => void;
+  apiRef?: RefObject<CanvasApi | null>;
+  /** Edit mode: a drag or a reshape starts; the parent takes an undo snapshot. */
+  onGestureStart?: () => void;
+  onGestureEnd?: () => void;
+  onMove?: (id: string, position: Point) => void;
+  onCurve?: (id: string, curvature: number) => void;
+  /** A new arrow from a bullet on `source` to a card (and maybe a bullet) on the drop. */
+  onConnect?: (source: string, sourcePort: string, drop: Drop) => void;
+  /** One end of an existing arrow moved to another bullet (or card). */
+  onRedock?: (linkId: string, end: 'source' | 'target', drop: Drop) => void;
+  onAddAt?: (position: Point) => void;
+}
+
+type Gesture =
+  | { kind: 'pan'; sx: number; sy: number; vx: number; vy: number; moved: boolean }
+  | { kind: 'drag'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { kind: 'curve'; id: string; sx: number; sy: number; moved: boolean }
+  | { kind: 'connect'; id: string; port: string; from: Point; sx: number; sy: number; moved: boolean }
+  | { kind: 'redock'; id: string; end: 'source' | 'target'; from: Point; sx: number; sy: number; moved: boolean };
+
+const ZOOM_MIN = 0.3;
+const ZOOM_MAX = 2.5;
+
+/** What is under the pointer when a connection is dropped. */
+function dropAt(clientX: number, clientY: number): Drop | null {
+  const el = document.elementFromPoint(clientX, clientY);
+  const card = el?.closest<HTMLElement>('[data-factor-id]');
+  if (!card?.dataset.factorId) return null;
+  const port = el?.closest<HTMLElement>('[data-port]')?.dataset.port;
+  return { factorId: card.dataset.factorId, port };
+}
+
+export function Canvas(props: Props) {
+  const { model, mode, selection, values, signals, watchId, fitKey } = props;
+  const { t } = useT();
+  const reading = useReading();
+  const ref = useRef<HTMLDivElement>(null);
+  const [vp, setVp] = useState({ x: 0, y: 0, k: 1 });
+  const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
+  const [hoverLink, setHoverLink] = useState<string | null>(null);
+  const vpRef = useRef(vp);
+  vpRef.current = vp;
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const gesture = useRef<Gesture | null>(null);
+  const ports = assignPorts(model);
+  const portsRef = useRef(ports);
+  portsRef.current = ports;
+
+  const toWorld = useCallback((cx: number, cy: number): Point => {
+    const r = ref.current?.getBoundingClientRect();
+    const v = vpRef.current;
+    return { x: (cx - (r?.left ?? 0) - v.x) / v.k, y: (cy - (r?.top ?? 0) - v.y) / v.k };
+  }, []);
+
+  const fit = useCallback(() => {
+    const el = ref.current;
+    const { model: m, reserveRight = 0 } = propsRef.current;
+    const fs = m.factors;
+    if (!el) return;
+    const w = Math.max(240, el.clientWidth - (el.clientWidth >= 720 ? reserveRight : 0));
+    const h = el.clientHeight;
+    if (fs.length === 0) {
+      setVp({ x: w / 2 - CARD_W / 2, y: h / 2 - CARD_H / 2, k: 1 });
+      return;
+    }
+    // Arrows can bow well outside the cards, so their middles count too.
+    const byId = new Map(fs.map((f) => [f.id, f]));
+    const assigned = assignPorts(m);
+    const mids = m.links.flatMap((l) => {
+      const a = byId.get(l.source);
+      const b = byId.get(l.target);
+      const lp = assigned.get(l.id);
+      return a && b && lp ? [arcGeometry(l, a, b, lp).mid] : [];
+    });
+    const xs = [...fs.flatMap((f) => [f.position.x, f.position.x + CARD_W]), ...mids.map((p) => p.x)];
+    const ys = [...fs.flatMap((f) => [f.position.y, f.position.y + CARD_H]), ...mids.map((p) => p.y)];
+    const minX = Math.min(...xs) - 40;
+    const minY = Math.min(...ys) - 40;
+    const maxX = Math.max(...xs) + 40;
+    const maxY = Math.max(...ys) + 40;
+    const k = Math.max(ZOOM_MIN, Math.min(propsRef.current.maxZoom ?? 1.1, (w - 32) / (maxX - minX), (h - 32) / (maxY - minY)));
+    setVp({ x: (w - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k, k });
+  }, []);
+
+  useLayoutEffect(() => fit(), [fitKey, props.reserveRight, fit]);
+
+  useEffect(() => {
+    if (!props.apiRef) return;
+    props.apiRef.current = {
+      fit,
+      centerWorld: () => {
+        const r = ref.current?.getBoundingClientRect();
+        return toWorld((r?.left ?? 0) + (r?.width ?? 0) / 2, (r?.top ?? 0) + (r?.height ?? 0) / 2);
+      },
+    };
+  }, [props.apiRef, fit, toWorld]);
+
+  // Trackpad: two-finger scroll pans, pinch (ctrl + wheel) zooms around the pointer.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const v = vpRef.current;
+      if (e.ctrlKey || e.metaKey) {
+        const r = el.getBoundingClientRect();
+        const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v.k * Math.exp(-e.deltaY * 0.01)));
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        setVp({ k, x: px - ((px - v.x) / v.k) * k, y: py - ((py - v.y) / v.k) * k });
+      } else {
+        setVp({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY });
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const zoomBy = (factor: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const v = vpRef.current;
+    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v.k * factor));
+    const px = el.clientWidth / 2;
+    const py = el.clientHeight / 2;
+    setVp({ k, x: px - ((px - v.x) / v.k) * k, y: py - ((py - v.y) / v.k) * k });
+  };
+
+  const onPointerMove = useCallback(
+    (e: PointerEvent) => {
+      const g = gesture.current;
+      if (!g) return;
+      const dx = e.clientX - g.sx;
+      const dy = e.clientY - g.sy;
+      if (!g.moved) {
+        if (Math.hypot(dx, dy) < 3) return;
+        g.moved = true;
+        if (g.kind === 'drag' || g.kind === 'curve') propsRef.current.onGestureStart?.();
+      }
+      const p = propsRef.current;
+      if (g.kind === 'pan') setVp({ ...vpRef.current, x: g.vx + dx, y: g.vy + dy });
+      else if (g.kind === 'drag') {
+        const k = vpRef.current.k;
+        p.onMove?.(g.id, { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) });
+      } else if (g.kind === 'curve') {
+        const link = p.model.links.find((l) => l.id === g.id);
+        const s = link && p.model.factors.find((f) => f.id === link.source);
+        const tg = link && p.model.factors.find((f) => f.id === link.target);
+        const lp = portsRef.current.get(g.id);
+        if (s && tg && lp) p.onCurve?.(g.id, curvatureFromPointer(s, tg, lp, toWorld(e.clientX, e.clientY)));
+      } else {
+        setGhost({ from: g.from, to: toWorld(e.clientX, e.clientY) });
+      }
+    },
+    [toWorld],
+  );
+
+  const onPointerUp = useCallback(
+    (e: PointerEvent) => {
+      window.removeEventListener('pointermove', onPointerMove);
+      const g = gesture.current;
+      gesture.current = null;
+      if (!g) return;
+      const p = propsRef.current;
+      if (g.kind === 'pan') {
+        if (!g.moved) p.onSelect(null);
+      } else if (g.kind === 'drag') {
+        if (g.moved) p.onGestureEnd?.();
+        else p.onSelect({ kind: 'factor', id: g.id });
+      } else if (g.kind === 'curve') {
+        if (g.moved) p.onGestureEnd?.();
+        else p.onSelect({ kind: 'link', id: g.id });
+      } else {
+        setGhost(null);
+        const drop = g.moved ? dropAt(e.clientX, e.clientY) : null;
+        if (!drop) return;
+        if (g.kind === 'connect') p.onConnect?.(g.id, g.port, drop);
+        else p.onRedock?.(g.id, g.end, drop);
+      }
+    },
+    [onPointerMove],
+  );
+
+  const begin = (e: React.PointerEvent, g: Gesture) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    gesture.current = g;
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp, { once: true });
+  };
+
+  useEffect(() => () => window.removeEventListener('pointermove', onPointerMove), [onPointerMove]);
+
+  const edit = mode === 'edit';
+  const byId = new Map(model.factors.map((f) => [f.id, f]));
+  const usedPorts = new Map<string, Set<string>>();
+  for (const l of model.links) {
+    const lp = ports.get(l.id);
+    if (!lp || props.hidden?.has(l.source) || props.hidden?.has(l.target)) continue;
+    usedPorts.set(l.source, (usedPorts.get(l.source) ?? new Set()).add(lp.source));
+    usedPorts.set(l.target, (usedPorts.get(l.target) ?? new Set()).add(lp.target));
+  }
+  const maxSignal = signals ? Math.max(0.05, ...Object.values(signals).map(Math.abs)) : 1;
+  const grid = 22 * vp.k;
+  const selectedLink = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
+
+  return (
+    <div
+      ref={ref}
+      className="relative h-full w-full touch-none select-none overflow-hidden bg-canvas"
+      style={{
+        backgroundImage: 'radial-gradient(var(--color-border) 1px, transparent 1.2px)',
+        backgroundSize: `${grid}px ${grid}px`,
+        backgroundPosition: `${vp.x}px ${vp.y}px`,
+      }}
+      onPointerDown={(e) => begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false })}
+      onDoubleClick={(e) => {
+        if (!edit || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-ui]')) return;
+        const w = toWorld(e.clientX, e.clientY);
+        props.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
+      }}
+    >
+      <div
+        className="absolute left-0 top-0 origin-top-left"
+        style={{ transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.k})` }}
+      >
+        <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
+          {model.links.map((l) => {
+            if (props.hidden?.has(l.source) || props.hidden?.has(l.target)) return null;
+            const s = byId.get(l.source);
+            const tg = byId.get(l.target);
+            const lp = ports.get(l.id);
+            if (!s || !tg || !lp) return null;
+            const geo = arcGeometry(l, s, tg, lp);
+            const selected = selectedLink?.id === l.id;
+            const hl = props.highlight?.links.get(l.id);
+            const dimmed = props.highlight !== undefined && !hl;
+            const stroke = selected ? 'var(--color-signature)' : (hl ?? 'var(--color-ink-soft)');
+            const sig = signals ? Math.min(1, Math.abs(signals[l.id] ?? 0) / maxSignal) : 0;
+            const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0);
+            const deg = (geo.arrowAngleRad * 180) / Math.PI;
+            const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
+            const showHandle = edit && (selected || hoverLink === l.id);
+            return (
+              <g
+                key={l.id}
+                data-link-id={l.id}
+                opacity={dimmed ? 0.2 : 1}
+                onPointerEnter={() => setHoverLink(l.id)}
+                onPointerLeave={() => setHoverLink((h) => (h === l.id ? null : h))}
+              >
+                <path
+                  d={geo.pathD}
+                  fill="none"
+                  stroke="transparent"
+                  strokeWidth={16}
+                  style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    e.stopPropagation();
+                    props.onSelect({ kind: 'link', id: l.id });
+                  }}
+                />
+                <path
+                  d={geo.pathD}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={width}
+                  strokeLinecap="round"
+                  strokeDasharray={l.polarity === -1 ? '7 5' : undefined}
+                />
+                <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
+                {marks > 0 && (
+                  <g transform={`translate(${geo.delayPos.x} ${geo.delayPos.y}) rotate(${geo.delayAngleDeg})`}>
+                    {Array.from({ length: marks }, (_, i) => (
+                      <line
+                        key={i}
+                        x1={(i - (marks - 1) / 2) * 4.5}
+                        x2={(i - (marks - 1) / 2) * 4.5}
+                        y1={-7}
+                        y2={7}
+                        stroke={stroke}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                      />
+                    ))}
+                  </g>
+                )}
+                <g transform={`translate(${geo.polarityPos.x} ${geo.polarityPos.y})`}>
+                  <circle r={8.5} fill="var(--color-surface)" stroke={stroke} strokeWidth={1.4} />
+                  <text textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={stroke} y={0.5}>
+                    {l.polarity === 1 ? '+' : '−'}
+                  </text>
+                </g>
+                {edit && (
+                  <circle
+                    cx={geo.mid.x}
+                    cy={geo.mid.y}
+                    r={showHandle ? 6.5 : 10}
+                    fill={showHandle ? 'var(--color-surface)' : 'transparent'}
+                    stroke={showHandle ? 'var(--color-signature)' : 'transparent'}
+                    strokeWidth={2}
+                    style={{ pointerEvents: 'all', cursor: 'grab' }}
+                    onPointerDown={(e) => begin(e, { kind: 'curve', id: l.id, sx: e.clientX, sy: e.clientY, moved: false })}
+                  >
+                    <title>{t('canvas.reshape')}</title>
+                  </circle>
+                )}
+              </g>
+            );
+          })}
+          {props.markers?.map((m) => (
+            <LoopMarkerGlyph
+              key={m.key}
+              marker={m}
+              active={props.activeMarker === m.key}
+              dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
+              onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
+            />
+          ))}
+          {ghost && (
+            <line
+              x1={ghost.from.x}
+              y1={ghost.from.y}
+              x2={ghost.to.x}
+              y2={ghost.to.y}
+              stroke="var(--color-signature)"
+              strokeWidth={2}
+              strokeDasharray="5 5"
+            />
+          )}
+        </svg>
+
+        {model.factors.filter((f) => !props.hidden?.has(f.id)).map((f) => (
+          <FactorCard
+            key={f.id}
+            factor={f}
+            x={values?.[f.id] ?? f.initial}
+            text={reading(f, values?.[f.id] ?? f.initial)}
+            selected={selection?.kind === 'factor' && selection.id === f.id}
+            watched={watchId === f.id}
+            dimmed={props.highlight !== undefined && !props.highlight.factors.has(f.id)}
+            edit={edit}
+            used={usedPorts.get(f.id)}
+            portTitle={t('canvas.connect')}
+            onPointerDown={(e) =>
+              begin(e, { kind: 'drag', id: f.id, sx: e.clientX, sy: e.clientY, ox: f.position.x, oy: f.position.y, moved: false })
+            }
+            onPortDown={(e, port) =>
+              begin(e, { kind: 'connect', id: f.id, port, from: portPoint(f, port), sx: e.clientX, sy: e.clientY, moved: false })
+            }
+            onClickRun={() => props.onSelect({ kind: 'factor', id: f.id })}
+          />
+        ))}
+
+        {edit && selectedLink && (
+          <EndHandles
+            link={selectedLink}
+            ports={ports.get(selectedLink.id)}
+            byId={byId}
+            title={t('canvas.redock')}
+            onDown={(e, end, from) =>
+              begin(e, { kind: 'redock', id: selectedLink.id, end, from, sx: e.clientX, sy: e.clientY, moved: false })
+            }
+          />
+        )}
+      </div>
+
+      <div
+        data-ui
+        className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <ToolButton title={t('canvas.zoomOut')} onClick={() => zoomBy(1 / 1.2)}>
+          <Minus className="size-3.5" aria-hidden />
+        </ToolButton>
+        <span className="w-10 text-center text-[11px] tabular text-fg-soft">{Math.round(vp.k * 100)}%</span>
+        <ToolButton title={t('canvas.zoomIn')} onClick={() => zoomBy(1.2)}>
+          <Plus className="size-3.5" aria-hidden />
+        </ToolButton>
+        <ToolButton title={t('canvas.fit')} onClick={fit}>
+          <Maximize className="size-3.5" aria-hidden />
+        </ToolButton>
+      </div>
+    </div>
+  );
+}
+
+const LOOP_COLOR = { R: 'var(--loop-reinforcing)', B: 'var(--loop-balancing)' } as const;
+
+/** The standard CLD loop identifier: a circular arrow in the loop's direction around its code. */
+function LoopMarkerGlyph({
+  marker,
+  active,
+  dimmed,
+  onClick,
+}: {
+  marker: LoopMarker;
+  active: boolean;
+  dimmed: boolean;
+  onClick?: () => void;
+}) {
+  const color = LOOP_COLOR[marker.type];
+  const r = active ? 15 : 12.5;
+  // An arc of 300 degrees ending top-right, with its arrowhead pointing along the turn.
+  const a0 = (-60 * Math.PI) / 180;
+  const a1 = (-120 * Math.PI) / 180 + 2 * Math.PI;
+  const p0 = { x: r * Math.cos(a0), y: r * Math.sin(a0) };
+  const p1 = { x: r * Math.cos(a1), y: r * Math.sin(a1) };
+  const tangentDeg = (a1 * 180) / Math.PI + 90;
+  return (
+    <g
+      transform={`translate(${marker.point.x} ${marker.point.y})`}
+      opacity={dimmed ? 0.35 : 1}
+      style={{ pointerEvents: onClick ? 'all' : 'none', cursor: onClick ? 'pointer' : 'default' }}
+      onPointerDown={(e) => {
+        if (!onClick) return;
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      <circle r={r + 5} fill="var(--color-surface)" fillOpacity={0.92} />
+      <g transform={marker.clockwise ? undefined : 'scale(-1 1)'}>
+        <path
+          d={`M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A ${r} ${r} 0 1 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`}
+          fill="none"
+          stroke={color}
+          strokeWidth={active ? 2.4 : 1.8}
+          strokeLinecap="round"
+        />
+        <polygon points="0,0 -6,-3.5 -6,3.5" fill={color} transform={`translate(${p1.x} ${p1.y}) rotate(${tangentDeg})`} />
+      </g>
+      <text textAnchor="middle" dominantBaseline="central" fontSize={active ? 11.5 : 10} fontWeight={700} fill={color}>
+        {marker.code}
+      </text>
+    </g>
+  );
+}
+
+/** The two ends of the selected arrow, as handles you can drag to another bullet. */
+function EndHandles({
+  link,
+  ports,
+  byId,
+  title,
+  onDown,
+}: {
+  link: { source: string; target: string };
+  ports: LinkPorts | undefined;
+  byId: Map<string, Factor>;
+  title: string;
+  onDown: (e: React.PointerEvent, end: 'source' | 'target', from: Point) => void;
+}) {
+  const s = byId.get(link.source);
+  const tg = byId.get(link.target);
+  if (!s || !tg || !ports) return null;
+  const ends = [
+    { end: 'source' as const, at: portPoint(s, ports.source), from: portPoint(tg, ports.target) },
+    { end: 'target' as const, at: portPoint(tg, ports.target), from: portPoint(s, ports.source) },
+  ];
+  return (
+    <>
+      {ends.map(({ end, at, from }) => (
+        <span
+          key={end}
+          title={title}
+          className="absolute z-10 flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-move items-center justify-center"
+          style={{ left: at.x, top: at.y }}
+          onPointerDown={(e) => onDown(e, end, from)}
+        >
+          <span className="size-3 rounded-full border-2 border-card bg-brand shadow-sm" />
+        </span>
+      ))}
+    </>
+  );
+}
+
+export function ToolButton({
+  title,
+  onClick,
+  disabled,
+  children,
+}: {
+  title: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-7 items-center justify-center rounded-[5px] text-fg-soft transition-colors hover:bg-canvas-alt hover:text-fg disabled:opacity-35 disabled:hover:bg-transparent"
+    >
+      {children}
+    </button>
+  );
+}
+
+function FactorCard({
+  factor,
+  x,
+  text,
+  selected,
+  watched,
+  dimmed,
+  edit,
+  used,
+  portTitle,
+  onPointerDown,
+  onPortDown,
+  onClickRun,
+}: {
+  factor: Factor;
+  x: number;
+  text: string;
+  selected: boolean;
+  watched: boolean;
+  dimmed: boolean;
+  edit: boolean;
+  used: Set<string> | undefined;
+  portTitle: string;
+  onPointerDown: (e: React.PointerEvent) => void;
+  onPortDown: (e: React.PointerEvent, port: string) => void;
+  onClickRun: () => void;
+}) {
+  const RoleIcon = factor.role === 'lever' ? SlidersHorizontal : factor.role === 'external' ? Cloud : null;
+  return (
+    <div
+      data-factor-id={factor.id}
+      className={[
+        'group absolute rounded-[14px] border bg-card shadow-[var(--shadow-sm)] transition-[box-shadow,border-color,opacity] duration-[var(--duration)]',
+        dimmed ? 'opacity-35' : '',
+        edit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+        selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',
+      ].join(' ')}
+      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H }}
+      onPointerDown={edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
+    >
+      <div className="flex items-start gap-1.5 px-3 pt-2.5">
+        <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
+        {RoleIcon && (
+          <RoleIcon className={`mt-0.5 size-3.5 shrink-0 ${factor.role === 'lever' ? 'text-brand' : 'text-fg-faint'}`} aria-hidden />
+        )}
+      </div>
+      <div className="absolute inset-x-3 bottom-2.5 flex items-center gap-2">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas-alt">
+          <div
+            className="h-full rounded-full"
+            style={{ width: `${Math.round(x * 100)}%`, background: watched ? 'var(--color-signature)' : 'var(--color-ink-faint)' }}
+          />
+        </div>
+        <span className="whitespace-nowrap text-[11px] tabular text-fg-soft">{text}</span>
+      </div>
+
+      {/* Connector bullets. Bullets with an arrow always show; in edit mode the free ones appear on hover. */}
+      {PORTS.map((p) => {
+        const isUsed = used?.has(p.id) ?? false;
+        if (!edit && !isUsed) return null;
+        return (
+          <span
+            key={p.id}
+            data-port={p.id}
+            title={edit ? portTitle : undefined}
+            className={[
+              'absolute flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center',
+              edit ? 'cursor-crosshair' : '',
+              isUsed || selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+            ].join(' ')}
+            style={{ left: p.x, top: p.y }}
+            onPointerDown={edit ? (e) => onPortDown(e, p.id) : undefined}
+          >
+            <span
+              className={[
+                'size-[9px] rounded-full border-[1.5px] bg-card transition-transform',
+                isUsed ? 'border-[var(--color-ink-soft)]' : 'border-brand',
+                edit ? 'hover:scale-150 hover:border-brand hover:bg-brand' : '',
+              ].join(' ')}
+            />
+          </span>
+        );
+      })}
+    </div>
+  );
+}

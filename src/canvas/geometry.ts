@@ -1,0 +1,253 @@
+import type { CausalLink, Factor, ScenarioModel } from '../engine/types';
+
+export const CARD_W = 176;
+export const CARD_H = 76;
+
+/**
+ * Curvature bows an arrow sideways, as a share of its length. Arrows also leave and enter their bullets at a
+ * right angle to the card edge, so they flow on their own; the minimum keeps even facing bullets from
+ * producing a straight line.
+ */
+export const MIN_CURVATURE = 0.15;
+export const MAX_CURVATURE = 1;
+export const DEFAULT_CURVATURE = 0.25;
+
+/** How far the arrow tip stops before the target bullet's centre, so the tip touches the bullet. */
+const TIP_GAP = 6;
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type Side = 'top' | 'bottom' | 'left' | 'right';
+
+export interface PortDef {
+  id: string;
+  side: Side;
+  /** Position on the card, relative to its top-left corner. */
+  x: number;
+  y: number;
+}
+
+/** The connector bullets on every card: one in the middle of each side, north, east, south and west. */
+export const PORTS: PortDef[] = [
+  { id: 'n', side: 'top', x: CARD_W / 2, y: 0 },
+  { id: 'e', side: 'right', x: CARD_W, y: CARD_H / 2 },
+  { id: 's', side: 'bottom', x: CARD_W / 2, y: CARD_H },
+  { id: 'w', side: 'left', x: 0, y: CARD_H / 2 },
+];
+const PORT_BY_ID = new Map(PORTS.map((p) => [p.id, p]));
+
+const NORMAL: Record<Side, Point> = {
+  top: { x: 0, y: -1 },
+  bottom: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
+/** Models saved with the earlier ten bullets ('t1', 'r2', ...) keep their side. */
+const LEGACY_SIDE: Record<string, string> = { t: 'n', r: 'e', b: 's', l: 'w' };
+
+/** A stored bullet id as one of the four, or undefined when there is none (picked automatically). */
+export function normalizePort(id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  if (PORT_BY_ID.has(id)) return id;
+  return LEGACY_SIDE[id[0]];
+}
+
+export const center = (f: Factor): Point => ({ x: f.position.x + CARD_W / 2, y: f.position.y + CARD_H / 2 });
+
+/** A bullet's position in the world and the direction pointing out of the card. */
+export function portPoint(f: Factor, portId: string): Point & { n: Point } {
+  const p = PORT_BY_ID.get(normalizePort(portId) ?? 'n') ?? PORTS[0];
+  return { x: f.position.x + p.x, y: f.position.y + p.y, n: NORMAL[p.side] };
+}
+
+/** Keeps the sign (which side the arc bows to) and forces a visible bend. */
+export function clampCurvature(c: number): number {
+  const sign = c < 0 ? -1 : 1;
+  return sign * Math.min(MAX_CURVATURE, Math.max(MIN_CURVATURE, Math.abs(c)));
+}
+
+export interface LinkPorts {
+  source: string;
+  target: string;
+}
+
+/** How strongly curvature bows an arrow on top of its right-angle exits. */
+const BOW = 0.6;
+
+/**
+ * Picks the bullet for every arrow end. Bullets chosen by hand stay. The others go to the side that faces
+ * where the arrow will bow to (the curve's middle, not the other card), so the two arrows of a two-way pair
+ * leave on different sides when they can. A side whose exit runs straight into another card is avoided.
+ * Arrows that leave on the same side share its bullet.
+ */
+export function assignPorts(model: ScenarioModel): Map<string, LinkPorts> {
+  const byId = new Map(model.factors.map((f) => [f.id, f]));
+  const inside = (q: Point, f: Factor) =>
+    q.x > f.position.x - 6 && q.x < f.position.x + CARD_W + 6 && q.y > f.position.y - 6 && q.y < f.position.y + CARD_H + 6;
+  // An exit that runs straight into another card would hide the arrow behind it.
+  const blocked = (p: Point & { n: Point }, own: Factor, other: Factor) => {
+    const oc = center(other);
+    const reach = Math.min(140, Math.max(28, Math.hypot(oc.x - p.x, oc.y - p.y) * 0.42));
+    for (let step = 12; step <= reach; step += 12) {
+      const q = { x: p.x + p.n.x * step, y: p.y + p.n.y * step };
+      if (model.factors.some((f) => f !== own && f !== other && inside(q, f))) return true;
+    }
+    return false;
+  };
+  const best = (f: Factor, other: Factor, aim: Point) => {
+    let pick = PORTS[0].id;
+    let lowest = Number.POSITIVE_INFINITY;
+    for (const port of PORTS) {
+      const p = portPoint(f, port.id);
+      const dx = aim.x - p.x;
+      const dy = aim.y - p.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const cost = 1 - (p.n.x * dx + p.n.y * dy) / d + d / 5000 + (blocked(p, f, other) ? 1.5 : 0);
+      if (cost < lowest) {
+        lowest = cost;
+        pick = port.id;
+      }
+    }
+    return pick;
+  };
+
+  const out = new Map<string, LinkPorts>();
+  for (const l of model.links) {
+    const s = byId.get(l.source);
+    const t = byId.get(l.target);
+    if (!s || !t) continue;
+    const sc = center(s);
+    const tc = center(t);
+    const dist = Math.hypot(tc.x - sc.x, tc.y - sc.y) || 1;
+    const shift = 0.75 * dist * clampCurvature(l.curvature) * BOW;
+    const aim = {
+      x: (sc.x + tc.x) / 2 + (-(tc.y - sc.y) / dist) * shift,
+      y: (sc.y + tc.y) / 2 + ((tc.x - sc.x) / dist) * shift,
+    };
+    out.set(l.id, {
+      source: normalizePort(l.sourcePort) ?? best(s, t, aim),
+      target: normalizePort(l.targetPort) ?? best(t, s, aim),
+    });
+  }
+  return out;
+}
+
+export interface ArcGeometry {
+  pathD: string;
+  start: Point;
+  end: Point;
+  /** The point halfway along the curve: where the reshape handle sits. */
+  mid: Point;
+  /** The delay mark sits before the middle, so it never hides under the reshape handle. */
+  delayPos: Point;
+  delayAngleDeg: number;
+  polarityPos: Point;
+  arrowAngleRad: number;
+  /** The bullet centres the arrow is docked on (the tip stops just before the target bullet). */
+  sourcePort: Point;
+  targetPort: Point;
+}
+
+const cubic = (p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point => {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return { x: a * p0.x + b * p1.x + c * p2.x + d * p3.x, y: a * p0.y + b * p1.y + c * p2.y + d * p3.y };
+};
+
+const cubicTangent = (p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point => {
+  const u = 1 - t;
+  return {
+    x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+    y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+  };
+};
+
+/** The raw curve between two bullets for a given sideways bow (not clamped), plus what reshaping needs. */
+function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: number) {
+  const a = portPoint(source, ports.source);
+  const b = portPoint(target, ports.target);
+  const start = { x: a.x, y: a.y };
+  const end = { x: b.x + b.n.x * TIP_GAP, y: b.y + b.n.y * TIP_GAP };
+  const dist = Math.hypot(end.x - start.x, end.y - start.y) || 1;
+  const chordN = { x: -(end.y - start.y) / dist, y: (end.x - start.x) / dist };
+  // Arrows leave and arrive at a right angle to the card edge, reaching out further on longer arrows.
+  const reach = Math.min(140, Math.max(28, dist * 0.42));
+  const bow = dist * bowShare * BOW;
+  const c1 = { x: start.x + a.n.x * reach + chordN.x * bow, y: start.y + a.n.y * reach + chordN.y * bow };
+  const c2 = { x: end.x + b.n.x * reach + chordN.x * bow, y: end.y + b.n.y * reach + chordN.y * bow };
+  return { a, b, start, end, c1, c2, dist, chordN };
+}
+
+/** A flowing arrow from bullet to bullet, with positions for the badge, the delay mark and the handle. */
+export function arcGeometry(link: CausalLink, source: Factor, target: Factor, ports: LinkPorts): ArcGeometry {
+  const share = clampCurvature(link.curvature);
+  const { a, b, start, end, c1, c2 } = curve(source, target, ports, share);
+  const f = (n: number) => n.toFixed(1);
+  const pathD = `M ${f(start.x)} ${f(start.y)} C ${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(end.x)} ${f(end.y)}`;
+
+  const endTan = cubicTangent(start, c1, c2, end, 1);
+  const delayPos = cubic(start, c1, c2, end, 0.32);
+  const delayTan = cubicTangent(start, c1, c2, end, 0.32);
+  const tip = cubic(start, c1, c2, end, 0.82);
+  const tipTan = cubicTangent(start, c1, c2, end, 0.82);
+  const tipLen = Math.hypot(tipTan.x, tipTan.y) || 1;
+  const outer = share >= 0 ? 1 : -1;
+
+  return {
+    pathD,
+    start,
+    end,
+    mid: cubic(start, c1, c2, end, 0.5),
+    delayPos,
+    delayAngleDeg: (Math.atan2(delayTan.y, delayTan.x) * 180) / Math.PI,
+    polarityPos: { x: tip.x + (-tipTan.y / tipLen) * outer * 13, y: tip.y + (tipTan.x / tipLen) * outer * 13 },
+    arrowAngleRad: Math.atan2(endTan.y, endTan.x),
+    sourcePort: { x: a.x, y: a.y },
+    targetPort: { x: b.x, y: b.y },
+  };
+}
+
+/**
+ * The curvature that puts the arrow's middle under the pointer. Bowing moves both control points sideways,
+ * which moves the middle of a cubic by three quarters of that.
+ */
+export function curvatureFromPointer(source: Factor, target: Factor, ports: LinkPorts, p: Point): number {
+  const { start, end, c1, c2, dist, chordN } = curve(source, target, ports, 0);
+  const mid0 = cubic(start, c1, c2, end, 0.5);
+  const side = (p.x - mid0.x) * chordN.x + (p.y - mid0.y) * chordN.y;
+  return clampCurvature(side / (0.75 * dist * BOW));
+}
+
+export interface LoopMarker {
+  key: string;
+  code: string;
+  type: 'R' | 'B';
+  point: Point;
+  /** Direction the loop runs on screen, which the marker's circular arrow follows. */
+  clockwise: boolean;
+}
+
+/** The standard loop identifier for a causal loop diagram: placed at the centre of the loop's variables. */
+export function loopMarker(model: ScenarioModel, loop: { key: string; code: string; type: 'R' | 'B'; factorIds: string[] }): LoopMarker | null {
+  const pts = loop.factorIds.flatMap((id) => {
+    const f = model.factors.find((x) => x.id === id);
+    return f ? [center(f)] : [];
+  });
+  if (pts.length === 0) return null;
+  const point = { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
+  // Shoelace sum; with the y axis pointing down a positive sum runs clockwise on screen.
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    area += a.x * b.y - b.x * a.y;
+  }
+  return { key: loop.key, code: loop.code, type: loop.type, point, clockwise: area >= 0 };
+}

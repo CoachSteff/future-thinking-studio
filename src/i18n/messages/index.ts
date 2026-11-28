@@ -1,0 +1,15 @@
+import frame from './frame';
+import futures from './futures';
+import loops from './loops';
+import model from './model';
+import shell from './shell';
+import steps from './steps';
+import work from './work';
+import workshop from './workshop';
+
+/** Every namespace of the catalogue. NL is the source; EN and FR must have exactly its keys. */
+export const nl = { ...shell.nl, ...steps.nl, ...frame.nl, ...model.nl, ...work.nl, ...loops.nl, ...futures.nl, ...workshop.nl };
+export const en: Record<MessageKey, string> = { ...shell.en, ...steps.en, ...frame.en, ...model.en, ...work.en, ...loops.en, ...futures.en, ...workshop.en };
+export const fr: Record<MessageKey, string> = { ...shell.fr, ...steps.fr, ...frame.fr, ...model.fr, ...work.fr, ...loops.fr, ...futures.fr, ...workshop.fr };
+
+export type MessageKey = keyof typeof nl;

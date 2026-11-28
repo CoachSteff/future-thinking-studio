@@ -1,0 +1,88 @@
+# Future Thinking Studio
+
+An educational studio for systems thinking and strategic foresight. Participants frame a question, build a
+causal loop diagram, predict its behaviour over time, simulate it, identify the feedback loops that drive it,
+and test strategies across a scenario matrix.
+
+Made by Steff Vanhaverbeke (CoachSteff) for workshops with adults. The trainer presents on a projector;
+participants work on their own laptops. The interface speaks Dutch, English and French, and uses the
+standard terminology of systems thinking and system dynamics throughout, because learning that vocabulary
+is part of the point.
+
+Everything runs in the browser. There are no accounts and no server: a model stays on the participant's
+device unless they choose to share it.
+
+**Status:** working prototype, ready to be tried in a first workshop.
+
+## The seven steps
+
+| Step | What participants do |
+|---|---|
+| 1. Framing | Set the research question, the time horizon and the system boundary, or pick a starter model. |
+| 2. Causal loop diagram | Draw variables and causal links, each with a polarity (+ or −), a strength and a delay. |
+| 3. Simulation | Predict the behaviour over time of one variable first, then simulate, apply pulses and compare. |
+| 4. Feedback loops | See every reinforcing (R) and balancing (B) loop, which loop dominates when, and which system archetypes the structure shows, with a leverage question. |
+| 5. Scenarios | Turn two critical uncertainties, carried by exogenous variables, into a scenario matrix of four plausible futures. |
+| 6. Wind tunnelling | Test up to four strategies, each a set of policy variables, in all four scenarios and see which one is robust. |
+| 7. Present | The trainer builds the diagram up loop by loop on the projector, full screen. |
+
+## Running a workshop
+
+**Before.** Pick a starter model, or prepare your own and save it as a file. Check the Present step: starter
+models come with a prepared walkthrough; your own models are revealed feedback loop by feedback loop.
+
+**In the room.** Open the model menu at the top right and choose *Show QR code*. Participants scan it and
+get their own copy of the starter model on their laptop or phone. For a model you built yourself, copy the
+share link and post it in the chat. Present with the Present step; let participants work through the steps
+on their own device.
+
+**After.** Participants save their model as a `.scenario.json` file, or keep working: the app remembers the
+model in their browser.
+
+The QR code and share links only work for others once the app runs on a public address. On `localhost`
+the app warns about this.
+
+## Starter models
+
+| Starter | System archetype |
+|---|---|
+| Agency growth & burnout | Limits to growth, with a scenario matrix and three strategies |
+| Feast-or-famine freelancer | Balancing process with delay |
+| Discount death spiral | Fixes that fail |
+| AI adoption & team trust | Shifting the burden, with a side effect |
+| Shop cash & supply delay | Balancing process with delay |
+| Consultancy futures | Scenarios and wind tunnelling, two strategies |
+
+Every starter is available in Dutch, English and French and loads in the language of the interface.
+
+## What the model is, and is not
+
+The engine is a qualitative simulation model. Every variable is normalised between 0 and 1 and adjusts,
+with a first-order lag, towards a level set by the polarity, strength and delay of its causal links. It
+shows how feedback loops and delays shape behaviour over time. It does not forecast numbers, and it does
+not model stocks and flows. The wind tunnel judges strategies on a qualitative scale (++ to −−), not on
+scores. Loop dominance is an approximation, and the app says so.
+
+More background: [docs/design.md](docs/design.md).
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org) 20 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+The app opens on `http://localhost:4110`. `npm test` runs the tests.
+
+## Host it
+
+`npm run build` makes a static version in `dist/`: plain HTML, CSS and JavaScript with relative paths, no
+server code. Copy the contents of `dist/` to any web server or static host, in the root of a site or in a
+subfolder. Share links and QR codes then point to that address.
+
+## Licence
+
+Code: [AGPL-3.0-or-later](LICENSE). If you run a modified version for others, you share your changes under
+the same licence. Starter models and documentation: [CC BY-SA 4.0](LICENSE-CONTENT.md).

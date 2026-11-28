@@ -1,0 +1,27 @@
+/* App tokens on top of the brand tokens (tokens.css is mirrored from the CoachSteff.live Studio;
+   do not edit it here). One meaning per colour, and every meaning also has a glyph or a label.
+
+   - Blue (signature) is the only accent: selection, focus, primary buttons, the baseline scenario.
+   - Link polarity is drawn, not coloured: solid arrow with "+", dashed arrow with "-", "||" for delay.
+   - Reinforcing loops are Orange, balancing loops Purple.
+   - Scenario lines: Blue (baseline), Orange, Purple, Leaf.
+   - Crimson only for warnings. */
+:root {
+  --loop-reinforcing: var(--color-orange);
+  --loop-balancing: var(--color-purple);
+  --state-warning: var(--color-crimson);
+
+  /* Wind tunnel ratings: favourable and unfavourable. Lighter in dark mode so the text stays readable. */
+  --rating-good: light-dark(var(--color-leaf), #9FD36A);
+  --rating-bad: light-dark(var(--color-crimson), #FF9A9A);
+
+  --series-1: var(--color-signature);
+  --series-2: var(--color-orange);
+  --series-3: var(--color-purple);
+  --series-4: var(--color-leaf);
+
+  --sidebar-width: 15rem;
+  --sidebar-width-compact: 3.5rem;
+  --topbar-height: 3.25rem;
+  --surface-raised: light-dark(#ffffff, #424242);
+}
