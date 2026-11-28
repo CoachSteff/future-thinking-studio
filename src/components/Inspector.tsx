@@ -4,6 +4,7 @@ import { engineFor } from '../engine/engine';
 import type { CausalLink, DetectedLoop, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
+import { tintFill, tintLine, TINTS } from '../lib/tints';
 import { useStudio } from '../store/useStudio';
 import { Choice } from './Choice';
 import { ModelPanel } from './ModelPanel';
@@ -131,6 +132,32 @@ function FactorPanel({ factor }: { factor: Factor }) {
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">{t(`role.${factor.role}.hint` as MessageKey)}</p>
+      <fieldset data-help="factor.tint" className="m-0 flex flex-col gap-1.5 border-0 p-0">
+        <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">{t('inspector.factor.tint')}</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {TINTS.map((tint) => {
+            const chosen = (factor.tint ?? 'none') === tint;
+            return (
+              <button
+                key={tint}
+                type="button"
+                aria-pressed={chosen}
+                title={t(`tint.${tint}` as MessageKey)}
+                aria-label={t(`tint.${tint}` as MessageKey)}
+                onClick={() => !chosen && update(factor.id, { tint })}
+                className={[
+                  'relative size-7 rounded-full border transition-transform hover:scale-110',
+                  chosen ? 'ring-2 ring-brand ring-offset-2 ring-offset-[var(--color-surface)]' : '',
+                  tint === 'none' ? 'border-dashed border-line-strong bg-card' : 'border-transparent',
+                ].join(' ')}
+                style={tint === 'none' ? undefined : { background: tintFill(tint), borderColor: tintLine(tint) }}
+              >
+                {tint === 'none' && <span className="absolute inset-x-1 top-1/2 h-px -rotate-45 bg-line-strong" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
       <label data-help="factor.start" className="flex flex-col gap-1.5">
         <span className="flex text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>

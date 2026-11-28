@@ -3,6 +3,7 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { useReading } from '../lib/reading';
+import { tintFill, tintLine } from '../lib/tints';
 import type { Selection } from '../store/useStudio';
 import {
   arcGeometry,
@@ -367,7 +368,13 @@ export function Canvas(props: Props) {
                 />
                 <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
                 {props.flowing && sig > 0.06 && (
-                  <FlowDots path={geo.pathD} strength={sig} delay={l.delay} color={stroke} negative={l.polarity === -1} />
+                  <FlowDots
+                    path={geo.pathD}
+                    strength={sig}
+                    delay={l.delay}
+                    color={tintLine(s.tint) ?? stroke}
+                    negative={l.polarity === -1}
+                  />
                 )}
                 {marks > 0 && (
                   <g transform={`translate(${geo.delayPos.x} ${geo.delayPos.y}) rotate(${geo.delayAngleDeg})`}>
@@ -764,7 +771,7 @@ function FactorCard({
         edit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',
       ].join(' ')}
-      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H }}
+      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: tintFill(factor.tint) }}
       onPointerDown={edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
     >
       <div className="flex items-start gap-1.5 px-3 pt-2.5">
@@ -777,7 +784,10 @@ function FactorCard({
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas-alt">
           <div
             className="h-full rounded-full"
-            style={{ width: `${Math.round(x * 100)}%`, background: watched ? 'var(--color-signature)' : 'var(--color-ink-faint)' }}
+            style={{
+              width: `${Math.round(x * 100)}%`,
+              background: tintLine(factor.tint) ?? (watched ? 'var(--color-signature)' : 'var(--color-ink-faint)'),
+            }}
           />
         </div>
         <span className="whitespace-nowrap text-[11px] tabular text-fg-soft">{text}</span>

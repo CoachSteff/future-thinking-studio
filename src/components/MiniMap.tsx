@@ -1,5 +1,6 @@
 import { arcGeometry, assignPorts, CARD_H, CARD_W } from '../canvas/geometry';
 import type { ScenarioModel } from '../engine/types';
+import { tintFill } from '../lib/tints';
 
 /**
  * A small, static sketch of a model's map for preview cards, drawn with the canvas's own geometry: cards as
@@ -57,7 +58,7 @@ export function MiniMap({ model, className = '' }: { model: ScenarioModel; class
             width={CARD_W}
             height={CARD_H}
             rx={14}
-            fill="var(--color-surface)"
+            style={{ fill: tintFill(f.tint) ?? 'var(--color-surface)' }}
             stroke={f.role === 'dynamic' ? 'var(--color-ink-soft)' : 'var(--color-signature)'}
             strokeWidth={1.4}
             vectorEffect="non-scaling-stroke"

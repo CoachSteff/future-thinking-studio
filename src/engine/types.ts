@@ -1,5 +1,6 @@
 export type FactorRole = 'dynamic' | 'lever' | 'external';
-export type FactorTint = 'blue' | 'teal' | 'amber' | 'coral' | 'purple';
+/** The variable's colour on the map, in the chart and in the simulation; 'none' is neutral. */
+export type FactorTint = 'none' | 'blue' | 'teal' | 'green' | 'yellow' | 'amber' | 'coral' | 'pink' | 'purple';
 export type LinkStrength = 'gentle' | 'normal' | 'strong';
 export type LinkDelay = 'instant' | 'short' | 'long';
 export type LinkPolarity = 1 | -1;

@@ -114,7 +114,7 @@ export const useStudio = create<StudioState>()(
             ...m,
             factors: [
               ...m.factors,
-              { id, label, role: 'dynamic', tint: 'blue', initial: 0.5, inertia: 2, position, pinnedToChart: true },
+              { id, label, role: 'dynamic', tint: 'none', initial: 0.5, inertia: 2, position, pinnedToChart: true },
             ],
           }));
           set({ selection: { kind: 'factor', id } });

@@ -1,6 +1,7 @@
-import type { CanvasNote, CausalLink, Factor, ScenarioModel } from './types';
+import type { CanvasNote, CausalLink, Factor, FactorTint, ScenarioModel } from './types';
 
 type Loose = Record<string, unknown>;
+const TINT_IDS: FactorTint[] = ['none', 'blue', 'teal', 'green', 'yellow', 'amber', 'coral', 'pink', 'purple'];
 const isObj = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
@@ -25,7 +26,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
         id: f.id,
         label: str(f.label, f.id),
         role,
-        tint: (str(f.tint, 'blue') as Factor['tint']) ?? 'blue',
+        tint: TINT_IDS.includes(f.tint as FactorTint) ? (f.tint as FactorTint) : 'none',
         initial: clamp01(num(f.initial, 0.5)),
         inertia: Math.max(0.4, num(f.inertia, 2)),
         position: { x: num(pos.x, 60 + (i % 4) * 240), y: num(pos.y, 60 + Math.floor(i / 4) * 160) },

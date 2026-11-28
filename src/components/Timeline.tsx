@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
 import type { ChartRange } from '../lib/preferences';
+import { tintLine } from '../lib/tints';
 
 const H = 150;
 const PAD = { left: 44, right: 96, top: 10, bottom: 22 };
@@ -116,6 +117,8 @@ export function Timeline({
             const series = result.values[f.id];
             if (!series) return null;
             const watched = f.id === watchId;
+            // A coloured variable keeps its colour; a neutral one is the accent when watched, quiet otherwise.
+            const color = tintLine(f.tint) ?? (watched ? 'var(--color-signature)' : 'var(--color-ink-faint)');
             const stride = Math.max(1, Math.floor(last / 240));
             const pts: string[] = [];
             for (let i = 0; i <= last; i += stride) pts.push(`${sx(result.times[i]).toFixed(1)},${sy(series[i]).toFixed(1)}`);
@@ -127,11 +130,11 @@ export function Timeline({
                 <polyline
                   points={pts.join(' ')}
                   fill="none"
-                  stroke={watched ? 'var(--color-signature)' : 'var(--color-ink-faint)'}
-                  strokeWidth={watched ? 2.5 : 1.5}
+                  stroke={color}
+                  strokeWidth={watched ? 3 : 1.8}
                   strokeLinejoin="round"
                 />
-                <circle cx={tipX} cy={tipY} r={watched ? 3.5 : 2.5} fill={watched ? 'var(--color-signature)' : 'var(--color-ink-faint)'} />
+                <circle cx={tipX} cy={tipY} r={watched ? 3.5 : 2.5} fill={color} />
                 <text
                   x={tipX + 6}
                   y={labelY.get(f.id) ?? tipY + 3.5}
