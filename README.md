@@ -12,6 +12,8 @@ is part of the point.
 Everything runs in the browser. There are no accounts and no server: a model stays on the participant's
 device unless they choose to share it.
 
+**Try it:** [futurethinkingstudio.coachsteff.live](https://futurethinkingstudio.coachsteff.live)
+
 **Status:** working prototype, ready to be tried in a first workshop.
 
 ## The seven steps
