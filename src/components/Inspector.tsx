@@ -1,5 +1,5 @@
-import { Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
-import { useMemo } from 'react';
+import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { engineFor } from '../engine/engine';
 import type { CausalLink, DetectedLoop, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
@@ -10,7 +10,11 @@ import { ModelPanel } from './ModelPanel';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
-/** The side panel of the Map step: edit the selected factor or arrow. Every change is one undo step. */
+/**
+ * The side panel of the Map step: edit the selected factor, arrow or loop, or frame the model. Every change is one
+ * undo step. Whatever is clicked or focused in the panel is explained at its bottom (elements name their topic in
+ * `data-help`, a key under `help.` in the catalogue).
+ */
 export function Inspector() {
   const { t } = useT();
   const selection = useStudio((s) => s.selection);
@@ -22,6 +26,12 @@ export function Inspector() {
   const loop = selection?.kind === 'loop' ? loops.find((l) => l.key === selection.id) : undefined;
   // With nothing selected the panel frames the model itself; on small screens it then stays out of the way.
   const framing = !factor && !link && !loop;
+  const [help, setHelp] = useState<string | null>(null);
+  useEffect(() => setHelp(null), [selection?.kind, selection?.id]);
+  const pickHelp = (e: React.SyntheticEvent) => {
+    const topic = (e.target as HTMLElement).closest<HTMLElement>('[data-help]')?.dataset.help;
+    if (topic) setHelp(topic);
+  };
 
   return (
     <aside
@@ -53,12 +63,24 @@ export function Inspector() {
           </button>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
         {factor && <FactorPanel factor={factor} />}
         {link && <LinkPanel link={link} />}
         {loop && <LoopPanel loop={loop} loops={loops} />}
         {framing && <ModelPanel />}
-        {framing && <p className="m-0 mt-auto border-t border-line pt-4 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>}
+      </div>
+      <div className="max-h-[40%] shrink-0 overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3" aria-live="polite">
+        {help ? (
+          <>
+            <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-fg">
+              <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
+              {t(`help.${help}.title` as MessageKey)}
+            </p>
+            <p className="m-0 mt-1 text-xs leading-relaxed text-fg-soft">{t(`help.${help}` as MessageKey)}</p>
+          </>
+        ) : (
+          <p className="m-0 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>
+        )}
       </div>
     </aside>
   );
@@ -71,7 +93,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
   const remove = useStudio((s) => s.deleteFactor);
   return (
     <>
-      <label className="flex flex-col gap-1.5">
+      <label data-help="factor.name" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('inspector.factor.name')}</span>
         {/* key: a new factor gets a fresh field, so the cursor lands in the right one */}
         <input
@@ -89,14 +111,15 @@ function FactorPanel({ factor }: { factor: Factor }) {
         label={t('inspector.factor.role')}
         value={factor.role}
         onChange={(role) => update(factor.id, { role })}
+        help="factor.role"
         options={[
-          { value: 'dynamic', label: t('role.dynamic') },
-          { value: 'lever', label: t('role.lever') },
-          { value: 'external', label: t('role.external') },
+          { value: 'dynamic', label: t('role.dynamic'), help: 'role.dynamic' },
+          { value: 'lever', label: t('role.lever'), help: 'role.lever' },
+          { value: 'external', label: t('role.external'), help: 'role.external' },
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">{t(`role.${factor.role}.hint` as MessageKey)}</p>
-      <label className="flex flex-col gap-1.5">
+      <label data-help="factor.start" className="flex flex-col gap-1.5">
         <span className="flex text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>
           <span className="font-normal tabular">{reading(factor, factor.initial)}</span>
@@ -117,13 +140,14 @@ function FactorPanel({ factor }: { factor: Factor }) {
         label={t('inspector.factor.indicator')}
         value={factor.desirability ?? 0}
         onChange={(desirability) => update(factor.id, { desirability })}
+        help="factor.indicator"
         options={[
-          { value: 0, label: t('indicator.none') },
-          { value: 1, label: t('indicator.higher') },
-          { value: -1, label: t('indicator.lower') },
+          { value: 0, label: t('indicator.none'), help: 'indicator.none' },
+          { value: 1, label: t('indicator.higher'), help: 'indicator.higher' },
+          { value: -1, label: t('indicator.lower'), help: 'indicator.lower' },
         ]}
       />
-      <label className="flex items-center gap-2 text-sm">
+      <label data-help="factor.chart" className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={factor.pinnedToChart}
@@ -132,7 +156,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
         />
         {t('inspector.factor.chart')}
       </label>
-      <label className="flex flex-col gap-1.5">
+      <label data-help="factor.note" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('inspector.factor.note')}</span>
         <textarea
           key={`${factor.id}-note-${factor.note ?? ''}`}
@@ -173,9 +197,10 @@ function LinkPanel({ link }: { link: CausalLink }) {
         label={t('inspector.link.direction')}
         value={link.polarity}
         onChange={(polarity) => update(link.id, { polarity })}
+        help="link.polarity"
         options={[
-          { value: 1, label: <>+ {t('link.positive')}</> },
-          { value: -1, label: <>{'−'} {t('link.negative')}</> },
+          { value: 1, label: <>+ {t('link.positive')}</>, help: 'link.positive' },
+          { value: -1, label: <>{'−'} {t('link.negative')}</>, help: 'link.negative' },
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">
@@ -185,6 +210,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
         label={t('inspector.link.strength')}
         value={link.strength}
         onChange={(strength) => update(link.id, { strength })}
+        help="link.strength"
         options={[
           { value: 'gentle', label: t('link.weak') },
           { value: 'normal', label: t('link.moderate') },
@@ -195,16 +221,18 @@ function LinkPanel({ link }: { link: CausalLink }) {
         label={t('inspector.link.delay')}
         value={link.delay}
         onChange={(delay) => update(link.id, { delay })}
+        help="link.delay"
         options={[
-          { value: 'instant', label: t('link.instant') },
-          { value: 'short', label: <>|| {t('link.short')}</> },
-          { value: 'long', label: <>||| {t('link.long')}</> },
+          { value: 'instant', label: t('link.instant'), help: 'link.instant' },
+          { value: 'short', label: <>|| {t('link.short')}</>, help: 'link.short' },
+          { value: 'long', label: <>||| {t('link.long')}</>, help: 'link.long' },
         ]}
       />
-      <p className="m-0 text-xs text-fg-faint">{t('inspector.link.reshape')}</p>
+      <p data-help="link.ports" className="m-0 text-xs text-fg-faint">{t('inspector.link.reshape')}</p>
       {(link.sourcePort || link.targetPort) && (
         <button
           type="button"
+          data-help="link.ports"
           onClick={() => update(link.id, { sourcePort: undefined, targetPort: undefined })}
           className="flex items-center gap-2 self-start rounded-md border border-line px-2.5 py-1.5 text-xs text-fg-soft hover:border-line-strong hover:text-fg"
         >
@@ -236,7 +264,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
   };
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div data-help={`loop.${loop.type}`} className="flex items-center gap-2">
         <span
           className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
           style={{ background: LOOP_COLOR[loop.type] }}
@@ -251,7 +279,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
           </span>
         )}
       </div>
-      <label className="flex flex-col gap-1.5">
+      <label data-help="loop.name" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('loops.name')}</span>
         <input
           key={`${loop.key}-${loop.label ?? ''}`}
@@ -262,7 +290,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </label>
-      <p className="m-0 text-sm leading-relaxed text-fg-soft">
+      <p data-help={`loop.${loop.type}`} className="m-0 text-sm leading-relaxed text-fg-soft">
         {loop.factorIds.map((id, i) => {
           const l = links[i];
           return (
@@ -289,7 +317,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
           side: code(a.roles.side) || 'none',
         };
         return (
-          <div key={a.id} className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-line p-3">
+          <div key={a.id} data-help="loop.archetype" className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-line p-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-faint">{t('loops.archetypes.title')}</span>
             <span className="text-sm font-semibold">{t(`archetype.${a.type}.name` as MessageKey)}</span>
             <span className="text-xs leading-relaxed text-fg-soft">{t(`archetype.${a.type}.desc` as MessageKey, params)}</span>

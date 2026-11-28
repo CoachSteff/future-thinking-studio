@@ -22,7 +22,7 @@ export function ModelPanel() {
         e.currentTarget.value !== value && set({ [key]: e.currentTarget.value }),
     };
     return (
-      <label className="flex flex-col gap-1.5">
+      <label data-help={`frame.${key}`} className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{label}</span>
         {rows ? (
           <textarea key={fieldKey} rows={rows} {...common} className={`${field} resize-y`} />
@@ -38,7 +38,7 @@ export function ModelPanel() {
       <p className="m-0 text-sm text-fg-soft">{t('frame.model.intro')}</p>
       {text('title', t('frame.field.title'), t('frame.field.title.placeholder'))}
       {text('question', t('frame.field.question'), t('frame.field.question.placeholder'), 3)}
-      <div className="flex flex-col gap-1.5">
+      <div data-help="frame.horizon" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('frame.field.horizon')}</span>
         <div className="flex gap-2">
           <input
