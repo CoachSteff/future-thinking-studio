@@ -6,7 +6,7 @@ import { engineFor } from '../engine/engine';
 import type { DetectedLoop, ScenarioModel } from '../engine/types';
 import { type MessageKey, type Translate, useT } from '../i18n';
 import { useStudio } from '../store/useStudio';
-import { isTyping } from './MapStep';
+import { isTyping } from '../lib/keys';
 
 interface Reveal {
   title: string;

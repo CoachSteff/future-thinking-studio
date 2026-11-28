@@ -15,7 +15,7 @@ loop dominance, system archetype, leverage point, critical uncertainty, scenario
 robust. It never swaps them for softer everyday words. The full vocabulary lives in
 `src/i18n/messages/model.ts`, `work.ts`, `loops.ts`, `futures.ts` and `steps.ts`.
 
-**Predict before you see.** In the Simulation step participants first predict the behaviour over time of a
+**Predict before you see, by choice.** Before a simulation runs, participants can first predict the behaviour over time of a
 variable (growth, decline, equilibrium, overshoot and collapse, decline and recovery), then compare it with
 the result. The gap between expectation and outcome is where the learning happens.
 

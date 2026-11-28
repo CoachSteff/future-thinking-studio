@@ -9,7 +9,6 @@ import { FrameStep } from './steps/FrameStep';
 import { LoopsStep } from './steps/LoopsStep';
 import { MapStep } from './steps/MapStep';
 import { PresentStep } from './steps/PresentStep';
-import { RunStep } from './steps/RunStep';
 import { ScenariosStep } from './steps/ScenariosStep';
 import { WindTunnelStep } from './steps/WindTunnelStep';
 import { useStudio } from './store/useStudio';
@@ -45,7 +44,7 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {!presenting && <Topbar />}
         <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          {step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'run' ? <RunStep /> : step === 'loops' ? (
+          {step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'loops' ? (
             <LoopsStep />
           ) : step === 'futures' ? (
             <ScenariosStep />

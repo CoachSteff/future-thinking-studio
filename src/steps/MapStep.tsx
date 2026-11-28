@@ -6,16 +6,20 @@ import { Inspector } from '../components/Inspector';
 import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
+import { isTyping } from '../lib/keys';
+import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
+import { SimulateButton, SimulationCards, SimulationPanel, useSimulation, useSimulationKeys } from './simulation';
 
-export const isTyping = (e: KeyboardEvent) =>
-  (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]') != null;
 
 export function MapStep() {
   const { t } = useT();
   const s = useStudio();
   const api = useRef<CanvasApi | null>(null);
   const snapshot = useRef<ScenarioModel | null>(null);
+  const sim = useSimulation();
+  useSimulationKeys(sim);
+  const simOpen = useRun((r) => r.open);
   // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
   const loops = useMemo(() => engineFor(s.model).loops(s.model), [s.model]);
   const markers = loops.flatMap((l) => loopMarker(s.model, l) ?? []);
@@ -67,76 +71,86 @@ export function MapStep() {
 
   return (
     <div className="relative flex h-full">
-      <div className="relative min-w-0 flex-1">
-        <Canvas
-          model={s.model}
-          mode="edit"
-          selection={s.selection}
-          onSelect={s.select}
-          fitKey={s.model.meta.id}
-          apiRef={api}
-          markers={markers}
-          highlight={highlight}
-          activeMarker={loop?.key}
-          onMarkerClick={(key) => s.select({ kind: 'loop', id: key })}
-          onGestureStart={() => {
-            snapshot.current = useStudio.getState().model;
-          }}
-          onGestureEnd={() => {
-            if (snapshot.current) s.pushHistory(snapshot.current);
-            snapshot.current = null;
-          }}
-          onMove={s.moveFactor}
-          onCurve={s.setLinkShape}
-          onConnect={(source, sourcePort, drop) => s.addLink(source, drop.factorId, { sourcePort, targetPort: drop.port })}
-          onRedock={(id, end, drop) => s.redockLink(id, end, drop.factorId, drop.port)}
-          onAddAt={(p) => s.addFactor(p, t('canvas.newFactor'))}
-          onNotePlace={s.placeNote}
-          onNoteText={(id, text) => {
-            if (!text) s.deleteNote(id);
-            else if (text !== s.model.notes?.find((n) => n.id === id)?.text) s.updateNote(id, { text });
-          }}
-        />
-
-        <div
-          data-ui
-          className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
-        >
-          <button
-            type="button"
-            onClick={addAtCenter}
-            className="flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold text-fg hover:bg-canvas-alt"
-          >
-            <Plus className="size-3.5 text-brand" aria-hidden />
-            {t('map.addFactor')}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const c = api.current?.centerWorld() ?? { x: 0, y: 0 };
-              s.addNote({ x: Math.round(c.x - 110), y: Math.round(c.y - 30) }, '');
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="relative min-h-0 flex-1">
+          <Canvas
+            model={s.model}
+            mode="edit"
+            values={sim.values}
+            signals={sim.signals}
+            flowing={sim.run.playing}
+            watchId={simOpen ? sim.watch?.id : undefined}
+            selection={s.selection}
+            onSelect={s.select}
+            fitKey={s.model.meta.id}
+            apiRef={api}
+            markers={markers}
+            highlight={highlight}
+            activeMarker={loop?.key}
+            onMarkerClick={(key) => s.select({ kind: 'loop', id: key })}
+            onGestureStart={() => {
+              snapshot.current = useStudio.getState().model;
             }}
-            className="flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold text-fg hover:bg-canvas-alt"
-          >
-            <MessageSquareText className="size-3.5 text-brand" aria-hidden />
-            {t('map.addNote')}
-          </button>
-          <span className="mx-0.5 h-4 w-px bg-line" aria-hidden />
-          <ToolButton title={t('map.undo')} onClick={s.undo} disabled={s.past.length === 0}>
-            <Undo2 className="size-3.5" aria-hidden />
-          </ToolButton>
-          <ToolButton title={t('map.redo')} onClick={s.redo} disabled={s.future.length === 0}>
-            <Redo2 className="size-3.5" aria-hidden />
-          </ToolButton>
-        </div>
+            onGestureEnd={() => {
+              if (snapshot.current) s.pushHistory(snapshot.current);
+              snapshot.current = null;
+            }}
+            onMove={s.moveFactor}
+            onCurve={s.setLinkShape}
+            onConnect={(source, sourcePort, drop) => s.addLink(source, drop.factorId, { sourcePort, targetPort: drop.port })}
+            onRedock={(id, end, drop) => s.redockLink(id, end, drop.factorId, drop.port)}
+            onAddAt={(p) => s.addFactor(p, t('canvas.newFactor'))}
+            onNotePlace={s.placeNote}
+            onNoteText={(id, text) => {
+              if (!text) s.deleteNote(id);
+              else if (text !== s.model.notes?.find((n) => n.id === id)?.text) s.updateNote(id, { text });
+            }}
+          />
 
-        {s.model.factors.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-            <p className="m-0 max-w-sm rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-card/80 p-5 text-center text-fg-soft">
-              {t('map.empty')}
-            </p>
+          <div
+            data-ui
+            className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
+          >
+            <button
+              type="button"
+              onClick={addAtCenter}
+              className="flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold text-fg hover:bg-canvas-alt"
+            >
+              <Plus className="size-3.5 text-brand" aria-hidden />
+              {t('map.addFactor')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const c = api.current?.centerWorld() ?? { x: 0, y: 0 };
+                s.addNote({ x: Math.round(c.x - 110), y: Math.round(c.y - 30) }, '');
+              }}
+              className="flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold text-fg hover:bg-canvas-alt"
+            >
+              <MessageSquareText className="size-3.5 text-brand" aria-hidden />
+              {t('map.addNote')}
+            </button>
+            <span className="mx-0.5 h-4 w-px bg-line" aria-hidden />
+            <ToolButton title={t('map.undo')} onClick={s.undo} disabled={s.past.length === 0}>
+              <Undo2 className="size-3.5" aria-hidden />
+            </ToolButton>
+            <ToolButton title={t('map.redo')} onClick={s.redo} disabled={s.future.length === 0}>
+              <Redo2 className="size-3.5" aria-hidden />
+            </ToolButton>
           </div>
-        )}
+
+          {s.model.factors.length === 0 && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+              <p className="m-0 max-w-sm rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-card/80 p-5 text-center text-fg-soft">
+                {t('map.empty')}
+              </p>
+            </div>
+          )}
+
+          {!simOpen && <SimulateButton sim={sim} />}
+          <SimulationCards sim={sim} />
+        </div>
+        {simOpen && <SimulationPanel sim={sim} />}
       </div>
       <Inspector />
     </div>

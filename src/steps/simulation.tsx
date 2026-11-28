@@ -1,0 +1,365 @@
+import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Segmented, SegmentedOption } from '../components/Segmented';
+import { Timeline } from '../components/Timeline';
+import { engineFor } from '../engine/engine';
+import { classifyShape, type Shape, SHAPES, shapeCurve } from '../engine/shape';
+import type { Factor, ScenarioModel } from '../engine/types';
+import { type MessageKey, useT } from '../i18n';
+import { usePreferences } from '../lib/preferences';
+import { useRun } from '../store/useRun';
+import { useStudio } from '../store/useStudio';
+import { isTyping } from '../lib/keys';
+
+const NUDGE = 0.15;
+/** Seconds of real time for a whole run at 1x. */
+const RUN_SECONDS = 12;
+
+const primary =
+  'inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-fg hover:text-canvas disabled:opacity-40 disabled:hover:bg-brand disabled:hover:text-white';
+const secondary =
+  'inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-fg-soft transition-colors hover:border-line-strong hover:text-fg disabled:opacity-40';
+
+function defaultWatch(model: ScenarioModel): Factor | undefined {
+  return (
+    model.factors.find((f) => f.pinnedToChart && f.desirability === 1) ??
+    model.factors.find((f) => f.role === 'dynamic') ??
+    model.factors[0]
+  );
+}
+
+const unitKey = (timeUnit: string) => {
+  const u = timeUnit.toLowerCase();
+  return ['months', 'weeks', 'quarters', 'years'].includes(u) ? u : 'other';
+};
+
+/**
+ * Only what changes the behaviour. Moving a card, renaming a variable or reshaping an arrow keeps the run going;
+ * changing a starting level, a polarity or a delay starts it over.
+ */
+function behaviourKey(m: ScenarioModel): string {
+  return JSON.stringify([
+    m.meta.horizon,
+    m.meta.dt,
+    m.meta.engine,
+    m.factors.map((f) => [f.id, f.role, f.initial, f.inertia]),
+    m.links.map((l) => [l.id, l.source, l.target, l.polarity, l.strength, l.delay]),
+  ]);
+}
+
+export type Simulation = ReturnType<typeof useSimulation>;
+
+/** The run of the current model at the current time, shared by the canvas and the panel under it. */
+export function useSimulation() {
+  const model = useStudio((s) => s.model);
+  const run = useRun();
+  const key = behaviourKey(model);
+  const modelRef = useRef(model);
+  modelRef.current = model;
+
+  const result = useMemo(() => {
+    const m = modelRef.current;
+    const engine = engineFor(m);
+    return engine.run(m, { nudges: run.nudges, loops: engine.loops(m) });
+  }, [key, run.nudges]);
+
+  // A model that behaves differently makes the old run meaningless.
+  useEffect(() => useRun.getState().reset(), [key]);
+
+  const horizon = model.meta.horizon;
+  useEffect(() => {
+    if (!run.playing) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const st = useRun.getState();
+      const next = Math.min(horizon, st.time + ((now - last) / 1000) * (horizon / RUN_SECONDS) * st.speed);
+      last = now;
+      st.setTime(next);
+      if (next >= horizon) st.setPlaying(false);
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run.playing, horizon]);
+
+  const dt = result.times[1] - result.times[0] || 0.1;
+  const stepIndex = Math.min(result.times.length - 1, Math.round(run.time / dt));
+  const live = run.open && run.time > 0;
+  const values = live ? Object.fromEntries(model.factors.flatMap((f) => (result.values[f.id] ? [[f.id, result.values[f.id][stepIndex]]] : []))) : undefined;
+  const signals = live ? Object.fromEntries(model.links.map((l) => [l.id, result.linkSignals[l.id]?.[stepIndex] ?? 0])) : undefined;
+  const watch = model.factors.find((f) => f.id === run.prediction?.factorId) ?? defaultWatch(model);
+  const watchSeries = watch ? result.values[watch.id] : undefined;
+  const ghost = run.prediction && watchSeries ? shapeCurve(run.prediction.shape, watchSeries[0]) : undefined;
+  const actual = watchSeries ? classifyShape(watchSeries) : 'flat';
+  const done = run.time >= horizon - 1e-6;
+
+  const toggle = () => {
+    const st = useRun.getState();
+    if (!st.open) st.setOpen(true);
+    if (st.time >= horizon - 1e-6) st.setTime(0);
+    st.setPlaying(!st.playing);
+  };
+
+  return { model, run, result, stepIndex, values, signals, watch, ghost, actual, done, toggle };
+}
+
+/** Space plays and pauses while the simulation panel is open. */
+export function useSimulationKeys(sim: Simulation) {
+  const toggle = useRef(sim.toggle);
+  toggle.current = sim.toggle;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.key !== ' ' || !useRun.getState().open) return;
+      e.preventDefault();
+      toggle.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
+
+/** The closed state: one button on the canvas that opens the panel and starts the run. */
+export function SimulateButton({ sim }: { sim: Simulation }) {
+  const { t } = useT();
+  return (
+    <div data-ui className="absolute inset-x-0 bottom-3 flex justify-center px-3" onPointerDown={(e) => e.stopPropagation()}>
+      <button type="button" className={`${primary} shadow-[var(--shadow-md)]`} onClick={sim.toggle} disabled={sim.model.factors.length === 0}>
+        <Play className="size-3.5" aria-hidden />
+        {t('sim.open')}
+      </button>
+    </div>
+  );
+}
+
+/** Under the canvas: play controls, pulses for the selected variable, and the behaviour-over-time chart. */
+export function SimulationPanel({ sim }: { sim: Simulation }) {
+  const { t } = useT();
+  const { chartRange, setChartRange } = usePreferences();
+  const selection = useStudio((s) => s.selection);
+  const { model, run, done } = sim;
+  const horizon = model.meta.horizon;
+  const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
+
+  return (
+    <section data-ui className="shrink-0 border-t border-line bg-card px-4 pb-2 pt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+          onClick={() => {
+            run.reset();
+            run.setOpen(false);
+          }}
+          title={t('sim.close')}
+          aria-label={t('sim.close')}
+        >
+          <ChevronDown className="size-4" aria-hidden />
+        </button>
+        <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+        <Segmented label={t('run.chart.range')}>
+          {(['fit', 'full'] as const).map((value) => (
+            <SegmentedOption
+              key={value}
+              pressed={chartRange === value}
+              title={t(value === 'fit' ? 'run.chart.fitHint' : 'run.chart.fullHint')}
+              onClick={() => setChartRange(value)}
+            >
+              {t(value === 'fit' ? 'run.chart.fit' : 'run.chart.full')}
+            </SegmentedOption>
+          ))}
+        </Segmented>
+        <span className="mr-auto" />
+        {selected ? (
+          <span className="flex items-center gap-1.5">
+            <span className="max-w-36 truncate text-xs font-semibold">{selected.label}</span>
+            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, -NUDGE)} title={t('run.nudge.title')}>
+              <Minus className="size-3.5" aria-hidden />
+              {t('run.nudge.less')}
+            </button>
+            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, NUDGE)} title={t('run.nudge.title')}>
+              <Plus className="size-3.5" aria-hidden />
+              {t('run.nudge.more')}
+            </button>
+          </span>
+        ) : (
+          <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
+        )}
+        {!run.prediction && run.time === 0 && !run.predicting && (
+          <button type="button" className={secondary} onClick={() => run.setPredicting(true)} title={t('run.predict.optional')}>
+            <Lightbulb className="size-3.5" aria-hidden />
+            {t('run.predict.title')}
+          </button>
+        )}
+        <span className="text-xs tabular text-fg-soft">
+          {t('run.clock', { unit: unitKey(model.meta.timeUnit), t: Math.floor(run.time), h: horizon })}
+        </span>
+        <button type="button" className={secondary} onClick={() => run.setSpeed(run.speed === 1 ? 2 : 1)} title={t('run.speed')}>
+          <span className="tabular">{run.speed}×</span>
+        </button>
+        <button type="button" className={secondary} onClick={run.reset} title={t('run.reset')} aria-label={t('run.reset')}>
+          <RotateCcw className="size-3.5" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className={primary}
+          onClick={() => {
+            run.setPredicting(false);
+            sim.toggle();
+          }}
+        >
+          {run.playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+          {run.playing ? t('run.pause') : t('run.play')}
+        </button>
+      </div>
+      <Timeline
+        model={model}
+        result={sim.result}
+        stepIndex={sim.stepIndex}
+        watchId={sim.watch?.id}
+        ghost={sim.ghost}
+        range={chartRange}
+        onScrub={(time) => (run.setPlaying(false), run.setTime(time))}
+      />
+    </section>
+  );
+}
+
+/** Cards over the canvas: the optional prediction before a run, the comparison after it. */
+export function SimulationCards({ sim }: { sim: Simulation }) {
+  const setStep = useStudio((s) => s.setStep);
+  const { run, watch, model } = sim;
+  if (!run.open) return null;
+  if (run.predicting && watch) return <PredictCard model={model} initialWatch={watch.id} onClose={() => run.setPredicting(false)} />;
+  if (sim.done && run.prediction)
+    return <CompareCard predicted={run.prediction.shape} actual={sim.actual} onLoops={() => setStep('loops')} onAgain={run.reset} />;
+  return null;
+}
+
+function ShapeIcon({ shape }: { shape: Shape }) {
+  const pts = shapeCurve(shape, shape === 'fall' || shape === 'fall-rise' ? 0.7 : shape === 'flat' ? 0.5 : 0.3, 16)
+    .map(([u, v]) => `${2 + u * 28},${2 + (1 - v) * 16}`)
+    .join(' ');
+  return (
+    <svg width={32} height={20} viewBox="0 0 32 20" aria-hidden className="shrink-0">
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const shapeKey = (s: Shape) => `shape.${s}` as MessageKey;
+const card =
+  'absolute right-3 top-14 z-10 flex w-[20rem] max-w-[calc(100%-1.5rem)] flex-col gap-3 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-lg)]';
+
+/** Desirable friction, by choice: say what you expect before you see it. */
+function PredictCard({ model, initialWatch, onClose }: { model: ScenarioModel; initialWatch: string; onClose: () => void }) {
+  const { t } = useT();
+  const predict = useRun((s) => s.predict);
+  const [factorId, setFactorId] = useState(initialWatch);
+  const [shape, setShape] = useState<Shape | null>(null);
+  const watchable = model.factors.filter((f) => f.role === 'dynamic');
+
+  return (
+    <div data-ui className={card} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-2">
+        <Lightbulb className="size-4 text-brand" aria-hidden />
+        <h2 className="m-0 font-serif text-lg font-semibold tracking-tight">{t('run.predict.title')}</h2>
+      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold text-fg-soft">{t('run.predict.factor')}</span>
+        <select
+          value={factorId}
+          onChange={(e) => setFactorId(e.currentTarget.value)}
+          className="rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg"
+        >
+          {(watchable.length ? watchable : model.factors).map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+        <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">
+          {t('run.predict.question', { h: model.meta.horizon, unit: unitKey(model.meta.timeUnit) })}
+        </legend>
+        {SHAPES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={shape === s}
+            onClick={() => setShape(s)}
+            className={[
+              'flex items-center gap-3 rounded-[var(--radius-md)] border px-2.5 py-1.5 text-left text-sm transition-colors',
+              shape === s ? 'border-brand bg-brand-soft text-fg' : 'border-line text-fg-soft hover:border-line-strong hover:text-fg',
+            ].join(' ')}
+          >
+            <span className={shape === s ? 'text-brand-strong' : 'text-fg-faint'}>
+              <ShapeIcon shape={s} />
+            </span>
+            {t(shapeKey(s))}
+          </button>
+        ))}
+      </fieldset>
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" onClick={onClose} className="text-xs text-fg-faint underline-offset-2 hover:text-fg hover:underline">
+          {t('run.predict.skip')}
+        </button>
+        <button
+          type="button"
+          className={primary}
+          disabled={!shape}
+          onClick={() => {
+            if (!shape) return;
+            predict({ factorId, shape });
+            onClose();
+          }}
+        >
+          <Play className="size-3.5" aria-hidden />
+          {t('run.predict.go')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CompareCard({
+  predicted,
+  actual,
+  onLoops,
+  onAgain,
+}: {
+  predicted: Shape;
+  actual: Shape;
+  onLoops: () => void;
+  onAgain: () => void;
+}) {
+  const { t } = useT();
+  const match = predicted === actual;
+  return (
+    <div data-ui className={card} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-2">
+        {match ? (
+          <CircleCheck className="size-4 text-[var(--color-leaf)]" aria-hidden />
+        ) : (
+          <Lightbulb className="size-4 text-[var(--color-orange)]" aria-hidden />
+        )}
+        <h2 className="m-0 font-serif text-lg font-semibold tracking-tight">
+          {match ? t('run.compare.match') : t('run.compare.miss')}
+        </h2>
+      </div>
+      <p className="m-0 text-sm text-fg-soft">{t('run.compare.line', { p: t(shapeKey(predicted)), a: t(shapeKey(actual)) })}</p>
+      <p className="m-0 text-sm font-semibold">{t('run.compare.question')}</p>
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" className={secondary} onClick={onAgain}>
+          <RotateCcw className="size-3.5" aria-hidden />
+          {t('run.reset')}
+        </button>
+        <button type="button" className={primary} onClick={onLoops}>
+          {t('run.compare.toLoops')}
+          <ArrowRight className="size-3.5" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}
