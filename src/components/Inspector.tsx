@@ -2,7 +2,7 @@ import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import type { CausalLink, DetectedLoop, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
+import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
 import { tintFill, tintLine, TINTS } from '../lib/tints';
@@ -28,8 +28,10 @@ export function Inspector() {
   const link = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
   const loops = useMemo(() => engineFor(model).loops(model), [model]);
   const loop = selection?.kind === 'loop' ? loops.find((l) => l.key === selection.id) : undefined;
+  const note = selection?.kind === 'note' ? model.notes?.find((n) => n.id === selection.id) : undefined;
+  const deleteNote = useStudio((s) => s.deleteNote);
   // With nothing selected the panel frames the model itself; on small screens it then stays out of the way.
-  const framing = !factor && !link && !loop;
+  const framing = !factor && !link && !loop && !note;
   const [help, setHelp] = useState<string | null>(null);
   useEffect(() => setHelp(null), [selection?.kind, selection?.id]);
   const pickHelp = (e: React.SyntheticEvent) => {
@@ -53,14 +55,16 @@ export function Inspector() {
               ? t('inspector.link.title')
               : loop
                 ? t('inspector.loop.title')
-                : t('frame.model.title')}
+                : note
+                  ? t('inspector.note.title')
+                  : t('frame.model.title')}
         </h2>
-        {(factor || link) && (
+        {(factor || link || note) && (
           <button
             type="button"
-            onClick={() => (factor ? deleteFactor(factor.id) : link && deleteLink(link.id))}
-            title={t(factor ? 'inspector.factor.delete' : 'inspector.link.delete')}
-            aria-label={t(factor ? 'inspector.factor.delete' : 'inspector.link.delete')}
+            onClick={() => (factor ? deleteFactor(factor.id) : link ? deleteLink(link.id) : note && deleteNote(note.id))}
+            title={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
+            aria-label={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
             className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-warn"
           >
             <Trash2 className="size-4" aria-hidden />
@@ -82,6 +86,7 @@ export function Inspector() {
         {factor && <FactorPanel factor={factor} />}
         {link && <LinkPanel link={link} />}
         {loop && <LoopPanel loop={loop} loops={loops} />}
+        {note && <NotePanel note={note} />}
         {framing && <ModelPanel />}
         {framing && <LoopOverview loops={loops} />}
       </div>
@@ -134,32 +139,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">{t(`role.${factor.role}.hint` as MessageKey)}</p>
-      <fieldset data-help="factor.tint" className="m-0 flex flex-col gap-1.5 border-0 p-0">
-        <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">{t('inspector.factor.tint')}</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {TINTS.map((tint) => {
-            const chosen = (factor.tint ?? 'none') === tint;
-            return (
-              <button
-                key={tint}
-                type="button"
-                aria-pressed={chosen}
-                title={t(`tint.${tint}` as MessageKey)}
-                aria-label={t(`tint.${tint}` as MessageKey)}
-                onClick={() => !chosen && update(factor.id, { tint })}
-                className={[
-                  'relative size-7 rounded-full border transition-transform hover:scale-110',
-                  chosen ? 'ring-2 ring-brand ring-offset-2 ring-offset-[var(--color-surface)]' : '',
-                  tint === 'none' ? 'border-dashed border-line-strong bg-card' : 'border-transparent',
-                ].join(' ')}
-                style={tint === 'none' ? undefined : { background: tintFill(tint), borderColor: tintLine(tint) }}
-              >
-                {tint === 'none' && <span className="absolute inset-x-1 top-1/2 h-px -rotate-45 bg-line-strong" aria-hidden />}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      <TintPicker help="factor.tint" value={factor.tint} onChange={(tint) => update(factor.id, { tint })} />
       <label data-help="factor.start" className="flex flex-col gap-1.5">
         <span className="flex text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>
@@ -279,6 +259,57 @@ function LinkPanel({ link }: { link: CausalLink }) {
           {t('inspector.link.autoPorts')}
         </button>
       )}
+    </>
+  );
+}
+
+/** The pastel swatches shared by variables and comment boxes. */
+function TintPicker({ help, value, onChange }: { help: string; value: FactorTint | undefined; onChange: (tint: FactorTint) => void }) {
+  const { t } = useT();
+  return (
+    <fieldset data-help={help} className="m-0 flex flex-col gap-1.5 border-0 p-0">
+      <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">{t('inspector.factor.tint')}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {TINTS.map((tint) => {
+          const chosen = (value ?? 'none') === tint;
+          return (
+            <button
+              key={tint}
+              type="button"
+              aria-pressed={chosen}
+              title={t(`tint.${tint}` as MessageKey)}
+              aria-label={t(`tint.${tint}` as MessageKey)}
+              onClick={() => !chosen && onChange(tint)}
+              className={[
+                'relative size-7 rounded-full border transition-transform hover:scale-110',
+                chosen ? 'ring-2 ring-brand ring-offset-2 ring-offset-[var(--color-surface)]' : '',
+                tint === 'none' ? 'border-dashed border-line-strong bg-card' : 'border-transparent',
+              ].join(' ')}
+              style={tint === 'none' ? undefined : { background: tintFill(tint), borderColor: tintLine(tint) }}
+            >
+              {tint === 'none' && <span className="absolute inset-x-1 top-1/2 h-px -rotate-45 bg-line-strong" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** A comment box picked on the canvas: its colour, and how to write in it. */
+function NotePanel({ note }: { note: CanvasNote }) {
+  const { t } = useT();
+  const update = useStudio((s) => s.updateNote);
+  return (
+    <>
+      <TintPicker help="note.tint" value={note.tint} onChange={(tint) => update(note.id, { tint: tint === 'none' ? undefined : tint })} />
+      <div data-help="note.markdown" className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold text-fg-soft">{t('inspector.note.markdown')}</span>
+        <p className="m-0 text-xs text-fg-soft">{t('inspector.note.edit')}</p>
+        <pre className="m-0 whitespace-pre-wrap rounded-[var(--radius-md)] bg-canvas-alt p-2.5 font-mono text-[11px] leading-relaxed text-fg-soft">
+          {t('inspector.note.cheatsheet')}
+        </pre>
+      </div>
     </>
   );
 }

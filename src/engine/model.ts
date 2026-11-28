@@ -65,6 +65,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
         text: str(n.text, '').slice(0, 4000),
         position: { x: num(pos.x, 0), y: num(pos.y, 0) },
         width: Math.min(640, Math.max(120, num(n.width, 220))),
+        ...(TINT_IDS.includes(n.tint as FactorTint) && n.tint !== 'none' ? { tint: n.tint as FactorTint } : {}),
       },
     ];
   });

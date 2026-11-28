@@ -3,6 +3,7 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { useReading } from '../lib/reading';
+import { Markdown } from '../lib/markdown';
 import { tintFill, tintLine } from '../lib/tints';
 import type { Selection } from '../store/useStudio';
 import {
@@ -552,11 +553,18 @@ function NoteBox({
     <div
       data-note-id={note.id}
       className={[
-        'group absolute rounded-[10px] border border-dashed bg-card/90 px-3 py-2 text-[13px] leading-snug text-fg-soft',
+        'group absolute rounded-[10px] border px-3 py-2 text-[13px] leading-snug text-fg-soft',
+        tintFill(note.tint) ? '' : 'border-dashed bg-card/90',
         edit ? 'cursor-grab active:cursor-grabbing' : '',
-        selected ? 'border-brand ring-2 ring-brand/30' : 'border-line-strong',
+        selected ? 'border-brand ring-2 ring-brand/30' : tintFill(note.tint) ? '' : 'border-line-strong',
       ].join(' ')}
-      style={{ left: note.position.x, top: note.position.y, width: note.width }}
+      style={{
+        left: note.position.x,
+        top: note.position.y,
+        width: note.width,
+        background: tintFill(note.tint),
+        borderColor: selected ? undefined : tintLine(note.tint),
+      }}
       onPointerDown={edit && !editing ? onPointerDown : (e) => e.stopPropagation()}
       onDoubleClick={edit ? (e) => (e.stopPropagation(), onStartEditing()) : undefined}
     >
@@ -578,7 +586,9 @@ function NoteBox({
           }}
         />
       ) : (
-        <p className="m-0 whitespace-pre-wrap break-words">{note.text}</p>
+        <div className="break-words">
+          <Markdown text={note.text} />
+        </div>
       )}
       {edit && !editing && (
         <span

@@ -117,6 +117,8 @@ export interface CanvasNote {
   position: { x: number; y: number };
   /** Width in canvas pixels; the height follows the text. */
   width: number;
+  /** Background colour from the same pastel palette as variables; absent or 'none' is neutral. */
+  tint?: FactorTint;
 }
 
 export interface ScenarioModel {
