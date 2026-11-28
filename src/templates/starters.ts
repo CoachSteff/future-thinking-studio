@@ -253,7 +253,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         tint: 'blue',
         initial: 0.5,
         inertia: 2.0,
-        position: { x: 90, y: 30 },
+        position: { x: 390, y: -80 },
         pinnedToChart: false,
         desirability: 0,
         note: 'Calendar hours reserved for selling, however busy you are. A policy variable.',
