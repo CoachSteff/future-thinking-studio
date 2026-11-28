@@ -299,6 +299,13 @@ export function Canvas(props: Props) {
   const maxSignal = signals ? Math.max(0.05, ...Object.values(signals).map(Math.abs)) : 1;
   const grid = 22 * vp.k;
   const selectedLink = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
+  const arcs = model.links.flatMap((l) => {
+    if (props.hidden?.has(l.source) || props.hidden?.has(l.target)) return [];
+    const s = byId.get(l.source);
+    const tg = byId.get(l.target);
+    const lp = ports.get(l.id);
+    return s && tg && lp ? [{ l, s, geo: arcGeometry(l, s, tg, lp) }] : [];
+  });
 
   return (
     <div
@@ -320,121 +327,29 @@ export function Canvas(props: Props) {
         className="absolute left-0 top-0 origin-top-left"
         style={{ transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.k})` }}
       >
+        {/* Below the cards: only the wide, invisible hit lines of the arrows, so a click on an arrow selects it. */}
         <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
-          {model.links.map((l) => {
-            if (props.hidden?.has(l.source) || props.hidden?.has(l.target)) return null;
-            const s = byId.get(l.source);
-            const tg = byId.get(l.target);
-            const lp = ports.get(l.id);
-            if (!s || !tg || !lp) return null;
-            const geo = arcGeometry(l, s, tg, lp);
-            const selected = selectedLink?.id === l.id;
-            const hl = props.highlight?.links.get(l.id);
-            const dimmed = props.highlight !== undefined && !hl;
-            const stroke = selected ? 'var(--color-signature)' : (hl ?? 'var(--color-ink-soft)');
-            const sig = signals ? Math.min(1, Math.abs(signals[l.id] ?? 0) / maxSignal) : 0;
-            const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0);
-            const deg = (geo.arrowAngleRad * 180) / Math.PI;
-            const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
-            const held = gesture.current?.kind === 'curve' && gesture.current.id === l.id;
-            const showHandle = edit && (selected || held || hoverLink === l.id);
-            return (
-              <g
-                key={l.id}
-                data-link-id={l.id}
-                opacity={dimmed ? 0.2 : 1}
-                onPointerEnter={() => setHoverLink(l.id)}
-                onPointerLeave={() => setHoverLink((h) => (h === l.id ? null : h))}
-              >
-                <path
-                  d={geo.pathD}
-                  fill="none"
-                  stroke="transparent"
-                  strokeWidth={16}
-                  style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
-                  onPointerDown={(e) => {
-                    if (e.button !== 0) return;
-                    e.stopPropagation();
-                    props.onSelect({ kind: 'link', id: l.id });
-                  }}
-                />
-                <path
-                  d={geo.pathD}
-                  fill="none"
-                  stroke={stroke}
-                  strokeWidth={width}
-                  strokeLinecap="round"
-                  strokeDasharray={l.polarity === -1 ? '7 5' : undefined}
-                />
-                <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
-                {props.flowing && sig > 0.06 && (
-                  <FlowDots
-                    path={geo.pathD}
-                    strength={sig}
-                    delay={l.delay}
-                    color={tintLine(s.tint) ?? stroke}
-                    negative={l.polarity === -1}
-                  />
-                )}
-                {marks > 0 && (
-                  <g transform={`translate(${geo.delayPos.x} ${geo.delayPos.y}) rotate(${geo.delayAngleDeg})`}>
-                    {Array.from({ length: marks }, (_, i) => (
-                      <line
-                        key={i}
-                        x1={(i - (marks - 1) / 2) * 4.5}
-                        x2={(i - (marks - 1) / 2) * 4.5}
-                        y1={-7}
-                        y2={7}
-                        stroke={stroke}
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                      />
-                    ))}
-                  </g>
-                )}
-                <g transform={`translate(${geo.polarityPos.x} ${geo.polarityPos.y})`}>
-                  <circle r={8.5} fill="var(--color-surface)" stroke={stroke} strokeWidth={1.4} />
-                  <text textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={stroke} y={0.5}>
-                    {l.polarity === 1 ? '+' : '−'}
-                  </text>
-                </g>
-                {edit && (
-                  <circle
-                    cx={geo.mid.x}
-                    cy={geo.mid.y}
-                    r={showHandle ? 6.5 : 10}
-                    fill={showHandle ? 'var(--color-surface)' : 'transparent'}
-                    stroke={showHandle ? 'var(--color-signature)' : 'transparent'}
-                    strokeWidth={2}
-                    style={{ pointerEvents: 'all', cursor: 'grab' }}
-                    onPointerDown={(e) => begin(e, { kind: 'curve', id: l.id, sx: e.clientX, sy: e.clientY, moved: false })}
-                  >
-                    <title>{t('canvas.reshape')}</title>
-                  </circle>
-                )}
-              </g>
-            );
-          })}
-          {props.markers?.map((m) => (
-            <LoopMarkerGlyph
-              key={m.key}
-              marker={m}
-              active={props.activeMarker === m.key}
-              dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
-              onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
-            />
+          {arcs.map(({ l, geo }) => (
+            <g
+              key={l.id}
+              data-link-id={l.id}
+              onPointerEnter={() => setHoverLink(l.id)}
+              onPointerLeave={() => setHoverLink((h) => (h === l.id ? null : h))}
+            >
+              <path
+                d={geo.pathD}
+                fill="none"
+                stroke="transparent"
+                strokeWidth={16}
+                style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
+                onPointerDown={(e) => {
+                  if (e.button !== 0) return;
+                  e.stopPropagation();
+                  props.onSelect({ kind: 'link', id: l.id });
+                }}
+              />
+            </g>
           ))}
-          {ghost && (
-            <line
-              x1={ghost.from.x}
-              y1={ghost.from.y}
-              x2={ghost.to.x}
-              y2={ghost.to.y}
-              stroke="var(--color-signature)"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-            />
-          )}
         </svg>
 
         {model.factors.filter((f) => !props.hidden?.has(f.id)).map((f) => (
@@ -479,6 +394,102 @@ export function Canvas(props: Props) {
             }}
           />
         ))}
+
+        {/* Above the cards and comments: the arrows themselves, so an arrow is never hidden behind anything. */}
+        <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
+          {arcs.map(({ l, s: src, geo }) => {
+            const selected = selectedLink?.id === l.id;
+            const hl = props.highlight?.links.get(l.id);
+            const dimmed = props.highlight !== undefined && !hl;
+            const stroke = selected ? 'var(--color-signature)' : (hl ?? 'var(--color-ink-soft)');
+            const sig = signals ? Math.min(1, Math.abs(signals[l.id] ?? 0) / maxSignal) : 0;
+            const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0);
+            const deg = (geo.arrowAngleRad * 180) / Math.PI;
+            const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
+            const held = gesture.current?.kind === 'curve' && gesture.current.id === l.id;
+            const showHandle = edit && (selected || held || hoverLink === l.id);
+            return (
+              <g key={l.id} data-link-visual={l.id} opacity={dimmed ? 0.2 : 1}>
+                <path
+                  d={geo.pathD}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={width}
+                  strokeLinecap="round"
+                  strokeDasharray={l.polarity === -1 ? '7 5' : undefined}
+                />
+                <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
+                {props.flowing && sig > 0.06 && (
+                  <FlowDots
+                    path={geo.pathD}
+                    strength={sig}
+                    delay={l.delay}
+                    color={tintLine(src.tint) ?? stroke}
+                    negative={l.polarity === -1}
+                  />
+                )}
+                {marks > 0 && (
+                  <g transform={`translate(${geo.delayPos.x} ${geo.delayPos.y}) rotate(${geo.delayAngleDeg})`}>
+                    {Array.from({ length: marks }, (_, i) => (
+                      <line
+                        key={i}
+                        x1={(i - (marks - 1) / 2) * 4.5}
+                        x2={(i - (marks - 1) / 2) * 4.5}
+                        y1={-7}
+                        y2={7}
+                        stroke={stroke}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                      />
+                    ))}
+                  </g>
+                )}
+                <g transform={`translate(${geo.polarityPos.x} ${geo.polarityPos.y})`}>
+                  <circle r={8.5} fill="var(--color-surface)" stroke={stroke} strokeWidth={1.4} />
+                  <text textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={stroke} y={0.5}>
+                    {l.polarity === 1 ? '+' : '−'}
+                  </text>
+                </g>
+                {edit && (
+                  <circle
+                    cx={geo.mid.x}
+                    cy={geo.mid.y}
+                    r={showHandle ? 6.5 : 10}
+                    fill={showHandle ? 'var(--color-surface)' : 'transparent'}
+                    stroke={showHandle ? 'var(--color-signature)' : 'transparent'}
+                    strokeWidth={2}
+                    style={{ pointerEvents: 'all', cursor: 'grab' }}
+                    onPointerEnter={() => setHoverLink(l.id)}
+                    onPointerLeave={() => setHoverLink((h) => (h === l.id ? null : h))}
+                    onPointerDown={(e) => begin(e, { kind: 'curve', id: l.id, sx: e.clientX, sy: e.clientY, moved: false })}
+                  >
+                    <title>{t('canvas.reshape')}</title>
+                  </circle>
+                )}
+              </g>
+            );
+          })}
+          {props.markers?.map((m) => (
+            <LoopMarkerGlyph
+              key={m.key}
+              marker={m}
+              active={props.activeMarker === m.key}
+              dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
+              onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
+            />
+          ))}
+          {ghost && (
+            <line
+              x1={ghost.from.x}
+              y1={ghost.from.y}
+              x2={ghost.to.x}
+              y2={ghost.to.y}
+              stroke="var(--color-signature)"
+              strokeWidth={2}
+              strokeDasharray="5 5"
+            />
+          )}
+        </svg>
 
         {edit && selectedLink && (
           <EndHandles
