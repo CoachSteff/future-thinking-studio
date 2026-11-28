@@ -1,7 +1,7 @@
-import { Grid2X2, Network, Presentation, Repeat, Target, Wind, type LucideIcon } from 'lucide-react';
+import { Grid2X2, Network, Presentation, Target, Wind, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n';
 
-export type StepId = 'frame' | 'map' | 'loops' | 'futures' | 'stress' | 'present';
+export type StepId = 'frame' | 'map' | 'futures' | 'stress' | 'present';
 
 export interface StepDef {
   id: StepId;
@@ -15,9 +15,8 @@ export interface StepDef {
 export const STEPS: StepDef[] = [
   { id: 'frame', n: 1, phase: 1, icon: Target },
   { id: 'map', n: 2, phase: 2, icon: Network },
-  { id: 'loops', n: 3, phase: 3, icon: Repeat },
-  { id: 'futures', n: 4, phase: 4, icon: Grid2X2 },
-  { id: 'stress', n: 5, phase: 4, icon: Wind },
+  { id: 'futures', n: 3, phase: 4, icon: Grid2X2 },
+  { id: 'stress', n: 4, phase: 4, icon: Wind },
   { id: 'present', phase: 5, icon: Presentation },
 ];
 

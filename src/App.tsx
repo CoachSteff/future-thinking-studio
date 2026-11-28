@@ -6,7 +6,6 @@ import { localizeStarter } from './templates/translations';
 import { useLocale } from './i18n';
 import { Topbar } from './components/Topbar';
 import { FrameStep } from './steps/FrameStep';
-import { LoopsStep } from './steps/LoopsStep';
 import { MapStep } from './steps/MapStep';
 import { PresentStep } from './steps/PresentStep';
 import { ScenariosStep } from './steps/ScenariosStep';
@@ -44,9 +43,7 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {!presenting && <Topbar />}
         <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          {step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'loops' ? (
-            <LoopsStep />
-          ) : step === 'futures' ? (
+          {step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'futures' ? (
             <ScenariosStep />
           ) : step === 'stress' ? (
             <WindTunnelStep />

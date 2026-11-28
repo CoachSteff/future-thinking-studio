@@ -1,5 +1,6 @@
 import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import type { CausalLink, DetectedLoop, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
@@ -82,6 +83,7 @@ export function Inspector() {
         {link && <LinkPanel link={link} />}
         {loop && <LoopPanel loop={loop} loops={loops} />}
         {framing && <ModelPanel />}
+        {framing && <LoopOverview loops={loops} />}
       </div>
       <div className="max-h-[40%] shrink-0 overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3" aria-live="polite">
         {help ? (
@@ -283,6 +285,86 @@ function LinkPanel({ link }: { link: CausalLink }) {
 
 const LOOP_COLOR = { R: 'var(--loop-reinforcing)', B: 'var(--loop-balancing)' } as const;
 
+const unitKey = (timeUnit: string) => {
+  const u = timeUnit.toLowerCase();
+  return ['months', 'weeks', 'quarters', 'years'].includes(u) ? u : 'other';
+};
+
+function LoopBadge({ loop }: { loop: DetectedLoop }) {
+  return (
+    <span
+      className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
+      style={{ background: LOOP_COLOR[loop.type] }}
+    >
+      {loop.code}
+    </span>
+  );
+}
+
+/** In the framing view: every feedback loop and recognised archetype, one click away from its loop. */
+function LoopOverview({ loops }: { loops: DetectedLoop[] }) {
+  const { t } = useT();
+  const model = useStudio((s) => s.model);
+  const select = useStudio((s) => s.select);
+  const archetypes = useMemo(() => engineFor(model).archetypes(model, loops), [model, loops]);
+  if (model.factors.length === 0) return null;
+  const nR = loops.filter((l) => l.type === 'R').length;
+  return (
+    <section className="flex flex-col gap-2 border-t border-line pt-4">
+      <h3 className="m-0 text-sm font-semibold">{t('loops.overview.title')}</h3>
+      {loops.length === 0 ? (
+        <p className="m-0 text-xs text-fg-soft">{t('loops.none')}</p>
+      ) : (
+        <>
+          <p className="m-0 text-xs text-fg-faint">
+            {t('loops.count', { n: loops.length, r: nR, b: loops.length - nR })}. {t('loops.overview.hint')}
+          </p>
+          <div className="flex flex-col gap-1">
+            {loops.map((l) => (
+              <button
+                key={l.key}
+                type="button"
+                data-help={`loop.${l.type}`}
+                onClick={() => select({ kind: 'loop', id: l.key })}
+                className="flex items-center gap-2 rounded-[var(--radius-md)] border border-line px-2 py-1.5 text-left text-sm hover:border-line-strong"
+              >
+                <LoopBadge loop={l} />
+                <span className="min-w-0 flex-1 truncate">{l.label ?? t(`loops.type.${l.type}` as MessageKey)}</span>
+                {l.hasDelay && <Timer className="size-3.5 shrink-0 text-fg-faint" aria-label={t('loops.delay')} />}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {archetypes.length > 0 && (
+        <>
+          <h3 className="m-0 mt-2 text-sm font-semibold">{t('loops.archetypes.title')}</h3>
+          <p className="m-0 text-xs text-fg-faint">{t('loops.archetypes.hint')}</p>
+          {archetypes.map((a) => {
+            const first = Object.values(a.roles).find(Boolean);
+            return (
+              <button
+                key={a.id}
+                type="button"
+                data-help="loop.archetype"
+                onClick={() => first && select({ kind: 'loop', id: first })}
+                className="flex flex-col gap-0.5 rounded-[var(--radius-md)] border border-line px-2.5 py-1.5 text-left hover:border-line-strong"
+              >
+                <span className="text-sm font-semibold">{t(`archetype.${a.type}.name` as MessageKey)}</span>
+                <span className="text-xs text-fg-faint">
+                  {Object.values(a.roles)
+                    .flatMap((k) => loops.find((l) => l.key === k)?.code ?? [])
+                    .join(', ')}
+                </span>
+              </button>
+            );
+          })}
+        </>
+      )}
+    </section>
+  );
+}
+
 /** A feedback loop picked on the canvas: what kind it is, its chain, a name, and the archetypes it is part of. */
 function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] }) {
   const { t } = useT();
@@ -294,6 +376,12 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
   );
   const label = (id: string) => model.factors.find((f) => f.id === id)?.label ?? id;
   const links = loop.linkIds.map((id) => model.links.find((l) => l.id === id));
+  // When this loop drives the behaviour, in the baseline run (no pulses).
+  const dominant = useMemo(() => {
+    const engine = engineFor(model);
+    return dominanceSegments(engine.run(model, { loops })).filter((seg) => seg.key === loop.key);
+  }, [model, loops, loop.key]);
+  const unit = unitKey(model.meta.timeUnit);
   const code = (key?: string) => {
     const l = key ? loops.find((x) => x.key === key) : undefined;
     return l ? (l.label ? `${l.code} (${l.label})` : l.code) : '';
@@ -301,12 +389,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
   return (
     <>
       <div data-help={`loop.${loop.type}`} className="flex items-center gap-2">
-        <span
-          className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
-          style={{ background: LOOP_COLOR[loop.type] }}
-        >
-          {loop.code}
-        </span>
+        <LoopBadge loop={loop} />
         <span className="text-sm font-semibold">{t(`loops.type.${loop.type}` as MessageKey)}</span>
         {loop.hasDelay && (
           <span className="ml-auto flex items-center gap-1 text-[11px] text-fg-faint">
@@ -344,6 +427,24 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
       </p>
       <p className="m-0 text-xs text-fg-soft">{t(`loops.type.${loop.type}.explain` as MessageKey)}</p>
       {loop.hasDelay && <p className="m-0 text-xs text-fg-soft">{t('loops.delay.explain')}</p>}
+      <div data-help="loop.dominance" className="flex flex-col gap-1">
+        <span className="text-xs font-semibold text-fg-soft">{t('loops.dominance.when')}</span>
+        {dominant.length === 0 ? (
+          <span className="text-xs text-fg-faint">{t('loops.dominance.never')}</span>
+        ) : (
+          <span className="flex flex-wrap gap-1">
+            {dominant.map((seg) => (
+              <span
+                key={seg.from}
+                className="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular text-white"
+                style={{ background: LOOP_COLOR[loop.type] }}
+              >
+                {t('loops.dominance.period', { unit, from: Math.round(seg.from), to: Math.round(seg.to) })}
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
       {archetypes.map((a) => {
         const params = {
           r: code(a.roles.r),

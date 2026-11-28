@@ -64,6 +64,8 @@ export default defineMessages({
     'help.link.ports': 'De vorm van een relatie verandert niets aan het gedrag van het model; ze dient alleen de leesbaarheid. Sleep het midden om de boog te vormen en de uiteinden om de relatie elders te laten vertrekken of aankomen.',
 
     'help.loop.name.title': 'Naam van de lus',
+    'help.loop.dominance.title': 'Lusdominantie',
+    'help.loop.dominance': 'Op elk moment bepaalt meestal één lus het gedrag het sterkst. Verschuift de dominantie, dan verandert ook het gedrag: groei kan bijvoorbeeld omslaan in afremming. De app benadert dit uit de sterkte van de signalen langs elke lus. Tijdens de simulatie toont de gekleurde strook onder de grafiek welke lus wanneer dominant is.',
     'help.loop.name': 'Geef de lus een naam die haar werking samenvat, zoals "de burn-outrem" of "het mond-tot-mondeffect". Een naam maakt het gesprek over de lus veel eenvoudiger.',
     'help.loop.R.title': 'Versterkende lus (R)',
     'help.loop.R': 'Een versterkende lus heeft een even aantal negatieve relaties (of geen). Elke verandering versterkt zichzelf: dat geeft groei die steeds sneller gaat, of een neergang die steeds sneller gaat.',
@@ -131,6 +133,8 @@ export default defineMessages({
     'help.link.ports': 'The shape of a link changes nothing in how the model behaves; it only serves readability. Drag the middle to shape the arc, and the ends to make the link leave or arrive elsewhere.',
 
     'help.loop.name.title': 'Loop name',
+    'help.loop.dominance.title': 'Loop dominance',
+    'help.loop.dominance': 'At any moment one loop usually drives the behaviour most strongly. When dominance shifts, the behaviour changes too: growth can turn into slowing down, for example. The app estimates this from the strength of the signals along each loop. During the simulation, the coloured strip under the chart shows which loop dominates when.',
     'help.loop.name': 'Give the loop a name that sums up what it does, such as "the burnout brake" or "the word-of-mouth engine". A name makes the conversation about the loop much easier.',
     'help.loop.R.title': 'Reinforcing loop (R)',
     'help.loop.R': 'A reinforcing loop has an even number of negative links (or none). Every change feeds itself: that gives growth that keeps accelerating, or a decline that keeps accelerating.',
@@ -198,6 +202,8 @@ export default defineMessages({
     'help.link.ports': 'La forme d’un lien ne change rien au comportement du modèle ; elle ne sert que la lisibilité. Faites glisser le milieu pour former l’arc, et les extrémités pour que le lien parte ou arrive ailleurs.',
 
     'help.loop.name.title': 'Nom de la boucle',
+    'help.loop.dominance.title': 'Dominance des boucles',
+    'help.loop.dominance': 'À chaque instant, une boucle détermine généralement le plus fortement le comportement. Quand la dominance change, le comportement change aussi : une croissance peut par exemple se transformer en ralentissement. L’application estime cela à partir de la force des signaux le long de chaque boucle. Pendant la simulation, la bande colorée sous le graphique montre quelle boucle domine quand.',
     'help.loop.name': 'Donnez à la boucle un nom qui résume son fonctionnement, comme « le frein de l’épuisement » ou « le moteur du bouche-à-oreille ». Un nom facilite beaucoup la discussion sur la boucle.',
     'help.loop.R.title': 'Boucle de renforcement (R)',
     'help.loop.R': 'Une boucle de renforcement a un nombre pair de liens négatifs (ou aucun). Chaque changement s’alimente lui-même : cela donne une croissance qui accélère sans cesse, ou un déclin qui accélère sans cesse.',

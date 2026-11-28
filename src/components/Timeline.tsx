@@ -4,7 +4,18 @@ import { useT } from '../i18n';
 import type { ChartRange } from '../lib/preferences';
 import { tintLine } from '../lib/tints';
 
-const H = 150;
+const PLOT_H = 150;
+/** The loop dominance strip under the time axis, when given. */
+const BAND_H = 14;
+
+export interface Band {
+  key: string | null;
+  from: number;
+  to: number;
+  color?: string;
+  label?: string;
+  title?: string;
+}
 const PAD = { left: 44, right: 96, top: 10, bottom: 22 };
 
 /**
@@ -18,8 +29,14 @@ export function Timeline({
   watchId,
   ghost,
   range = 'fit',
+  bands,
+  bandsLabel,
+  onBand,
   onScrub,
 }: {
+  bands?: Band[];
+  bandsLabel?: string;
+  onBand?: (key: string) => void;
   model: ScenarioModel;
   result: SimulationResult;
   stepIndex: number;
@@ -42,7 +59,8 @@ export function Timeline({
 
   const horizon = model.meta.horizon;
   const innerW = width - PAD.left - PAD.right;
-  const innerH = H - PAD.top - PAD.bottom;
+  const H = PLOT_H + (bands ? BAND_H + 6 : 0);
+  const innerH = PLOT_H - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
   const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
   const [lo, hi] = range === 'full' ? [0, 1] : fitRange(shown.map((f) => result.values[f.id]).filter(Boolean), ghost);
@@ -96,7 +114,7 @@ export function Timeline({
           {range === 'full' ? t('level.low') : `${Math.round(lo * 100)}%`}
         </text>
         {ticks.map((tick) => (
-          <text key={tick} x={sx(tick)} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+          <text key={tick} x={sx(tick)} y={PLOT_H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
             {tick}
           </text>
         ))}
@@ -147,6 +165,37 @@ export function Timeline({
               </g>
             );
           })}
+
+        {bands && (
+          <g aria-label={bandsLabel}>
+            <text x={PAD.left + innerW + 6} y={PLOT_H + 10} textAnchor="start" fontSize={9.5} fill="var(--color-ink-faint)">
+              {bandsLabel}
+            </text>
+            {bands.map((b, i) => {
+              const x = sx(b.from);
+              const w = Math.max(0, sx(b.to) - x);
+              return (
+                <g
+                  key={`${b.key}-${i}`}
+                  style={{ cursor: b.key && onBand ? 'pointer' : 'default' }}
+                  onPointerDown={(e) => {
+                    if (!b.key || !onBand) return;
+                    e.stopPropagation();
+                    onBand(b.key);
+                  }}
+                >
+                  <rect x={x} y={PLOT_H} width={w} height={BAND_H} fill={b.color ?? 'var(--color-paper-alt)'} opacity={b.key ? 0.85 : 1} />
+                  {b.label && w > 26 && (
+                    <text x={x + w / 2} y={PLOT_H + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#fff">
+                      {b.label}
+                    </text>
+                  )}
+                  {b.title && <title>{b.title}</title>}
+                </g>
+              );
+            })}
+          </g>
+        )}
 
         <line
           x1={sx(result.times[last] ?? 0)}

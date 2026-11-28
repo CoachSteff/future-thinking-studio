@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Minus, Pause, Play, Pl
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
+import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { classifyShape, type Shape, SHAPES, shapeCurve } from '../engine/shape';
 import type { Factor, ScenarioModel } from '../engine/types';
@@ -57,11 +58,13 @@ export function useSimulation() {
   const modelRef = useRef(model);
   modelRef.current = model;
 
-  const result = useMemo(() => {
+  const { result, loops } = useMemo(() => {
     const m = modelRef.current;
     const engine = engineFor(m);
-    return engine.run(m, { nudges: run.nudges, loops: engine.loops(m) });
+    const found = engine.loops(m);
+    return { result: engine.run(m, { nudges: run.nudges, loops: found }), loops: found };
   }, [key, run.nudges]);
+  const segments = useMemo(() => dominanceSegments(result), [result]);
 
   // A model that behaves differently makes the old run meaningless.
   useEffect(() => useRun.getState().reset(), [key]);
@@ -101,7 +104,10 @@ export function useSimulation() {
     st.setPlaying(!st.playing);
   };
 
-  return { model, run, result, stepIndex, values, signals, watch, ghost, actual, done, toggle };
+  // The loop that drives the behaviour at the end of the run, for the comparison card.
+  const finalLoop = segments.at(-1)?.key ?? undefined;
+
+  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, toggle };
 }
 
 /** Space plays and pauses while the simulation panel is open. */
@@ -137,7 +143,23 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const { t } = useT();
   const { chartRange, setChartRange } = usePreferences();
   const selection = useStudio((s) => s.selection);
+  const select = useStudio((s) => s.select);
   const { model, run, done } = sim;
+  const unit = unitKey(model.meta.timeUnit);
+  const bands = sim.loops.length
+    ? sim.segments.map((seg) => {
+        const loop = seg.key ? sim.loops.find((l) => l.key === seg.key) : undefined;
+        const name = loop ? (loop.label ? `${loop.code} ${loop.label}` : loop.code) : t('loops.dominance.none');
+        return {
+          key: seg.key,
+          from: seg.from,
+          to: seg.to,
+          color: loop ? `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})` : undefined,
+          label: loop?.code,
+          title: `${name}: ${t('loops.dominance.period', { unit, from: Math.round(seg.from), to: Math.round(seg.to) })}`,
+        };
+      })
+    : undefined;
   const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
 
@@ -219,6 +241,9 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         watchId={sim.watch?.id}
         ghost={sim.ghost}
         range={chartRange}
+        bands={bands}
+        bandsLabel={t('loops.dominance.title')}
+        onBand={(key) => select({ kind: 'loop', id: key })}
         onScrub={(time) => (run.setPlaying(false), run.setTime(time))}
       />
     </section>
@@ -227,12 +252,19 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
 
 /** Cards over the canvas: the optional prediction before a run, the comparison after it. */
 export function SimulationCards({ sim }: { sim: Simulation }) {
-  const setStep = useStudio((s) => s.setStep);
-  const { run, watch, model } = sim;
+  const select = useStudio((s) => s.select);
+  const { run, watch, model, finalLoop } = sim;
   if (!run.open) return null;
   if (run.predicting && watch) return <PredictCard model={model} initialWatch={watch.id} onClose={() => run.setPredicting(false)} />;
   if (sim.done && run.prediction)
-    return <CompareCard predicted={run.prediction.shape} actual={sim.actual} onLoops={() => setStep('loops')} onAgain={run.reset} />;
+    return (
+      <CompareCard
+        predicted={run.prediction.shape}
+        actual={sim.actual}
+        onLoops={finalLoop ? () => select({ kind: 'loop', id: finalLoop }) : undefined}
+        onAgain={run.reset}
+      />
+    );
   return null;
 }
 
@@ -331,7 +363,7 @@ function CompareCard({
 }: {
   predicted: Shape;
   actual: Shape;
-  onLoops: () => void;
+  onLoops?: () => void;
   onAgain: () => void;
 }) {
   const { t } = useT();
@@ -355,10 +387,12 @@ function CompareCard({
           <RotateCcw className="size-3.5" aria-hidden />
           {t('run.reset')}
         </button>
-        <button type="button" className={primary} onClick={onLoops}>
-          {t('run.compare.toLoops')}
-          <ArrowRight className="size-3.5" aria-hidden />
-        </button>
+        {onLoops && (
+          <button type="button" className={primary} onClick={onLoops}>
+            {t('run.compare.toLoops')}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -24,8 +24,8 @@ export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string 
 
 const stepFromHash = (): StepId | null => {
   const id = window.location.hash.replace(/^#\/?/, '');
-  // The simulation used to be its own step; it now lives under the causal loop diagram.
-  if (id === 'run') return 'map';
+  // Simulation and feedback loops used to be steps of their own; both now live on the causal loop diagram.
+  if (id === 'run' || id === 'loops') return 'map';
   return isStepId(id) ? id : null;
 };
 
