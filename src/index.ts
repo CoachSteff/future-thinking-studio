@@ -2,7 +2,7 @@
  * The public surface for editions built on top of the studio (see `Edition` and README "Editions"). Import
  * from here, never from deeper paths: anything else may change between versions.
  */
-export { communityEdition, type Edition, type ExtraScreen, getEdition } from './edition';
+export { communityEdition, type Edition, type ExtraScreen, getEdition, type StarterFolder } from './edition';
 export { mount } from './mount';
 export type { CanvasNote, CausalLink, Factor, ScenarioModel } from './engine/types';
 export { normalizeModel } from './engine/model';

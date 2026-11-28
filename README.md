@@ -98,14 +98,15 @@ mount({
   TopbarExtra: AccountButton,       // controls in the top bar
   ModelMenuItems: LibraryItems,     // extra entries in the model menu
   MapAside: Assistant,              // a panel beside the causal loop diagram
+  starterFolders: [{ id: 'archetypes', label: 'x.archetypes', description: 'x.archetypes.about', models: (locale) => archetypeModels(locale) }],
   screens: [{ id: 'settings', icon: Settings, label: 'x.settings', render: SettingsScreen }],
   messages: { nl: { 'x.settings': 'Instellingen' }, en: { 'x.settings': 'Settings' }, fr: { 'x.settings': 'Réglages' } },
 });
 ```
 
 Every field is optional. Import only from the package root (`src/index.ts`): it exports `mount`, the
-edition types, the model store (`useStudio`), the preferences store, the share helpers and the
-translation function. A Tailwind build in the other edition must also scan this package's `src`.
+edition types, the model store (`useStudio`), the preferences store, the share helpers, the
+translation function, the map preview (`MiniMap`) and the engine (`engineFor`). A Tailwind build in the other edition must also scan this package's `src`.
 
 ## Licence
 

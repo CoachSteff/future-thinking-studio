@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
+import type { ScenarioModel } from './engine/types';
 import type { Locale } from './i18n/locale';
 
 /**
@@ -22,10 +23,21 @@ export interface Edition {
   ModelMenuItems?: ComponentType<{ close: () => void }>;
   /** A panel at the right edge of the causal loop diagram, beside the side panel: an assistant, say. */
   MapAside?: ComponentType;
+  /** Extra folders of models in the starter gallery (Framing step), shown after the built-in starters. */
+  starterFolders?: StarterFolder[];
   /** Extra screens in the sidebar, below the method steps. */
   screens?: ExtraScreen[];
   /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */
   messages?: Partial<Record<Locale, Record<string, string>>>;
+}
+
+export interface StarterFolder {
+  id: string;
+  /** Keys in the edition's `messages`. */
+  label: string;
+  description: string;
+  /** The folder's models in the interface language; picking one opens it on the canvas like any starter. */
+  models: (locale: Locale) => ScenarioModel[];
 }
 
 export interface ExtraScreen {
