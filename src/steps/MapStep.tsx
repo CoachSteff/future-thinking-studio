@@ -115,18 +115,12 @@ export function MapStep() {
           </ToolButton>
         </div>
 
-        {s.model.factors.length === 0 ? (
+        {s.model.factors.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
             <p className="m-0 max-w-sm rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-card/80 p-5 text-center text-fg-soft">
               {t('map.empty')}
             </p>
           </div>
-        ) : (
-          !s.selection && (
-            <p className="pointer-events-none absolute right-3 top-3 m-0 hidden max-w-xs text-right text-xs leading-relaxed text-fg-faint lg:block">
-              {t('map.hint')}
-            </p>
-          )
         )}
       </div>
       <Inspector />

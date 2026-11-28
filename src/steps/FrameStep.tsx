@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { MiniMap } from '../components/MiniMap';
 import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
-import { type MessageKey, useT } from '../i18n';
+import { useT } from '../i18n';
 import { blankModel, useStudio } from '../store/useStudio';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
@@ -48,13 +48,17 @@ export function FrameStep() {
   const { t, locale } = useT();
   const current = useStudio((s) => s.model.meta.id);
   const loadModel = useStudio((s) => s.loadModel);
+  const setStep = useStudio((s) => s.setStep);
+  // Picking a starter (or the blank canvas) opens it on the canvas straight away.
+  const open = (m: ScenarioModel) => {
+    loadModel(m);
+    setStep('map');
+  };
   // Starters show and load in the interface language; once loaded, the words are the participant's own.
   const starters = useMemo(() => BUILTIN_TEMPLATES.map((m) => localizeStarter(m, locale)), [locale]);
 
   return (
     <div className="mx-auto flex max-w-[var(--container-max)] flex-col gap-6 px-5 py-6 lg:py-8">
-      <ModelFrame />
-
       <section className="flex flex-col gap-1">
         <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t('frame.starters.title')}</h2>
         <p className="m-0 text-fg-soft">{t('frame.starters.intro')}</p>
@@ -63,11 +67,14 @@ export function FrameStep() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {starters.map((m) => (
-          <StarterCard key={m.meta.id} model={m} selected={current === m.meta.id} onPick={() => loadModel(m)} />
+          <StarterCard key={m.meta.id} model={m} selected={current === m.meta.id} onPick={() => open(m)} />
         ))}
         <button
           type="button"
-          onClick={() => loadModel(blankModel())}
+          onClick={() => {
+            const blank = blankModel();
+            open({ ...blank, meta: { ...blank.meta, title: t('frame.blank.untitled') } });
+          }}
           aria-pressed={current === 'blank'}
           className={[
             'flex min-h-48 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed p-4 text-center transition-colors hover:border-line-strong hover:bg-card/60',
@@ -88,82 +95,5 @@ export function FrameStep() {
         </div>
       </aside>
     </div>
-  );
-}
-
-const UNITS = ['Weeks', 'Months', 'Quarters', 'Years'] as const;
-const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-faint';
-
-/** The framing of the current model: title, research question, time horizon, system boundary. */
-function ModelFrame() {
-  const { t } = useT();
-  const meta = useStudio((s) => s.model.meta);
-  const patchModel = useStudio((s) => s.patchModel);
-  const set = (patch: Partial<ScenarioModel['meta']>) => patchModel({ meta: { ...meta, ...patch } });
-  const text = (key: 'title' | 'question' | 'boundary' | 'description', label: string, placeholder: string, rows = 0) => {
-    const value = meta[key] ?? '';
-    const fieldKey = `${meta.id}-${key}-${value}`;
-    const common = {
-      defaultValue: value,
-      placeholder,
-      className: field,
-      onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        e.currentTarget.value !== value && set({ [key]: e.currentTarget.value }),
-    };
-    return (
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-fg-soft">{label}</span>
-        {rows ? <textarea key={fieldKey} rows={rows} {...common} className={`${field} resize-y`} /> : <input key={fieldKey} {...common} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />}
-      </label>
-    );
-  };
-
-  return (
-    <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-card p-5 shadow-[var(--shadow-sm)]">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t('frame.model.title')}</h2>
-        <p className="m-0 text-sm text-fg-soft">{t('frame.model.intro')}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          {text('title', t('frame.field.title'), t('frame.field.title.placeholder'))}
-          {text('question', t('frame.field.question'), t('frame.field.question.placeholder'), 2)}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-fg-soft">{t('frame.field.horizon')}</span>
-            <div className="flex gap-2">
-              <input
-                key={`${meta.id}-h-${meta.horizon}`}
-                type="number"
-                min={4}
-                max={120}
-                defaultValue={meta.horizon}
-                aria-label={t('frame.field.horizon')}
-                className={`${field} w-24`}
-                onBlur={(e) => {
-                  const h = Math.round(Number(e.currentTarget.value));
-                  if (Number.isFinite(h) && h !== meta.horizon) set({ horizon: Math.max(4, Math.min(120, h)) });
-                }}
-              />
-              <select
-                value={UNITS.includes(meta.timeUnit as (typeof UNITS)[number]) ? meta.timeUnit : 'Months'}
-                onChange={(e) => set({ timeUnit: e.currentTarget.value })}
-                aria-label={t('frame.field.unit')}
-                className={field}
-              >
-                {UNITS.map((u) => (
-                  <option key={u} value={u}>
-                    {t(`frame.unit.${u.toLowerCase()}` as MessageKey)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col gap-4">
-          {text('boundary', t('frame.field.boundary'), t('frame.field.boundary.placeholder'), 4)}
-          {text('description', t('frame.field.description'), t('frame.field.description.placeholder'), 2)}
-        </div>
-      </div>
-    </section>
   );
 }

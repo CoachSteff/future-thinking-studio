@@ -4,6 +4,7 @@ import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
 import { useStudio } from '../store/useStudio';
 import { Choice } from './Choice';
+import { ModelPanel } from './ModelPanel';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
@@ -15,30 +16,38 @@ export function Inspector() {
   const select = useStudio((s) => s.select);
   const factor = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const link = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
-  if (!factor && !link) return null;
+  // With nothing selected the panel frames the model itself; on small screens it then stays out of the way.
+  const framing = !factor && !link;
 
   return (
     <aside
       data-ui
-      className="absolute inset-y-0 right-0 z-10 flex w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none"
+      className={[
+        'absolute inset-y-0 right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:flex lg:shadow-none',
+        framing ? 'hidden' : 'flex',
+      ].join(' ')}
     >
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <h2 className="m-0 flex-1 truncate text-sm font-semibold">
-          {factor ? t('inspector.factor.title') : t('inspector.link.title')}
+          {factor ? t('inspector.factor.title') : link ? t('inspector.link.title') : t('frame.model.title')}
         </h2>
-        <button
-          type="button"
-          onClick={() => select(null)}
-          title={t('inspector.close')}
-          aria-label={t('inspector.close')}
-          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
+        {!framing && (
+          <button
+            type="button"
+            onClick={() => select(null)}
+            title={t('inspector.close')}
+            aria-label={t('inspector.close')}
+            className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
         {factor && <FactorPanel factor={factor} />}
         {link && <LinkPanel link={link} />}
+        {framing && <ModelPanel />}
+        {framing && <p className="m-0 mt-auto border-t border-line pt-4 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>}
       </div>
     </aside>
   );
