@@ -1,11 +1,13 @@
 import { ArrowRight, CircleCheck, Lightbulb, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Canvas } from '../canvas/Canvas';
+import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { engineFor } from '../engine/engine';
 import { classifyShape, type Shape, SHAPES, shapeCurve } from '../engine/shape';
 import type { Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
+import { usePreferences } from '../lib/preferences';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from './MapStep';
@@ -34,6 +36,7 @@ const unitKey = (timeUnit: string) => {
 
 export function RunStep() {
   const { t } = useT();
+  const { chartRange, setChartRange } = usePreferences();
   const model = useStudio((s) => s.model);
   const selection = useStudio((s) => s.selection);
   const select = useStudio((s) => s.select);
@@ -143,7 +146,20 @@ export function RunStep() {
 
       <section className="shrink-0 border-t border-line bg-card px-4 pb-2 pt-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="m-0 mr-auto text-sm font-semibold">{t('run.chart.title')}</h2>
+          <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+          <Segmented label={t('run.chart.range')}>
+            {(['fit', 'full'] as const).map((value) => (
+              <SegmentedOption
+                key={value}
+                pressed={chartRange === value}
+                title={t(value === 'fit' ? 'run.chart.fitHint' : 'run.chart.fullHint')}
+                onClick={() => setChartRange(value)}
+              >
+                {t(value === 'fit' ? 'run.chart.fit' : 'run.chart.full')}
+              </SegmentedOption>
+            ))}
+          </Segmented>
+          <span className="mr-auto" />
           <span className="text-xs tabular text-fg-soft">
             {t('run.clock', { unit: unitKey(model.meta.timeUnit), t: Math.floor(run.time), h: horizon })}
           </span>
@@ -183,6 +199,7 @@ export function RunStep() {
           stepIndex={stepIndex}
           watchId={watch?.id}
           ghost={ghost}
+          range={chartRange}
           onScrub={canPlay ? (time) => (run.setPlaying(false), run.setTime(time)) : undefined}
         />
       </section>

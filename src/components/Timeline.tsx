@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
+import type { ChartRange } from '../lib/preferences';
 
 const H = 150;
 const PAD = { left: 44, right: 96, top: 10, bottom: 22 };
@@ -15,6 +16,7 @@ export function Timeline({
   stepIndex,
   watchId,
   ghost,
+  range = 'fit',
   onScrub,
 }: {
   model: ScenarioModel;
@@ -22,6 +24,7 @@ export function Timeline({
   stepIndex: number;
   watchId?: string;
   ghost?: Array<[number, number]>;
+  range?: ChartRange;
   onScrub?: (time: number) => void;
 }) {
   const { t } = useT();
@@ -40,8 +43,10 @@ export function Timeline({
   const innerW = width - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
-  const sy = (v: number) => PAD.top + (1 - v) * innerH;
   const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
+  const [lo, hi] = range === 'full' ? [0, 1] : fitRange(shown.map((f) => result.values[f.id]).filter(Boolean), ghost);
+  const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
+  const mid = (lo + hi) / 2;
   // The watched line is drawn last, on top.
   shown.sort((a, b) => (a.id === watchId ? 1 : 0) - (b.id === watchId ? 1 : 0));
   const last = Math.min(stepIndex, result.times.length - 1);
@@ -80,14 +85,14 @@ export function Timeline({
         role="img"
         aria-label={t('run.chart.title')}
       >
-        {[0, 0.5, 1].map((v) => (
+        {[lo, mid, hi].map((v) => (
           <line key={v} x1={PAD.left} x2={PAD.left + innerW} y1={sy(v)} y2={sy(v)} stroke="var(--color-border)" strokeWidth={1} />
         ))}
-        <text x={PAD.left - 8} y={sy(1) + 4} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)">
-          {t('level.high')}
+        <text x={PAD.left - 8} y={sy(hi) + 4} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+          {range === 'full' ? t('level.high') : `${Math.round(hi * 100)}%`}
         </text>
-        <text x={PAD.left - 8} y={sy(0) + 1} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)">
-          {t('level.low')}
+        <text x={PAD.left - 8} y={sy(lo) + 1} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+          {range === 'full' ? t('level.low') : `${Math.round(lo * 100)}%`}
         </text>
         {ticks.map((tick) => (
           <text key={tick} x={sx(tick)} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
@@ -152,4 +157,26 @@ export function Timeline({
       </svg>
     </div>
   );
+}
+
+/**
+ * The vertical range the lines use over the whole run, so the axis stays put while the lines draw. Padded a little,
+ * never narrower than 20 points, and kept inside low to high.
+ */
+function fitRange(series: number[][], ghost?: Array<[number, number]>): [number, number] {
+  let min = 1;
+  let max = 0;
+  for (const values of series) for (const v of values) (min = Math.min(min, v)), (max = Math.max(max, v));
+  for (const [, v] of ghost ?? []) (min = Math.min(min, v)), (max = Math.max(max, v));
+  if (min > max) return [0, 1];
+  const pad = Math.max(0.03, (max - min) * 0.1);
+  let lo = Math.floor((min - pad) * 20) / 20;
+  let hi = Math.ceil((max + pad) * 20) / 20;
+  if (hi - lo < 0.2) {
+    const c = (lo + hi) / 2;
+    (lo = c - 0.1), (hi = c + 0.1);
+  }
+  if (lo < 0) (hi -= lo), (lo = 0);
+  if (hi > 1) (lo -= hi - 1), (hi = 1);
+  return [Math.max(0, lo), Math.min(1, hi)];
 }
