@@ -9,8 +9,8 @@ export const CARD_H = 76;
  * faint bend between facing bullets without a visible jump when the bend crosses over.
  */
 export const MIN_CURVATURE = 0.04;
-export const MAX_CURVATURE = 2;
-export const MAX_SKEW = 1.5;
+export const MAX_CURVATURE = 6;
+export const MAX_SKEW = 6;
 export const DEFAULT_CURVATURE = 0.25;
 
 /** How far the arrow tip stops before the target bullet's centre, so the tip touches the bullet. */
@@ -111,9 +111,13 @@ const BOW = 0.6;
  * Picks the bullet for every arrow end. Bullets chosen by hand stay. The others go to the side that faces
  * where the arrow will bow to (the curve's middle, not the other card), so the two arrows of a two-way pair
  * leave on different sides when they can. A side whose exit runs straight into another card is avoided.
- * Arrows that leave on the same side share its bullet.
+ * Arrows that leave on the same side share its bullet. Given the previous choice, a bullet only changes when
+ * another is clearly better, and a bullet in use is never dropped just because a card now sits in front of it:
+ * arrows stay where they were, and the person moves an end by hand if they want it elsewhere.
  */
-export function assignPorts(model: ScenarioModel): Map<string, LinkPorts> {
+const STICKY = 1.2;
+
+export function assignPorts(model: ScenarioModel, previous?: Map<string, LinkPorts>): Map<string, LinkPorts> {
   const byId = new Map(model.factors.map((f) => [f.id, f]));
   const inside = (q: Point, f: Factor) =>
     q.x > f.position.x - 6 && q.x < f.position.x + CARD_W + 6 && q.y > f.position.y - 6 && q.y < f.position.y + CARD_H + 6;
@@ -127,7 +131,7 @@ export function assignPorts(model: ScenarioModel): Map<string, LinkPorts> {
     }
     return false;
   };
-  const best = (f: Factor, other: Factor, aim: Point) => {
+  const best = (f: Factor, other: Factor, aim: Point, before?: string) => {
     let pick = PORTS[0].id;
     let lowest = Number.POSITIVE_INFINITY;
     for (const port of PORTS) {
@@ -135,7 +139,8 @@ export function assignPorts(model: ScenarioModel): Map<string, LinkPorts> {
       const dx = aim.x - p.x;
       const dy = aim.y - p.y;
       const d = Math.hypot(dx, dy) || 1;
-      const cost = 1 - (p.n.x * dx + p.n.y * dy) / d + d / 5000 + (blocked(p, f, other) ? 1.5 : 0);
+      const cost =
+        1 - (p.n.x * dx + p.n.y * dy) / d + d / 5000 + (port.id !== before && blocked(p, f, other) ? 1.5 : 0) - (port.id === before ? STICKY : 0);
       if (cost < lowest) {
         lowest = cost;
         pick = port.id;
@@ -157,9 +162,10 @@ export function assignPorts(model: ScenarioModel): Map<string, LinkPorts> {
       x: (sc.x + tc.x) / 2 + (-(tc.y - sc.y) / dist) * shift,
       y: (sc.y + tc.y) / 2 + ((tc.x - sc.x) / dist) * shift,
     };
+    const before = previous?.get(l.id);
     out.set(l.id, {
-      source: normalizePort(l.sourcePort) ?? best(s, t, aim),
-      target: normalizePort(l.targetPort) ?? best(t, s, aim),
+      source: normalizePort(l.sourcePort) ?? best(s, t, aim, before?.source),
+      target: normalizePort(l.targetPort) ?? best(t, s, aim, before?.target),
     });
   }
   return out;

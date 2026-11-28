@@ -107,7 +107,13 @@ export function Canvas(props: Props) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const gesture = useRef<Gesture | null>(null);
-  const ports = assignPorts(model);
+  // Bullets stick to their previous choice; while an arrow is reshaped or a card is dragged they are frozen
+  // exactly, so nothing jumps or flickers under the pointer.
+  const lastPorts = useRef<Map<string, LinkPorts>>(new Map());
+  const frozen = useRef<Map<string, LinkPorts> | null>(null);
+  const ports = assignPorts(model, lastPorts.current);
+  for (const [id, lp] of frozen.current ?? []) if (ports.has(id)) ports.set(id, lp);
+  lastPorts.current = ports;
   const portsRef = useRef(ports);
   portsRef.current = ports;
 
@@ -231,6 +237,7 @@ export function Canvas(props: Props) {
       window.removeEventListener('pointermove', onPointerMove);
       const g = gesture.current;
       gesture.current = null;
+      frozen.current = null;
       if (!g) return;
       const p = propsRef.current;
       if (g.kind === 'pan') {
@@ -263,6 +270,14 @@ export function Canvas(props: Props) {
     if (e.button !== 0) return;
     e.stopPropagation();
     gesture.current = g;
+    const all = portsRef.current;
+    if (g.kind === 'curve') {
+      const lp = all.get(g.id);
+      frozen.current = lp ? new Map([[g.id, lp]]) : null;
+    } else if (g.kind === 'drag' || g.kind === 'note' || g.kind === 'noteWidth') {
+      // While a card moves every arrow keeps its bullets and only stretches; they are reconsidered on release.
+      frozen.current = new Map(all);
+    }
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp, { once: true });
   };
@@ -318,7 +333,8 @@ export function Canvas(props: Props) {
             const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0);
             const deg = (geo.arrowAngleRad * 180) / Math.PI;
             const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
-            const showHandle = edit && (selected || hoverLink === l.id);
+            const held = gesture.current?.kind === 'curve' && gesture.current.id === l.id;
+            const showHandle = edit && (selected || held || hoverLink === l.id);
             return (
               <g
                 key={l.id}

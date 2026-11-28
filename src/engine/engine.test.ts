@@ -201,6 +201,16 @@ describe('Connector bullets', () => {
     }
   });
 
+  it('keeps a bullet while another is only slightly better, so arrows do not flip during a drag', () => {
+    // Diagonal placement: south wins at 300, east at 350 when chosen afresh.
+    const before = assignPorts(pair(300, 240)).get('l')!;
+    expect(before.source).toBe('s');
+    expect(assignPorts(pair(350, 240)).get('l')!.source).toBe('e');
+    expect(assignPorts(pair(350, 240), new Map([['l', before]])).get('l')!.source).toBe('s');
+    // A bullet that faces away from the other card is still given up.
+    expect(side(assignPorts(pair(0, 400), new Map([['l', { source: 'n', target: 's' }]])).get('l')!.source)).toBe('bottom');
+  });
+
   it('docks an arrow end anywhere along a card edge', () => {
     const f = pair(400, 0).factors[0];
     expect(edgePort(f, { x: 44, y: -10 })).toBe('n:0.250');
