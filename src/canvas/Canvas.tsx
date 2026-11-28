@@ -40,6 +40,8 @@ interface Props {
   values?: Record<string, number>;
   /** Run mode: the current signal per link, which thickens active arrows. */
   signals?: Record<string, number>;
+  /** Run mode, while playing: dots travel along active arrows, more and brighter the stronger the signal. */
+  flowing?: boolean;
   /** The factor whose bar is drawn in the accent (the one being watched). */
   watchId?: string;
   /** Changes to this value refit the view (a new model). */
@@ -364,6 +366,9 @@ export function Canvas(props: Props) {
                   strokeDasharray={l.polarity === -1 ? '7 5' : undefined}
                 />
                 <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
+                {props.flowing && sig > 0.06 && (
+                  <FlowDots path={geo.pathD} strength={sig} delay={l.delay} color={stroke} negative={l.polarity === -1} />
+                )}
                 {marks > 0 && (
                   <g transform={`translate(${geo.delayPos.x} ${geo.delayPos.y}) rotate(${geo.delayAngleDeg})`}>
                     {Array.from({ length: marks }, (_, i) => (
@@ -567,6 +572,44 @@ function NoteBox({
         </span>
       )}
     </div>
+  );
+}
+
+const FLOW_SECONDS = { instant: 1.1, short: 1.8, long: 2.8 } as const;
+
+/**
+ * Signal travelling along an arrow: one to three dots moving from cause to effect. Slower on delayed links, so
+ * a delay is something you see. A negative link carries hollow dots.
+ */
+function FlowDots({
+  path,
+  strength,
+  delay,
+  color,
+  negative,
+}: {
+  path: string;
+  strength: number;
+  delay: keyof typeof FLOW_SECONDS;
+  color: string;
+  negative: boolean;
+}) {
+  const count = strength > 0.66 ? 3 : strength > 0.33 ? 2 : 1;
+  const dur = FLOW_SECONDS[delay];
+  return (
+    <g opacity={0.45 + strength * 0.55}>
+      {Array.from({ length: count }, (_, i) => (
+        <circle
+          key={i}
+          r={4.2 + strength * 2.4}
+          fill={negative ? 'var(--color-surface)' : color}
+          stroke={color}
+          strokeWidth={negative ? 1.8 : 0}
+        >
+          <animateMotion dur={`${dur}s`} begin={`${(-i * dur) / count}s`} repeatCount="indefinite" path={path} />
+        </circle>
+      ))}
+    </g>
   );
 }
 

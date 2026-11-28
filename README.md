@@ -21,8 +21,8 @@ device unless they choose to share it.
 | Step | What participants do |
 |---|---|
 | 1. Framing | Pick a starter model or a blank canvas; it opens on the canvas straight away. |
-| 2. Causal loop diagram | Set the research question, the time horizon and the system boundary in the side panel. Draw variables and causal links, each with a polarity (+ or −), a strength and a delay, and add comment boxes. |
-| 3. Simulation | Predict the behaviour over time of one variable first, then simulate, apply pulses and compare. |
+| 2. Causal loop diagram | Set the research question, the time horizon and the system boundary in the side panel. Draw variables and causal links, each with a polarity (+ or −), a strength and a delay, and add comment boxes. Feedback loops (R, B) appear on the canvas as soon as a chain of links closes; click one to read about it and name it. |
+| 3. Simulation | Simulate straight away and watch dots travel along the active links; apply pulses. Optionally predict the behaviour of one variable first and compare. |
 | 4. Feedback loops | See every reinforcing (R) and balancing (B) loop, which loop dominates when, and which system archetypes the structure shows, with a leverage question. |
 | 5. Scenarios | Turn two critical uncertainties, carried by exogenous variables, into a scenario matrix of four plausible futures. |
 | 6. Wind tunnelling | Test up to four strategies, each a set of policy variables, in all four scenarios and see which one is robust. |

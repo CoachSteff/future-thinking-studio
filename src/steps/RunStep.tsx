@@ -51,7 +51,8 @@ export function RunStep() {
   useEffect(() => run.reset(), [model]);
 
   const horizon = model.meta.horizon;
-  const canPlay = run.prediction !== null || run.skipped;
+  // Predicting first is an option, not a gate: the simulation starts straight away.
+  const [predicting, setPredicting] = useState(false);
   const done = run.time >= horizon - 1e-6;
 
   useEffect(() => {
@@ -75,7 +76,6 @@ export function RunStep() {
       if (isTyping(e) || e.key !== ' ') return;
       e.preventDefault();
       const st = useRun.getState();
-      if (!(st.prediction || st.skipped)) return;
       if (st.time >= horizon) st.setTime(0);
       st.setPlaying(!st.playing);
     };
@@ -110,15 +110,16 @@ export function RunStep() {
           onSelect={select}
           values={values}
           signals={run.time > 0 ? signals : undefined}
+          flowing={run.playing}
           watchId={watch?.id}
           fitKey={model.meta.id}
-          reserveRight={!canPlay || (done && run.prediction) ? 344 : 0}
+          reserveRight={predicting || (done && run.prediction) ? 344 : 0}
         />
 
-        {!canPlay && watch && <PredictCard model={model} initialWatch={watch.id} />}
+        {predicting && watch && <PredictCard model={model} initialWatch={watch.id} onClose={() => setPredicting(false)} />}
         {done && run.prediction && <CompareCard predicted={run.prediction.shape} actual={actual} onLoops={() => setStep('loops')} onAgain={run.reset} />}
 
-        {canPlay && (
+        {!predicting && (
           <div
             data-ui
             className="absolute inset-x-0 bottom-3 flex justify-center px-3"
@@ -160,6 +161,12 @@ export function RunStep() {
             ))}
           </Segmented>
           <span className="mr-auto" />
+          {!run.prediction && run.time === 0 && !predicting && (
+            <button type="button" className={secondary} onClick={() => setPredicting(true)} title={t('run.predict.optional')}>
+              <Lightbulb className="size-3.5" aria-hidden />
+              {t('run.predict.title')}
+            </button>
+          )}
           <span className="text-xs tabular text-fg-soft">
             {t('run.clock', { unit: unitKey(model.meta.timeUnit), t: Math.floor(run.time), h: horizon })}
           </span>
@@ -183,8 +190,8 @@ export function RunStep() {
           <button
             type="button"
             className={primary}
-            disabled={!canPlay}
             onClick={() => {
+              setPredicting(false);
               if (done) run.setTime(0);
               run.setPlaying(!run.playing);
             }}
@@ -200,7 +207,7 @@ export function RunStep() {
           watchId={watch?.id}
           ghost={ghost}
           range={chartRange}
-          onScrub={canPlay ? (time) => (run.setPlaying(false), run.setTime(time)) : undefined}
+          onScrub={(time) => (run.setPlaying(false), run.setTime(time))}
         />
       </section>
     </div>
@@ -221,10 +228,9 @@ function ShapeIcon({ shape }: { shape: Shape }) {
 const shapeKey = (s: Shape) => `shape.${s}` as MessageKey;
 
 /** Desirable friction: say what you expect before you see it. */
-function PredictCard({ model, initialWatch }: { model: ScenarioModel; initialWatch: string }) {
+function PredictCard({ model, initialWatch, onClose }: { model: ScenarioModel; initialWatch: string; onClose: () => void }) {
   const { t } = useT();
   const predict = useRun((s) => s.predict);
-  const skip = useRun((s) => s.skip);
   const [factorId, setFactorId] = useState(initialWatch);
   const [shape, setShape] = useState<Shape | null>(null);
   const watchable = model.factors.filter((f) => f.role === 'dynamic');
@@ -276,10 +282,14 @@ function PredictCard({ model, initialWatch }: { model: ScenarioModel; initialWat
         ))}
       </fieldset>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={skip} className="text-xs text-fg-faint underline-offset-2 hover:text-fg hover:underline">
+        <button type="button" onClick={onClose} className="text-xs text-fg-faint underline-offset-2 hover:text-fg hover:underline">
           {t('run.predict.skip')}
         </button>
-        <button type="button" className={primary} disabled={!shape} onClick={() => shape && predict({ factorId, shape })}>
+        <button type="button" className={primary} disabled={!shape} onClick={() => {
+            if (!shape) return;
+            predict({ factorId, shape });
+            onClose();
+          }}>
           <Play className="size-3.5" aria-hidden />
           {t('run.predict.go')}
         </button>
