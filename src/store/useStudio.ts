@@ -3,7 +3,9 @@ import { persist } from 'zustand/middleware';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
 import type { CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { isStepId, type StepId } from '../lib/steps';
+import { useLocale } from '../i18n/locale';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { localizeStarter } from '../templates/translations';
 
 export function blankModel(): ScenarioModel {
   return {
@@ -75,7 +77,8 @@ export const useStudio = create<StudioState>()(
       };
       return {
         step: stepFromHash() ?? 'frame',
-        model: structuredClone(BUILTIN_TEMPLATES[0]),
+        // A first visit starts on the first starter, in the visitor's interface language.
+        model: structuredClone(localizeStarter(BUILTIN_TEMPLATES[0], useLocale.getState().locale)),
         selection: null,
         presenting: false,
         setPresenting: (presenting) => set({ presenting }),

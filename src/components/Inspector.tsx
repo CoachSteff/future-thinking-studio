@@ -55,7 +55,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
         <span className="text-xs font-semibold text-fg-soft">{t('inspector.factor.name')}</span>
         {/* key: a new factor gets a fresh field, so the cursor lands in the right one */}
         <input
-          key={factor.id}
+          key={`${factor.id}-${factor.label}`}
           className={field}
           defaultValue={factor.label}
           autoFocus={factor.label === t('canvas.newFactor')}
@@ -82,7 +82,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
           <span className="font-normal tabular">{reading(factor, factor.initial)}</span>
         </span>
         <input
-          key={`${factor.id}-start`}
+          key={`${factor.id}-start-${factor.initial}`}
           type="range"
           min={5}
           max={95}
@@ -115,7 +115,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('inspector.factor.note')}</span>
         <textarea
-          key={`${factor.id}-note`}
+          key={`${factor.id}-note-${factor.note ?? ''}`}
           className={`${field} min-h-20 resize-y`}
           defaultValue={factor.note ?? ''}
           onBlur={(e) => (e.currentTarget.value || undefined) !== factor.note && update(factor.id, { note: e.currentTarget.value || undefined })}

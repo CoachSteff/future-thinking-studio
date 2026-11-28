@@ -231,7 +231,7 @@ function LoopCard({
           <label className="flex flex-col gap-1">
             <span className="text-xs font-semibold text-fg-soft">{t('loops.name')}</span>
             <input
-              key={loop.key}
+              key={`${loop.key}-${loop.label ?? ''}`}
               defaultValue={loop.label ?? ''}
               placeholder={t('loops.name.placeholder')}
               onBlur={(e) => (e.currentTarget.value.trim() || undefined) !== loop.label && setLoopLabel(loop.key, e.currentTarget.value)}
