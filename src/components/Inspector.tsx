@@ -20,6 +20,8 @@ export function Inspector() {
   const selection = useStudio((s) => s.selection);
   const model = useStudio((s) => s.model);
   const select = useStudio((s) => s.select);
+  const deleteFactor = useStudio((s) => s.deleteFactor);
+  const deleteLink = useStudio((s) => s.deleteLink);
   const factor = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const link = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
   const loops = useMemo(() => engineFor(model).loops(model), [model]);
@@ -51,6 +53,17 @@ export function Inspector() {
                 ? t('inspector.loop.title')
                 : t('frame.model.title')}
         </h2>
+        {(factor || link) && (
+          <button
+            type="button"
+            onClick={() => (factor ? deleteFactor(factor.id) : link && deleteLink(link.id))}
+            title={t(factor ? 'inspector.factor.delete' : 'inspector.link.delete')}
+            aria-label={t(factor ? 'inspector.factor.delete' : 'inspector.link.delete')}
+            className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-warn"
+          >
+            <Trash2 className="size-4" aria-hidden />
+          </button>
+        )}
         {!framing && (
           <button
             type="button"
@@ -90,7 +103,6 @@ function FactorPanel({ factor }: { factor: Factor }) {
   const { t } = useT();
   const reading = useReading();
   const update = useStudio((s) => s.updateFactor);
-  const remove = useStudio((s) => s.deleteFactor);
   return (
     <>
       <label data-help="factor.name" className="flex flex-col gap-1.5">
@@ -165,7 +177,6 @@ function FactorPanel({ factor }: { factor: Factor }) {
           onBlur={(e) => (e.currentTarget.value || undefined) !== factor.note && update(factor.id, { note: e.currentTarget.value || undefined })}
         />
       </label>
-      <DeleteButton label={t('inspector.factor.delete')} onClick={() => remove(factor.id)} />
     </>
   );
 }
@@ -174,7 +185,6 @@ function LinkPanel({ link }: { link: CausalLink }) {
   const { t } = useT();
   const factors = useStudio((s) => s.model.factors);
   const update = useStudio((s) => s.updateLink);
-  const remove = useStudio((s) => s.deleteLink);
   const a = factors.find((f) => f.id === link.source)?.label ?? '';
   const b = factors.find((f) => f.id === link.target)?.label ?? '';
   return (
@@ -240,7 +250,6 @@ function LinkPanel({ link }: { link: CausalLink }) {
           {t('inspector.link.autoPorts')}
         </button>
       )}
-      <DeleteButton label={t('inspector.link.delete')} onClick={() => remove(link.id)} />
     </>
   );
 }
@@ -329,18 +338,5 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
         );
       })}
     </>
-  );
-}
-
-function DeleteButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mt-auto flex items-center gap-2 self-start rounded-md px-2 py-1.5 text-sm text-fg-soft hover:bg-canvas-alt hover:text-warn"
-    >
-      <Trash2 className="size-4" aria-hidden />
-      {label}
-    </button>
   );
 }
