@@ -19,7 +19,8 @@ export function blankModel(): ScenarioModel {
   };
 }
 
-export type Selection = { kind: 'factor' | 'link' | 'note'; id: string } | null;
+/** For a loop, `id` is the loop's key (its variable ids). */
+export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string } | null;
 
 const stepFromHash = (): StepId | null => {
   const id = window.location.hash.replace(/^#\/?/, '');

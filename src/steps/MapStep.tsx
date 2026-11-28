@@ -1,8 +1,9 @@
 import { MessageSquareText, Plus, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, type CanvasApi, ToolButton } from '../canvas/Canvas';
-import { CARD_H, CARD_W } from '../canvas/geometry';
+import { CARD_H, CARD_W, loopMarker } from '../canvas/geometry';
 import { Inspector } from '../components/Inspector';
+import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { useStudio } from '../store/useStudio';
@@ -15,6 +16,16 @@ export function MapStep() {
   const s = useStudio();
   const api = useRef<CanvasApi | null>(null);
   const snapshot = useRef<ScenarioModel | null>(null);
+  // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
+  const loops = useMemo(() => engineFor(s.model).loops(s.model), [s.model]);
+  const markers = loops.flatMap((l) => loopMarker(s.model, l) ?? []);
+  const loop = s.selection?.kind === 'loop' ? loops.find((l) => l.key === s.selection!.id) : undefined;
+  const highlight = loop
+    ? {
+        links: new Map(loop.linkIds.map((id) => [id, `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})`])),
+        factors: new Set(loop.factorIds),
+      }
+    : undefined;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,7 +40,7 @@ export function MapStep() {
         e.preventDefault();
         if (st.selection.kind === 'factor') st.deleteFactor(st.selection.id);
         else if (st.selection.kind === 'note') st.deleteNote(st.selection.id);
-        else st.deleteLink(st.selection.id);
+        else if (st.selection.kind === 'link') st.deleteLink(st.selection.id);
       } else if (e.key === 'Escape') st.select(null);
       else if (e.key.startsWith('Arrow') && (st.selection?.kind === 'factor' || st.selection?.kind === 'note')) {
         // Fine positioning: arrow keys nudge the selected card or text box one pixel, ten with Shift.
@@ -64,6 +75,10 @@ export function MapStep() {
           onSelect={s.select}
           fitKey={s.model.meta.id}
           apiRef={api}
+          markers={markers}
+          highlight={highlight}
+          activeMarker={loop?.key}
+          onMarkerClick={(key) => s.select({ kind: 'loop', id: key })}
           onGestureStart={() => {
             snapshot.current = useStudio.getState().model;
           }}

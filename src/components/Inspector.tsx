@@ -1,5 +1,7 @@
-import { Trash2, Wand2, X } from 'lucide-react';
-import type { CausalLink, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
+import { Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { useMemo } from 'react';
+import { engineFor } from '../engine/engine';
+import type { CausalLink, DetectedLoop, Factor, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
 import { useStudio } from '../store/useStudio';
@@ -16,8 +18,10 @@ export function Inspector() {
   const select = useStudio((s) => s.select);
   const factor = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const link = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
+  const loops = useMemo(() => engineFor(model).loops(model), [model]);
+  const loop = selection?.kind === 'loop' ? loops.find((l) => l.key === selection.id) : undefined;
   // With nothing selected the panel frames the model itself; on small screens it then stays out of the way.
-  const framing = !factor && !link;
+  const framing = !factor && !link && !loop;
 
   return (
     <aside
@@ -29,7 +33,13 @@ export function Inspector() {
     >
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <h2 className="m-0 flex-1 truncate text-sm font-semibold">
-          {factor ? t('inspector.factor.title') : link ? t('inspector.link.title') : t('frame.model.title')}
+          {factor
+            ? t('inspector.factor.title')
+            : link
+              ? t('inspector.link.title')
+              : loop
+                ? t('inspector.loop.title')
+                : t('frame.model.title')}
         </h2>
         {!framing && (
           <button
@@ -46,6 +56,7 @@ export function Inspector() {
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
         {factor && <FactorPanel factor={factor} />}
         {link && <LinkPanel link={link} />}
+        {loop && <LoopPanel loop={loop} loops={loops} />}
         {framing && <ModelPanel />}
         {framing && <p className="m-0 mt-auto border-t border-line pt-4 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>}
       </div>
@@ -202,6 +213,93 @@ function LinkPanel({ link }: { link: CausalLink }) {
         </button>
       )}
       <DeleteButton label={t('inspector.link.delete')} onClick={() => remove(link.id)} />
+    </>
+  );
+}
+
+const LOOP_COLOR = { R: 'var(--loop-reinforcing)', B: 'var(--loop-balancing)' } as const;
+
+/** A feedback loop picked on the canvas: what kind it is, its chain, a name, and the archetypes it is part of. */
+function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] }) {
+  const { t } = useT();
+  const model = useStudio((s) => s.model);
+  const setLoopLabel = useStudio((s) => s.setLoopLabel);
+  const archetypes = useMemo(
+    () => engineFor(model).archetypes(model, loops).filter((a) => Object.values(a.roles).includes(loop.key)),
+    [model, loops, loop.key],
+  );
+  const label = (id: string) => model.factors.find((f) => f.id === id)?.label ?? id;
+  const links = loop.linkIds.map((id) => model.links.find((l) => l.id === id));
+  const code = (key?: string) => {
+    const l = key ? loops.find((x) => x.key === key) : undefined;
+    return l ? (l.label ? `${l.code} (${l.label})` : l.code) : '';
+  };
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <span
+          className="flex h-6 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
+          style={{ background: LOOP_COLOR[loop.type] }}
+        >
+          {loop.code}
+        </span>
+        <span className="text-sm font-semibold">{t(`loops.type.${loop.type}` as MessageKey)}</span>
+        {loop.hasDelay && (
+          <span className="ml-auto flex items-center gap-1 text-[11px] text-fg-faint">
+            <Timer className="size-3.5" aria-hidden />
+            {t('loops.delay')}
+          </span>
+        )}
+      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold text-fg-soft">{t('loops.name')}</span>
+        <input
+          key={`${loop.key}-${loop.label ?? ''}`}
+          className={field}
+          defaultValue={loop.label ?? ''}
+          placeholder={t('loops.name.placeholder')}
+          onBlur={(e) => (e.currentTarget.value.trim() || undefined) !== loop.label && setLoopLabel(loop.key, e.currentTarget.value)}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      </label>
+      <p className="m-0 text-sm leading-relaxed text-fg-soft">
+        {loop.factorIds.map((id, i) => {
+          const l = links[i];
+          return (
+            <span key={`${id}-${i}`}>
+              {label(id)}
+              <span className="whitespace-nowrap text-fg-faint">
+                {' '}
+                ({l?.polarity === -1 ? '−' : '+'}
+                {l && l.delay !== 'instant' ? ' ||' : ''}) →{' '}
+              </span>
+            </span>
+          );
+        })}
+        {label(loop.factorIds[0])}
+      </p>
+      <p className="m-0 text-xs text-fg-soft">{t(`loops.type.${loop.type}.explain` as MessageKey)}</p>
+      {loop.hasDelay && <p className="m-0 text-xs text-fg-soft">{t('loops.delay.explain')}</p>}
+      {archetypes.map((a) => {
+        const params = {
+          r: code(a.roles.r),
+          b: code(a.roles.b),
+          fast: code(a.roles.fast),
+          slow: code(a.roles.slow),
+          side: code(a.roles.side) || 'none',
+        };
+        return (
+          <div key={a.id} className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-line p-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-faint">{t('loops.archetypes.title')}</span>
+            <span className="text-sm font-semibold">{t(`archetype.${a.type}.name` as MessageKey)}</span>
+            <span className="text-xs leading-relaxed text-fg-soft">{t(`archetype.${a.type}.desc` as MessageKey, params)}</span>
+            <span className="flex gap-2 rounded-[var(--radius-md)] bg-brand-soft p-2.5">
+              <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-brand-strong" aria-hidden />
+              <span className="text-xs font-semibold text-fg">{t(`archetype.${a.type}.question` as MessageKey, params)}</span>
+            </span>
+          </div>
+        );
+      })}
     </>
   );
 }
