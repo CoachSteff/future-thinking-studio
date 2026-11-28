@@ -71,6 +71,7 @@ const nl: Record<string, StarterText> = {
       outreach: { label: 'Wekelijkse prospectie', note: 'Gesprekken, netwerken en offertes naar potentiële klanten.' },
       projects: { label: 'Geboekte projecten', note: 'Lopende betaalde klantprojecten. Het duurt weken voor prospectie omzet wordt.' },
       cash: { label: 'Kasbuffer', note: 'Het aantal maanden dat je kunt overbruggen met je zakelijke rekening.' },
+      'sales-time': { label: 'Beschermde verkooptijd', note: 'Uren in je agenda die vastliggen voor verkoop, hoe druk je ook bent. Een beleidsvariabele.' },
     },
     loops: { 'free-time>outreach>projects': 'De feest-of-hongersnoodschommel' },
     strategies: {
@@ -91,6 +92,7 @@ const nl: Record<string, StarterText> = {
       discounts: { label: 'Prijskortingen', note: 'Hoe vaak en hoe diep je ad hoc korting geeft.' },
       brand: { label: 'Ervaren waarde', note: 'De bereidheid van klanten om de volle prijs te betalen zonder te onderhandelen.' },
       margin: { label: 'Gezonde marge', note: 'De winst per project na leveringskosten.' },
+      'pricing-policy': { label: 'Prijsdiscipline', note: 'Hoe vast je aan je lijstprijzen houdt en druk beantwoordt met extra waarde in plaats van korting. Een beleidsvariabele.' },
     },
     loops: { 'discounts>pressure': 'Snelle verlichting door korting', 'brand>pressure>discounts': 'De spiraal van eroderende waarde' },
     strategies: {
@@ -150,11 +152,12 @@ const nl: Record<string, StarterText> = {
       stock: { label: 'Voorraad in de rekken', note: 'Goederen die vandaag verkocht kunnen worden.' },
       orders: { label: 'Bestellingen bij leveranciers', note: 'Bestellingen die je plaatst als de voorraad laag wordt.' },
       runway: { label: 'Kasreserve', note: 'De beschikbare kas na vooruitbetaling aan leveranciers.' },
+      'safety-stock': { label: 'Beleid voor veiligheidsvoorraad', note: 'Hoeveel buffer je bijbestelt bovenop wat de rekken nu nodig hebben. Een beleidsvariabele.' },
     },
     loops: { 'orders>stock': 'De bevoorradingsvertraging' },
     strategies: {
-      baseline: { name: 'Normale levertijd' },
-      'demand-spike': { name: 'Piek in de feestperiode' },
+      baseline: { name: 'Bijbestellen als de rekken leeg raken' },
+      'safety-stock': { name: 'Een veiligheidsvoorraad aanhouden' },
     },
     walkthrough: {
       'sh-1': {
@@ -263,6 +266,7 @@ const fr: Record<string, StarterText> = {
       outreach: { label: 'Prospection hebdomadaire', note: 'Appels, réseautage et propositions envoyées à des clients potentiels.' },
       projects: { label: 'Projets réservés', note: 'Les projets clients payants en cours. La prospection met des semaines à se convertir.' },
       cash: { label: 'Coussin de trésorerie', note: 'Le nombre de mois de trésorerie sur le compte professionnel.' },
+      'sales-time': { label: 'Temps de vente protégé', note: 'Les heures bloquées dans l’agenda pour vendre, quelle que soit la charge. Une variable de décision.' },
     },
     loops: { 'free-time>outreach>projects': 'Le balancier abondance-disette' },
     strategies: {
@@ -283,6 +287,7 @@ const fr: Record<string, StarterText> = {
       discounts: { label: 'Remises de prix', note: 'La fréquence et l’ampleur des remises ponctuelles.' },
       brand: { label: 'Valeur perçue', note: 'La disposition des clients à payer le plein prix sans négocier.' },
       margin: { label: 'Marge saine', note: 'Le bénéfice conservé par projet après les coûts de production.' },
+      'pricing-policy': { label: 'Discipline tarifaire', note: 'La fermeté avec laquelle vous tenez vos prix catalogue et répondez à la pression par de la valeur ajoutée plutôt que par une remise. Une variable de décision.' },
     },
     loops: { 'discounts>pressure': 'Le soulagement rapide par la remise', 'brand>pressure>discounts': 'La spirale de l’érosion de la valeur' },
     strategies: {
@@ -342,11 +347,12 @@ const fr: Record<string, StarterText> = {
       stock: { label: 'Stock en rayon', note: 'Les marchandises prêtes à être vendues aujourd’hui.' },
       orders: { label: 'Commandes aux fournisseurs', note: 'Les commandes passées quand le stock devient bas.' },
       runway: { label: 'Réserve de trésorerie', note: 'La trésorerie disponible après le paiement anticipé des fournisseurs.' },
+      'safety-stock': { label: 'Politique de stock de sécurité', note: 'La marge de stock que vous commandez au-delà des besoins actuels des rayons. Une variable de décision.' },
     },
     loops: { 'orders>stock': 'Le retard de réapprovisionnement' },
     strategies: {
-      baseline: { name: 'Délai de livraison normal' },
-      'demand-spike': { name: 'Pic de demande pendant les fêtes' },
+      baseline: { name: 'Recommander quand les rayons se vident' },
+      'safety-stock': { name: 'Garder un stock de sécurité' },
     },
     walkthrough: {
       'sh-1': {

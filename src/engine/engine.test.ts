@@ -278,7 +278,14 @@ describe('Scenario matrix and wind tunnelling', () => {
       const role = (id: string) => m.factors.find((f) => f.id === id)?.role;
       expect(role(m.scenarioMatrix!.x.factorId)).toBe('external');
       expect(role(m.scenarioMatrix!.y.factorId)).toBe('external');
-      for (const s of m.scenarios) for (const id of Object.keys(s.overrides)) expect(role(id), `${m.meta.id}/${s.id}/${id}`).toBe('lever');
+    }
+    for (const m of BUILTIN_TEMPLATES) {
+      const role = (id: string) => m.factors.find((f) => f.id === id)?.role;
+      for (const s of m.scenarios)
+        for (const [id, ov] of Object.entries(s.overrides)) {
+          expect(role(id), `${m.meta.id}/${s.id}/${id}`).toBe('lever');
+          expect(ov.bias, `${m.meta.id}/${s.id}/${id} bias`).toBeUndefined();
+        }
     }
   });
 
