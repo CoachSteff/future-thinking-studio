@@ -16,7 +16,7 @@ export interface Edition {
    * the browser tab (sessionStorage): a refresh keeps it, closing the window ends it.
    */
   persistLocally?: boolean;
-  /** Extra controls on the right of the top bar, before the language switch: an account button, say. */
+  /** Extra controls at the far right of the top bar, after the language and theme switches: an account button. */
   TopbarExtra?: ComponentType;
   /** Extra items at the top of the model menu (save to a library, open from one). Call `close` after acting. */
   ModelMenuItems?: ComponentType<{ close: () => void }>;

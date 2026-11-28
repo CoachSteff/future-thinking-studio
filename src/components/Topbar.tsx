@@ -28,9 +28,9 @@ export function Topbar() {
       </span>
       <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:gap-2">
         <ModelMenu />
-        {TopbarExtra && <TopbarExtra />}
         <LanguageSwitch />
         <ThemeSwitch />
+        {TopbarExtra && <TopbarExtra />}
       </div>
     </header>
   );
