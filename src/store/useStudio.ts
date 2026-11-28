@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
-import type { CausalLink, Factor, ScenarioModel } from '../engine/types';
+import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { isStepId, type StepId } from '../lib/steps';
 import { useLocale } from '../i18n/locale';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
@@ -19,7 +19,7 @@ export function blankModel(): ScenarioModel {
   };
 }
 
-export type Selection = { kind: 'factor' | 'link'; id: string } | null;
+export type Selection = { kind: 'factor' | 'link' | 'note'; id: string } | null;
 
 const stepFromHash = (): StepId | null => {
   const id = window.location.hash.replace(/^#\/?/, '');
@@ -45,8 +45,8 @@ interface StudioState {
   pushHistory: (snapshot: ScenarioModel) => void;
   /** Moves a factor without a history entry; the drag pushes one snapshot when it ends. */
   moveFactor: (id: string, position: { x: number; y: number }) => void;
-  /** Live curvature while a handle is dragged; no history entry (the drag pushes one snapshot). */
-  setLinkCurvature: (id: string, curvature: number) => void;
+  /** Live shape while a handle is dragged; no history entry (the drag pushes one snapshot). */
+  setLinkShape: (id: string, shape: { curvature: number; skew: number }) => void;
   addFactor: (position: { x: number; y: number }, label: string) => string;
   updateFactor: (id: string, patch: Partial<Factor>) => void;
   deleteFactor: (id: string) => void;
@@ -56,6 +56,12 @@ interface StudioState {
   redockLink: (id: string, end: 'source' | 'target', factorId: string, port?: string) => void;
   updateLink: (id: string, patch: Partial<CausalLink>) => void;
   deleteLink: (id: string) => void;
+  /** A new commentary text box, selected and ready to type in. */
+  addNote: (position: { x: number; y: number }, text: string) => string;
+  updateNote: (id: string, patch: Partial<CanvasNote>) => void;
+  /** Moves or resizes a text box without a history entry; the drag pushes one snapshot when it ends. */
+  placeNote: (id: string, patch: Partial<Pick<CanvasNote, 'position' | 'width'>>) => void;
+  deleteNote: (id: string) => void;
   /** Replaces parts of the model (scenario matrix, strategies) as one undo step. */
   patchModel: (patch: Partial<ScenarioModel>) => void;
   /** Names a feedback loop (empty removes the name). */
@@ -95,9 +101,9 @@ export const useStudio = create<StudioState>()(
           set((s) => ({
             model: { ...s.model, factors: s.model.factors.map((f) => (f.id === id ? { ...f, position } : f)) },
           })),
-        setLinkCurvature: (id, curvature) =>
+        setLinkShape: (id, shape) =>
           set((s) => ({
-            model: { ...s.model, links: s.model.links.map((l) => (l.id === id ? { ...l, curvature } : l)) },
+            model: { ...s.model, links: s.model.links.map((l) => (l.id === id ? { ...l, ...shape } : l)) },
           })),
         addFactor: (position, label) => {
           const id = newId('f');
@@ -161,6 +167,22 @@ export const useStudio = create<StudioState>()(
           if (next.source === next.target) return;
           if (model.links.some((l) => l.id !== id && l.source === next.source && l.target === next.target)) return;
           edit((m) => ({ ...m, links: m.links.map((l) => (l.id === id ? next : l)) }));
+        },
+        addNote: (position, text) => {
+          const id = newId('n');
+          edit((m) => ({ ...m, notes: [...(m.notes ?? []), { id, text, position, width: 220 }] }));
+          set({ selection: { kind: 'note', id } });
+          return id;
+        },
+        updateNote: (id, patch) =>
+          edit((m) => ({ ...m, notes: (m.notes ?? []).map((n) => (n.id === id ? { ...n, ...patch } : n)) })),
+        placeNote: (id, patch) =>
+          set((s) => ({
+            model: { ...s.model, notes: (s.model.notes ?? []).map((n) => (n.id === id ? { ...n, ...patch } : n)) },
+          })),
+        deleteNote: (id) => {
+          edit((m) => ({ ...m, notes: (m.notes ?? []).filter((n) => n.id !== id) }));
+          set({ selection: null });
         },
         updateLink: (id, patch) =>
           edit((m) => ({ ...m, links: m.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),

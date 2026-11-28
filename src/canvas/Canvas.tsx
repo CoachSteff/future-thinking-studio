@@ -1,6 +1,6 @@
 import { Cloud, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Factor, ScenarioModel } from '../engine/types';
+import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { useReading } from '../lib/reading';
 import type { Selection } from '../store/useStudio';
@@ -9,12 +9,14 @@ import {
   assignPorts,
   CARD_H,
   CARD_W,
-  curvatureFromPointer,
+  edgePort,
   type LinkPorts,
   type LoopMarker,
   type Point,
   PORTS,
+  portOffset,
   portPoint,
+  shapeFromPointer,
 } from './geometry';
 
 export interface CanvasApi {
@@ -59,12 +61,15 @@ interface Props {
   onGestureStart?: () => void;
   onGestureEnd?: () => void;
   onMove?: (id: string, position: Point) => void;
-  onCurve?: (id: string, curvature: number) => void;
+  onCurve?: (id: string, shape: { curvature: number; skew: number }) => void;
   /** A new arrow from a bullet on `source` to a card (and maybe a bullet) on the drop. */
   onConnect?: (source: string, sourcePort: string, drop: Drop) => void;
   /** One end of an existing arrow moved to another bullet (or card). */
   onRedock?: (linkId: string, end: 'source' | 'target', drop: Drop) => void;
   onAddAt?: (position: Point) => void;
+  /** Commentary text boxes: moved or resized live (history on gesture end), text committed on blur. */
+  onNotePlace?: (id: string, patch: { position?: Point; width?: number }) => void;
+  onNoteText?: (id: string, text: string) => void;
 }
 
 type Gesture =
@@ -72,7 +77,9 @@ type Gesture =
   | { kind: 'drag'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
   | { kind: 'curve'; id: string; sx: number; sy: number; moved: boolean }
   | { kind: 'connect'; id: string; port: string; from: Point; sx: number; sy: number; moved: boolean }
-  | { kind: 'redock'; id: string; end: 'source' | 'target'; from: Point; sx: number; sy: number; moved: boolean };
+  | { kind: 'redock'; id: string; end: 'source' | 'target'; from: Point; sx: number; sy: number; moved: boolean }
+  | { kind: 'note'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { kind: 'noteWidth'; id: string; sx: number; sy: number; ow: number; moved: boolean };
 
 const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 2.5;
@@ -94,6 +101,7 @@ export function Canvas(props: Props) {
   const [vp, setVp] = useState({ x: 0, y: 0, k: 1 });
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
+  const [editingNote, setEditingNote] = useState<string | null>(null);
   const vpRef = useRef(vp);
   vpRef.current = vp;
   const propsRef = useRef(props);
@@ -129,8 +137,9 @@ export function Canvas(props: Props) {
       const lp = assigned.get(l.id);
       return a && b && lp ? [arcGeometry(l, a, b, lp).mid] : [];
     });
-    const xs = [...fs.flatMap((f) => [f.position.x, f.position.x + CARD_W]), ...mids.map((p) => p.x)];
-    const ys = [...fs.flatMap((f) => [f.position.y, f.position.y + CARD_H]), ...mids.map((p) => p.y)];
+    const ns = m.notes ?? [];
+    const xs = [...fs.flatMap((f) => [f.position.x, f.position.x + CARD_W]), ...mids.map((p) => p.x), ...ns.flatMap((n) => [n.position.x, n.position.x + n.width])];
+    const ys = [...fs.flatMap((f) => [f.position.y, f.position.y + CARD_H]), ...mids.map((p) => p.y), ...ns.flatMap((n) => [n.position.y, n.position.y + 60])];
     const minX = Math.min(...xs) - 40;
     const minY = Math.min(...ys) - 40;
     const maxX = Math.max(...xs) + 40;
@@ -192,19 +201,24 @@ export function Canvas(props: Props) {
       if (!g.moved) {
         if (Math.hypot(dx, dy) < 3) return;
         g.moved = true;
-        if (g.kind === 'drag' || g.kind === 'curve') propsRef.current.onGestureStart?.();
+        if (g.kind === 'drag' || g.kind === 'curve' || g.kind === 'note' || g.kind === 'noteWidth') propsRef.current.onGestureStart?.();
       }
       const p = propsRef.current;
       if (g.kind === 'pan') setVp({ ...vpRef.current, x: g.vx + dx, y: g.vy + dy });
       else if (g.kind === 'drag') {
         const k = vpRef.current.k;
         p.onMove?.(g.id, { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) });
+      } else if (g.kind === 'note') {
+        const k = vpRef.current.k;
+        p.onNotePlace?.(g.id, { position: { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) } });
+      } else if (g.kind === 'noteWidth') {
+        p.onNotePlace?.(g.id, { width: Math.min(640, Math.max(120, Math.round(g.ow + dx / vpRef.current.k))) });
       } else if (g.kind === 'curve') {
         const link = p.model.links.find((l) => l.id === g.id);
         const s = link && p.model.factors.find((f) => f.id === link.source);
         const tg = link && p.model.factors.find((f) => f.id === link.target);
         const lp = portsRef.current.get(g.id);
-        if (s && tg && lp) p.onCurve?.(g.id, curvatureFromPointer(s, tg, lp, toWorld(e.clientX, e.clientY)));
+        if (s && tg && lp) p.onCurve?.(g.id, shapeFromPointer(s, tg, lp, toWorld(e.clientX, e.clientY)));
       } else {
         setGhost({ from: g.from, to: toWorld(e.clientX, e.clientY) });
       }
@@ -227,15 +241,22 @@ export function Canvas(props: Props) {
       } else if (g.kind === 'curve') {
         if (g.moved) p.onGestureEnd?.();
         else p.onSelect({ kind: 'link', id: g.id });
+      } else if (g.kind === 'note' || g.kind === 'noteWidth') {
+        if (g.moved) p.onGestureEnd?.();
+        else p.onSelect({ kind: 'note', id: g.id });
       } else {
         setGhost(null);
         const drop = g.moved ? dropAt(e.clientX, e.clientY) : null;
         if (!drop) return;
         if (g.kind === 'connect') p.onConnect?.(g.id, g.port, drop);
-        else p.onRedock?.(g.id, g.end, drop);
+        else {
+          // Dropped on a card but not on a bullet: the end docks exactly where it was let go, on the nearest edge.
+          const f = drop.port ? undefined : p.model.factors.find((x) => x.id === drop.factorId);
+          p.onRedock?.(g.id, g.end, f ? { ...drop, port: edgePort(f, toWorld(e.clientX, e.clientY)) } : drop);
+        }
       }
     },
-    [onPointerMove],
+    [onPointerMove, toWorld],
   );
 
   const begin = (e: React.PointerEvent, g: Gesture) => {
@@ -272,7 +293,7 @@ export function Canvas(props: Props) {
       }}
       onPointerDown={(e) => begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false })}
       onDoubleClick={(e) => {
-        if (!edit || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-ui]')) return;
+        if (!edit || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
         const w = toWorld(e.clientX, e.clientY);
         props.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
       }}
@@ -410,6 +431,27 @@ export function Canvas(props: Props) {
           />
         ))}
 
+        {(model.notes ?? []).map((n) => (
+          <NoteBox
+            key={n.id}
+            note={n}
+            edit={edit}
+            selected={selection?.kind === 'note' && selection.id === n.id}
+            editing={edit && (editingNote === n.id || (selection?.kind === 'note' && selection.id === n.id && n.text === ''))}
+            placeholder={t('canvas.notePlaceholder')}
+            resizeTitle={t('canvas.noteResize')}
+            onPointerDown={(e) =>
+              begin(e, { kind: 'note', id: n.id, sx: e.clientX, sy: e.clientY, ox: n.position.x, oy: n.position.y, moved: false })
+            }
+            onResizeDown={(e) => begin(e, { kind: 'noteWidth', id: n.id, sx: e.clientX, sy: e.clientY, ow: n.width, moved: false })}
+            onStartEditing={() => setEditingNote(n.id)}
+            onCommit={(text) => {
+              setEditingNote(null);
+              props.onNoteText?.(n.id, text);
+            }}
+          />
+        ))}
+
         {edit && selectedLink && (
           <EndHandles
             link={selectedLink}
@@ -439,6 +481,75 @@ export function Canvas(props: Props) {
           <Maximize className="size-3.5" aria-hidden />
         </ToolButton>
       </div>
+    </div>
+  );
+}
+
+/** A commentary text box. Double-click to write in it; drag to move; the right edge sets its width. */
+function NoteBox({
+  note,
+  edit,
+  selected,
+  editing,
+  placeholder,
+  resizeTitle,
+  onPointerDown,
+  onResizeDown,
+  onStartEditing,
+  onCommit,
+}: {
+  note: CanvasNote;
+  edit: boolean;
+  selected: boolean;
+  editing: boolean;
+  placeholder: string;
+  resizeTitle: string;
+  onPointerDown: (e: React.PointerEvent) => void;
+  onResizeDown: (e: React.PointerEvent) => void;
+  onStartEditing: () => void;
+  onCommit: (text: string) => void;
+}) {
+  return (
+    <div
+      data-note-id={note.id}
+      className={[
+        'group absolute rounded-[10px] border border-dashed bg-card/90 px-3 py-2 text-[13px] leading-snug text-fg-soft',
+        edit ? 'cursor-grab active:cursor-grabbing' : '',
+        selected ? 'border-brand ring-2 ring-brand/30' : 'border-line-strong',
+      ].join(' ')}
+      style={{ left: note.position.x, top: note.position.y, width: note.width }}
+      onPointerDown={edit && !editing ? onPointerDown : (e) => e.stopPropagation()}
+      onDoubleClick={edit ? (e) => (e.stopPropagation(), onStartEditing()) : undefined}
+    >
+      {editing ? (
+        <textarea
+          autoFocus
+          defaultValue={note.text}
+          placeholder={placeholder}
+          rows={Math.max(2, note.text.split('\n').length)}
+          className="block w-full resize-none border-0 bg-transparent p-0 text-[13px] leading-snug text-fg outline-none select-text"
+          onBlur={(e) => onCommit(e.currentTarget.value.trim())}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) e.currentTarget.blur();
+          }}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            el.style.height = 'auto';
+            el.style.height = `${el.scrollHeight}px`;
+          }}
+        />
+      ) : (
+        <p className="m-0 whitespace-pre-wrap break-words">{note.text}</p>
+      )}
+      {edit && !editing && (
+        <span
+          title={resizeTitle}
+          className="absolute -right-1.5 top-1/2 h-6 w-3 -translate-y-1/2 cursor-ew-resize opacity-0 group-hover:opacity-100"
+          onPointerDown={onResizeDown}
+        >
+          <span className="mx-auto block h-full w-1 rounded-full bg-brand/60" />
+        </span>
+      )}
     </div>
   );
 }
@@ -614,7 +725,8 @@ function FactorCard({
       </div>
 
       {/* Connector bullets. Bullets with an arrow always show; in edit mode the free ones appear on hover. */}
-      {PORTS.map((p) => {
+      {[...PORTS.map((p) => p.id), ...[...(used ?? [])].filter((id) => id.includes(':'))].map((id) => {
+        const p = { id, ...portOffset(id) };
         const isUsed = used?.has(p.id) ?? false;
         if (!edit && !isUsed) return null;
         return (

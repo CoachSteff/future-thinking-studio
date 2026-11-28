@@ -4,12 +4,13 @@ export const CARD_W = 176;
 export const CARD_H = 76;
 
 /**
- * Curvature bows an arrow sideways, as a share of its length. Arrows also leave and enter their bullets at a
- * right angle to the card edge, so they flow on their own; the minimum keeps even facing bullets from
- * producing a straight line.
+ * Curvature bows an arrow sideways, as a share of its length; skew slides the bend along it. Arrows also leave
+ * and enter their bullets at a right angle to the card edge, so they flow on their own. The small minimum keeps a
+ * faint bend between facing bullets without a visible jump when the bend crosses over.
  */
-export const MIN_CURVATURE = 0.15;
-export const MAX_CURVATURE = 1;
+export const MIN_CURVATURE = 0.04;
+export const MAX_CURVATURE = 2;
+export const MAX_SKEW = 1.5;
 export const DEFAULT_CURVATURE = 0.25;
 
 /** How far the arrow tip stops before the target bullet's centre, so the tip touches the bullet. */
@@ -30,7 +31,10 @@ export interface PortDef {
   y: number;
 }
 
-/** The connector bullets on every card: one in the middle of each side, north, east, south and west. */
+/**
+ * The connector bullets on every card: one in the middle of each side, north, east, south and west. An arrow
+ * end can also sit anywhere along a side: 'n:0.25' is a quarter of the way along the top edge.
+ */
 export const PORTS: PortDef[] = [
   { id: 'n', side: 'top', x: CARD_W / 2, y: 0 },
   { id: 'e', side: 'right', x: CARD_W, y: CARD_H / 2 },
@@ -49,18 +53,43 @@ const NORMAL: Record<Side, Point> = {
 /** Models saved with the earlier ten bullets ('t1', 'r2', ...) keep their side. */
 const LEGACY_SIDE: Record<string, string> = { t: 'n', r: 'e', b: 's', l: 'w' };
 
-/** A stored bullet id as one of the four, or undefined when there is none (picked automatically). */
+const FREE_PORT = /^([nesw]):(\d*\.?\d+)$/;
+
+/** A stored bullet id as one of the four or a free spot on a side, or undefined (picked automatically). */
 export function normalizePort(id: string | undefined): string | undefined {
   if (!id) return undefined;
-  if (PORT_BY_ID.has(id)) return id;
+  if (PORT_BY_ID.has(id) || FREE_PORT.test(id)) return id;
   return LEGACY_SIDE[id[0]];
+}
+
+/** Where a bullet sits on its card, relative to the card's top-left corner, and on which side. */
+export function portOffset(id: string): { x: number; y: number; side: Side } {
+  const free = FREE_PORT.exec(id);
+  if (free) {
+    const u = Math.min(1, Math.max(0, Number(free[2])));
+    const side = PORT_BY_ID.get(free[1])!.side;
+    if (side === 'top' || side === 'bottom') return { x: u * CARD_W, y: side === 'top' ? 0 : CARD_H, side };
+    return { x: side === 'left' ? 0 : CARD_W, y: u * CARD_H, side };
+  }
+  const p = PORT_BY_ID.get(normalizePort(id) ?? 'n') ?? PORTS[0];
+  return { x: p.x, y: p.y, side: p.side };
+}
+
+/** The spot on the card's edge nearest to a world point, as a free bullet id. */
+export function edgePort(f: Factor, p: Point): string {
+  const x = Math.min(CARD_W, Math.max(0, p.x - f.position.x));
+  const y = Math.min(CARD_H, Math.max(0, p.y - f.position.y));
+  const d = { n: y, s: CARD_H - y, w: x, e: CARD_W - x };
+  const side = (Object.keys(d) as Array<keyof typeof d>).reduce((a, b) => (d[b] < d[a] ? b : a));
+  const u = side === 'n' || side === 's' ? x / CARD_W : y / CARD_H;
+  return `${side}:${u.toFixed(3)}`;
 }
 
 export const center = (f: Factor): Point => ({ x: f.position.x + CARD_W / 2, y: f.position.y + CARD_H / 2 });
 
 /** A bullet's position in the world and the direction pointing out of the card. */
 export function portPoint(f: Factor, portId: string): Point & { n: Point } {
-  const p = PORT_BY_ID.get(normalizePort(portId) ?? 'n') ?? PORTS[0];
+  const p = portOffset(portId);
   return { x: f.position.x + p.x, y: f.position.y + p.y, n: NORMAL[p.side] };
 }
 
@@ -169,8 +198,10 @@ const cubicTangent = (p0: Point, p1: Point, p2: Point, p3: Point, t: number): Po
   };
 };
 
-/** The raw curve between two bullets for a given sideways bow (not clamped), plus what reshaping needs. */
-function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: number) {
+export const clampSkew = (s: number | undefined) => Math.max(-MAX_SKEW, Math.min(MAX_SKEW, s ?? 0));
+
+/** The raw curve between two bullets for a given bow and skew (not clamped), plus what reshaping needs. */
+function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: number, skewShare = 0) {
   const a = portPoint(source, ports.source);
   const b = portPoint(target, ports.target);
   const start = { x: a.x, y: a.y };
@@ -180,15 +211,18 @@ function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: numbe
   // Arrows leave and arrive at a right angle to the card edge, reaching out further on longer arrows.
   const reach = Math.min(140, Math.max(28, dist * 0.42));
   const bow = dist * bowShare * BOW;
-  const c1 = { x: start.x + a.n.x * reach + chordN.x * bow, y: start.y + a.n.y * reach + chordN.y * bow };
-  const c2 = { x: end.x + b.n.x * reach + chordN.x * bow, y: end.y + b.n.y * reach + chordN.y * bow };
-  return { a, b, start, end, c1, c2, dist, chordN };
+  const skew = dist * skewShare * BOW;
+  const chordT = { x: (end.x - start.x) / dist, y: (end.y - start.y) / dist };
+  const shift = { x: chordN.x * bow + chordT.x * skew, y: chordN.y * bow + chordT.y * skew };
+  const c1 = { x: start.x + a.n.x * reach + shift.x, y: start.y + a.n.y * reach + shift.y };
+  const c2 = { x: end.x + b.n.x * reach + shift.x, y: end.y + b.n.y * reach + shift.y };
+  return { a, b, start, end, c1, c2, dist, chordN, chordT };
 }
 
 /** A flowing arrow from bullet to bullet, with positions for the badge, the delay mark and the handle. */
 export function arcGeometry(link: CausalLink, source: Factor, target: Factor, ports: LinkPorts): ArcGeometry {
   const share = clampCurvature(link.curvature);
-  const { a, b, start, end, c1, c2 } = curve(source, target, ports, share);
+  const { a, b, start, end, c1, c2 } = curve(source, target, ports, share, clampSkew(link.skew));
   const f = (n: number) => n.toFixed(1);
   const pathD = `M ${f(start.x)} ${f(start.y)} C ${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(end.x)} ${f(end.y)}`;
 
@@ -215,14 +249,20 @@ export function arcGeometry(link: CausalLink, source: Factor, target: Factor, po
 }
 
 /**
- * The curvature that puts the arrow's middle under the pointer. Bowing moves both control points sideways,
- * which moves the middle of a cubic by three quarters of that.
+ * The bow and skew that put the arrow's middle right under the pointer. Both move the two control points by the
+ * same amount, which moves the middle of a cubic by three quarters of that, so the handle follows the pointer.
  */
-export function curvatureFromPointer(source: Factor, target: Factor, ports: LinkPorts, p: Point): number {
-  const { start, end, c1, c2, dist, chordN } = curve(source, target, ports, 0);
+export function shapeFromPointer(
+  source: Factor,
+  target: Factor,
+  ports: LinkPorts,
+  p: Point,
+): { curvature: number; skew: number } {
+  const { start, end, c1, c2, dist, chordN, chordT } = curve(source, target, ports, 0);
   const mid0 = cubic(start, c1, c2, end, 0.5);
-  const side = (p.x - mid0.x) * chordN.x + (p.y - mid0.y) * chordN.y;
-  return clampCurvature(side / (0.75 * dist * BOW));
+  const dx = (p.x - mid0.x) / (0.75 * dist * BOW);
+  const dy = (p.y - mid0.y) / (0.75 * dist * BOW);
+  return { curvature: clampCurvature(dx * chordN.x + dy * chordN.y), skew: clampSkew(dx * chordT.x + dy * chordT.y) };
 }
 
 export interface LoopMarker {

@@ -1,4 +1,4 @@
-import { Plus, Redo2, Undo2 } from 'lucide-react';
+import { MessageSquareText, Plus, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Canvas, type CanvasApi, ToolButton } from '../canvas/Canvas';
 import { CARD_H, CARD_W } from '../canvas/geometry';
@@ -28,8 +28,22 @@ export function MapStep() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.selection) {
         e.preventDefault();
         if (st.selection.kind === 'factor') st.deleteFactor(st.selection.id);
+        else if (st.selection.kind === 'note') st.deleteNote(st.selection.id);
         else st.deleteLink(st.selection.id);
       } else if (e.key === 'Escape') st.select(null);
+      else if (e.key.startsWith('Arrow') && (st.selection?.kind === 'factor' || st.selection?.kind === 'note')) {
+        // Fine positioning: arrow keys nudge the selected card or text box one pixel, ten with Shift.
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        const id = st.selection.id;
+        const item = st.selection.kind === 'factor' ? st.model.factors.find((x) => x.id === id) : st.model.notes?.find((x) => x.id === id);
+        if (!item) return;
+        const position = { x: item.position.x + dx, y: item.position.y + dy };
+        if (st.selection.kind === 'factor') st.updateFactor(id, { position });
+        else st.updateNote(id, { position });
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -58,10 +72,15 @@ export function MapStep() {
             snapshot.current = null;
           }}
           onMove={s.moveFactor}
-          onCurve={s.setLinkCurvature}
+          onCurve={s.setLinkShape}
           onConnect={(source, sourcePort, drop) => s.addLink(source, drop.factorId, { sourcePort, targetPort: drop.port })}
           onRedock={(id, end, drop) => s.redockLink(id, end, drop.factorId, drop.port)}
           onAddAt={(p) => s.addFactor(p, t('canvas.newFactor'))}
+          onNotePlace={s.placeNote}
+          onNoteText={(id, text) => {
+            if (!text) s.deleteNote(id);
+            else if (text !== s.model.notes?.find((n) => n.id === id)?.text) s.updateNote(id, { text });
+          }}
         />
 
         <div
@@ -75,6 +94,17 @@ export function MapStep() {
           >
             <Plus className="size-3.5 text-brand" aria-hidden />
             {t('map.addFactor')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const c = api.current?.centerWorld() ?? { x: 0, y: 0 };
+              s.addNote({ x: Math.round(c.x - 110), y: Math.round(c.y - 30) }, '');
+            }}
+            className="flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold text-fg hover:bg-canvas-alt"
+          >
+            <MessageSquareText className="size-3.5 text-brand" aria-hidden />
+            {t('map.addNote')}
           </button>
           <span className="mx-0.5 h-4 w-px bg-line" aria-hidden />
           <ToolButton title={t('map.undo')} onClick={s.undo} disabled={s.past.length === 0}>

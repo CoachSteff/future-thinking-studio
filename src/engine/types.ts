@@ -53,7 +53,9 @@ export interface CausalLink {
   delay: LinkDelay;
   /** Sideways bow of the arrow as a share of its length; the sign picks the side. Never zero on screen. */
   curvature: number;
-  /** Connector bullet on the source card chosen by hand (e.g. 'r1'); absent means picked automatically. */
+  /** Slides the bend along the arrow, as a share of its length; absent means centred. */
+  skew?: number;
+  /** Connector bullet on the source card chosen by hand ('e', or a free spot 'e:0.3'); absent means picked automatically. */
   sourcePort?: string;
   /** Connector bullet on the target card chosen by hand; absent means picked automatically. */
   targetPort?: string;
@@ -107,6 +109,15 @@ export interface WalkthroughStep {
   visibleFactorIds: string[];
 }
 
+/** A free text box on the map for commentary. It is not part of the model's behaviour. */
+export interface CanvasNote {
+  id: string;
+  text: string;
+  position: { x: number; y: number };
+  /** Width in canvas pixels; the height follows the text. */
+  width: number;
+}
+
 export interface ScenarioModel {
   schemaVersion: '1.0.0';
   meta: {
@@ -128,6 +139,8 @@ export interface ScenarioModel {
   };
   factors: Factor[];
   links: CausalLink[];
+  /** Commentary text boxes on the map; absent in older files. */
+  notes?: CanvasNote[];
   loopLabels: Record<string, string>;
   scenarios: Scenario[];
   scenarioMatrix?: ScenarioMatrix;

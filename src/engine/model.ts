@@ -1,4 +1,4 @@
-import type { CausalLink, Factor, ScenarioModel } from './types';
+import type { CanvasNote, CausalLink, Factor, ScenarioModel } from './types';
 
 type Loose = Record<string, unknown>;
 const isObj = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -55,6 +55,19 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     ];
   });
 
+  const notes: CanvasNote[] = (Array.isArray(raw.notes) ? raw.notes : []).flatMap((n, i): CanvasNote[] => {
+    if (!isObj(n)) return [];
+    const pos = isObj(n.position) ? n.position : {};
+    return [
+      {
+        id: str(n.id, `n${i + 1}`),
+        text: str(n.text, '').slice(0, 4000),
+        position: { x: num(pos.x, 0), y: num(pos.y, 0) },
+        width: Math.min(640, Math.max(120, num(n.width, 220))),
+      },
+    ];
+  });
+
   const scenarios = Array.isArray(raw.scenarios) && raw.scenarios.length > 0 ? (raw.scenarios as ScenarioModel['scenarios']) : [{ id: 'baseline', name: 'Baseline', colorIndex: 0, overrides: {} }];
   const matrix = isObj(raw.scenarioMatrix) ? (raw.scenarioMatrix as unknown as ScenarioModel['scenarioMatrix']) : undefined;
   const matrixValid = matrix && ids.has(matrix.x?.factorId) && ids.has(matrix.y?.factorId) && isObj(matrix.scenarios);
@@ -72,6 +85,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     },
     factors,
     links,
+    ...(notes.length > 0 ? { notes } : {}),
     loopLabels: isObj(raw.loopLabels) ? (raw.loopLabels as Record<string, string>) : {},
     scenarios,
     scenarioMatrix: matrixValid ? matrix : undefined,

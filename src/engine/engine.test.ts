@@ -9,7 +9,7 @@ import { detectLoops } from './loops';
 import { detectArchetypes } from './archetypes';
 import { exportToXmile, encodeModelToHash, decodeModelFromHash } from './xmile';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
-import { arcGeometry, assignPorts, CARD_W, normalizePort, PORTS } from '../canvas/geometry';
+import { arcGeometry, assignPorts, CARD_H, CARD_W, edgePort, normalizePort, portPoint, PORTS, shapeFromPointer } from '../canvas/geometry';
 import { engineFor } from './engine';
 import { readFactor, toRatio } from './quantity';
 import { classifyShape, SHAPES, shapeCurve } from './shape';
@@ -186,7 +186,29 @@ describe('Connector bullets', () => {
     const m = pair(400, 0, { sourcePort: 'e', targetPort: 'w', curvature: 0 });
     const g = arcGeometry(m.links[0], m.factors[0], m.factors[1], assignPorts(m).get('l')!);
     const chordMidY = (g.start.y + g.end.y) / 2;
-    expect(Math.abs(g.mid.y - chordMidY)).toBeGreaterThan(CARD_W * 0.05);
+    expect(Math.abs(g.mid.y - chordMidY)).toBeGreaterThan(2);
+  });
+
+  it('puts the middle of the arrow right under the pointer when reshaping, in any direction', () => {
+    const m = pair(400, 60);
+    const [a, b] = m.factors;
+    const lp = assignPorts(m).get('l')!;
+    for (const p of [{ x: 300, y: -40 }, { x: 260, y: 140 }, { x: 420, y: 10 }]) {
+      const shape = shapeFromPointer(a, b, lp, p);
+      const g = arcGeometry({ ...m.links[0], ...shape }, a, b, lp);
+      expect(g.mid.x).toBeCloseTo(p.x, 0);
+      expect(g.mid.y).toBeCloseTo(p.y, 0);
+    }
+  });
+
+  it('docks an arrow end anywhere along a card edge', () => {
+    const f = pair(400, 0).factors[0];
+    expect(edgePort(f, { x: 44, y: -10 })).toBe('n:0.250');
+    expect(edgePort(f, { x: CARD_W + 5, y: CARD_H / 4 })).toBe('e:0.250');
+    expect(normalizePort('n:0.250')).toBe('n:0.250');
+    const p = portPoint(f, 'n:0.250');
+    expect(p).toMatchObject({ x: 44, y: 0, n: { x: 0, y: -1 } });
+    expect(assignPorts(pair(400, 0, { sourcePort: 's:0.8' })).get('l')!.source).toBe('s:0.8');
   });
 });
 
@@ -338,6 +360,9 @@ describe('Model files and share links', () => {
 
   it('leaves a valid model as it is', () => {
     for (const m of BUILTIN_TEMPLATES) expect(normalizeModel(m)).toEqual(m);
+    const withNote = { ...BUILTIN_TEMPLATES[0], notes: [{ id: 'n1', text: 'Why this loop?', position: { x: 10, y: 20 }, width: 260 }] };
+    expect(normalizeModel(withNote)).toEqual(withNote);
+    expect(normalizeModel({ ...withNote, notes: [{ text: 5, width: 9999 }] })!.notes).toEqual([{ id: 'n1', text: '', position: { x: 0, y: 0 }, width: 640 }]);
   });
 
   it('rejects anything that is not a model', async () => {
