@@ -102,8 +102,8 @@ function ModelFrame() {
   const set = (patch: Partial<ScenarioModel['meta']>) => patchModel({ meta: { ...meta, ...patch } });
   const text = (key: 'title' | 'question' | 'boundary' | 'description', label: string, placeholder: string, rows = 0) => {
     const value = meta[key] ?? '';
+    const fieldKey = `${meta.id}-${key}-${value}`;
     const common = {
-      key: `${meta.id}-${key}-${value}`,
       defaultValue: value,
       placeholder,
       className: field,
@@ -113,7 +113,7 @@ function ModelFrame() {
     return (
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{label}</span>
-        {rows ? <textarea rows={rows} {...common} className={`${field} resize-y`} /> : <input {...common} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />}
+        {rows ? <textarea key={fieldKey} rows={rows} {...common} className={`${field} resize-y`} /> : <input key={fieldKey} {...common} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />}
       </label>
     );
   };
