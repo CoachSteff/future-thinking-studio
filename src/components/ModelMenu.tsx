@@ -1,5 +1,6 @@
 import { ChevronDown, Download, FileText, FolderOpen, Link2, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { getEdition } from '../edition';
 import { useT } from '../i18n';
 import { downloadModel, encodeModel, readModelFile, shareUrl } from '../lib/share';
 import { useStudio } from '../store/useStudio';
@@ -15,6 +16,7 @@ export function ModelMenu() {
   const [qr, setQr] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const MenuItems = getEdition().ModelMenuItems;
 
   useEffect(() => {
     if (!open) return;
@@ -63,6 +65,7 @@ export function ModelMenu() {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-60 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]">
+          {MenuItems && <MenuItems close={() => setOpen(false)} />}
           <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadModel(model))}>
             <Download className="size-4 text-fg-soft" aria-hidden />
             {t('share.save')}

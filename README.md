@@ -16,7 +16,7 @@ device unless they choose to share it.
 
 **Status:** working prototype, ready to be tried in a first workshop.
 
-## The seven steps
+## The steps
 
 | Step | What participants do |
 |---|---|
@@ -81,6 +81,31 @@ The app opens on `http://localhost:4110`. `npm test` runs the tests.
 `npm run build` makes a static version in `dist/`: plain HTML, CSS and JavaScript with relative paths, no
 server code. Copy the contents of `dist/` to any web server or static host, in the root of a site or in a
 subfolder. Share links and QR codes then point to that address.
+
+## Editions
+
+This repository is the **community edition**: complete on its own, no accounts, work kept in the
+browser. Another edition can build on it without changing it, by depending on this package (pinned to a
+release tag) and starting the app with its own edition object:
+
+```ts
+import { mount } from 'future-thinking-studio';
+import 'future-thinking-studio/styles.css';
+
+mount({
+  id: 'my-edition',
+  persistLocally: false,            // work lasts as long as the browser tab
+  TopbarExtra: AccountButton,       // controls in the top bar
+  ModelMenuItems: LibraryItems,     // extra entries in the model menu
+  MapAside: Assistant,              // a panel beside the causal loop diagram
+  screens: [{ id: 'settings', icon: Settings, label: 'x.settings', render: SettingsScreen }],
+  messages: { nl: { 'x.settings': 'Instellingen' }, en: { 'x.settings': 'Settings' }, fr: { 'x.settings': 'Réglages' } },
+});
+```
+
+Every field is optional. Import only from the package root (`src/index.ts`): it exports `mount`, the
+edition types, the model store (`useStudio`), the preferences store, the share helpers and the
+translation function. A Tailwind build in the other edition must also scan this package's `src`.
 
 ## Licence
 

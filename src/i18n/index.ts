@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { getEdition } from '../edition';
 import { type Formatter, formatterFor } from './format';
 import { formatMessage, type Params } from './icu';
 import { INTL_LOCALE, type Locale, useLocale } from './locale';
@@ -13,9 +14,13 @@ const CATALOGUES: Record<Locale, Record<MessageKey, string>> = { nl, en, fr };
 
 export type Translate = (key: MessageKey, params?: Params) => string;
 
-/** One message in one language; a key missing at run time falls back to NL, then to the key itself. */
+/**
+ * One message in one language. Keys the edition brings (see `Edition.messages`) are looked up after the
+ * studio's own catalogue; a key missing at run time falls back to NL, then to the key itself.
+ */
 export function translate(locale: Locale, key: MessageKey, params?: Params): string {
-  const message = CATALOGUES[locale][key] ?? nl[key] ?? key;
+  const extra = getEdition().messages;
+  const message = CATALOGUES[locale][key] ?? extra?.[locale]?.[key] ?? nl[key] ?? extra?.nl?.[key] ?? key;
   return formatMessage(message, params, INTL_LOCALE[locale]);
 }
 

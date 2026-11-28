@@ -1,12 +1,16 @@
 {
   "name": "future-thinking-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "An educational studio for systems thinking and scenario thinking: map how things connect, see what happens next, test strategies across futures.",
   "license": "AGPL-3.0-or-later",
   "author": "Steff Vanhaverbeke",
   "repository": "github:CoachSteff/future-thinking-studio",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/index.css"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

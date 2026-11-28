@@ -1,0 +1,50 @@
+import type { LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
+import type { Locale } from './i18n/locale';
+
+/**
+ * An edition decides what the studio adds around the method. The community edition (this repository) adds
+ * nothing and keeps work in the browser; another edition, such as a hosted one with accounts, passes its own
+ * object to `mount()`. Every field is optional and does nothing when absent, so the method itself never
+ * depends on an edition.
+ */
+export interface Edition {
+  /** A short name, for logs and tests. */
+  id: string;
+  /**
+   * Keep the current model in the browser between visits (localStorage). When false it lives only as long as
+   * the browser tab (sessionStorage): a refresh keeps it, closing the window ends it.
+   */
+  persistLocally?: boolean;
+  /** Extra controls on the right of the top bar, before the language switch: an account button, say. */
+  TopbarExtra?: ComponentType;
+  /** Extra items at the top of the model menu (save to a library, open from one). Call `close` after acting. */
+  ModelMenuItems?: ComponentType<{ close: () => void }>;
+  /** A panel at the right edge of the causal loop diagram, beside the side panel: an assistant, say. */
+  MapAside?: ComponentType;
+  /** Extra screens in the sidebar, below the method steps. */
+  screens?: ExtraScreen[];
+  /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */
+  messages?: Partial<Record<Locale, Record<string, string>>>;
+}
+
+export interface ExtraScreen {
+  /** Lower-case letters, digits and dashes; it appears in the address as #/x-<id>. */
+  id: string;
+  icon: LucideIcon;
+  /** A key in the edition's `messages`. */
+  label: string;
+  render: ComponentType;
+}
+
+export const communityEdition: Edition = { id: 'community', persistLocally: true, screens: [] };
+
+let current: Edition = communityEdition;
+
+/** The edition the app was mounted with; the community edition until `setEdition` is called. */
+export const getEdition = (): Edition => current;
+
+/** Called once by `mount()`, before the stores load. Fields left out keep the community defaults. */
+export function setEdition(edition: Edition) {
+  current = { ...communityEdition, ...edition };
+}

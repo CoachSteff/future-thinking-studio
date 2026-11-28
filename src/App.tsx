@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getEdition } from './edition';
 import { Sidebar } from './components/Sidebar';
 import { decodeModel, SHARE_PARAM, STARTER_PARAM } from './lib/share';
 import { BUILTIN_TEMPLATES } from './templates/starters';
@@ -15,6 +16,8 @@ import { useStudio } from './store/useStudio';
 export function App() {
   const step = useStudio((s) => s.step);
   const presenting = useStudio((s) => s.presenting);
+  const screenId = useStudio((s) => s.screen);
+  const Screen = screenId ? getEdition().screens?.find((x) => x.id === screenId)?.render : undefined;
 
   // A share link carries a model in ?m=, a starter link names a built-in model in ?starter=.
   // Load it once, then drop it from the address so a refresh keeps the participant's own work.
@@ -36,14 +39,14 @@ export function App() {
   }, []);
 
   // Canvas steps and the side-panel screens manage their own scrolling; the rest scroll as a page.
-  const canvas = step !== 'frame';
+  const canvas = !Screen && step !== 'frame';
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
       {!presenting && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!presenting && <Topbar />}
         <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          {step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'futures' ? (
+          {Screen ? <Screen /> : step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'futures' ? (
             <ScenariosStep />
           ) : step === 'stress' ? (
             <WindTunnelStep />

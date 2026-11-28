@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, type CanvasApi, ToolButton } from '../canvas/Canvas';
 import { CARD_H, CARD_W, loopMarker } from '../canvas/geometry';
 import { Inspector } from '../components/Inspector';
+import { getEdition } from '../edition';
 import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
@@ -18,6 +19,7 @@ export function MapStep() {
   const api = useRef<CanvasApi | null>(null);
   const snapshot = useRef<ScenarioModel | null>(null);
   const sim = useSimulation();
+  const MapAside = getEdition().MapAside;
   useSimulationKeys(sim);
   const simOpen = useRun((r) => r.open);
   // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
@@ -153,6 +155,7 @@ export function MapStep() {
         {simOpen && <SimulationPanel sim={sim} />}
       </div>
       <Inspector />
+      {MapAside && <MapAside />}
     </div>
   );
 }

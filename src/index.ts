@@ -1,0 +1,12 @@
+/**
+ * The public surface for editions built on top of the studio (see `Edition` and README "Editions"). Import
+ * from here, never from deeper paths: anything else may change between versions.
+ */
+export { communityEdition, type Edition, type ExtraScreen, getEdition } from './edition';
+export { mount } from './mount';
+export type { CanvasNote, CausalLink, Factor, ScenarioModel } from './engine/types';
+export { normalizeModel } from './engine/model';
+export { type Locale, LOCALES, type MessageKey, translate, useLocale, useT } from './i18n';
+export { type ChartRange, usePreferences } from './lib/preferences';
+export { decodeModel, downloadModel, encodeModel, readModelFile, shareUrl } from './lib/share';
+export { useStudio } from './store/useStudio';

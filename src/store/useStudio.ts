@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { isStepId, type StepId } from '../lib/steps';
@@ -22,6 +23,13 @@ export function blankModel(): ScenarioModel {
 /** For a loop, `id` is the loop's key (its variable ids). */
 export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string } | null;
 
+/** An edition's extra screen in the address: #/x-<id>. */
+const screenFromHash = (): string | null => {
+  const id = window.location.hash.replace(/^#\/?/, '');
+  if (!id.startsWith('x-')) return null;
+  return getEdition().screens?.some((s) => s.id === id.slice(2)) ? id.slice(2) : null;
+};
+
 const stepFromHash = (): StepId | null => {
   const id = window.location.hash.replace(/^#\/?/, '');
   // Simulation and feedback loops used to be steps of their own; both now live on the causal loop diagram.
@@ -42,6 +50,9 @@ interface StudioState {
   past: ScenarioModel[];
   future: ScenarioModel[];
   setStep: (step: StepId) => void;
+  /** An edition's extra screen (see `Edition.screens`) shown instead of the step, or null. */
+  screen: string | null;
+  setScreen: (screen: string) => void;
   loadModel: (model: ScenarioModel) => void;
   select: (selection: Selection) => void;
   /** Saves a snapshot for undo; call before a change that bypasses `edit` (a drag). */
@@ -94,8 +105,13 @@ export const useStudio = create<StudioState>()(
         past: [],
         future: [],
         setStep: (step) => {
-          if (stepFromHash() !== step) window.location.hash = `/${step}`;
-          set({ step, selection: null });
+          if (stepFromHash() !== step || screenFromHash()) window.location.hash = `/${step}`;
+          set({ step, screen: null, selection: null });
+        },
+        screen: screenFromHash(),
+        setScreen: (screen) => {
+          if (screenFromHash() !== screen) window.location.hash = `/x-${screen}`;
+          set({ screen, selection: null });
         },
         loadModel: (model) => set({ model: structuredClone(model), selection: null, past: [], future: [] }),
         select: (selection) => set({ selection }),
@@ -215,11 +231,18 @@ export const useStudio = create<StudioState>()(
         },
       };
     },
-    { name: 'fts-studio', partialize: (s) => ({ model: s.model }) },
+    {
+      name: 'fts-studio',
+      partialize: (s) => ({ model: s.model }),
+      // The edition decides whether work outlives the browser tab (see `Edition.persistLocally`).
+      storage: createJSONStorage(() => (getEdition().persistLocally === false ? sessionStorage : localStorage)),
+    },
   ),
 );
 
 window.addEventListener('hashchange', () => {
+  const screen = screenFromHash();
+  if (screen) return useStudio.setState({ screen, selection: null });
   const step = stepFromHash();
-  if (step) useStudio.setState({ step, selection: null });
+  if (step) useStudio.setState({ step, screen: null, selection: null });
 });
