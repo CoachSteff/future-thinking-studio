@@ -58,3 +58,22 @@ Chronological spine of the project. Append a block at every milestone; never rew
   against the mock API).
 - Next: deploy the hosted edition on v0.2.6 to the live site after Steff's go.
 - Note: tag v0.2.5 holds only a file rename (an incomplete commit) and does not build; use v0.2.6.
+
+## 2026-11-29 — v0.3.0: the stock-flow engine
+- Why (Steff): the 0..1 tendency engine pulled every variable back to its starting value, so a reinforcing
+  loop plateaued without anything in the model to stop it. That undercut the core workshop lesson (people
+  forget limits and dream themselves rich).
+- Done: a stock-flow engine (`src/engine/stockflow.ts`): stocks accumulate, auxiliaries follow their causes,
+  no limits the model does not set; schema 2.0.0 with real values, older files converted on reading; simple
+  choices with exact values, limits and formulas behind ƒx (`src/engine/formula.ts`, a parser that can only
+  compute); loop dominance after Loops That Matter; an automatic chart scale; a hint on loops without a stock;
+  BETA label; the six starters rebuilt with a story test each; the rules written up in `docs/model-rules.md`
+  and exported as `MODEL_RULES` for the assistant. Archetype detection leaves immediate drains out and judges
+  fast and slow by the total delay round a loop. Clipboard copy and paste of cards (v0.2.x on main).
+- Steff's calls: system dynamics terms; variables auxiliary by default (a stock is a deliberate step, after
+  "all stocks" proved unbrakable); minimum 0 by default, may go negative; ƒx instead of %; old engine dropped.
+- Hosted: the ten archetypes rebuilt for stock-flow; the assistant gets the rules with every question (the
+  coachsteff.live server still has to use them); the automatic chart setting is kept with the account.
+- Verified: studio 92 tests, hosted 70; browser checks of the pub, a formula S-curve, the agency in NL and an
+  archetype with the mock account.
+- Next: deploy after Steff's go; the coachsteff.live assistant endpoint should use the `rules` field.
