@@ -17,9 +17,30 @@ const fromBase64Url = (s: string) => {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 };
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const out = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(out).arrayBuffer());
+/** A model unpacked from a link is never larger than this; a tiny code cannot expand into gigabytes. */
+const MAX_MODEL_BYTES = 2_000_000;
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity): Promise<Uint8Array> {
+  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      void reader.cancel();
+      throw new Error('Model too large');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
 }
 
 /** The model as a short code: JSON, deflated, base64url. */
@@ -31,7 +52,7 @@ export async function encodeModel(model: ScenarioModel): Promise<string> {
 /** Back from a code to a model; null for anything that is not a valid model. */
 export async function decodeModel(code: string): Promise<ScenarioModel | null> {
   try {
-    const json = new TextDecoder().decode(await pipe(fromBase64Url(code), new DecompressionStream('deflate-raw')));
+    const json = new TextDecoder().decode(await pipe(fromBase64Url(code), new DecompressionStream('deflate-raw'), MAX_MODEL_BYTES));
     return normalizeModel(JSON.parse(json));
   } catch {
     return null;
@@ -61,6 +82,7 @@ export function downloadModel(model: ScenarioModel) {
 
 /** Reads a chosen file; null when it is not a model. */
 export async function readModelFile(file: File): Promise<ScenarioModel | null> {
+  if (file.size > MAX_MODEL_BYTES * 5) return null;
   try {
     return normalizeModel(JSON.parse(await file.text()));
   } catch {

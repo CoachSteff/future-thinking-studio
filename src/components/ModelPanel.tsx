@@ -55,7 +55,7 @@ export function ModelPanel() {
             }}
           />
           <select
-            value={UNITS.includes(meta.timeUnit as (typeof UNITS)[number]) ? meta.timeUnit : 'Months'}
+            value={meta.timeUnit}
             onChange={(e) => set({ timeUnit: e.currentTarget.value })}
             aria-label={t('frame.field.unit')}
             className={field}
@@ -65,6 +65,8 @@ export function ModelPanel() {
                 {t(`frame.unit.${u.toLowerCase()}` as MessageKey)}
               </option>
             ))}
+            {/* A model from elsewhere may count in its own unit; it stays visible and selectable as it is. */}
+            {!UNITS.includes(meta.timeUnit as (typeof UNITS)[number]) && <option value={meta.timeUnit}>{meta.timeUnit}</option>}
           </select>
         </div>
       </div>

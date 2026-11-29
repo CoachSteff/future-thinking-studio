@@ -2,9 +2,11 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
+import { tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { isStepId, type StepId } from '../lib/steps';
 import { useLocale } from '../i18n/locale';
+import { useRun } from './useRun';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
 
@@ -24,10 +26,29 @@ export function blankModel(): ScenarioModel {
 export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string } | null;
 
 const pickStorage = () => (getEdition().persistLocally === false ? sessionStorage : localStorage);
+// Sandboxed frames, strict privacy modes and a full disk make storage throw; the studio then simply keeps no copy.
 const editionStorage: StateStorage = {
-  getItem: (name) => pickStorage().getItem(name),
-  setItem: (name, value) => pickStorage().setItem(name, value),
-  removeItem: (name) => pickStorage().removeItem(name),
+  getItem: (name) => {
+    try {
+      return pickStorage().getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      pickStorage().setItem(name, value);
+    } catch {
+      /* not saved */
+    }
+  },
+  removeItem: (name) => {
+    try {
+      pickStorage().removeItem(name);
+    } catch {
+      /* nothing to remove */
+    }
+  },
 };
 
 /** An edition's extra screen in the address: #/x-<id>. */
@@ -123,7 +144,11 @@ export const useStudio = create<StudioState>()(
           set({ screen, selection: null });
         },
         syncAddress: () => set((s) => ({ step: stepFromHash() ?? s.step, screen: screenFromHash() })),
-        loadModel: (model) => set({ model: structuredClone(model), selection: null, past: [], future: [] }),
+        loadModel: (model) => {
+          // A run, its pulses and its prediction belong to the model they were made on.
+          useRun.getState().reset();
+          set({ model: structuredClone(model), selection: null, past: [], future: [] });
+        },
         select: (selection) => set({ selection }),
         pushHistory: (snapshot) => set((s) => ({ past: [...s.past, snapshot].slice(-HISTORY_LIMIT), future: [] })),
         moveFactor: (id, position) =>
@@ -147,13 +172,18 @@ export const useStudio = create<StudioState>()(
           return id;
         },
         updateFactor: (id, patch) =>
-          edit((m) => ({ ...m, factors: m.factors.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+          edit((m) => {
+            const next = { ...m, factors: m.factors.map((f) => (f.id === id ? { ...f, ...patch } : f)) };
+            return patch.role ? tidyReferences(next) : next;
+          }),
         deleteFactor: (id) => {
-          edit((m) => ({
-            ...m,
-            factors: m.factors.filter((f) => f.id !== id),
-            links: m.links.filter((l) => l.source !== id && l.target !== id),
-          }));
+          edit((m) =>
+            tidyReferences({
+              ...m,
+              factors: m.factors.filter((f) => f.id !== id),
+              links: m.links.filter((l) => l.source !== id && l.target !== id),
+            }),
+          );
           set({ selection: null });
         },
         addLink: (source, target, ports = {}) => {
@@ -210,6 +240,14 @@ export const useStudio = create<StudioState>()(
             model: { ...s.model, notes: (s.model.notes ?? []).map((n) => (n.id === id ? { ...n, ...patch } : n)) },
           })),
         deleteNote: (id) => {
+          const { model, past } = get();
+          const note = model.notes?.find((n) => n.id === id);
+          const prev = past.at(-1);
+          // A text box added and left empty disappears as if it was never added: no undo step brings it back.
+          if (note && !note.text && prev && !prev.notes?.some((n) => n.id === id)) {
+            set({ model: { ...model, notes: (model.notes ?? []).filter((n) => n.id !== id) }, past: past.slice(0, -1), selection: null });
+            return;
+          }
           edit((m) => ({ ...m, notes: (m.notes ?? []).filter((n) => n.id !== id) }));
           set({ selection: null });
         },
