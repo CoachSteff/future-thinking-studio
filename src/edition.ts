@@ -34,6 +34,11 @@ export interface Edition {
    * `useStudio.getState().loadModel(model, id)` so the sidebar can mark it as the open one.
    */
   projects?: EditionProjects;
+  /**
+   * A React hook: true when this person may style exported images (light or dark, shadows, the copyright
+   * line). Without it, exports are light, without shadows and carry the copyright line.
+   */
+  useExportStyling?: () => boolean;
   /** Extra settings at the bottom of the Settings screen: an account's preferences, say. */
   SettingsSection?: ComponentType;
   /** Extra screens in the sidebar, below the method steps. */
@@ -78,6 +83,9 @@ let current: Edition = communityEdition;
 
 /** The edition the app was mounted with; the community edition until `setEdition` is called. */
 export const getEdition = (): Edition => current;
+
+/** Whether the export settings apply; the edition is fixed after mounting, so the hook order never changes. */
+export const useCanStyleExports = (): boolean => getEdition().useExportStyling?.() ?? false;
 
 /** Called once by `mount()`, before the stores load. Fields left out keep the community defaults. */
 export function setEdition(edition: Edition) {

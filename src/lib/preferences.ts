@@ -16,11 +16,23 @@ export function polaritySymbol(polarity: 1 | -1, notation: PolarityNotation): st
   return polarity === 1 ? '+' : '−'
 }
 
+/** How an exported image looks. Only an edition that allows it (see `useCanStyleExports`) lets a person change it. */
+export interface ExportStyle {
+  theme: 'light' | 'dark'
+  shadows: boolean
+  /** The line "Future Thinking Studio © CoachSteff.live" in the picture and the rights in its metadata. */
+  copyright: boolean
+}
+
+export const DEFAULT_EXPORT_STYLE: ExportStyle = { theme: 'light', shadows: false, copyright: true }
+
 interface PreferencesState {
   chartRange: ChartRange
   setChartRange: (chartRange: ChartRange) => void
   polarityNotation: PolarityNotation
   setPolarityNotation: (polarityNotation: PolarityNotation) => void
+  exportStyle: ExportStyle
+  setExportStyle: (patch: Partial<ExportStyle>) => void
 }
 
 /** Personal display preferences, kept in this browser. */
@@ -31,6 +43,8 @@ export const usePreferences = create<PreferencesState>()(
       setChartRange: (chartRange) => set({ chartRange }),
       polarityNotation: 'sd',
       setPolarityNotation: (polarityNotation) => set({ polarityNotation }),
+      exportStyle: DEFAULT_EXPORT_STYLE,
+      setExportStyle: (patch) => set((s) => ({ exportStyle: { ...s.exportStyle, ...patch } })),
     }),
     { name: 'fts-preferences' },
   ),

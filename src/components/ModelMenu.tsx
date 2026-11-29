@@ -1,6 +1,6 @@
 import { ChevronDown, Download, FileText, FolderOpen, Image as ImageIcon, Link2, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { getEdition } from '../edition';
+import { getEdition, useCanStyleExports } from '../edition';
 import { useT } from '../i18n';
 import { downloadPng, downloadSvg } from '../lib/exportImage';
 import { downloadModel, encodeModel, readModelFile, shareUrl } from '../lib/share';
@@ -18,6 +18,7 @@ export function ModelMenu() {
   const root = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const MenuItems = getEdition().ModelMenuItems;
+  const canStyle = useCanStyleExports();
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +49,7 @@ export function ModelMenu() {
     }
   };
 
-  const item = 'flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt';
+  const item = 'flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt';
 
   return (
     <div ref={root} className="relative">
@@ -65,17 +66,17 @@ export function ModelMenu() {
         <ChevronDown className="size-3 shrink-0" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-60 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]">
+        <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-max min-w-60 max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]">
           {MenuItems && <MenuItems close={() => setOpen(false)} />}
           <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadModel(model))}>
             <Download className="size-4 text-fg-soft" aria-hidden />
             {t('share.save')}
           </button>
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadSvg(model))}>
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadSvg(model, canStyle))}>
             <ImageIcon className="size-4 text-fg-soft" aria-hidden />
             {t('share.exportSvg')}
           </button>
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), void downloadPng(model))}>
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), void downloadPng(model, canStyle))}>
             <ImageIcon className="size-4 text-fg-soft" aria-hidden />
             {t('share.exportPng')}
           </button>

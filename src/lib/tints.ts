@@ -16,8 +16,13 @@ const PALETTE: Record<Exclude<FactorTint, 'none'>, { light: string; dark: string
   purple: { light: '#E7E0F7', dark: '#3C3552', line: '#9479DA', lineDark: '#B7A3EE' },
 };
 
-/** The light-mode card and line colours as plain hex, for files that leave the studio (an exported image). */
-export const tintHex = (t: FactorTint | undefined) => (t && t !== 'none' ? { fill: PALETTE[t].light, line: PALETTE[t].line } : undefined);
+/** The card and line colours as plain hex, for files that leave the studio (an exported image). */
+export const tintHex = (t: FactorTint | undefined, theme: 'light' | 'dark' = 'light') =>
+  t && t !== 'none'
+    ? theme === 'dark'
+      ? { fill: PALETTE[t].dark, line: PALETTE[t].lineDark }
+      : { fill: PALETTE[t].light, line: PALETTE[t].line }
+    : undefined;
 
 export const TINTS: FactorTint[] = ['none', 'blue', 'teal', 'green', 'yellow', 'amber', 'coral', 'pink', 'purple'];
 
