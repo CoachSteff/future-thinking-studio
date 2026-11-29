@@ -104,7 +104,7 @@ mount({
   persistLocally: false,            // work lasts as long as the browser tab
   TopbarExtra: AccountButton,       // controls in the top bar
   ModelMenuItems: LibraryItems,     // extra entries in the model menu
-  MapAside: Assistant,              // a panel beside the causal loop diagram
+  Aside: Assistant,                 // a panel beside every step; currentView() says what is on screen
   // a folder beside the starter models under Projects
   starterFolders: [{ id: 'archetypes', label: 'x.archetypes', description: 'x.archetypes.about', models: (locale) => archetypeModels(locale) }],
   // its own saved models in place of the browser library: a panel on Projects, and the Recent list

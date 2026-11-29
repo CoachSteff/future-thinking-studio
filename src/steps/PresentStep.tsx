@@ -7,6 +7,7 @@ import { type MessageKey, type Translate, useT } from '../i18n';
 import { useLoops } from '../lib/modelKeys';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
+import { usePresentSlide } from '../lib/view';
 
 interface Reveal {
   title: string;
@@ -59,6 +60,12 @@ export function PresentStep() {
   const isLast = at === total - 1;
   const visible = new Set(isLast ? model.factors.map((f) => f.id) : reveals[at].factorIds);
   const hidden = new Set(model.factors.filter((f) => !visible.has(f.id)).map((f) => f.id));
+  const slideTitle = isLast ? t('present.complete') : reveals[at].title;
+  // An assistant beside the step can tell which slide is showing.
+  useEffect(() => {
+    usePresentSlide.setState({ slide: { number: at + 1, of: total, title: slideTitle } });
+    return () => usePresentSlide.setState({ slide: null });
+  }, [at, total, slideTitle]);
   const markers = loops.filter((l) => l.factorIds.every((id) => visible.has(id))).flatMap((l) => loopMarker(model, l) ?? []);
 
   useEffect(() => {
@@ -110,7 +117,7 @@ export function PresentStep() {
     );
   }
 
-  const title = isLast ? t('present.complete') : reveals[at].title;
+  const title = slideTitle;
   const note = isLast ? t('present.complete.note', { n: loops.length }) : reveals[at].note;
 
   return (

@@ -21,4 +21,5 @@ export { type ChartRange, usePreferences } from './lib/preferences';
 export { decodeModel, downloadModel, encodeModel, readModelFile, shareUrl } from './lib/share';
 export { useStudio } from './store/useStudio';
 export { MODEL_RULES } from './lib/modelRules';
+export { currentView, type StudioView } from './lib/view';
 export { formulaName, renameInFormula } from './engine/formula';

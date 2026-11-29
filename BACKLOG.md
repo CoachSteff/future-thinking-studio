@@ -8,10 +8,6 @@ last_groomed: 2026-11-29
 ## Doing
 
 ## Ready
-### B-001 Show the AI assistant on every step, not only the map  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: the assistant opens from Projects, Scenarios, Wind tunnel and Present as well as the map, and its question carries that step's context (e.g. the active scenario or strategy); checked in the browser in the hosted edition.
-
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
@@ -82,6 +78,11 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-001 Show the AI assistant on every step, not only the map  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the assistant opens from Projects, Scenarios, Wind tunnel and Present as well as the map, and its question carries that step's context (e.g. the active scenario or strategy); checked in the browser in the hosted edition.
+- Closed: 2026-11-29 · evidence: the edition's `Aside` (was `MapAside`) now sits beside every step, hidden only while presenting full screen; the studio exports `currentView()`, which names what is on screen: the selected variable, arrow, loop or comment on the map; the axes and four scenario names on Scenarios; every strategy's rating per scenario with its verdict and the indicators in the wind tunnel; the slide number and title in Present. The hosted assistant sends it as `view` inside `context` (no SiteBridge change: context is any JSON object), and docs/model-rules.md tells the assistant what `view` means. Browser-checked in the hosted mock (`?mock=assistant`, against the local studio): the assistant opened and answered on Projects, the map (Marketing push selected), Scenarios, Wind tunnel and Present (slide 2 of 4), and each answer echoed the matching view. Studio 99 tests (new: the view per step), hosted 70 tests, type checks and build pass. The hosted change needs a studio release before it can ship: it is uncommitted in the hosted repo until then.
+
 ### B-006 Export the model as SVG or PNG  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: an export action on the map downloads an SVG and a PNG of the current model; both files open outside the studio and show every variable, link, polarity and loop marker; checked on a starter.

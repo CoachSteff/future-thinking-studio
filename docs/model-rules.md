@@ -227,3 +227,13 @@ The ceiling in step 3 exists because the model says so, and anyone can point at 
 A model is not a forecast. It shows what your assumptions imply over time: how feedback loops, delays and
 limits shape behaviour. Its numbers are only as good as the assumptions behind them, and the same model
 with other plausible assumptions can behave quite differently. That is the point of trying them.
+
+## What is on the screen
+
+When the assistant is asked a question, the model comes along with a `view`: the step the member is on and
+what that step shows. On the diagram (`map`) it names the selected variable, arrow, feedback loop or
+comment, if any. On the scenario matrix (`futures`) it gives the two axes and the four scenario names. In
+the wind tunnel (`stress`) it gives every strategy's rating per scenario, on the scale 2 (++), 1 (+), 0, -1
+(-), -2 (--), with its verdict (robust, fragile, not robust) and the performance indicators the ratings are
+based on. In Present (`present`) it gives the slide number and title. A question such as "why is this one
+red?" or "what does this loop do?" is about what the view names.

@@ -21,8 +21,11 @@ export interface Edition {
   TopbarExtra?: ComponentType;
   /** Extra items at the top of the model menu (save to a library, open from one). Call `close` after acting. */
   ModelMenuItems?: ComponentType<{ close: () => void }>;
-  /** A panel at the right edge of the causal loop diagram, beside the side panel: an assistant, say. */
-  MapAside?: ComponentType;
+  /**
+   * A panel at the right edge of every step (not while presenting full screen): an assistant, say. It can ask
+   * `currentView()` what the member is looking at.
+   */
+  Aside?: ComponentType;
   /** Extra folders of models in the starter gallery (Projects screen), shown after the built-in starters. */
   starterFolders?: StarterFolder[];
   /**

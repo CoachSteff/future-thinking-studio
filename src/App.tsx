@@ -53,6 +53,7 @@ export function App() {
 
   // Canvas steps and the side-panel screens manage their own scrolling; the rest scroll as a page.
   const canvas = !Screen && step !== 'projects' && step !== 'settings';
+  const Aside = getEdition().Aside;
   const Step = { projects: ProjectsStep, map: MapStep, futures: ScenariosStep, stress: WindTunnelStep, present: PresentStep, settings: SettingsStep }[step];
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
@@ -73,9 +74,12 @@ export function App() {
             </button>
           </div>
         )}
-        <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          {Screen ? <Screen /> : <Step />}
-        </main>
+        <div className="relative flex min-h-0 flex-1">
+          <main className={`min-w-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+            {Screen ? <Screen /> : <Step />}
+          </main>
+          {Aside && !presenting && <Aside />}
+        </div>
       </div>
     </div>
   );
