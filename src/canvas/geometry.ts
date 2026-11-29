@@ -11,7 +11,7 @@ export const CARD_H = 76;
 export const MIN_CURVATURE = 0.04;
 export const MAX_CURVATURE = 6;
 export const MAX_SKEW = 6;
-export const DEFAULT_CURVATURE = 0.25;
+export const DEFAULT_CURVATURE = 0.12;
 
 /** How far the arrow tip stops before the target bullet's centre, so the tip touches the bullet. */
 const TIP_GAP = 6;

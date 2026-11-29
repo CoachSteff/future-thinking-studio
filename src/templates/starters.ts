@@ -170,7 +170,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.18,
+        curvature: -0.09,
         rate: 3
       },
       {
@@ -180,7 +180,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2,
+        curvature: 0.1,
         rate: 2
       },
       {
@@ -190,7 +190,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: -0.25,
+        curvature: -0.12,
         rate: 100
       },
       {
@@ -200,12 +200,12 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "long",
-        curvature: -0.2,
+        curvature: -0.1,
         rate: 1
       },
       {
         id: "churn-clients",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "churn",
         target: "clients",
         polarity: -1,
@@ -220,7 +220,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.25
+        curvature: -0.12
       },
       {
         id: "l5",
@@ -229,7 +229,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.22
+        curvature: 0.11
       },
       {
         id: "l2",
@@ -238,7 +238,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "strong",
         delay: "instant",
-        curvature: -0.22
+        curvature: -0.11
       },
       {
         id: "l11",
@@ -247,7 +247,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "short",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "l9",
@@ -256,7 +256,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "short",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "l3",
@@ -265,11 +265,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "long",
-        curvature: 0.28
+        curvature: 0.14
       },
       {
         id: "clients-churn",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "clients",
         target: "churn",
         polarity: 1,
@@ -278,7 +278,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "quality-churn",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "quality",
         target: "churn",
         polarity: -1,
@@ -537,7 +537,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: -0.25
+        curvature: -0.12
       },
       {
         id: "f5",
@@ -546,7 +546,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "f2",
@@ -555,7 +555,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "long",
-        curvature: -0.25,
+        curvature: -0.12,
         rate: 30,
         delayTime: 5
       },
@@ -566,11 +566,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.25
+        curvature: 0.12
       },
       {
         id: "projects-finished",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "projects",
         target: "finished",
         polarity: 1,
@@ -579,7 +579,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "finished-projects",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "finished",
         target: "projects",
         polarity: -1,
@@ -589,7 +589,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "finished-cash",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "finished",
         target: "cash",
         polarity: 1,
@@ -599,7 +599,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "costs-cash",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "costs",
         target: "cash",
         polarity: -1,
@@ -774,7 +774,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.25
+        curvature: -0.12
       },
       {
         id: "d2",
@@ -783,7 +783,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.25
+        curvature: -0.12
       },
       {
         id: "d6",
@@ -792,11 +792,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "discounts-erosion",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "discounts",
         target: "erosion",
         polarity: 1,
@@ -805,7 +805,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "erosion-brand",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "erosion",
         target: "brand",
         polarity: -1,
@@ -820,7 +820,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "short",
-        curvature: 0.3
+        curvature: 0.15
       },
       {
         id: "d5",
@@ -829,11 +829,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "discounts-margin",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "discounts",
         target: "margin",
         polarity: -1,
@@ -1065,7 +1065,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.25
+        curvature: 0.12
       },
       {
         id: "a10",
@@ -1074,7 +1074,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "a2",
@@ -1083,7 +1083,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "a3",
@@ -1092,7 +1092,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.25
+        curvature: 0.12
       },
       {
         id: "a4",
@@ -1101,7 +1101,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "gentle",
         delay: "instant",
-        curvature: 0.25
+        curvature: 0.12
       },
       {
         id: "a11",
@@ -1110,11 +1110,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "coaching-learning",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "coaching",
         target: "learning",
         polarity: 1,
@@ -1123,7 +1123,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "safety-learning",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "safety",
         target: "learning",
         polarity: 1,
@@ -1132,7 +1132,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "skills-learning",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "skills",
         target: "learning",
         polarity: -1,
@@ -1141,7 +1141,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "learning-skills",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "learning",
         target: "skills",
         polarity: 1,
@@ -1156,7 +1156,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.25
+        curvature: 0.12
       },
       {
         id: "a7",
@@ -1165,7 +1165,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "a8",
@@ -1174,12 +1174,12 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.25,
+        curvature: -0.12,
         rate: 3
       },
       {
         id: "coaching-safety",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "coaching",
         target: "safety",
         polarity: 1,
@@ -1385,7 +1385,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     links: [
       {
         id: "demand-sales",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "demand",
         target: "sales",
         polarity: 1,
@@ -1394,7 +1394,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "stock-sales",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "stock",
         target: "sales",
         polarity: 1,
@@ -1403,7 +1403,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "sales-stock",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "sales",
         target: "stock",
         polarity: -1,
@@ -1418,7 +1418,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.25
+        curvature: -0.12
       },
       {
         id: "s6",
@@ -1427,11 +1427,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "demand-orders",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "demand",
         target: "orders",
         polarity: 1,
@@ -1445,12 +1445,12 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "long",
-        curvature: -0.25,
+        curvature: -0.12,
         rate: 100
       },
       {
         id: "sales-runway",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "sales",
         target: "runway",
         polarity: 1,
@@ -1465,7 +1465,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.22,
+        curvature: 0.11,
         rate: 100
       }
     ],
@@ -1648,7 +1648,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "short",
-        curvature: -0.2
+        curvature: -0.1
       },
       {
         id: "c2",
@@ -1657,7 +1657,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "c5",
@@ -1666,7 +1666,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.2
+        curvature: 0.1
       },
       {
         id: "c3",
@@ -1675,7 +1675,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.2
+        curvature: -0.1
       },
       {
         id: "c4",
@@ -1684,7 +1684,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.28,
+        curvature: 0.14,
         rate: 3
       },
       {
@@ -1694,12 +1694,12 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.2,
+        curvature: 0.1,
         rate: 4
       },
       {
         id: "differentiation-imitation",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "differentiation",
         target: "imitation",
         polarity: 1,
@@ -1708,7 +1708,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "ai-shift-imitation",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "ai-shift",
         target: "imitation",
         polarity: 1,
@@ -1717,7 +1717,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "imitation-differentiation",
-        curvature: 0.25,
+        curvature: 0.12,
         source: "imitation",
         target: "differentiation",
         polarity: -1,

@@ -166,7 +166,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
       polarity: l.polarity === -1 ? -1 : 1,
       strength,
       delay,
-      curvature: Math.max(-2, Math.min(2, num(l.curvature, 0.25))),
+      curvature: Math.max(-2, Math.min(2, num(l.curvature, 0.12))),
     };
     if (typeof l.skew === 'number' && Number.isFinite(l.skew)) link.skew = Math.max(-0.5, Math.min(0.5, l.skew));
     if (typeof l.sourcePort === 'string') link.sourcePort = l.sourcePort.slice(0, 20);
