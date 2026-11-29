@@ -1,4 +1,5 @@
-import type { CausalLink, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
+import { bindFormula, evaluate, type Node } from './formula';
+import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
 
 /**
  * What the simple choices mean, so the simple face and ƒx share one rule. Into a stock: percent of the cause
@@ -17,6 +18,27 @@ export const LOOP_CLOSURE_DELAY = 1;
 export interface StockFlowOptions {
   overrides?: Record<string, ScenarioOverride>;
   nudges?: LiveNudge[];
+  /** When given, the result says which of these loops dominates at each step. */
+  loops?: DetectedLoop[];
+}
+
+/**
+ * Which loop drives the behaviour at one moment, after the Loops That Matter method (Schoenberg, Davidsen and
+ * Eberlein, 2020). A link's score is the share of its effect's change that came through it, signed by the
+ * link's polarity: for an auxiliary, of the change in its value; for a stock, of the change in its net flow.
+ * A loop's score is the product of its links' scores, so its sign is the loop's polarity, and links that carry
+ * the whole change do not weaken a long loop. The loop with the largest score dominates; a system at rest has
+ * none.
+ */
+export function dominantLoop(loops: DetectedLoop[], linkScore: Map<string, number>): string | null {
+  let best: string | null = null;
+  let bestScore = 1e-9;
+  for (const loop of loops) {
+    let score = 1;
+    for (const id of loop.linkIds) score *= linkScore.get(id) ?? 0;
+    if (Math.abs(score) > bestScore) (bestScore = Math.abs(score)), (best = loop.key);
+  }
+  return best;
 }
 
 type Kind = 'stock' | 'auxiliary' | 'constant';
@@ -53,7 +75,7 @@ const upper = (f: Factor) => (f.max === null || f.max === undefined ? Infinity :
  * Integration is fourth-order Runge-Kutta.
  */
 export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {}): SimulationResult {
-  const { overrides = {}, nudges = [] } = options;
+  const { overrides = {}, nudges = [], loops = [] } = options;
   const dt = Math.max(0.05, Math.min(0.5, model.meta.dt || 0.1));
   const horizon = Math.max(4, Math.min(120, model.meta.horizon || 24));
   const steps = Math.round(horizon / dt);
@@ -70,8 +92,10 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     const v = overrides[f.id]?.initial ?? f.initial;
     return Math.min(upper(f), Math.max(lower(f), Number.isFinite(v) ? v : 0));
   });
-  // An auxiliary's own level when its causes sit at their starting values; a pulse shifts it for good.
-  const base = Float64Array.from(start);
+  // An auxiliary follows the changes of its causes from the model's own values, so a strategy or scenario
+  // that sets a cause differently moves it from the start. Its own level is its model value; a pulse shifts it.
+  const reference = Float64Array.from(factors, (f) => Math.min(upper(f), Math.max(lower(f), Number.isFinite(f.initial) ? f.initial : 0)));
+  const base = Float64Array.from(reference);
   const lo = Float64Array.from(factors, (f) => Math.max(-RUNAWAY, lower(f)));
   const hi = Float64Array.from(factors, (f) => Math.min(RUNAWAY, upper(f)));
 
@@ -104,21 +128,38 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     for (let i = 0; i < n; i++) if (kind[i] === 'auxiliary' && state[i] === 0) visit(i);
   }
 
+  // An auxiliary with a valid formula computes from it; each name reads the cause as its arrow passes it on.
+  const formulas: ({ ast: Node; slots: number[] } | null)[] = factors.map((f, i) => {
+    if (kind[i] !== 'auxiliary') return null;
+    const bound = bindFormula(model, f.id);
+    if (!bound || !('ast' in bound)) return null;
+    return { ast: bound.ast, slots: bound.sources.map((id) => incoming[i].findIndex((l) => l.source === id)) };
+  });
+
   const value = Float64Array.from(start);
   const stocks = factors.map((_, i) => i).filter((i) => kind[i] === 'stock');
   const nS = stocks.length;
   const nD = delayed.length;
   const delay = Float64Array.from(delayed, (d) => start[d.src]);
 
-  /** Fills `v` (constants and stocks already set) with the auxiliaries, given the delay states. */
-  const solveAux = (v: Float64Array, d: Float64Array) => {
+  /**
+   * Fills `v` (constants and stocks already set) with the auxiliaries, given the delay states. With `init`, an
+   * auxiliary with a formula takes its formula's outcome as its own starting value and reference.
+   */
+  const solveAux = (v: Float64Array, d: Float64Array, init = false) => {
     for (const i of auxOrder) {
-      let x = base[i];
-      for (const inp of inputs[i]) {
-        const now = inp.slot >= 0 ? d[inp.slot] : v[inp.src];
-        x += inp.gain * (now - start[inp.src]);
+      const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
+      let x: number;
+      const formula = formulas[i];
+      if (formula) {
+        // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
+        x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]])) + base[i] - reference[i];
+      } else {
+        x = base[i];
+        for (const inp of inputs[i]) x += inp.gain * (seen(inp) - reference[inp.src]);
       }
       v[i] = Math.min(hi[i], Math.max(lo[i], x));
+      if (init && formula) start[i] = reference[i] = base[i] = v[i];
     }
   };
 
@@ -136,6 +177,12 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     }
     for (let j = 0; j < nD; j++) dd[j] = (v[delayed[j].src] - d[j]) / delayed[j].tau;
   };
+
+  // Starting values of formulas, twice so that delayed arrows out of a formula start from its outcome too.
+  for (let pass = 0; pass < 2; pass++) {
+    solveAux(value, delay, true);
+    for (let j = 0; j < nD; j++) delay[j] = value[delayed[j].src];
+  }
 
   const s = Float64Array.from(stocks, (i) => start[i]);
   const k1s = new Float64Array(nS), k2s = new Float64Array(nS), k3s = new Float64Array(nS), k4s = new Float64Array(nS);
@@ -169,7 +216,20 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const i = index.get(l.target)!;
       const inp = inputs[i][incoming[i].indexOf(l)];
       const seen = inp.slot >= 0 ? delay[inp.slot] : value[inp.src];
-      linkSignals[l.id][step] = kind[i] === 'stock' ? inp.gain * seen : inp.gain * (seen - start[inp.src]);
+      const formula = formulas[i];
+      if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * seen;
+      else if (!formula) linkSignals[l.id][step] = inp.gain * (seen - reference[inp.src]);
+      else {
+        // Into a formula: how much its outcome would differ if this cause were still at its model value.
+        const k = incoming[i].indexOf(l);
+        const read = (j: number) => {
+          const q = inputs[i][formula.slots[j]];
+          return q.slot >= 0 ? delay[q.slot] : value[q.src];
+        };
+        const now = evaluate(formula.ast, read);
+        const without = evaluate(formula.ast, (j) => (formula.slots[j] === k ? reference[inp.src] : read(j)));
+        linkSignals[l.id][step] = now - without;
+      }
     }
     if (step === steps) break;
 
@@ -192,6 +252,21 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     }
   }
 
-  // Loop dominance follows in a later step, on the real flows.
-  return { times, values, linkSignals, dominantLoopByStep: new Array(steps + 1).fill(null) };
+  // Link scores over each step: forward at the start, backward after. A link's signal is its contribution:
+  // to the value of an auxiliary, or to the net flow of a stock, so the two are scored the same way.
+  const dominantLoopByStep: (string | null)[] = new Array(steps + 1).fill(null);
+  if (loops.length && steps > 0) {
+    const score = new Map<string, number>();
+    for (let step = 0; step <= steps; step++) {
+      const [a, b] = step === 0 ? [0, 1] : [step - 1, step];
+      for (let i = 0; i < n; i++) {
+        if (incoming[i].length === 0) continue;
+        const change = incoming[i].map((l) => linkSignals[l.id][b] - linkSignals[l.id][a]);
+        const total = kind[i] === 'stock' ? change.reduce((x, y) => x + y, 0) : values[factors[i].id][b] - values[factors[i].id][a];
+        incoming[i].forEach((l, k) => score.set(l.id, Math.abs(total) > 1e-12 ? Math.abs(change[k] / total) * l.polarity : 0));
+      }
+      dominantLoopByStep[step] = dominantLoop(loops, score);
+    }
+  }
+  return { times, values, linkSignals, dominantLoopByStep };
 }

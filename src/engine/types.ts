@@ -34,6 +34,11 @@ export interface Factor {
   min?: number | null;
   /** Stock-flow engine: upper limit. Absent or null is no upper limit. */
   max?: number | null;
+  /**
+   * Stock-flow engine, set behind ƒx: an auxiliary's value as a formula over its causes, in place of the
+   * percentages on its arrows (see `formula.ts`). Ignored on a stock.
+   */
+  formula?: string;
 }
 
 export type FactorKind = 'stock' | 'auxiliary';

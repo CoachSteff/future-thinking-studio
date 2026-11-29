@@ -1,7 +1,8 @@
 import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
+import { bindFormula } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, kindOf, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
@@ -112,7 +113,8 @@ export function Inspector() {
 }
 
 /** Exact values are open by default for a variable that already has some. */
-const hasExact = (f: Factor) => f.unit !== undefined || f.min !== undefined || (f.max !== undefined && f.max !== null);
+const hasExact = (f: Factor) =>
+  f.unit !== undefined || f.min !== undefined || (f.max !== undefined && f.max !== null) || Boolean(f.formula);
 
 /** The ƒx switch: opens the exact values behind a simple choice. */
 function FxToggle({ open, onClick, help }: { open: boolean; onClick: () => void; help: string }) {
@@ -156,6 +158,88 @@ function NumberField(props: { label: string; value: number | undefined; placehol
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
     </label>
+  );
+}
+
+/** A name as a formula writes it: as it is when it is one word, otherwise in square brackets. */
+const formulaName = (label: string) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(label) ? label : `[${label}]`);
+
+/** An auxiliary's formula, with its causes to insert and a plain-language check as you type. */
+function FormulaField({ factor }: { factor: Factor }) {
+  const { t } = useT();
+  const model = useStudio((s) => s.model);
+  const update = useStudio((s) => s.updateFactor);
+  const [text, setText] = useState(factor.formula ?? '');
+  useEffect(() => setText(factor.formula ?? ''), [factor.id, factor.formula]);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const causes = model.factors.filter((f) => model.links.some((l) => l.source === f.id && l.target === factor.id));
+  const check = text.trim()
+    ? bindFormula({ ...model, factors: model.factors.map((f) => (f.id === factor.id ? { ...f, formula: text } : f)) }, factor.id)
+    : null;
+  const save = (next: string) => {
+    const formula = next.trim() || undefined;
+    if (formula !== factor.formula) update(factor.id, { formula });
+  };
+  const insert = (f: Factor) => {
+    const el = box.current;
+    const name = formulaName(f.label);
+    const a = el?.selectionStart ?? text.length;
+    const b = el?.selectionEnd ?? text.length;
+    const next = text.slice(0, a) + name + text.slice(b);
+    setText(next);
+    save(next);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(a + name.length, a + name.length);
+    });
+  };
+  const used = check && 'sources' in check ? [...new Set(check.sources)].map((id) => model.factors.find((f) => f.id === id)?.label ?? id) : [];
+  return (
+    <div data-help="factor.formula" className="flex flex-col gap-1.5 border-t border-line pt-2.5">
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-semibold text-fg-soft">{t('inspector.factor.formula')}</span>
+        <textarea
+          ref={box}
+          rows={2}
+          value={text}
+          spellCheck={false}
+          placeholder={t('inspector.factor.formula.placeholder')}
+          className={`${field} resize-y font-mono text-[13px]`}
+          onChange={(e) => setText(e.currentTarget.value)}
+          onBlur={() => save(text)}
+          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), e.currentTarget.blur())}
+        />
+      </label>
+      {causes.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1 text-[11px] text-fg-faint">
+          <span>{t('formula.causes')}</span>
+          {causes.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insert(f)}
+              className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-fg-soft hover:border-line-strong hover:text-fg"
+            >
+              {formulaName(f.label)}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
+      )}
+      {check && 'kind' in check && (
+        <p role="alert" className="m-0 text-[11px] text-warn">
+          {t(`formula.error.${check.kind}` as MessageKey, { at: check.at + 1, name: check.name ?? '' })}
+        </p>
+      )}
+      {check && 'sources' in check && (
+        <p className="m-0 text-[11px] text-fg-faint">
+          {used.length ? `${t('formula.ok', { names: used.join(', ') })} ` : ''}
+          {t('formula.start')}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -270,6 +354,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
             />
             {t('inspector.factor.negative')}
           </label>
+          {factor.role === 'dynamic' && factor.kind !== 'stock' && <FormulaField factor={factor} />}
         </div>
       )}
       <Choice<-1 | 0 | 1>
@@ -313,6 +398,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
   useEffect(() => setFx(link.rate !== undefined || link.delayTime !== undefined), [link.id]);
   const target = factors.find((f) => f.id === link.target);
   const intoStock = target ? kindOf(target, true) === 'stock' : false;
+  const byFormula = !intoStock && Boolean(target?.formula?.trim());
   const simpleRate = (intoStock ? STOCK_RATE : AUX_RATE)[link.strength];
   const a = factors.find((f) => f.id === link.source)?.label ?? '';
   const b = factors.find((f) => f.id === link.target)?.label ?? '';
@@ -378,6 +464,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
               <NumberField
                 label={t('inspector.link.rate')}
                 value={link.rate}
+                disabled={byFormula}
                 placeholder={t('fx.default', { n: fmt.number(simpleRate) })}
                 onCommit={(rate) => update(link.id, { rate })}
               />
@@ -391,7 +478,9 @@ function LinkPanel({ link }: { link: CausalLink }) {
               />
             </div>
           </div>
-          <p className="m-0 text-xs text-fg-faint">{t(intoStock ? 'inspector.link.rate.stock' : 'inspector.link.rate.aux')}</p>
+          <p className="m-0 text-xs text-fg-faint">
+            {byFormula ? t('inspector.link.byFormula', { name: b }) : t(intoStock ? 'inspector.link.rate.stock' : 'inspector.link.rate.aux')}
+          </p>
         </div>
       )}
       <p data-help="link.ports" className="m-0 text-xs text-fg-faint">{t('inspector.link.reshape')}</p>
@@ -463,6 +552,10 @@ function NotePanel({ note }: { note: CanvasNote }) {
 
 const LOOP_COLOR = { R: 'var(--loop-reinforcing)', B: 'var(--loop-balancing)' } as const;
 
+/** A loop with no stock in it has no memory: it moves only when pushed, and needs a delay where it closes. */
+const withoutStock = (loop: DetectedLoop, factors: Factor[]) =>
+  !loop.factorIds.some((id) => factors.find((f) => f.id === id)?.kind === 'stock');
+
 const unitKey = (timeUnit: string) => {
   const u = timeUnit.toLowerCase();
   return ['months', 'weeks', 'quarters', 'years'].includes(u) ? u : 'other';
@@ -508,6 +601,9 @@ function LoopOverview({ loops }: { loops: DetectedLoop[] }) {
               >
                 <LoopBadge loop={l} />
                 <span className="min-w-0 flex-1 truncate">{l.label ?? t(`loops.type.${l.type}` as MessageKey)}</span>
+                {withoutStock(l, model.factors) && (
+                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.04em] text-warn">{t('loops.noStock.short')}</span>
+                )}
                 {l.hasDelay && <Timer className="size-3.5 shrink-0 text-fg-faint" aria-label={t('loops.delay')} />}
               </button>
             ))}
@@ -577,6 +673,11 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
           </span>
         )}
       </div>
+      {withoutStock(loop, model.factors) && (
+        <p role="note" className="m-0 rounded-[var(--radius-md)] border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-fg">
+          {t('loops.noStock')} {!loop.hasDelay && t('loops.noStock.closure')}
+        </p>
+      )}
       <label data-help="loop.name" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('loops.name')}</span>
         <input

@@ -27,8 +27,8 @@ export default defineMessages({
     'frame.blank.untitled': 'Naamloos model',
     'frame.folder.kind': 'Map',
     'frame.folder.count': '{n, plural, one {# model} other {# modellen}}',
-    'frame.honest.title': 'Tendensen, geen voorspellingen',
-    'frame.honest.body': 'Dit is een kwalitatief simulatiemodel: het toont de richting van het gedrag over tijd en hoe feedbacklussen en vertragingen dat gedrag vormen. Het voorspelt geen cijfers.',
+    'frame.honest.title': 'Een model, geen voorspelling',
+    'frame.honest.body': 'Dit is een simulatiemodel met voorraden en stromen. Het toont hoe feedbacklussen, vertragingen en grenzen het gedrag over tijd vormen, op basis van de aannames die jij erin stopt. Het voorspelt de toekomst niet: het laat zien wat je aannames betekenen.',
   },
   en: {
     'frame.model.title': 'Your model',
@@ -56,8 +56,8 @@ export default defineMessages({
     'frame.blank.untitled': 'Untitled model',
     'frame.folder.kind': 'Folder',
     'frame.folder.count': '{n, plural, one {# model} other {# models}}',
-    'frame.honest.title': 'Tendencies, not predictions',
-    'frame.honest.body': 'This is a qualitative simulation model: it shows the direction of behaviour over time and how feedback loops and delays shape that behaviour. It does not forecast numbers.',
+    'frame.honest.title': 'A model, not a forecast',
+    'frame.honest.body': 'This is a simulation model of stocks and flows. It shows how feedback loops, delays and limits shape behaviour over time, based on the assumptions you put in. It does not predict the future: it shows what your assumptions imply.',
   },
   fr: {
     'frame.model.title': 'Votre modèle',
@@ -85,7 +85,7 @@ export default defineMessages({
     'frame.blank.untitled': 'Modèle sans titre',
     'frame.folder.kind': 'Dossier',
     'frame.folder.count': '{n, plural, one {# modèle} other {# modèles}}',
-    'frame.honest.title': 'Des tendances, pas des prévisions',
-    'frame.honest.body': 'C’est un modèle de simulation qualitatif : il montre la direction du comportement dans le temps et comment les boucles de rétroaction et les retards façonnent ce comportement. Il ne prévoit pas de chiffres.',
+    'frame.honest.title': 'Un modèle, pas une prévision',
+    'frame.honest.body': 'Ceci est un modèle de simulation à stocks et flux. Il montre comment les boucles de rétroaction, les retards et les limites façonnent le comportement dans le temps, à partir des hypothèses que vous y mettez. Il ne prédit pas l’avenir : il montre ce que vos hypothèses impliquent.',
   },
 });

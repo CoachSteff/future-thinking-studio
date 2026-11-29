@@ -8,6 +8,7 @@ import { detectLoops } from './loops';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { arcGeometry, assignPorts, CARD_H, CARD_W, edgePort, normalizePort, portPoint, PORTS, shapeFromPointer } from '../canvas/geometry';
 import { engineFor } from './engine';
+import { dominantLoop } from './stockflow';
 import { readFactor, scaleOf } from './quantity';
 import { classifyShape, SHAPES, shapeCurve } from './shape';
 import { dominanceSegments } from './dominance';
@@ -264,19 +265,40 @@ describe('Feedback loops, dominance and archetypes', () => {
     expect(types).toContain('B');
   });
 
-  // To do in step 3: loop dominance on the stock-flow engine.
-  it.skip('does not let the length of a loop change its dominance score', () => {
-    const f = (id: string, initial: number) => ({ id, initial });
-    const L = (id: string, source: string, target: string) => ({ id, source, target, polarity: 1 });
-    // A short loop and a slightly more active long loop: the long one must win.
+  it('does not let the length of a loop weaken it when its links carry the whole change', () => {
+    const loop = (key: string, linkIds: string[]) => ({ key, linkIds }) as Parameters<typeof dominantLoop>[0][number];
+    const loops = [loop('short', ['1', '2']), loop('long', ['3', '4', '5', '6'])];
+    // The long loop's links each carry all of their effect's change except one; the short loop has a weaker link.
+    const score = new Map([['1', 1], ['2', 0.5], ['3', 1], ['4', 1], ['5', 1], ['6', 0.6]]);
+    expect(dominantLoop(loops, score)).toBe('long');
+    expect(dominantLoop(loops, new Map())).toBeNull();
+  });
+
+  it('finds the reinforcing loop dominant in a free pub, the brake in a braked one, and nothing at rest', () => {
+    const f = (id: string, initial: number, extra = {}) => ({ id, label: id, initial, ...extra });
+    const L = (id: string, source: string, target: string, extra = {}) => ({ id, source, target, polarity: 1, ...extra });
     const m = normalizeModel({
-      factors: [f('a', 0.8), f('b', 0.8), f('c', 0.82), f('d', 0.82), f('e', 0.82), f('g', 0.82)],
-      links: [L('1', 'a', 'b'), L('2', 'b', 'a'), L('3', 'c', 'd'), L('4', 'd', 'e'), L('5', 'e', 'g'), L('6', 'g', 'c')],
+      schemaVersion: '2.0.0',
+      meta: { id: 'pub', title: 'Pub', horizon: 60 },
+      factors: [f('omzet', 45), f('promotie', 70), f('klanten', 65, { kind: 'stock' }), f('consumptie', 55),
+        f('capaciteit', 100, { role: 'external' }), f('drukte', 0, { min: null })],
+      links: [L('1', 'omzet', 'promotie', { delay: 'short' }), L('2', 'promotie', 'klanten', { delay: 'short' }), L('3', 'klanten', 'consumptie'),
+        L('4', 'consumptie', 'omzet'), L('5', 'klanten', 'drukte'), L('6', 'capaciteit', 'drukte', { polarity: -1 }),
+        L('7', 'drukte', 'klanten', { polarity: -1, strength: 'strong' })],
     })!;
     const e = engineFor(m);
     const loops = e.loops(m);
-    const long = loops.find((l) => l.factorIds.length === 4)!;
-    expect(e.run(m, { loops }).dominantLoopByStep[0]).toBe(long.key);
+    const growth = loops.find((l) => l.type === 'R')!;
+    const brake = loops.find((l) => l.type === 'B')!;
+    // This brake works from the first customer on, so it leads from the start: the pub seeks its level.
+    expect(e.run(m, { loops }).dominantLoopByStep[100]).toBe(brake.key);
+    // Without the brake, growth leads throughout.
+    const free = { ...m, links: m.links.filter((l) => ['1', '2', '3', '4'].includes(l.id)) };
+    const freeLoops = e.loops(free);
+    expect(new Set(e.run(free, { loops: freeLoops }).dominantLoopByStep.slice(1))).toEqual(new Set([growth.key]));
+    // A model at rest has no dominant loop.
+    const rest = { ...m, factors: m.factors.map((f) => ({ ...f, kind: undefined })) };
+    expect(e.run(rest, { loops }).dominantLoopByStep.every((k) => k === null)).toBe(true);
   });
 
   it('covers the whole horizon with dominance periods that join up', () => {

@@ -169,14 +169,14 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         </button>
         <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
         <Segmented label={t('run.chart.range')}>
-          {(['fit', 'full'] as const).map((value) => (
+          {(['auto', 'fit', 'full'] as const).map((value) => (
             <SegmentedOption
               key={value}
               pressed={chartRange === value}
-              title={t(value === 'fit' ? 'run.chart.fitHint' : 'run.chart.fullHint')}
+              title={t(`run.chart.${value}Hint`)}
               onClick={() => setChartRange(value)}
             >
-              {t(value === 'fit' ? 'run.chart.fit' : 'run.chart.full')}
+              {t(`run.chart.${value}`)}
             </SegmentedOption>
           ))}
         </Segmented>

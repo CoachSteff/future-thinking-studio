@@ -32,16 +32,16 @@ export function SettingsStep() {
         <Row label={t('shell.theme.label')}>
           <ThemeSwitch />
         </Row>
-        <Row label={t('settings.chart')} hint={t(chartRange === 'fit' ? 'run.chart.fitHint' : 'run.chart.fullHint')}>
+        <Row label={t('settings.chart')} hint={t(`run.chart.${chartRange}Hint`)}>
           <Segmented label={t('run.chart.range')}>
-            {(['fit', 'full'] as const).map((value) => (
+            {(['auto', 'fit', 'full'] as const).map((value) => (
               <SegmentedOption
                 key={value}
                 pressed={chartRange === value}
-                title={t(value === 'fit' ? 'run.chart.fitHint' : 'run.chart.fullHint')}
+                title={t(`run.chart.${value}Hint`)}
                 onClick={() => setChartRange(value)}
               >
-                {t(value === 'fit' ? 'run.chart.fit' : 'run.chart.full')}
+                {t(`run.chart.${value}`)}
               </SegmentedOption>
             ))}
           </Segmented>

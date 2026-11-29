@@ -11,6 +11,7 @@ import {
   type ScenarioOverride,
   type WalkthroughStep,
 } from './types';
+import { MAX_FORMULA } from './formula';
 
 type Loose = Record<string, unknown>;
 const TINT_IDS: FactorTint[] = ['none', 'blue', 'teal', 'green', 'yellow', 'amber', 'coral', 'pink', 'purple'];
@@ -138,6 +139,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     if (!v1 && f.min === null) factor.min = null;
     else if (!v1 && finite(f.min)) factor.min = f.min;
     if (!v1 && finite(f.max)) factor.max = f.max;
+    if (!v1 && typeof f.formula === 'string' && f.formula.trim()) factor.formula = f.formula.trim().slice(0, MAX_FORMULA);
     // A starting value outside its own limits starts at the limit.
     factor.initial = Math.min(factor.max ?? Infinity, Math.max(factor.min === null ? -Infinity : factor.min ?? 0, factor.initial));
     return [factor];

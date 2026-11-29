@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { scaleOf } from '../engine/quantity';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
+import { useReading } from '../lib/reading';
 import type { ChartRange } from '../lib/preferences';
 import { tintLine } from '../lib/tints';
 
@@ -29,7 +30,7 @@ export function Timeline({
   stepIndex,
   watchId,
   ghost,
-  range = 'fit',
+  range = 'auto',
   bands,
   bandsLabel,
   onBand,
@@ -47,6 +48,7 @@ export function Timeline({
   onScrub?: (time: number) => void;
 }) {
   const { t } = useT();
+  const reading = useReading();
   const ref = useRef<HTMLDivElement>(null);
   const stopScrub = useRef<(() => void) | null>(null);
   useEffect(() => () => stopScrub.current?.(), []);
@@ -61,18 +63,32 @@ export function Timeline({
   }, []);
 
   const horizon = model.meta.horizon;
-  const innerW = width - PAD.left - PAD.right;
+  // Automatic puts the real value beside each label, which needs more room at the right.
+  const innerW = width - PAD.left - (range === 'auto' ? 150 : PAD.right);
   const H = PLOT_H + (bands ? BAND_H + 6 : 0);
   const innerH = PLOT_H - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
   const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
-  // Each line as a share of its own variable's scale, so variables in different units share one chart.
+  // Automatic: every line spans its own range over the run. Otherwise each line is a share of its variable's
+  // scale, so variables in different units still share one axis.
+  const own = (raw: number[]) => {
+    let min = Math.min(...raw);
+    let max = Math.max(...raw);
+    if (max - min < 1e-9 * Math.max(1, Math.abs(max))) (min -= 1), (max += 1);
+    const pad = (max - min) * 0.06;
+    return raw.map((v) => (v - (min - pad)) / (max - min + 2 * pad));
+  };
   const values: Record<string, number[] | undefined> = Object.fromEntries(
-    shown.map((f) => [f.id, result.values[f.id]?.map((v) => v / scaleOf(f))]),
+    shown.map((f) => {
+      const raw = result.values[f.id];
+      return [f.id, raw && (range === 'auto' ? own(raw) : raw.map((v) => v / scaleOf(f)))];
+    }),
   );
   const series = shown.flatMap((f) => values[f.id] ?? []);
   const [lo, hi] =
-    range === 'full'
+    range === 'auto'
+      ? [0, 1]
+      : range === 'full'
       ? [Math.min(0, ...series.map((v) => Math.floor(v))), Math.max(1, ...series.map((v) => Math.ceil(v)))]
       : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), ghost);
   const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
@@ -133,12 +149,17 @@ export function Timeline({
         {[lo, mid, hi].map((v) => (
           <line key={v} x1={PAD.left} x2={PAD.left + innerW} y1={sy(v)} y2={sy(v)} stroke="var(--color-border)" strokeWidth={1} />
         ))}
-        <text x={PAD.left - 8} y={sy(hi) + 4} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
-          {range === 'full' && hi === 1 ? t('level.high') : `${Math.round(hi * 100)}%`}
-        </text>
-        <text x={PAD.left - 8} y={sy(lo) + 1} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
-          {range === 'full' && lo === 0 ? t('level.low') : `${Math.round(lo * 100)}%`}
-        </text>
+        {/* Automatic has no shared axis: every line has its own range and carries its real value at its tip. */}
+        {range !== 'auto' && (
+          <>
+            <text x={PAD.left - 8} y={sy(hi) + 4} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+              {range === 'full' && hi === 1 ? t('level.high') : `${Math.round(hi * 100)}%`}
+            </text>
+            <text x={PAD.left - 8} y={sy(lo) + 1} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+              {range === 'full' && lo === 0 ? t('level.low') : `${Math.round(lo * 100)}%`}
+            </text>
+          </>
+        )}
         {ticks.map((tick) => (
           <text key={tick} x={sx(tick)} y={PLOT_H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
             {tick}
@@ -187,6 +208,11 @@ export function Timeline({
                   fill={watched ? 'var(--color-ink)' : 'var(--color-ink-faint)'}
                 >
                   {f.label.length > 16 ? `${f.label.slice(0, 15)}…` : f.label}
+                  {range === 'auto' && (
+                    <tspan fill="var(--color-ink-faint)" fontWeight={400}>
+                      {` ${reading(f, result.values[f.id][last])}`}
+                    </tspan>
+                  )}
                 </text>
               </g>
             );

@@ -119,6 +119,13 @@ describe('the stock-flow engine', () => {
     expect(r.values.b.every(Number.isFinite)).toBe(true);
   });
 
+  it('lets a strategy move the auxiliaries a policy variable feeds, from the start', () => {
+    const m = M([F('prijs', 50, { role: 'lever' }), F('vraag', 50)], [L('prijs', 'vraag', { polarity: -1 })]);
+    expect(at(runStockFlow(m), 'vraag', 0)).toBeCloseTo(50, 6);
+    const r = runStockFlow(m, { overrides: { prijs: { initial: 70 } } });
+    expect(at(r, 'vraag', 0)).toBeCloseTo(30, 6);
+  });
+
   it('uses the exact rate and delay set behind ƒx in place of the simple choices', () => {
     const run = (extra: Partial<CausalLink>) =>
       runStockFlow(M([F('instroom', 10, { role: 'external' }), F('voorraad', 0, { kind: 'stock' })], [L('instroom', 'voorraad', extra)], 10));
