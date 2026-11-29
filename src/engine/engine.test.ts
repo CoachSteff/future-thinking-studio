@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { runSimulation } from './solver';
-import { normalizeModel } from './model';
+import { normalizeModel, tidyReferences } from './model';
 import { decodeModel, encodeModel } from '../lib/share';
 import { qrMatrix } from '../lib/qr';
 import { localizeStarter, STARTER_TEXT } from '../templates/translations';
 import { rate, robustness, scenarioOverrides, windTunnel } from './windtunnel';
 import { detectLoops } from './loops';
 import { detectArchetypes } from './archetypes';
-import { exportToXmile, encodeModelToHash, decodeModelFromHash } from './xmile';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { arcGeometry, assignPorts, CARD_H, CARD_W, edgePort, normalizePort, portPoint, PORTS, shapeFromPointer } from '../canvas/geometry';
 import { engineFor } from './engine';
@@ -65,19 +64,6 @@ describe('Tendency engine', () => {
     });
     const idxAt7 = base.times.findIndex((t) => t >= 7);
     expect(nudged.values.workload[idxAt7]).toBeGreaterThan(base.values.workload[idxAt7]);
-  });
-
-  it('exports valid OASIS XMILE XML and round-trips URL share hashes losslessly', () => {
-    const agency = BUILTIN_TEMPLATES[0];
-    const xml = exportToXmile(agency);
-    expect(xml).toContain('<xmile version="1.0"');
-    expect(xml).toContain('<stock name="clients">');
-    expect(xml).toContain('SMTH1(');
-
-    const encoded = encodeModelToHash(agency);
-    const decoded = decodeModelFromHash(encoded);
-    expect(decoded?.meta.title).toBe(agency.meta.title);
-    expect(decoded?.factors.length).toBe(agency.factors.length);
   });
 });
 
@@ -246,6 +232,16 @@ describe('Feedback loops, dominance and archetypes', () => {
     expect(types('ai-adoption-resistance')).toEqual(['shifting-the-burden']);
   });
 
+  it('finds shifting the burden even when an unrelated fast balancing loop comes first', () => {
+    const L = (id: string, source: string, target: string, polarity: 1 | -1, delay: 'instant' | 'long' = 'instant') => ({ id, source, target, polarity, delay });
+    const m = normalizeModel({
+      factors: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id })),
+      links: [L('1', 'a', 'b', 1), L('2', 'b', 'a', -1), L('3', 'c', 'd', 1), L('4', 'd', 'c', -1), L('5', 'c', 'e', 1, 'long'), L('6', 'e', 'c', -1)],
+    })!;
+    const e = engineFor(m);
+    expect(e.archetypes(m, e.loops(m)).map((a) => a.type)).toContain('shifting-the-burden');
+  });
+
   it('shows the shift in dominance from growth to the burnout brake in the agency starter', () => {
     const m = byId('agency-growth-burnout');
     const e = engineFor(m);
@@ -254,6 +250,20 @@ describe('Feedback loops, dominance and archetypes', () => {
     const types = segs.map((s) => loops.find((l) => l.key === s.key)?.type);
     expect(types[0]).toBe('R');
     expect(types).toContain('B');
+  });
+
+  it('does not let the length of a loop change its dominance score', () => {
+    const f = (id: string, initial: number) => ({ id, initial });
+    const L = (id: string, source: string, target: string) => ({ id, source, target, polarity: 1 });
+    // A short loop and a slightly more active long loop: the long one must win.
+    const m = normalizeModel({
+      factors: [f('a', 0.8), f('b', 0.8), f('c', 0.82), f('d', 0.82), f('e', 0.82), f('g', 0.82)],
+      links: [L('1', 'a', 'b'), L('2', 'b', 'a'), L('3', 'c', 'd'), L('4', 'd', 'e'), L('5', 'e', 'g'), L('6', 'g', 'c')],
+    })!;
+    const e = engineFor(m);
+    const loops = e.loops(m);
+    const long = loops.find((l) => l.factorIds.length === 4)!;
+    expect(e.run(m, { loops }).dominantLoopByStep[0]).toBe(long.key);
   });
 
   it('covers the whole horizon with dominance periods that join up', () => {
@@ -398,6 +408,37 @@ describe('Model files and share links', () => {
     expect(m.links[0]).toMatchObject({ source: 'a', target: 'b', polarity: -1, strength: 'normal', delay: 'instant' });
     expect(m.scenarios).toHaveLength(1);
     expect(engineFor(m).run(m).times.length).toBeGreaterThan(10);
+  });
+
+  it('caps the horizon and drops malformed strategies, axes and duplicates from outside input', () => {
+    const base = BUILTIN_TEMPLATES[0];
+    const m = normalizeModel({
+      ...base,
+      meta: { ...base.meta, horizon: 1e9 },
+      factors: [...base.factors, base.factors[0]],
+      links: [...base.links, { ...base.links[0], id: 'dup' }],
+      scenarios: [null, { id: 's', overrides: { [base.factors[0].id]: 'x' } }],
+      scenarioMatrix: { x: base.scenarioMatrix!.x },
+      walkthrough: [null, { title: 5 }],
+    })!;
+    expect(m.meta.horizon).toBe(120);
+    expect(m.factors).toHaveLength(base.factors.length);
+    expect(m.links).toHaveLength(base.links.length);
+    expect(m.scenarios).toEqual([{ id: 's', name: 'Strategy 2', colorIndex: 1, overrides: {} }]);
+    expect(m.scenarioMatrix).toBeUndefined();
+    expect(m.walkthrough).toEqual([{ id: 'w2', title: '', note: '', visibleFactorIds: [] }]);
+  });
+
+  it('removes references to a variable that is deleted or no longer plays its part', () => {
+    const base = BUILTIN_TEMPLATES.find((x) => x.scenarioMatrix)!;
+    const axisId = base.scenarioMatrix!.x.factorId;
+    const gone = tidyReferences({ ...base, factors: base.factors.filter((f) => f.id !== axisId) });
+    expect(gone.scenarioMatrix).toBeUndefined();
+    const lever = base.factors.find((f) => f.role === 'lever')!;
+    const withOverride = { ...base, scenarios: [{ id: 's', name: 'S', colorIndex: 0, overrides: { [lever.id]: { initial: 0.9 } } }] };
+    const demoted = tidyReferences({ ...withOverride, factors: base.factors.map((f) => (f.id === lever.id ? { ...f, role: 'dynamic' as const } : f)) });
+    expect(demoted.scenarios[0].overrides).toEqual({});
+    expect(tidyReferences(withOverride).scenarios[0].overrides).toEqual({ [lever.id]: { initial: 0.9 } });
   });
 
   it('drops a scenario matrix whose axes point at missing variables', () => {

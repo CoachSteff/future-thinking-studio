@@ -34,7 +34,7 @@ const nl: Record<string, StarterText> = {
       },
       capacity: { label: 'Leveringscapaciteit', note: 'Mensen, processen en gestandaardiseerd aanbod die klantwerk opvangen. Een beleidsvariabele.' },
     },
-    loops: { 'clients>wom': 'Mond-tot-mondreclame', 'clients>workload>quality': 'De burn-outrem' },
+    loops: { 'clients>wom': 'Mond-tot-mondreclame', 'clients>workload>quality': 'De burn-outrem', 'clients>workload>quality>wom': 'De reputatierem' },
     strategies: {
       baseline: { name: 'Huidig beleid', description: 'Gelijkmatige marketing met de huidige leveringscapaciteit.' },
       'push-sales': { name: 'Verkoop opdrijven', description: 'Agressieve marketing zonder extra leveringscapaciteit.' },
@@ -229,7 +229,7 @@ const fr: Record<string, StarterText> = {
       },
       capacity: { label: 'Capacité de production', note: 'Personnes, processus et offres standardisées qui absorbent le travail client. Une variable de décision.' },
     },
-    loops: { 'clients>wom': 'Bouche-à-oreille', 'clients>workload>quality': 'Le frein de l’épuisement' },
+    loops: { 'clients>wom': 'Bouche-à-oreille', 'clients>workload>quality': 'Le frein de l’épuisement', 'clients>workload>quality>wom': 'Le frein de la réputation' },
     strategies: {
       baseline: { name: 'Politique actuelle', description: 'Un marketing régulier avec la capacité de production actuelle.' },
       'push-sales': { name: 'Pousser les ventes', description: 'Un marketing agressif sans capacité de production supplémentaire.' },

@@ -1,3 +1,4 @@
+import { normalizeModel } from '../engine/model';
 import type { ScenarioModel } from '../engine/types';
 
 export const BUILTIN_TEMPLATES: ScenarioModel[] = [
@@ -56,7 +57,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: 'Service quality',
         role: 'dynamic',
         tint: 'teal',
-        initial: 0.7,
+        initial: 0.6,
         inertia: 2.4,
         position: { x: 370, y: 315 },
         pinnedToChart: true,
@@ -68,7 +69,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: 'Word of mouth',
         role: 'dynamic',
         tint: 'teal',
-        initial: 0.6,
+        initial: 0.8,
         inertia: 2.5,
         position: { x: 80, y: 295 },
         pinnedToChart: false,
@@ -119,7 +120,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       { id: 'l4', source: 'quality', target: 'clients', polarity: 1, strength: 'normal', delay: 'short', curvature: -0.2 },
       { id: 'l5', source: 'quality', target: 'wom', polarity: 1, strength: 'normal', delay: 'instant', curvature: 0.22 },
       { id: 'l6', source: 'wom', target: 'clients', polarity: 1, strength: 'normal', delay: 'short', curvature: -0.25 },
-      { id: 'l7', source: 'clients', target: 'wom', polarity: 1, strength: 'gentle', delay: 'instant', curvature: -0.25 },
+      { id: 'l7', source: 'clients', target: 'wom', polarity: 1, strength: 'normal', delay: 'instant', curvature: -0.25 },
       { id: 'l8', source: 'budgets', target: 'clients', polarity: 1, strength: 'normal', delay: 'short', curvature: 0.2 },
       { id: 'l9', source: 'ai-market', target: 'workload', polarity: -1, strength: 'normal', delay: 'short', curvature: 0.2 },
       { id: 'l10', source: 'ai-market', target: 'clients', polarity: -1, strength: 'gentle', delay: 'long', curvature: -0.2 },
@@ -128,6 +129,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     loopLabels: {
       'clients>wom': 'Word of mouth',
       'clients>workload>quality': 'Burnout brake',
+      'clients>workload>quality>wom': 'Reputation brake',
     },
     scenarios: [
       {
@@ -853,11 +855,19 @@ export function loadCustomTemplates(): ScenarioModel[] {
     const raw = localStorage.getItem(CUSTOM_TEMPLATES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.flatMap((m) => normalizeModel(m) ?? []) : [];
   } catch {
     return [];
   }
 }
+
+const storeCustomTemplates = (models: ScenarioModel[]) => {
+  try {
+    localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(models));
+  } catch {
+    /* storage unavailable or full: the list lasts until the page closes */
+  }
+};
 
 export function saveCustomTemplate(model: ScenarioModel): ScenarioModel[] {
   const existing = loadCustomTemplates();
@@ -871,13 +881,13 @@ export function saveCustomTemplate(model: ScenarioModel): ScenarioModel[] {
     },
   };
   const next = [copy, ...existing.filter((t) => t.meta.title !== copy.meta.title)];
-  localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(next));
+  storeCustomTemplates(next);
   return next;
 }
 
 export function deleteCustomTemplate(templateId: string): ScenarioModel[] {
   const next = loadCustomTemplates().filter((t) => t.meta.id !== templateId);
-  localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(next));
+  storeCustomTemplates(next);
   return next;
 }
 

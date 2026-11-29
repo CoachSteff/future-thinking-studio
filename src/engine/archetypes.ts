@@ -17,9 +17,11 @@ export function detectArchetypes(_model: ScenarioModel, loops: DetectedLoop[]): 
   // Shifting the burden: a fast symptomatic and a delayed fundamental balancing loop act on the same symptom;
   // often a reinforcing side-effect loop runs through both and undermines the fundamental solution.
   const bLoops = loops.filter((l) => l.type === 'B');
-  const fast = bLoops.find((b) => !b.hasDelay);
-  const slow = fast && bLoops.find((b) => b.hasDelay && b.key !== fast.key && shares(fast, b));
-  if (fast && slow) {
+  const stb = bLoops
+    .filter((b) => !b.hasDelay)
+    .flatMap((fast) => bLoops.filter((b) => b.hasDelay && shares(fast, b)).map((slow) => [fast, slow] as const))[0];
+  if (stb) {
+    const [fast, slow] = stb;
     const side = loops.find((l) => l.type === 'R' && shares(l, fast) && shares(l, slow));
     take(fast, slow, ...(side ? [side] : []));
     results.push({

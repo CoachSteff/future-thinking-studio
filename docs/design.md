@@ -41,7 +41,8 @@ this one behind the same `SimulationEngine` interface (`src/engine/engine.ts`) w
 
 All elementary loops are found by depth-first search. A loop with an even number of negative links is
 reinforcing (R), with an odd number balancing (B). Loop dominance is approximated from the strength of the
-signals along each loop at each moment; it is not the formal Loops That Matter method.
+signals along each loop at each moment, averaged per link so a loop's length does not count; it is not the
+formal Loops That Matter method.
 
 System archetypes are recognised from loop structure, richest pattern first, each loop used once:
 

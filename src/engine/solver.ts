@@ -56,7 +56,7 @@ export function runSimulation(
 ): SimulationResult {
   const { overrides = {}, nudges = [], loops = [] } = options;
   const dt = Math.max(0.05, Math.min(0.5, model.meta.dt || 0.1));
-  const horizon = Math.max(4, model.meta.horizon || 24);
+  const horizon = Math.max(4, Math.min(120, model.meta.horizon || 24));
   const steps = Math.round(horizon / dt);
 
   const factors = model.factors;
@@ -100,6 +100,11 @@ export function runSimulation(
     }
   }
 
+  // Flat per-factor arrays of the incoming links, so the RK4 inner loop does no map lookups.
+  const inSrc = incoming.map((inc) => Int32Array.from(inc, (l) => factorIdx.get(l.source)!));
+  const inDelay = incoming.map((inc) => Int32Array.from(inc, (l) => delayIdxByLinkId.get(l.id) ?? -1));
+  const inGain = incoming.map((inc) => Float64Array.from(inc, (l) => l.polarity * STRENGTH_WEIGHT[l.strength]));
+
   const nD = delayedLinks.length;
   const dState = new Float64Array(nD);
   for (let d = 0; d < nD; d++) {
@@ -131,16 +136,14 @@ export function runSimulation(
         outDx[i] = 0;
         continue;
       }
-      const inc = incoming[i];
+      const src = inSrc[i];
+      const del = inDelay[i];
+      const gain = inGain[i];
       let netDrive = bias[i];
-      for (let k = 0; k < inc.length; k++) {
-        const link = inc[k];
-        const sIdx = factorIdx.get(link.source)!;
-        const dIdx = delayIdxByLinkId.get(link.id);
-        const perceived = dIdx !== undefined ? curD[dIdx] : curX[sIdx];
-        const weight = STRENGTH_WEIGHT[link.strength];
+      for (let k = 0; k < src.length; k++) {
+        const perceived = del[k] >= 0 ? curD[del[k]] : curX[src[k]];
         // Deviation from neutral reference 0.5 drives target smoothly
-        netDrive += link.polarity * weight * (perceived - 0.5);
+        netDrive += gain[k] * (perceived - 0.5);
       }
       const target = sigmoid(SENSITIVITY_K * netDrive + logit(xBase[i]));
       outDx[i] = (target - curX[i]) / inertia[i];
@@ -186,22 +189,27 @@ export function runSimulation(
     } else {
       let bestKey: string | null = null;
       let bestScore = -1;
+      let bestActivity = 0;
       for (const loop of loops) {
+        const n = Math.max(1, loop.linkIds.length);
         let score = 0;
-        let product = 1;
+        let logProduct = 0;
         for (const lid of loop.linkIds) {
           const s = signalNow.get(lid) ?? 0;
           score += s;
-          product *= 0.25 + s;
+          logProduct += Math.log(0.25 + s);
         }
-        // Weight by average activity along the cycle
-        const combined = product * (0.4 + score / Math.max(1, loop.linkIds.length));
+        // Geometric mean per link, so a loop's length does not change its score; weighted by average activity.
+        const activity = score / n;
+        const combined = Math.exp(logProduct / n) * (0.4 + activity);
         if (combined > bestScore) {
           bestScore = combined;
           bestKey = loop.key;
+          bestActivity = activity;
         }
       }
-      dominantLoopByStep[step] = bestScore > 0.002 ? bestKey : loops[0].key;
+      // A system resting at its reference levels has no dominant loop.
+      dominantLoopByStep[step] = bestActivity > 0.005 ? bestKey : null;
     }
   };
 
