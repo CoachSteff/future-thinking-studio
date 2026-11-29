@@ -1,7 +1,8 @@
-import { ChevronDown, Download, FileText, FolderOpen, Link2, QrCode } from 'lucide-react';
+import { ChevronDown, Download, FileText, FolderOpen, Image as ImageIcon, Link2, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getEdition } from '../edition';
 import { useT } from '../i18n';
+import { downloadPng, downloadSvg } from '../lib/exportImage';
 import { downloadModel, encodeModel, readModelFile, shareUrl } from '../lib/share';
 import { useStudio } from '../store/useStudio';
 import { QrDialog } from './QrDialog';
@@ -69,6 +70,14 @@ export function ModelMenu() {
           <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadModel(model))}>
             <Download className="size-4 text-fg-soft" aria-hidden />
             {t('share.save')}
+          </button>
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadSvg(model))}>
+            <ImageIcon className="size-4 text-fg-soft" aria-hidden />
+            {t('share.exportSvg')}
+          </button>
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), void downloadPng(model))}>
+            <ImageIcon className="size-4 text-fg-soft" aria-hidden />
+            {t('share.exportPng')}
           </button>
           <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), fileInput.current?.click())}>
             <FolderOpen className="size-4 text-fg-soft" aria-hidden />

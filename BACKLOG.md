@@ -8,10 +8,6 @@ last_groomed: 2026-11-29
 ## Doing
 
 ## Ready
-### B-006 Export the model as SVG or PNG  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: an export action on the map downloads an SVG and a PNG of the current model; both files open outside the studio and show every variable, link, polarity and loop marker; checked on a starter.
-
 ### B-001 Show the AI assistant on every step, not only the map  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: the assistant opens from Projects, Scenarios, Wind tunnel and Present as well as the map, and its question carries that step's context (e.g. the active scenario or strategy); checked in the browser in the hosted edition.
@@ -86,6 +82,11 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-006 Export the model as SVG or PNG  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: an export action on the map downloads an SVG and a PNG of the current model; both files open outside the studio and show every variable, link, polarity and loop marker; checked on a starter.
+- Closed: 2026-11-29 · evidence: "Exporteren als afbeelding (SVG)" and "(PNG)" in the model menu (the share/export menu under the model's name, reachable from the map; NL, EN, FR). The image is drawn from the model in the light colours, not copied from the screen: title, every variable in its tint, every arrow with polarity and delay marks, loop markers R/B, text boxes; the PNG is the same picture at twice the size. `src/lib/exportImage.ts`, three tests (every starter: all variables, arrows, polarities and markers; XML-safe text; label wrapping). The agency starter's SVG passes xmllint and renders in macOS Quick Look with all 9 variables, 13 arrows and R1, B1, B2, B3 (`notes/b006-agency-export.svg` and `.png`, local). The PNG is built in the browser (1704×1674, 234 KB); the browser pane itself saves no downloads, so the click-to-file step is unverified there. 98 tests, type check and build pass.
+
 ### B-005 Snap cards into alignment while dragging  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: dragging a card near another card's horizontal or vertical centre line snaps it onto that line with a faint guide shown; away from any line the card moves freely without snapping; checked in the browser.
