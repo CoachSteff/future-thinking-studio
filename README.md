@@ -112,13 +112,15 @@ mount({
   // sections in the settings panel, after the studio's own; same group key = same heading
   settingsSections: [{ id: 'account', group: 'x.group', label: 'x.account', description: 'x.account.about', render: AccountSettings }],
   useExportStyling: () => isPaidMember(), // lets this person style exported images
+  actions: libraryActions,            // assistant actions of its own, next to the studio's
   messages: { nl: { 'x.archetypes': 'Archetypes' }, en: { 'x.archetypes': 'Archetypes' }, fr: { 'x.archetypes': 'Archétypes' } },
 });
 ```
 
 Every field is optional. Import only from the package root (`src/index.ts`): it exports `mount`, the
 edition types, the model store (`useStudio`), the preferences store, the share helpers, the
-translation function, the map preview (`MiniMap`) and the engine (`engineFor`). A Tailwind build in the other edition must also scan this package's `src`.
+translation function, the map preview (`MiniMap`), the engine (`engineFor`) and the action API an assistant
+uses to do what a person can do (`studioActions`, `actionDeclarations`, `runAction`). A Tailwind build in the other edition must also scan this package's `src`.
 
 ## Licence
 
