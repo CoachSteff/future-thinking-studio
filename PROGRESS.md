@@ -141,3 +141,14 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: studio 102 tests, tsc, build; hosted 70 tests and type check against the local checkout; every item
   browser-checked in the hosted mock (NL/EN/FR, light and dark, text sizes small and large).
 - Next: B-018 (help follows the selection), B-013 (more languages), B-007 on Steff's devices.
+
+## 2026-11-29 18:00 — v0.6.0: the assistant can do what a person can do
+- Done: one action API (`src/lib/actions.ts`, B-002): 33 studio actions plus 3 for the browser library, each
+  with a schema that AI function calling accepts and each change one undo step; editions add their own through
+  `Edition.actions`; a coverage test fails when a store method has no action and no reason. The interface opens
+  in English on a first visit.
+- Elsewhere: SiteBridge passes the calls through, opt-in per app (CS-Workx/sitebridge#239); the hosted edition
+  runs them in the browser for Leverage and Leap members.
+- Verified: studio 110 tests, tsc, build; hosted 70 tests against the local checkout; in the hosted mock the
+  assistant adds a variable (undone in one step) and starts a simulation.
+- Not verified yet: a live check with Gemini.
