@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 9
+next_id: 14
 last_groomed: 2026-11-29
 ---
 
@@ -23,6 +23,30 @@ last_groomed: 2026-11-29
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
+
+### B-009 Remove "My models" from the user menu  `P2`
+- Added: 2026-11-29 · source: Steff (screenshot of the hosted user menu)
+- Done when: the avatar menu in the hosted edition shows no "Mijn modellen / My models / Mes modèles" entry in any language; saved models stay reachable from the Projects step; checked in the browser; hosted tests and build pass.
+- Notes: the menu lives in `future-thinking-studio-hosted/src/main.tsx`, the panel in `src/screens/LibraryPanel.tsx`.
+
+### B-010 Add a Settings entry to the user menu  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the avatar menu has a "Settings" item (NL/EN/FR labels) between "My account" and "Log out" that opens the settings panel of B-011; checked in the browser.
+- Notes: depends on B-011.
+
+### B-011 Build a settings panel with sections in a side list  `P2`
+- Added: 2026-11-29 · source: Steff (reference: Vidgrove's settings screen)
+- Done when: a settings panel opens with a left list of sections, each with a title and a one-line description, grouped under headings, and the chosen section's content on the right; at least Appearance (light, dark, system, as the current toggle does) and Language are real sections that change the studio live and are remembered on reload; reachable in the community edition too (it has no user menu); checked in the browser in NL, EN and FR.
+
+### B-012 Add an About section to the settings panel  `P2`
+- Added: 2026-11-29 · source: Steff (reference: the Dayshade "Designed by CoachSteff" card)
+- Done when: Settings has an About section showing the studio name and version, the licences (code and content, as in LICENSE and LICENSE-CONTENT.md) with a GitHub link, and a "Designed by CoachSteff" card with the CoachSteff logo, a short line about Steff and a "Visit coachsteff.live" link; texts in NL, EN and FR; checked in the browser.
+- Notes: depends on B-011.
+
+### B-013 Add the other lexicon languages to the interface  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: the language picker offers DE, ES, IT, PT, PL, RO, UK and RU next to NL, EN and FR; every interface message has a translation in each (no fallback to English, checked by a test over all message keys); systems thinking terms match `docs/lexicon.json` for that language (checked by a test on the studio i18n keys the lexicon names); the six starters are translated or clearly fall back; checked in the browser in at least DE and UK (Cyrillic).
+- Notes: the language switch is three buttons today; with eleven languages it likely becomes a menu, possibly inside B-011's Language section.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
