@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 14
+next_id: 20
 last_groomed: 2026-11-29
 ---
 
@@ -43,6 +43,34 @@ last_groomed: 2026-11-29
 - Added: 2026-11-29 · source: Steff
 - Done when: the language picker offers DE, ES, IT, PT, PL, RO, UK and RU next to NL, EN and FR; every interface message has a translation in each (no fallback to English, checked by a test over all message keys); systems thinking terms match `docs/lexicon.json` for that language (checked by a test on the studio i18n keys the lexicon names); the six starters are translated or clearly fall back; checked in the browser in at least DE and UK (Cyrillic).
 - Notes: the language switch is three buttons today; with eleven languages it likely becomes a menu, possibly inside B-011's Language section.
+
+### B-019 Align the assistant's Send button with the prompt field  `P2`
+- Added: 2026-11-29 · source: Steff (screenshot: the button sits below the field's centre line)
+- Done when: the Send button's vertical centre matches the prompt field's at one line and stays aligned (centred or bottom-aligned, consistently) as the field grows to several lines; checked in the browser in light and dark.
+- Notes: the assistant input lives in `future-thinking-studio-hosted`.
+
+### B-017 Rename the share and export menu to "Share", or give it a clearer icon  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the top-bar button that opens save, open, share link and QR reads "Share" / "Delen" / "Partager" (or carries a share icon with that tooltip and accessible name); checked in the browser in NL, EN and FR.
+
+### B-016 Add a button to collapse the left sidebar  `P2`
+- Added: 2026-11-29 · source: Steff (reference: an icon rail with a sidebar toggle)
+- Done when: a sidebar toggle button collapses the left sidebar to a narrow icon rail and expands it again; the steps stay reachable from the rail with tooltips; the choice is remembered on reload; the canvas uses the freed width; checked in the browser.
+
+### B-018 Make the help panel follow whatever is selected  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
+- Notes: help texts today cover frame, factor, link, loop, role, indicator, note and title (`src/i18n/messages/help.ts`).
+
+### B-014 Add a setting for drop shadows behind canvas cards  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: Settings > Appearance has an on/off option for card shadows; switched on, every card on the canvas casts a soft shadow in light and dark; the choice is remembered on reload and does not end up in saved model files or exports; checked in the browser.
+- Notes: depends on B-011.
+
+### B-015 Add a setting for the interface font size  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: Settings > Appearance offers at least three text sizes (smaller, default, larger); the whole interface, panels and canvas cards included, scales with it without clipped or overlapping text; the choice is remembered on reload; checked in the browser at the smallest and largest size.
+- Notes: depends on B-011.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
