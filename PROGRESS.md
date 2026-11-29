@@ -102,3 +102,21 @@ Chronological spine of the project. Append a block at every milestone; never rew
   local studio, on all five steps).
 - Not verified: an image download in a normal browser (the pane saves none); Safari, Firefox, touch (B-007).
 - Next: hosted edition onto v0.4.0, then deploy on Steff's go.
+
+## 2026-11-29 13:16 — v0.4.0 live
+- Done: hosted edition moved to studio v0.4.0 (704d9ed) and deployed live (build index-ZrC7PZ89.js); its
+  signed-out text now says the assistant helps at every step (ca4a705, NL/EN/FR).
+- Verified: hosted 70 tests and build in the deploy; live page serves index-ZrC7PZ89.js and shows the new line;
+  the assistant route answers 401 without a session.
+- Not verified: an assistant answer signed in on the live site; image download in a normal browser; B-007.
+- Next: the backlog's Ready list (B-007, then B-009 to B-019 added by other sessions today).
+
+## 2026-11-29 13:45 — Links are same or opposite
+- Done (Steff): polarity is never positive or negative. Settings choose the arrow marks, + / − (system dynamics,
+  default) or s / o (Senge), kept in the browser; canvas, link panel, loop paths and SVG/PNG export follow.
+  NL says "de relatie is gelijk / tegengesteld"; EN same / opposite; FR même sens / sens opposé. Help, model
+  rules, README and the lexicon (v1.1.0: `same-direction`, `opposite-direction`, old terms on the avoid lists)
+  updated.
+- Verified: 99 tests, tsc clean; canvas marks and link panel checked in the browser in both notations, NL and EN.
+- Not verified: the lexicon terms in de, es, it, pt, pl, ro, uk, ru (written without a native speaker).
+- Next: Steff checks the live assistant signed in and a PNG download in her own browser; then B-007.
