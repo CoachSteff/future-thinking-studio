@@ -131,3 +131,13 @@ Chronological spine of the project. Append a block at every milestone; never rew
   Leap member sees the export settings and a Learn member does not; four export styles rendered; a PNG with the
   metadata decodes with a transparent corner.
 - Not verified: a real download in a normal browser of the new files; Safari, Firefox, touch (B-007).
+
+## 2026-11-29 15:30 — v0.5.0: settings panel, sidebar, Share
+- Done (backlog): a settings panel with sections in a side list (B-011), About with version, licences and the
+  CoachSteff card (B-012), card shadows (B-014) and text size (B-015) under Appearance, a collapsible sidebar
+  (B-016), a Share button (B-017); in the hosted edition the user menu drops My models and gains Settings (B-009,
+  B-010) and the assistant field grows from one line level with Send (B-019).
+- Breaking for editions: `SettingsSection` became `settingsSections` (README updated).
+- Verified: studio 102 tests, tsc, build; hosted 70 tests and type check against the local checkout; every item
+  browser-checked in the hosted mock (NL/EN/FR, light and dark, text sizes small and large).
+- Next: B-018 (help follows the selection), B-013 (more languages), B-007 on Steff's devices.
