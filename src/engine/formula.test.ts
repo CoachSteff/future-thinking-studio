@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindFormula, evaluate, isFormulaError, parseFormula } from './formula';
+import { bindFormula, evaluate, isFormulaError, parseFormula, renameInFormula } from './formula';
 import { detectLoops } from './loops';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
@@ -47,6 +47,14 @@ describe('formulas', () => {
     expect(parseFormula('foo(2)')).toMatchObject({ kind: 'unknownFunction', name: 'foo', at: 0 });
     expect(parseFormula('abs(1, 2)')).toMatchObject({ kind: 'arguments', name: 'abs' });
     expect(parseFormula('[Klanten')).toMatchObject({ kind: 'syntax' });
+  });
+
+  it('renames a variable everywhere a formula uses it, adding brackets where the new name needs them', () => {
+    const to = (from: string, next: string) => (name: string) => (name.toLowerCase() === from.toLowerCase() ? next : null);
+    expect(renameInFormula('Klanten * 0.2 + [klanten]', to('Klanten', 'Actieve klanten'))).toBe('[Actieve klanten] * 0.2 + [Actieve klanten]');
+    expect(renameInFormula('max(0, [Team workload] - 50)', to('Team workload', 'Werkdruk'))).toBe('max(0, Werkdruk - 50)');
+    expect(renameInFormula('Other + 1', to('Klanten', 'X'))).toBe('Other + 1');
+    expect(renameInFormula('broken +', to('broken', 'X'))).toBe('broken +');
   });
 
   it('cannot run code: text that is not arithmetic is refused', () => {

@@ -2,7 +2,7 @@ import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import { bindFormula } from '../engine/formula';
+import { bindFormula, formulaName } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, kindOf, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
@@ -160,9 +160,6 @@ function NumberField(props: { label: string; value: number | undefined; placehol
     </label>
   );
 }
-
-/** A name as a formula writes it: as it is when it is one word, otherwise in square brackets. */
-const formulaName = (label: string) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(label) ? label : `[${label}]`);
 
 /** An auxiliary's formula, with its causes to insert and a plain-language check as you type. */
 function FormulaField({ factor }: { factor: Factor }) {

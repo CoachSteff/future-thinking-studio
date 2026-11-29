@@ -1,3 +1,4 @@
+import { renameInFormula, sameName } from '../engine/formula';
 import type { Quadrant, ScenarioModel } from '../engine/types';
 import type { Locale } from '../i18n';
 
@@ -33,8 +34,14 @@ const nl: Record<string, StarterText> = {
         note: 'Hoe ver klanten en concurrenten AI gebruiken. Verlaagt de inspanning per klant, maar laat klanten meer zelf doen. Een kritieke onzekerheid.',
       },
       capacity: { label: 'Leveringscapaciteit', note: 'Mensen, processen en gestandaardiseerd aanbod die klantwerk opvangen. Een beleidsvariabele.' },
+      churn: { label: 'Klantverloop', note: 'Klanten die elke maand vertrekken: altijd een klein deel, meer als de dienstkwaliteit daalt.' },
     },
-    loops: { 'clients>wom': 'Mond-tot-mondreclame', 'clients>workload>quality': 'De burn-outrem', 'clients>workload>quality>wom': 'De reputatierem' },
+    loops: {
+      'clients>wom': 'Mond-tot-mondreclame',
+      'churn>clients': 'Natuurlijk klantverloop',
+      'clients>workload>quality>wom': 'De reputatierem',
+      'churn>clients>workload>quality': 'De burn-outrem',
+    },
     strategies: {
       baseline: { name: 'Huidig beleid', description: 'Gelijkmatige marketing met de huidige leveringscapaciteit.' },
       'push-sales': { name: 'Verkoop opdrijven', description: 'Agressieve marketing zonder extra leveringscapaciteit.' },
@@ -72,8 +79,13 @@ const nl: Record<string, StarterText> = {
       projects: { label: 'Geboekte projecten', note: 'Lopende betaalde klantprojecten. Het duurt weken voor prospectie omzet wordt.' },
       cash: { label: 'Kasbuffer', note: 'Het aantal maanden dat je kunt overbruggen met je zakelijke rekening.' },
       'sales-time': { label: 'Beschermde verkooptijd', note: 'Uren in je agenda die vastliggen voor verkoop, hoe druk je ook bent. Een beleidsvariabele.' },
+      finished: { label: 'Afgeronde projecten', note: 'Projecten die elke maand klaar zijn: ongeveer een vijfde van wat geboekt staat.' },
+      costs: { label: 'Vaste kosten', note: 'Wat de freelancer elke maand uitgeeft, hoeveel werk er ook is.' },
     },
-    loops: { 'free-time>outreach>projects': 'De feest-of-hongersnoodschommel' },
+    loops: {
+      'finished>projects': 'Projecten lopen af',
+      'free-time>outreach>projects': 'De feest-of-hongersnoodschommel',
+    },
     strategies: {
       baseline: { name: 'Reactief verkopen' },
       'steady-outreach': { name: 'Vaste prospectiegewoonte' },
@@ -93,8 +105,12 @@ const nl: Record<string, StarterText> = {
       brand: { label: 'Ervaren waarde', note: 'De bereidheid van klanten om de volle prijs te betalen zonder te onderhandelen.' },
       margin: { label: 'Gezonde marge', note: 'De winst per project na leveringskosten.' },
       'pricing-policy': { label: 'Prijsdiscipline', note: 'Hoe vast je aan je lijstprijzen houdt en druk beantwoordt met extra waarde in plaats van korting. Een beleidsvariabele.' },
+      erosion: { label: 'Waardeverlies', note: 'Hoeveel waargenomen waarde elke maand verloren gaat zolang de kortingen diep zijn; onder een lichte korting herstelt de waarde langzaam.' },
     },
-    loops: { 'discounts>pressure': 'Snelle verlichting door korting', 'brand>pressure>discounts': 'De spiraal van eroderende waarde' },
+    loops: {
+      'discounts>pressure': 'Snelle verlichting door korting',
+      'brand>pressure>discounts>erosion': 'De spiraal van eroderende waarde',
+    },
     strategies: {
       baseline: { name: 'Korting geven onder druk' },
       'hold-price': { name: 'Prijs houden en waarde toevoegen' },
@@ -121,6 +137,7 @@ const nl: Record<string, StarterText> = {
       safety: { label: 'Psychologische veiligheid', note: 'Of mensen durven te experimenteren, vragen te stellen en fouten toe te geven: het neveneffect van verplichtingen.' },
       'mandate-policy': { label: 'Verplichtingsbeleid', note: 'Hoe streng de leiding toolgebruik afdwingt. Een beleidsvariabele.' },
       'coaching-budget': { label: 'Begeleidingsbudget', note: 'Tijd en geld voor leren op de werkvloer. Een beleidsvariabele.' },
+      learning: { label: 'Leren', note: 'Wat het team elke maand bijleert, min wat het vergeet: coaching landt alleen waar mensen zich veilig voelen om te proberen.' },
     },
     loops: {},
     strategies: {
@@ -153,8 +170,12 @@ const nl: Record<string, StarterText> = {
       orders: { label: 'Bestellingen bij leveranciers', note: 'Bestellingen die je plaatst als de voorraad laag wordt.' },
       runway: { label: 'Kasreserve', note: 'De beschikbare kas na vooruitbetaling aan leveranciers.' },
       'safety-stock': { label: 'Beleid voor veiligheidsvoorraad', note: 'Hoeveel buffer je bijbestelt bovenop wat de rekken nu nodig hebben. Een beleidsvariabele.' },
+      sales: { label: 'Verkoop', note: 'Wat er elke maand verkocht wordt: wat klanten vragen, voor zover de rekken het toelaten.' },
     },
-    loops: { 'orders>stock': 'De bevoorradingsvertraging' },
+    loops: {
+      'orders>stock': 'De bevoorradingsvertraging',
+      'sales>stock': 'De rekken lopen leeg',
+    },
     strategies: {
       baseline: { name: 'Bijbestellen als de rekken leeg raken' },
       'safety-stock': { name: 'Een veiligheidsvoorraad aanhouden' },
@@ -178,8 +199,12 @@ const nl: Record<string, StarterText> = {
       resilience: { label: 'Veerkracht van het bedrijf', note: 'Terugkerende stabiliteit en winst bij wisselende marktomstandigheden.' },
       cbudgets: { label: 'Klantbudgetten', note: 'Hoeveel klanten kunnen uitgeven aan advieswerk. Een kritieke onzekerheid.' },
       productisation: { label: 'Inzet op gestandaardiseerd aanbod', note: 'Investering in verpakte workshops, toolkits en herhaalbaar aanbod. Een beleidsvariabele.' },
+      imitation: { label: 'Navolging', note: 'Positionering die concurrenten elke maand kopiëren; AI maakt kopiëren sneller.' },
     },
-    loops: { 'differentiation>pricing-power>resilience': 'De herinvesteringsgracht' },
+    loops: {
+      'differentiation>imitation': 'Weglekken door navolging',
+      'differentiation>pricing-power>resilience': 'De herinvesteringsgracht',
+    },
     strategies: {
       'hourly-billing': { name: 'Facturatie per uur', description: 'Generalist blijven en factureerbare uren verkopen.' },
       'productised-advisory': { name: 'Gestandaardiseerd advies', description: 'Herhaalbare strategische workshops en toolkits verpakken.' },
@@ -228,8 +253,14 @@ const fr: Record<string, StarterText> = {
         note: 'Le degré d’usage de l’IA chez les clients et les concurrents. Réduit l’effort par client, mais permet aux clients d’en faire plus eux-mêmes. Une incertitude critique.',
       },
       capacity: { label: 'Capacité de production', note: 'Personnes, processus et offres standardisées qui absorbent le travail client. Une variable de décision.' },
+      churn: { label: 'Départ de clients', note: 'Les clients qui partent chaque mois : toujours une petite part, davantage quand la qualité du service baisse.' },
     },
-    loops: { 'clients>wom': 'Bouche-à-oreille', 'clients>workload>quality': 'Le frein de l’épuisement', 'clients>workload>quality>wom': 'Le frein de la réputation' },
+    loops: {
+      'clients>wom': 'Bouche-à-oreille',
+      'churn>clients': 'Attrition naturelle',
+      'clients>workload>quality>wom': 'Le frein de la réputation',
+      'churn>clients>workload>quality': 'Le frein de l’épuisement',
+    },
     strategies: {
       baseline: { name: 'Politique actuelle', description: 'Un marketing régulier avec la capacité de production actuelle.' },
       'push-sales': { name: 'Pousser les ventes', description: 'Un marketing agressif sans capacité de production supplémentaire.' },
@@ -267,8 +298,13 @@ const fr: Record<string, StarterText> = {
       projects: { label: 'Projets réservés', note: 'Les projets clients payants en cours. La prospection met des semaines à se convertir.' },
       cash: { label: 'Coussin de trésorerie', note: 'Le nombre de mois de trésorerie sur le compte professionnel.' },
       'sales-time': { label: 'Temps de vente protégé', note: 'Les heures bloquées dans l’agenda pour vendre, quelle que soit la charge. Une variable de décision.' },
+      finished: { label: 'Projets terminés', note: 'Les projets achevés chaque mois : environ un cinquième de ce qui est réservé.' },
+      costs: { label: 'Frais fixes', note: 'Ce que le freelance dépense chaque mois, quel que soit le travail.' },
     },
-    loops: { 'free-time>outreach>projects': 'Le balancier abondance-disette' },
+    loops: {
+      'finished>projects': 'Les projets s’achèvent',
+      'free-time>outreach>projects': 'Le balancier abondance-disette',
+    },
     strategies: {
       baseline: { name: 'Vendre en réaction' },
       'steady-outreach': { name: 'Une habitude de prospection protégée' },
@@ -288,8 +324,12 @@ const fr: Record<string, StarterText> = {
       brand: { label: 'Valeur perçue', note: 'La disposition des clients à payer le plein prix sans négocier.' },
       margin: { label: 'Marge saine', note: 'Le bénéfice conservé par projet après les coûts de production.' },
       'pricing-policy': { label: 'Discipline tarifaire', note: 'La fermeté avec laquelle vous tenez vos prix catalogue et répondez à la pression par de la valeur ajoutée plutôt que par une remise. Une variable de décision.' },
+      erosion: { label: 'Érosion de la valeur', note: 'La valeur perçue perdue chaque mois tant que les remises sont fortes ; sous une remise légère, la valeur se rétablit lentement.' },
     },
-    loops: { 'discounts>pressure': 'Le soulagement rapide par la remise', 'brand>pressure>discounts': 'La spirale de l’érosion de la valeur' },
+    loops: {
+      'discounts>pressure': 'Le soulagement rapide par la remise',
+      'brand>pressure>discounts>erosion': 'La spirale de l’érosion de la valeur',
+    },
     strategies: {
       baseline: { name: 'Accorder des remises sous pression' },
       'hold-price': { name: 'Tenir le prix et ajouter de la valeur' },
@@ -316,6 +356,7 @@ const fr: Record<string, StarterText> = {
       safety: { label: 'Sécurité psychologique', note: 'Si les gens osent expérimenter, poser des questions et reconnaître leurs erreurs : l’effet secondaire des obligations.' },
       'mandate-policy': { label: 'Politique d’obligation', note: 'La fermeté avec laquelle la direction impose l’usage des outils. Une variable de décision.' },
       'coaching-budget': { label: 'Budget d’accompagnement', note: 'Le temps et l’argent réservés à l’apprentissage sur le terrain. Une variable de décision.' },
+      learning: { label: 'Apprentissage', note: 'Ce que l’équipe apprend chaque mois, moins ce qu’elle oublie : le coaching ne prend que là où l’on ose essayer.' },
     },
     loops: {},
     strategies: {
@@ -348,8 +389,12 @@ const fr: Record<string, StarterText> = {
       orders: { label: 'Commandes aux fournisseurs', note: 'Les commandes passées quand le stock devient bas.' },
       runway: { label: 'Réserve de trésorerie', note: 'La trésorerie disponible après le paiement anticipé des fournisseurs.' },
       'safety-stock': { label: 'Politique de stock de sécurité', note: 'La marge de stock que vous commandez au-delà des besoins actuels des rayons. Une variable de décision.' },
+      sales: { label: 'Ventes', note: 'Ce qui se vend chaque mois : ce que demandent les clients, dans la limite des rayons.' },
     },
-    loops: { 'orders>stock': 'Le retard de réapprovisionnement' },
+    loops: {
+      'orders>stock': 'Le retard de réapprovisionnement',
+      'sales>stock': 'Les rayons se vident',
+    },
     strategies: {
       baseline: { name: 'Recommander quand les rayons se vident' },
       'safety-stock': { name: 'Garder un stock de sécurité' },
@@ -373,8 +418,12 @@ const fr: Record<string, StarterText> = {
       resilience: { label: 'Résilience de l’entreprise', note: 'Une stabilité et un bénéfice récurrents dans des conditions de marché changeantes.' },
       cbudgets: { label: 'Budgets des clients', note: 'Ce que les clients peuvent dépenser en conseil. Une incertitude critique.' },
       productisation: { label: 'Effort de standardisation', note: 'L’investissement dans des ateliers packagés, des boîtes à outils et des offres reproductibles. Une variable de décision.' },
+      imitation: { label: 'Imitation', note: 'Le positionnement que les concurrents copient chaque mois ; l’IA accélère la copie.' },
     },
-    loops: { 'differentiation>pricing-power>resilience': 'Le fossé du réinvestissement' },
+    loops: {
+      'differentiation>imitation': 'La fuite par imitation',
+      'differentiation>pricing-power>resilience': 'Le fossé du réinvestissement',
+    },
     strategies: {
       'hourly-billing': { name: 'Facturation à l’heure', description: 'Rester généraliste et vendre des heures facturables.' },
       'productised-advisory': { name: 'Conseil standardisé', description: 'Packager des ateliers stratégiques et des boîtes à outils reproductibles.' },
@@ -413,10 +462,19 @@ export function localizeStarter(model: ScenarioModel, locale: Locale): ScenarioM
   const text = STARTER_TEXT[locale]?.[model.meta.id];
   if (!text) return model;
   const m = model.scenarioMatrix;
+  const labelIn = (name: string) => {
+    const f = model.factors.find((x) => sameName(x.label, name));
+    return f ? (text.factors[f.id]?.label ?? null) : null;
+  };
   return {
     ...model,
     meta: { ...model.meta, title: text.title, description: text.description, category: text.category },
-    factors: model.factors.map((f) => ({ ...f, ...(text.factors[f.id] ?? {}) })),
+    factors: model.factors.map((f) => {
+      const localized = { ...f, ...(text.factors[f.id] ?? {}) };
+      // Formulas are written with the English names; they read the translated names here.
+      if (f.formula) localized.formula = renameInFormula(f.formula, (name) => labelIn(name));
+      return localized;
+    }),
     loopLabels: { ...model.loopLabels, ...text.loops },
     scenarios: model.scenarios.map((s) => ({ ...s, ...(text.strategies[s.id] ?? {}) })),
     scenarioMatrix:

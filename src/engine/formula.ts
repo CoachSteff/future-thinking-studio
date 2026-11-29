@@ -33,6 +33,8 @@ export interface ParsedFormula {
   ast: Node;
   /** The names the formula uses, as written (without brackets), in order of first use. */
   names: string[];
+  /** Where each name stands in the text, brackets included, so a name can be replaced. */
+  spans: { i: number; from: number; to: number }[];
 }
 
 const ARITY: Record<string, [number, number]> = {
@@ -59,6 +61,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
   const src = text.slice(0, MAX_FORMULA);
   let pos = 0;
   const names: string[] = [];
+  const spans: ParsedFormula['spans'] = [];
   const nameIndex = (raw: string) => {
     const name = raw.trim().replace(/\s+/g, ' ');
     const k = names.findIndex((n) => n.toLowerCase() === name.toLowerCase());
@@ -120,8 +123,10 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       if (end < 0) fail();
       const raw = src.slice(pos + 1, end);
       if (!raw.trim()) fail();
+      const i = nameIndex(raw);
+      spans.push({ i, from: pos, to: end + 1 });
       pos = end + 1;
-      return { t: 'ref', i: nameIndex(raw) };
+      return { t: 'ref', i };
     }
     const num = /^(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(pos));
     if (num) {
@@ -152,7 +157,10 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       }
       return { t: 'call', fn, args };
     }
-    return { t: 'ref', i: nameIndex(word[0]) };
+    const i = nameIndex(word[0]);
+    // The name ends where the word ends; reading on may already have skipped spaces after it.
+    spans.push({ i, from: start, to: start + word[0].length });
+    return { t: 'ref', i };
   };
 
   try {
@@ -161,7 +169,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
     const ast = comparison();
     skip();
     if (pos < src.length) fail();
-    return { ast, names };
+    return { ast, names, spans };
   } catch (e) {
     if (e instanceof Fail) return e.detail;
     throw e;
@@ -244,4 +252,25 @@ export function bindFormula(model: ScenarioModel, factorId: string): BoundFormul
     sources.push(f.id);
   }
   return { ast: parsed.ast, sources };
+}
+
+/** A name as a formula writes it: as it is when it is one word, otherwise in square brackets. */
+export const formulaName = (label: string) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(label) ? label : `[${label}]`);
+
+/**
+ * The same formula with names replaced: `rename` gets each name as written and returns the new label, or null
+ * to leave it. A formula that cannot be read is returned as it is.
+ */
+export function renameInFormula(text: string, rename: (name: string) => string | null): string {
+  const parsed = parseFormula(text);
+  if (isFormulaError(parsed)) return text;
+  let out = '';
+  let last = 0;
+  for (const span of [...parsed.spans].sort((a, b) => a.from - b.from)) {
+    const next = rename(parsed.names[span.i]);
+    if (next === null) continue;
+    out += text.slice(last, span.from) + formulaName(next);
+    last = span.to;
+  }
+  return out + text.slice(last);
 }

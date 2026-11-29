@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
+import { renameInFormula, sameName } from '../engine/formula';
 import { normalizeModel, tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import type { Cards } from '../lib/clipboard';
@@ -193,7 +194,14 @@ export const useStudio = create<StudioState>()(
         },
         updateFactor: (id, patch) =>
           edit((m) => {
-            const next = { ...m, factors: m.factors.map((f) => (f.id === id ? { ...f, ...patch } : f)) };
+            const old = m.factors.find((f) => f.id === id);
+            let factors = m.factors.map((f) => (f.id === id ? { ...f, ...patch } : f));
+            // A renamed variable keeps every formula that uses it working.
+            if (old && patch.label !== undefined && patch.label !== old.label) {
+              const rename = (name: string) => (sameName(name, old.label) ? patch.label! : null);
+              factors = factors.map((f) => (f.formula ? { ...f, formula: renameInFormula(f.formula, rename) } : f));
+            }
+            const next = { ...m, factors };
             return patch.role ? tidyReferences(next) : next;
           }),
         deleteFactor: (id) => {

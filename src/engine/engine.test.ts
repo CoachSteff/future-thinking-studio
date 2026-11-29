@@ -8,6 +8,7 @@ import { detectLoops } from './loops';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { arcGeometry, assignPorts, CARD_H, CARD_W, edgePort, normalizePort, portPoint, PORTS, shapeFromPointer } from '../canvas/geometry';
 import { engineFor } from './engine';
+import { bindFormula } from './formula';
 import { dominantLoop } from './stockflow';
 import { readFactor, scaleOf } from './quantity';
 import { classifyShape, SHAPES, shapeCurve } from './shape';
@@ -31,8 +32,80 @@ describe('Stock-flow engine on the starters', () => {
     expect(pulsed.values.workload[at7]).toBeGreaterThan(base.values.workload[at7]);
   });
 
-  // The starters were tuned for the 0..1 tendency engine; they are rebuilt for stock-flow in step 4.
-  it.todo('agency starter: Hire early keeps quality above Push sales');
+});
+
+describe('Starter formulas', () => {
+  it('bind in every language, so a translated starter computes the same as the English one', () => {
+    for (const m of BUILTIN_TEMPLATES)
+      for (const locale of ['en', 'nl', 'fr'] as const) {
+        const local = localizeStarter(m, locale);
+        for (const f of local.factors.filter((x) => x.formula)) {
+          const bound = bindFormula(local, f.id);
+          expect(bound && 'sources' in bound, `${locale}/${m.meta.id}/${f.id}: ${f.formula}`).toBe(true);
+        }
+        const a = engineFor(m).run(m).values;
+        const b = engineFor(local).run(local).values;
+        for (const f of m.factors) expect(b[f.id].at(-1)).toBeCloseTo(a[f.id].at(-1)!, 6);
+      }
+  });
+});
+
+describe('Starter stories', () => {
+  const byId = (id: string) => BUILTIN_TEMPLATES.find((m) => m.meta.id === id)!;
+  const run = (id: string, strategy?: string) => {
+    const m = byId(id);
+    return engineFor(m).run(m, { overrides: m.scenarios.find((s) => s.id === strategy)?.overrides });
+  };
+  const at = (r: ReturnType<typeof run>, id: string, t: number) => r.values[id][Math.round(t / 0.1)];
+  const last = (r: ReturnType<typeof run>, id: string) => r.values[id].at(-1)!;
+
+  it('agency: clients grow, then overloaded quality drives them away; building capacity first holds up better', () => {
+    const base = run('agency-growth-burnout');
+    expect(at(base, 'clients', 12)).toBeGreaterThan(2 * at(base, 'clients', 0));
+    expect(Math.min(...base.values.quality)).toBeLessThan(45);
+    expect(last(base, 'clients')).toBeLessThan(Math.max(...base.values.clients));
+    const push = run('agency-growth-burnout', 'push-sales');
+    const hire = run('agency-growth-burnout', 'hire-early');
+    expect(last(hire, 'quality')).toBeGreaterThan(last(push, 'quality'));
+    expect(last(hire, 'workload')).toBeLessThan(last(push, 'workload'));
+    expect(last(hire, 'clients')).toBeGreaterThan(last(push, 'clients'));
+  });
+
+  it('freelancer: reactive selling swings from feast to famine; a protected habit stays steady', () => {
+    const swing = (r: ReturnType<typeof run>) => {
+      const p = r.values.projects.slice(Math.round(6 / 0.1));
+      return Math.max(...p) - Math.min(...p);
+    };
+    expect(swing(run('feast-famine-freelancer'))).toBeGreaterThan(30);
+    expect(swing(run('feast-famine-freelancer', 'steady-outreach'))).toBeLessThan(10);
+  });
+
+  it('discount spiral: discounting keeps eroding value; holding the price restores value and margin', () => {
+    const base = run('discount-death-spiral');
+    expect(last(base, 'brand')).toBeLessThan(at(base, 'brand', 0) / 2);
+    expect(last(base, 'discounts')).toBeGreaterThan(at(base, 'discounts', 0));
+    const hold = run('discount-death-spiral', 'hold-price');
+    expect(last(hold, 'brand')).toBeGreaterThan(at(hold, 'brand', 0));
+    expect(last(hold, 'margin')).toBeGreaterThan(last(base, 'margin'));
+  });
+
+  it('AI adoption: mandates buy usage at the cost of safety and skills; coaching first builds real adoption', () => {
+    const mandate = run('ai-adoption-resistance', 'mandate-only');
+    const coach = run('ai-adoption-resistance', 'coaching-first');
+    expect(last(mandate, 'usage')).toBeGreaterThan(last(coach, 'usage'));
+    expect(last(mandate, 'safety')).toBeLessThan(at(mandate, 'safety', 0) / 2);
+    expect(last(coach, 'adoption')).toBeGreaterThan(2 * last(mandate, 'adoption'));
+  });
+
+  it('shop: supplier delay makes shelves overshoot and run down again; a safety stock keeps them fuller', () => {
+    const base = run('shop-cash-inventory');
+    const peak = Math.max(...base.values.stock);
+    const after = base.values.stock.slice(base.values.stock.indexOf(peak));
+    expect(peak).toBeGreaterThan(3 * at(base, 'stock', 0));
+    expect(Math.min(...after)).toBeLessThan(peak / 2);
+    const safe = run('shop-cash-inventory', 'safety-stock');
+    expect(Math.min(...safe.values.stock.slice(30))).toBeGreaterThan(Math.min(...base.values.stock.slice(30)));
+  });
 });
 
 describe('Model format and readings', () => {
@@ -254,15 +327,15 @@ describe('Feedback loops, dominance and archetypes', () => {
     expect(e.archetypes(m, e.loops(m)).map((a) => a.type)).toContain('shifting-the-burden');
   });
 
-  // To do in step 3: loop dominance on the stock-flow engine.
-  it.skip('shows the shift in dominance from growth to the burnout brake in the agency starter', () => {
+  it('shows the shift in dominance from growth to a brake in the agency starter', () => {
     const m = byId('agency-growth-burnout');
     const e = engineFor(m);
     const loops = e.loops(m);
-    const segs = dominanceSegments(e.run(m, { loops }));
-    const types = segs.map((s) => loops.find((l) => l.key === s.key)?.type);
-    expect(types[0]).toBe('R');
-    expect(types).toContain('B');
+    const run = e.run(m, { loops });
+    const typeAt = (t: number) => loops.find((l) => l.key === run.dominantLoopByStep[Math.round(t / 0.1)])?.type;
+    expect(typeAt(3)).toBe('R');
+    const segs = dominanceSegments(run);
+    expect(segs.some((s) => s.from > 8 && loops.find((l) => l.key === s.key)?.type === 'B')).toBe(true);
   });
 
   it('does not let the length of a loop weaken it when its links carry the whole change', () => {
@@ -380,16 +453,14 @@ describe('Scenario matrix and wind tunnelling', () => {
     expect(robustness([-1, -2, -1, 0])).toBe('not-robust');
   });
 
-  // To do in step 4: starters rebuilt for stock-flow.
-  it.skip('finds the capacity-first strategy more robust than pushing sales in the agency starter', () => {
+  it('finds the capacity-first strategy more robust than pushing sales in the agency starter', () => {
     const wt = windTunnel(byId('agency-growth-burnout'))!;
     expect(wt.cells).toHaveLength(3 * 4);
     const bad = (id: string) => wt.cells.filter((c) => c.strategyId === id && c.rating < 0).length;
     expect(bad('hire-early')).toBeLessThan(bad('push-sales'));
   });
 
-  // To do in step 4: starters rebuilt for stock-flow.
-  it.skip('finds productised advisory more robust than hourly billing in the consultancy starter', () => {
+  it('finds productised advisory more robust than hourly billing in the consultancy starter', () => {
     const wt = windTunnel(byId('consultancy-2x2-windtunnel'))!;
     const sum = (id: string) => wt.cells.filter((c) => c.strategyId === id).reduce((a, c) => a + c.delta, 0);
     expect(sum('productised-advisory')).toBeGreaterThan(sum('hourly-billing'));

@@ -5,8 +5,19 @@ import type { DetectedArchetype, DetectedLoop, ScenarioModel } from './types';
  * Deterministic rules on loop type, shared variables and delays; a match is a hint to discuss, not proof.
  * Returns structure only: the interface names the archetype and asks the leverage question.
  */
-export function detectArchetypes(_model: ScenarioModel, loops: DetectedLoop[]): DetectedArchetype[] {
+export function detectArchetypes(model: ScenarioModel, all: DetectedLoop[]): DetectedArchetype[] {
   const results: DetectedArchetype[] = [];
+  // A drain, a stock emptying through an outflow that grows with the stock itself (churn, finishing work),
+  // is how a stock behaves on its own, not a loop of an archetype.
+  const isStock = (id: string) => model.factors.find((f) => f.id === id)?.kind === 'stock';
+  const linkOf = (s: string, t: string) => model.links.find((l) => l.source === s && l.target === t);
+  const isDrain = (l: DetectedLoop) => {
+    if (l.type !== 'B' || l.factorIds.length !== 2) return false;
+    const [a, b] = l.factorIds;
+    const [stock, flow] = isStock(a) ? [a, b] : isStock(b) ? [b, a] : [null, null];
+    return stock !== null && linkOf(stock, flow!)?.polarity === 1 && linkOf(flow!, stock)?.polarity === -1;
+  };
+  const loops = all.filter((l) => !isDrain(l));
   const shares = (a: DetectedLoop, b: DetectedLoop) => a.factorIds.some((id) => b.factorIds.includes(id));
   const union = (...ls: DetectedLoop[]) => Array.from(new Set(ls.flatMap((l) => l.factorIds)));
   // A loop explains one archetype at most; richer structures are matched first.
