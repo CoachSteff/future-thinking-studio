@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { TriangleAlert, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { getEdition } from './edition';
 import { Sidebar } from './components/Sidebar';
 import { decodeModel, SHARE_PARAM, STARTER_PARAM } from './lib/share';
 import { BUILTIN_TEMPLATES } from './templates/starters';
 import { localizeStarter } from './templates/translations';
-import { useLocale } from './i18n';
+import { useLocale, useT } from './i18n';
 import { Topbar } from './components/Topbar';
 import { FrameStep } from './steps/FrameStep';
 import { MapStep } from './steps/MapStep';
@@ -18,6 +19,8 @@ export function App() {
   const presenting = useStudio((s) => s.presenting);
   const screenId = useStudio((s) => s.screen);
   const Screen = screenId ? getEdition().screens?.find((x) => x.id === screenId)?.render : undefined;
+  const { t } = useT();
+  const [brokenLink, setBrokenLink] = useState(false);
 
   // A share link carries a model in ?m=, a starter link names a built-in model in ?starter=.
   // Load it once, then drop it from the address so a refresh keeps the participant's own work.
@@ -31,10 +34,19 @@ export function App() {
     const rest = params.toString();
     history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
     const { loadModel } = useStudio.getState();
-    if (code) void decodeModel(code).then((m) => m && loadModel(m));
+    // A link that cannot be read says so, instead of silently showing whatever model was open.
+    if (code) void decodeModel(code).then((m) => (m ? loadModel(m) : setBrokenLink(true)));
     else {
-      const m = BUILTIN_TEMPLATES.find((x) => x.meta.id === starter);
-      if (m) loadModel(localizeStarter(m, useLocale.getState().locale));
+      const locale = useLocale.getState().locale;
+      const builtin = BUILTIN_TEMPLATES.find((x) => x.meta.id === starter);
+      // An edition's own folders of models open by the same short link.
+      const m = builtin
+        ? localizeStarter(builtin, locale)
+        : getEdition()
+            .starterFolders?.flatMap((f) => f.models(locale))
+            .find((x) => x.meta.id === starter);
+      if (m) loadModel(m);
+      else setBrokenLink(true);
     }
   }, []);
 
@@ -45,6 +57,20 @@ export function App() {
       {!presenting && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!presenting && <Topbar />}
+        {brokenLink && (
+          <div role="alert" className="flex items-start gap-2 border-b border-line bg-card px-4 py-2.5 text-sm text-fg">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+            <p className="m-0 flex-1">{t('shell.link.broken')}</p>
+            <button
+              type="button"
+              onClick={() => setBrokenLink(false)}
+              aria-label={t('shell.link.close')}
+              className="rounded-md p-0.5 text-fg-soft hover:bg-canvas-alt hover:text-fg"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+        )}
         <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {Screen ? <Screen /> : step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'futures' ? (
             <ScenariosStep />

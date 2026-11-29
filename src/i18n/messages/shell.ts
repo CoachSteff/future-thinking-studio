@@ -13,6 +13,8 @@ export default defineMessages({
     'shell.language.label': 'Taal',
     'shell.model.label': 'Huidig model',
     'shell.model.none': 'Geen model',
+    'shell.link.broken': 'Deze link kon niet geopend worden. Misschien is hij niet volledig gekopieerd. Je werkt verder met het model dat al open stond.',
+    'shell.link.close': 'Sluiten',
   },
   en: {
     'shell.brand.top': 'Future Thinking',
@@ -26,6 +28,8 @@ export default defineMessages({
     'shell.language.label': 'Language',
     'shell.model.label': 'Current model',
     'shell.model.none': 'No model',
+    'shell.link.broken': 'This link could not be opened. It may not have been copied in full. You carry on with the model that was already open.',
+    'shell.link.close': 'Close',
   },
   fr: {
     'shell.brand.top': 'Future Thinking',
@@ -39,5 +43,7 @@ export default defineMessages({
     'shell.language.label': 'Langue',
     'shell.model.label': 'Modèle actuel',
     'shell.model.none': 'Aucun modèle',
+    'shell.link.broken': 'Ce lien n’a pas pu être ouvert. Il n’a peut-être pas été copié en entier. Vous continuez avec le modèle déjà ouvert.',
+    'shell.link.close': 'Fermer',
   },
 });
