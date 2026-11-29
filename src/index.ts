@@ -9,6 +9,7 @@ export {
   type ExtraScreen,
   getEdition,
   type RecentModel,
+  type SettingsSectionDef,
   type StarterFolder,
 } from './edition';
 export { mount } from './mount';

@@ -39,8 +39,11 @@ export interface Edition {
    * line). Without it, exports are light, without shadows and carry the copyright line.
    */
   useExportStyling?: () => boolean;
-  /** Extra settings at the bottom of the Settings screen: an account's preferences, say. */
-  SettingsSection?: ComponentType;
+  /**
+   * Extra sections in the settings panel (an account, say), listed after the studio's own and before About.
+   * Sections that share a `group` key appear under one heading.
+   */
+  settingsSections?: SettingsSectionDef[];
   /** Extra screens in the sidebar, below the method steps. */
   screens?: ExtraScreen[];
   /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */
@@ -66,6 +69,16 @@ export interface EditionProjects {
   /** A React hook: the most recent models first. */
   useRecent: () => RecentModel[];
   open: (id: string) => void;
+}
+
+export interface SettingsSectionDef {
+  /** Lower-case letters, digits and dashes. */
+  id: string;
+  /** Keys in the edition's `messages`: the heading it sits under, its name and a one-line description. */
+  group: string;
+  label: string;
+  description: string;
+  render: ComponentType;
 }
 
 export interface ExtraScreen {

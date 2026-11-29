@@ -27,6 +27,15 @@
   --color-warn: var(--state-warning);
 }
 
+/* Card shadows on the canvas are a display preference (Settings > Appearance), off by default. */
+:root {
+  --card-shadow: none;
+}
+:root[data-card-shadows="on"] {
+  --card-shadow: 0 2px 4px light-dark(rgba(27, 26, 23, 0.06), rgba(0, 0, 0, 0.25)),
+    0 6px 18px light-dark(rgba(27, 26, 23, 0.1), rgba(0, 0, 0, 0.4));
+}
+
 @layer base {
   html {
     background: var(--color-paper);
@@ -34,6 +43,12 @@
     font-family: "Inter Variable", var(--font-body);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+  }
+  html[data-text-size="small"] {
+    font-size: 87.5%;
+  }
+  html[data-text-size="large"] {
+    font-size: 112.5%;
   }
   body {
     margin: 0;

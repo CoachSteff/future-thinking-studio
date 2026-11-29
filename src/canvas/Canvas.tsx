@@ -3,7 +3,7 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { readFactor } from '../engine/quantity';
-import { polaritySymbol, usePreferences } from '../lib/preferences';
+import { polaritySymbol, TEXT_SCALE, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
@@ -120,6 +120,9 @@ export function Canvas(props: Props) {
   const { t } = useT();
   const reading = useReading();
   const notation = usePreferences((s) => s.polarityNotation);
+  // The canvas zooms with the interface text size, so cards grow whole instead of clipping their text.
+  const textScale = TEXT_SCALE[usePreferences((s) => s.textSize)];
+  const textScaleRef = useRef(textScale);
   const ref = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useState({ x: 0, y: 0, k: 1 });
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
@@ -158,7 +161,8 @@ export function Canvas(props: Props) {
     const w = Math.max(240, el.clientWidth - (el.clientWidth >= 720 ? reserveRight : 0));
     const h = el.clientHeight;
     if (fs.length === 0) {
-      setVp({ x: w / 2 - CARD_W / 2, y: h / 2 - CARD_H / 2, k: 1 });
+      const k = textScaleRef.current;
+      setVp({ x: w / 2 - (CARD_W / 2) * k, y: h / 2 - (CARD_H / 2) * k, k });
       return;
     }
     // Arrows can bow well outside the cards, so their middles count too.
@@ -177,7 +181,7 @@ export function Canvas(props: Props) {
     const minY = Math.min(...ys) - 40;
     const maxX = Math.max(...xs) + 40;
     const maxY = Math.max(...ys) + 40;
-    const k = Math.max(ZOOM_MIN, Math.min(propsRef.current.maxZoom ?? 1.1, (w - 32) / (maxX - minX), (h - 32) / (maxY - minY)));
+    const k = Math.max(ZOOM_MIN, Math.min((propsRef.current.maxZoom ?? 1.1) * textScaleRef.current, (w - 32) / (maxX - minX), (h - 32) / (maxY - minY)));
     setVp({ x: (w - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k, k });
   }, []);
 
@@ -241,6 +245,13 @@ export function Canvas(props: Props) {
     const py = el.clientHeight / 2;
     setVp({ k, x: px - ((px - v.x) / v.k) * k, y: py - ((py - v.y) / v.k) * k });
   };
+
+  useEffect(() => {
+    if (textScaleRef.current === textScale) return;
+    const ratio = textScale / textScaleRef.current;
+    textScaleRef.current = textScale;
+    zoomBy(ratio);
+  }, [textScale]);
 
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
@@ -705,7 +716,7 @@ function NoteBox({
     <div
       data-note-id={note.id}
       className={[
-        'group absolute rounded-[10px] border px-3 py-2 text-[13px] leading-snug text-fg-soft',
+        'group absolute rounded-[10px] border px-3 py-2 text-[13px] leading-snug text-fg-soft shadow-[var(--card-shadow)]',
         tintFill(note.tint) ? '' : 'border-dashed bg-card/90',
         edit ? 'cursor-grab active:cursor-grabbing' : '',
         selected ? 'border-brand ring-2 ring-brand/30' : tintFill(note.tint) ? '' : 'border-line-strong',
@@ -939,7 +950,7 @@ function FactorCard({
     <div
       data-factor-id={factor.id}
       className={[
-        'group absolute rounded-[14px] border bg-card shadow-[var(--shadow-sm)] transition-[box-shadow,border-color,opacity] duration-[var(--duration)]',
+        'group absolute rounded-[14px] border bg-card shadow-[var(--card-shadow)] transition-[box-shadow,border-color,opacity] duration-[var(--duration)]',
         dimmed ? 'opacity-35' : '',
         edit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',

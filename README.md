@@ -109,7 +109,9 @@ mount({
   starterFolders: [{ id: 'archetypes', label: 'x.archetypes', description: 'x.archetypes.about', models: (locale) => archetypeModels(locale) }],
   // its own saved models in place of the browser library: a panel on Projects, and the Recent list
   projects: { Panel: MyModels, useRecent: useRecentModels, open: (id) => openFromAccount(id) },
-  SettingsSection: AccountSettings, // below the studio's own settings
+  // sections in the settings panel, after the studio's own; same group key = same heading
+  settingsSections: [{ id: 'account', group: 'x.group', label: 'x.account', description: 'x.account.about', render: AccountSettings }],
+  useExportStyling: () => isPaidMember(), // lets this person style exported images
   messages: { nl: { 'x.archetypes': 'Archetypes' }, en: { 'x.archetypes': 'Archetypes' }, fr: { 'x.archetypes': 'Archétypes' } },
 });
 ```

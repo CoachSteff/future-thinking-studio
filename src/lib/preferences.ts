@@ -26,6 +26,20 @@ export interface ExportStyle {
 
 export const DEFAULT_EXPORT_STYLE: ExportStyle = { theme: 'light', shadows: false, copyright: true }
 
+/** Interface text size; the canvas zooms with it so cards scale whole instead of clipping their text. */
+export type TextSize = 'small' | 'default' | 'large'
+export const TEXT_SCALE: Record<TextSize, number> = { small: 0.875, default: 1, large: 1.125 }
+
+/** Puts the display preferences on <html>, where the stylesheet picks them up (see index.css). */
+function applyDisplay(s: { cardShadows: boolean; textSize: TextSize }) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  if (s.cardShadows) root.dataset.cardShadows = 'on'
+  else delete root.dataset.cardShadows
+  if (s.textSize === 'default') delete root.dataset.textSize
+  else root.dataset.textSize = s.textSize
+}
+
 interface PreferencesState {
   chartRange: ChartRange
   setChartRange: (chartRange: ChartRange) => void
@@ -33,6 +47,12 @@ interface PreferencesState {
   setPolarityNotation: (polarityNotation: PolarityNotation) => void
   exportStyle: ExportStyle
   setExportStyle: (patch: Partial<ExportStyle>) => void
+  cardShadows: boolean
+  setCardShadows: (cardShadows: boolean) => void
+  textSize: TextSize
+  setTextSize: (textSize: TextSize) => void
+  sidebarCollapsed: boolean
+  setSidebarCollapsed: (sidebarCollapsed: boolean) => void
 }
 
 /** Personal display preferences, kept in this browser. */
@@ -45,7 +65,13 @@ export const usePreferences = create<PreferencesState>()(
       setPolarityNotation: (polarityNotation) => set({ polarityNotation }),
       exportStyle: DEFAULT_EXPORT_STYLE,
       setExportStyle: (patch) => set((s) => ({ exportStyle: { ...s.exportStyle, ...patch } })),
+      cardShadows: false,
+      setCardShadows: (cardShadows) => set((s) => (applyDisplay({ ...s, cardShadows }), { cardShadows })),
+      textSize: 'default',
+      setTextSize: (textSize) => set((s) => (applyDisplay({ ...s, textSize }), { textSize })),
+      sidebarCollapsed: false,
+      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
     }),
-    { name: 'fts-preferences' },
+    { name: 'fts-preferences', onRehydrateStorage: () => (state) => state && applyDisplay(state) },
   ),
 )
