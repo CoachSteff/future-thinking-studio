@@ -10,9 +10,12 @@ export interface Factor {
   label: string;
   role: FactorRole;
   tint: FactorTint;
-  /** Normalized starting level in [0, 1] */
+  /**
+   * Starting value, in `unit`. Without a unit it is an index: 50 is average, 100 is high, and a stock may grow
+   * well beyond it.
+   */
   initial: number;
-  /** Equilibrium response time constant (time units, default 2.0) */
+  /** Not used by the stock-flow engine; kept so older files keep their shape. */
   inertia: number;
   position: { x: number; y: number };
   pinnedToChart: boolean;
@@ -20,29 +23,23 @@ export interface Factor {
   note?: string;
   /** Performance indicator: +1 higher is better, -1 lower is better, 0 or absent is not an indicator. */
   desirability?: 1 | -1 | 0;
+  /** What the value counts, such as "clients" or "EUR". Absent: an index without a unit. */
+  unit?: string;
   /**
-   * Optional real-world meaning of the 0..1 value. Without it a factor is a pure tendency (shown as low/high).
-   * The tendency engine ignores it; it only changes how values are shown, and it is what a future
-   * stock-and-flow engine will read.
+   * Stock-flow engine. A stock accumulates what flows in through its causes; an auxiliary follows its causes
+   * directly. Absent means auxiliary.
    */
-  quantity?: FactorQuantity;
+  kind?: FactorKind;
+  /** Stock-flow engine: lower limit. Absent is 0; null is no lower limit, so the value may go negative. */
+  min?: number | null;
+  /** Stock-flow engine: upper limit. Absent or null is no upper limit. */
+  max?: number | null;
 }
 
-/**
- * Maps the engine's 0..1 value onto a real scale: 0 -> `low`, 1 -> `high`, in `unit` (e.g. "clients", "EUR").
- * `kind: 'level'` is a state you can read off at any moment (trust, workload); `kind: 'stock'` accumulates
- * inflow minus outflow (cash, inventory) and is only simulated as a true stock by a stock-and-flow engine.
- */
-export interface FactorQuantity {
-  unit: string;
-  low: number;
-  high: number;
-  kind: 'level' | 'stock';
-  /** Decimals to show; defaults to 0. */
-  decimals?: number;
-}
+export type FactorKind = 'stock' | 'auxiliary';
 
-/** Which engine runs a model. Only 'tendency' exists today; 'stock-flow' is reserved. */
+
+/** Which engine runs a model. Every model is stock-flow since schema 2.0.0; 'tendency' is the retired 0..1 engine. */
 export type EngineKind = 'tendency' | 'stock-flow';
 
 export interface CausalLink {
@@ -61,12 +58,19 @@ export interface CausalLink {
   /** Connector bullet on the target card chosen by hand; absent means picked automatically. */
   targetPort?: string;
   label?: string;
+  /**
+   * Stock-flow engine, set behind ƒx: the exact effect in percent, in place of `strength`. Into a stock, the
+   * share of the cause that flows in (or out, for a negative link) per time unit; into an auxiliary, how many
+   * units the effect moves per unit the cause moves.
+   */
+  rate?: number;
+  /** Stock-flow engine, set behind ƒx: the delay in time units, in place of `delay`. */
+  delayTime?: number;
 }
 
 export interface ScenarioOverride {
+  /** The variable's value in this strategy or scenario, in its own unit. */
   initial?: number;
-  /** Constant external pressure shift in [-0.5, +0.5] */
-  bias?: number;
 }
 
 /**
@@ -88,7 +92,7 @@ export interface CriticalUncertainty {
   factorId: string;
   lowLabel: string;
   highLabel: string;
-  /** The variable's value (0..1) at each pole of the axis. */
+  /** The variable's value at each pole of the axis, in its own unit. */
   low: number;
   high: number;
 }
@@ -122,7 +126,7 @@ export interface CanvasNote {
 }
 
 export interface ScenarioModel {
-  schemaVersion: '1.0.0';
+  schemaVersion: '2.0.0';
   meta: {
     id: string;
     title: string;

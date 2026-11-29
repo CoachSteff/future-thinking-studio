@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { scaleOf } from '../engine/quantity';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
 import type { ChartRange } from '../lib/preferences';
@@ -65,7 +66,15 @@ export function Timeline({
   const innerH = PLOT_H - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
   const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
-  const [lo, hi] = range === 'full' ? [0, 1] : fitRange(shown.map((f) => result.values[f.id]).filter(Boolean), ghost);
+  // Each line as a share of its own variable's scale, so variables in different units share one chart.
+  const values: Record<string, number[] | undefined> = Object.fromEntries(
+    shown.map((f) => [f.id, result.values[f.id]?.map((v) => v / scaleOf(f))]),
+  );
+  const series = shown.flatMap((f) => values[f.id] ?? []);
+  const [lo, hi] =
+    range === 'full'
+      ? [Math.min(0, ...series.map((v) => Math.floor(v))), Math.max(1, ...series.map((v) => Math.ceil(v)))]
+      : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), ghost);
   const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
   const mid = (lo + hi) / 2;
   // The watched line is drawn last, on top.
@@ -77,8 +86,8 @@ export function Timeline({
   const labelY = new Map<string, number>();
   if (last > 0) {
     const tips = shown
-      .filter((f) => result.values[f.id])
-      .map((f) => ({ id: f.id, y: sy(result.values[f.id][last]) + 3.5 }))
+      .filter((f) => values[f.id])
+      .map((f) => ({ id: f.id, y: sy(values[f.id]![last]) + 3.5 }))
       .sort((a, b) => a.y - b.y);
     for (let i = 1; i < tips.length; i++) tips[i].y = Math.max(tips[i].y, tips[i - 1].y + 12);
     // Pushed below the plot, the stack is shifted up again so no label runs into the axis or the loop band.
@@ -125,10 +134,10 @@ export function Timeline({
           <line key={v} x1={PAD.left} x2={PAD.left + innerW} y1={sy(v)} y2={sy(v)} stroke="var(--color-border)" strokeWidth={1} />
         ))}
         <text x={PAD.left - 8} y={sy(hi) + 4} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
-          {range === 'full' ? t('level.high') : `${Math.round(hi * 100)}%`}
+          {range === 'full' && hi === 1 ? t('level.high') : `${Math.round(hi * 100)}%`}
         </text>
         <text x={PAD.left - 8} y={sy(lo) + 1} textAnchor="end" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
-          {range === 'full' ? t('level.low') : `${Math.round(lo * 100)}%`}
+          {range === 'full' && lo === 0 ? t('level.low') : `${Math.round(lo * 100)}%`}
         </text>
         {ticks.map((tick) => (
           <text key={tick} x={sx(tick)} y={PLOT_H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
@@ -149,7 +158,7 @@ export function Timeline({
 
         {last > 0 &&
           shown.map((f) => {
-            const series = result.values[f.id];
+            const series = values[f.id];
             if (!series) return null;
             const watched = f.id === watchId;
             // A coloured variable keeps its colour; a neutral one is the accent when watched, quiet otherwise.
@@ -230,11 +239,11 @@ export function Timeline({
 
 /**
  * The vertical range the lines use over the whole run, so the axis stays put while the lines draw. Padded a little,
- * never narrower than 20 points, and kept inside low to high.
+ * never narrower than 20 points, and never below zero unless a line goes there; growth beyond "high" is shown.
  */
 function fitRange(series: number[][], ghost?: Array<[number, number]>): [number, number] {
-  let min = 1;
-  let max = 0;
+  let min = Infinity;
+  let max = -Infinity;
   for (const values of series) for (const v of values) (min = Math.min(min, v)), (max = Math.max(max, v));
   for (const [, v] of ghost ?? []) (min = Math.min(min, v)), (max = Math.max(max, v));
   if (min > max) return [0, 1];
@@ -245,7 +254,6 @@ function fitRange(series: number[][], ghost?: Array<[number, number]>): [number,
     const c = (lo + hi) / 2;
     (lo = c - 0.1), (hi = c + 0.1);
   }
-  if (lo < 0) (hi -= lo), (lo = 0);
-  if (hi > 1) (lo -= hi - 1), (hi = 1);
-  return [Math.max(0, lo), Math.min(1, hi)];
+  if (lo < 0 && min >= 0) (hi -= lo), (lo = 0);
+  return [lo, hi];
 }

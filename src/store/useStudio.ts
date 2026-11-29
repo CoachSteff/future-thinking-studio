@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
-import { tidyReferences } from '../engine/model';
+import { normalizeModel, tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import type { Cards } from '../lib/clipboard';
 import { isStepId, type StepId } from '../lib/steps';
@@ -12,8 +12,8 @@ import { useRun } from './useRun';
 
 export function blankModel(title = 'Untitled model'): ScenarioModel {
   return {
-    schemaVersion: '1.0.0',
-    meta: { id: 'blank', title, description: '', timeUnit: 'Months', horizon: 24, dt: 0.1 },
+    schemaVersion: '2.0.0',
+    meta: { id: 'blank', title, description: '', timeUnit: 'Months', horizon: 24, dt: 0.1, engine: 'stock-flow' },
     factors: [],
     links: [],
     loopLabels: {},
@@ -161,7 +161,9 @@ export const useStudio = create<StudioState>()(
         loadModel: (model, docId) => {
           // A run, its pulses and its prediction belong to the model they were made on.
           useRun.getState().reset();
-          set({ model: structuredClone(model), docId: docId ?? newId('m'), selection: null, past: [], future: [] });
+          // Whatever its source, a model is checked and brought to the current schema before it opens.
+          const checked = normalizeModel(structuredClone(model)) ?? structuredClone(model);
+          set({ model: checked, docId: docId ?? newId('m'), selection: null, past: [], future: [] });
         },
         newModel: () => {
           get().loadModel(untitled());
@@ -183,7 +185,7 @@ export const useStudio = create<StudioState>()(
             ...m,
             factors: [
               ...m.factors,
-              { id, label, role: 'dynamic', tint: 'none', initial: 0.5, inertia: 2, position, pinnedToChart: true },
+              { id, label, role: 'dynamic', tint: 'none', initial: 50, inertia: 2, position, pinnedToChart: true },
             ],
           }));
           set({ selection: { kind: 'factor', id } });
@@ -319,6 +321,12 @@ export const useStudio = create<StudioState>()(
     {
       name: 'fts-studio',
       partialize: (s) => ({ model: s.model, docId: s.docId }),
+      // Work saved by an earlier version is brought to the current schema as it is read back.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<StudioState>;
+        const model = p.model ? normalizeModel(p.model) : null;
+        return { ...current, ...(model ? { model } : {}), ...(typeof p.docId === 'string' ? { docId: p.docId } : {}) };
+      },
       // The edition decides whether work outlives the browser tab (see `Edition.persistLocally`). The store can
       // be created by an import before `mount()` sets the edition, so the choice is made on every read and write,
       // and saved work is only loaded when `mount()` calls `rehydrate()`.

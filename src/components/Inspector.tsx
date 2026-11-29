@@ -2,7 +2,9 @@ import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
+import { scaleOf } from '../engine/quantity';
+import { AUX_RATE, DELAY_TIME, kindOf, STOCK_RATE } from '../engine/stockflow';
+import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { useReading } from '../lib/reading';
@@ -109,11 +111,61 @@ export function Inspector() {
   );
 }
 
+/** Exact values are open by default for a variable that already has some. */
+const hasExact = (f: Factor) => f.unit !== undefined || f.min !== undefined || (f.max !== undefined && f.max !== null);
+
+/** The ƒx switch: opens the exact values behind a simple choice. */
+function FxToggle({ open, onClick, help }: { open: boolean; onClick: () => void; help: string }) {
+  const { t } = useT();
+  return (
+    <button
+      type="button"
+      data-help={help}
+      onClick={onClick}
+      aria-pressed={open}
+      title={t('fx.toggle')}
+      className={[
+        'rounded-md border px-1.5 py-0.5 font-serif text-xs italic leading-none',
+        open ? 'border-brand bg-brand-soft text-fg' : 'border-line text-fg-soft hover:border-line-strong hover:text-fg',
+      ].join(' ')}
+    >
+      ƒx<span className="sr-only"> {t('fx.toggle')}</span>
+    </button>
+  );
+}
+
+/** A number typed exactly; empty means "not set". Commits on blur or Enter. */
+function NumberField(props: { label: string; value: number | undefined; placeholder?: string; disabled?: boolean; onCommit: (v: number | undefined) => void }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1">
+      <span className="text-[11px] font-semibold text-fg-soft">{props.label}</span>
+      <input
+        key={`${props.value}`}
+        type="number"
+        step="any"
+        defaultValue={props.value ?? ''}
+        placeholder={props.placeholder}
+        disabled={props.disabled}
+        className={`${field} disabled:opacity-50`}
+        onBlur={(e) => {
+          const raw = e.currentTarget.value.trim();
+          const n = raw === '' ? undefined : Number(raw);
+          if (n !== undefined && !Number.isFinite(n)) return;
+          if (n !== props.value) props.onCommit(n);
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+    </label>
+  );
+}
+
 function FactorPanel({ factor }: { factor: Factor }) {
   const { t } = useT();
   const reading = useReading();
   const update = useStudio((s) => s.updateFactor);
-  const start = useSlider(factor.initial, (initial) => update(factor.id, { initial }));
+  const start = useSlider(factor.initial, (initial) => update(factor.id, { initial }), scaleOf(factor));
+  const [fx, setFx] = useState(() => hasExact(factor));
+  useEffect(() => setFx(hasExact(factor)), [factor.id]);
   return (
     <>
       <label data-help="factor.name" className="flex flex-col gap-1.5">
@@ -142,14 +194,84 @@ function FactorPanel({ factor }: { factor: Factor }) {
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">{t(`role.${factor.role}.hint` as MessageKey)}</p>
+      {factor.role === 'dynamic' && (
+        <>
+          <Choice<FactorKind>
+            label={t('inspector.factor.kind')}
+            value={factor.kind ?? 'auxiliary'}
+            onChange={(kind) => update(factor.id, { kind })}
+            help="factor.kind"
+            options={[
+              { value: 'auxiliary', label: t('kind.auxiliary'), help: 'kind.auxiliary' },
+              { value: 'stock', label: t('kind.stock'), help: 'kind.stock' },
+            ]}
+          />
+          <p className="-mt-3 m-0 text-xs text-fg-faint">{t(factor.kind === 'stock' ? 'kind.stock.hint' : 'kind.auxiliary.hint')}</p>
+        </>
+      )}
       <TintPicker help="factor.tint" value={factor.tint} onChange={(tint) => update(factor.id, { tint })} />
-      <label data-help="factor.start" className="flex flex-col gap-1.5">
-        <span className="flex text-xs font-semibold text-fg-soft">
+      <div data-help="factor.start" className="flex flex-col gap-1.5">
+        <span className="flex items-center gap-2 text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>
           <span className="font-normal tabular">{reading(factor, start.draft)}</span>
+          <FxToggle open={fx} onClick={() => setFx((o) => !o)} help="factor.fx" />
         </span>
-        <input type="range" min={5} max={95} step={5} className="accent-[var(--color-signature)]" {...start.props} />
-      </label>
+        {/* With a unit the start is a number, typed under ƒx; a slider over an arbitrary range would mislead. */}
+        {!factor.unit && (
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            aria-label={t('inspector.factor.start')}
+            className="accent-[var(--color-signature)]"
+            {...start.props}
+          />
+        )}
+      </div>
+      {fx && (
+        <div data-help="factor.fx" className="-mt-2 flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-line bg-canvas-alt/50 p-3">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex min-w-0 flex-col gap-1">
+              <span className="text-[11px] font-semibold text-fg-soft">{t('inspector.factor.unit')}</span>
+              <input
+                key={`${factor.id}-unit-${factor.unit ?? ''}`}
+                className={field}
+                defaultValue={factor.unit ?? ''}
+                placeholder={t('inspector.factor.unit.placeholder')}
+                onBlur={(e) => {
+                  const unit = e.currentTarget.value.trim().slice(0, 40) || undefined;
+                  if (unit !== factor.unit) update(factor.id, { unit });
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </label>
+            <NumberField label={t('inspector.factor.value')} value={factor.initial} onCommit={(v) => update(factor.id, { initial: v ?? 0 })} />
+            <NumberField
+              label={t('inspector.factor.min')}
+              value={factor.min ?? undefined}
+              placeholder={factor.min === null ? t('inspector.factor.none') : '0'}
+              disabled={factor.min === null}
+              onCommit={(min) => update(factor.id, { min })}
+            />
+            <NumberField
+              label={t('inspector.factor.max')}
+              value={factor.max ?? undefined}
+              placeholder={t('inspector.factor.none')}
+              onCommit={(max) => update(factor.id, { max })}
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs text-fg-soft">
+            <input
+              type="checkbox"
+              checked={factor.min === null}
+              onChange={(e) => update(factor.id, { min: e.currentTarget.checked ? null : undefined })}
+              className="size-3.5 accent-[var(--color-signature)]"
+            />
+            {t('inspector.factor.negative')}
+          </label>
+        </div>
+      )}
       <Choice<-1 | 0 | 1>
         label={t('inspector.factor.indicator')}
         value={factor.desirability ?? 0}
@@ -184,9 +306,14 @@ function FactorPanel({ factor }: { factor: Factor }) {
 }
 
 function LinkPanel({ link }: { link: CausalLink }) {
-  const { t } = useT();
+  const { t, fmt } = useT();
   const factors = useStudio((s) => s.model.factors);
   const update = useStudio((s) => s.updateLink);
+  const [fx, setFx] = useState(link.rate !== undefined || link.delayTime !== undefined);
+  useEffect(() => setFx(link.rate !== undefined || link.delayTime !== undefined), [link.id]);
+  const target = factors.find((f) => f.id === link.target);
+  const intoStock = target ? kindOf(target, true) === 'stock' : false;
+  const simpleRate = (intoStock ? STOCK_RATE : AUX_RATE)[link.strength];
   const a = factors.find((f) => f.id === link.source)?.label ?? '';
   const b = factors.find((f) => f.id === link.target)?.label ?? '';
   return (
@@ -240,6 +367,33 @@ function LinkPanel({ link }: { link: CausalLink }) {
           { value: 'long', label: <>||| {t('link.long')}</>, help: 'link.long' },
         ]}
       />
+      <div className="-mt-1 flex items-center gap-2 text-xs text-fg-soft">
+        <FxToggle open={fx} onClick={() => setFx((o) => !o)} help="link.rate" />
+        <span>{t('fx.toggle')}</span>
+      </div>
+      {fx && (
+        <div className="-mt-2 flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-line bg-canvas-alt/50 p-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div data-help="link.rate">
+              <NumberField
+                label={t('inspector.link.rate')}
+                value={link.rate}
+                placeholder={t('fx.default', { n: fmt.number(simpleRate) })}
+                onCommit={(rate) => update(link.id, { rate })}
+              />
+            </div>
+            <div data-help="link.delayTime">
+              <NumberField
+                label={t('inspector.link.delayTime')}
+                value={link.delayTime}
+                placeholder={t('fx.default', { n: fmt.number(DELAY_TIME[link.delay]) })}
+                onCommit={(delayTime) => update(link.id, { delayTime: delayTime === undefined ? undefined : Math.max(0, delayTime) })}
+              />
+            </div>
+          </div>
+          <p className="m-0 text-xs text-fg-faint">{t(intoStock ? 'inspector.link.rate.stock' : 'inspector.link.rate.aux')}</p>
+        </div>
+      )}
       <p data-help="link.ports" className="m-0 text-xs text-fg-faint">{t('inspector.link.reshape')}</p>
       {(link.sourcePort || link.targetPort) && (
         <button

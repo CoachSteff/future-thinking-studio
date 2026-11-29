@@ -16,7 +16,8 @@ export function cardsToText(model: ScenarioModel, factorIds: string[], noteIds: 
   const ids = new Set(factorIds);
   const cards = {
     kind: KIND,
-    version: 1,
+    // Version 2: values as the stock-flow engine has them (schema 2). Version 1 held 0..1 values.
+    version: 2,
     factors: model.factors.filter((f) => ids.has(f.id)),
     notes: (model.notes ?? []).filter((n) => noteIds.includes(n.id)),
     links: model.links.filter((l) => ids.has(l.source) && ids.has(l.target)),
@@ -33,8 +34,13 @@ export function cardsFromText(text: string): Cards | null {
     return null;
   }
   if (typeof raw !== 'object' || raw === null || (raw as { kind?: unknown }).kind !== KIND) return null;
-  const { factors, notes, links } = raw as Record<string, unknown>;
-  const model = normalizeModel({ factors: Array.isArray(factors) ? factors : [], notes, links: Array.isArray(links) ? links : [] });
+  const { factors, notes, links, version } = raw as Record<string, unknown>;
+  const model = normalizeModel({
+    schemaVersion: version === 1 ? '1.0.0' : '2.0.0',
+    factors: Array.isArray(factors) ? factors : [],
+    notes,
+    links: Array.isArray(links) ? links : [],
+  });
   if (!model || (model.factors.length === 0 && (model.notes?.length ?? 0) === 0)) return null;
   return { factors: model.factors, notes: model.notes ?? [], links: model.links };
 }

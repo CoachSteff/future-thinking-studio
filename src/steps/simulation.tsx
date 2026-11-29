@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
@@ -13,6 +14,7 @@ import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
 import { behaviourKey } from '../lib/modelKeys';
 
+/** A pulse moves a variable by this share of its scale. */
 const NUDGE = 0.15;
 /** Seconds of real time for a whole run at 1x. */
 const RUN_SECONDS = 12;
@@ -182,11 +184,11 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         {selected ? (
           <span className="flex items-center gap-1.5">
             <span className="max-w-36 truncate text-xs font-semibold">{selected.label}</span>
-            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, -NUDGE)} title={t('run.nudge.title')}>
+            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, -NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
               <Minus className="size-3.5" aria-hidden />
               {t('run.nudge.less')}
             </button>
-            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, NUDGE)} title={t('run.nudge.title')}>
+            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
               <Plus className="size-3.5" aria-hidden />
               {t('run.nudge.more')}
             </button>

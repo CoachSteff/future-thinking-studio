@@ -3,7 +3,6 @@ import {
   type CausalLink,
   type CriticalUncertainty,
   type Factor,
-  type FactorQuantity,
   type FactorTint,
   QUADRANTS,
   type Scenario,
@@ -19,49 +18,49 @@ const isObj = (v: unknown): v is Loose => typeof v === 'object' && v !== null &&
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+/** The largest value a file may hold; the engine's runaway cap is far below it anyway. */
+const BIG = 1e12;
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= BIG;
 
 /** The longest horizon the interface allows; a share link cannot ask the solver for more. */
 export const MAX_HORIZON = 120;
 const LETTERS = 2000;
 const text = (v: unknown, fallback: string, max = LETTERS) => str(v, fallback).slice(0, max);
 
-function quantity(q: unknown): FactorQuantity | undefined {
-  if (!isObj(q) || typeof q.unit !== 'string') return undefined;
-  const low = num(q.low, 0);
-  const high = num(q.high, 1);
-  if (low === high) return undefined;
-  return {
-    unit: q.unit.slice(0, 40),
-    low,
-    high,
-    kind: q.kind === 'stock' ? 'stock' : 'level',
-    ...(typeof q.decimals === 'number' ? { decimals: Math.max(0, Math.min(4, Math.round(num(q.decimals, 0)))) } : {}),
-  };
+/**
+ * Schema 1 stored every value on a 0..1 scale, optionally mapped onto a unit by a `quantity` (low..high).
+ * Schema 2 stores real values: the unit's value where there was one, otherwise an index of 0..100.
+ */
+type V1Scale = { low: number; high: number; unit?: string; stock: boolean };
+function v1Scale(q: unknown): V1Scale {
+  if (!isObj(q) || typeof q.unit !== 'string' || num(q.low, 0) === num(q.high, 1)) return { low: 0, high: 100, stock: false };
+  return { low: num(q.low, 0), high: num(q.high, 1), unit: q.unit.slice(0, 40), stock: q.kind === 'stock' };
 }
+const fromV1 = (scale: V1Scale, x: unknown, fallback: number) => scale.low + clamp01(num(x, fallback)) * (scale.high - scale.low);
 
-function override(o: unknown): ScenarioOverride | null {
+/** A value as schema 2 has it: from a schema 1 file through its scale, otherwise as it is. */
+type ToValue = (id: string, x: unknown, fallback: number) => number;
+
+function override(o: unknown, id: string, value: ToValue): ScenarioOverride | null {
   if (!isObj(o)) return null;
-  const out: ScenarioOverride = {};
-  if (typeof o.initial === 'number' && Number.isFinite(o.initial)) out.initial = clamp01(o.initial);
-  if (typeof o.bias === 'number' && Number.isFinite(o.bias)) out.bias = Math.max(-0.5, Math.min(0.5, o.bias));
-  return out;
+  return o.initial === undefined ? {} : { initial: value(id, o.initial, NaN) };
 }
 
-function axis(a: unknown): CriticalUncertainty | null {
+function axis(a: unknown, value: ToValue): CriticalUncertainty | null {
   if (!isObj(a) || typeof a.factorId !== 'string') return null;
   return {
     factorId: a.factorId,
     lowLabel: text(a.lowLabel, '', 80),
     highLabel: text(a.highLabel, '', 80),
-    low: clamp01(num(a.low, 0.2)),
-    high: clamp01(num(a.high, 0.8)),
+    low: value(a.factorId, a.low, 0.2),
+    high: value(a.factorId, a.high, 0.8),
   };
 }
 
-function matrix(m: unknown): ScenarioMatrix | undefined {
+function matrix(m: unknown, value: ToValue): ScenarioMatrix | undefined {
   if (!isObj(m)) return undefined;
-  const x = axis(m.x);
-  const y = axis(m.y);
+  const x = axis(m.x, value);
+  const y = axis(m.y, value);
   if (!x || !y) return undefined;
   const qs = isObj(m.scenarios) ? m.scenarios : {};
   const scenarios = Object.fromEntries(
@@ -106,26 +105,41 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
   if (!isObj(raw) || !Array.isArray(raw.factors) || !Array.isArray(raw.links)) return null;
   const meta = isObj(raw.meta) ? raw.meta : {};
   const seenFactors = new Set<string>();
+  const v1 = raw.schemaVersion !== '2.0.0';
+  const scales = new Map<string, V1Scale>();
+  const value: ToValue = (id, x, fallback) => {
+    if (v1) return fromV1(scales.get(id) ?? v1Scale(undefined), x, fallback);
+    return finite(x) ? x : fallback;
+  };
 
   const factors: Factor[] = raw.factors.flatMap((f, i): Factor[] => {
     if (!isObj(f) || typeof f.id !== 'string' || !f.id || seenFactors.has(f.id)) return [];
     seenFactors.add(f.id);
     const pos = isObj(f.position) ? f.position : {};
     const role = f.role === 'lever' || f.role === 'external' ? f.role : 'dynamic';
-    const q = quantity(f.quantity);
+    if (v1) scales.set(f.id, v1Scale(f.quantity));
+    const scale = scales.get(f.id);
+    const unit = v1 ? scale?.unit : typeof f.unit === 'string' && f.unit.trim() ? f.unit.trim().slice(0, 40) : undefined;
     const factor: Factor = {
       id: f.id,
       label: text(f.label, f.id, 200),
       role,
       tint: TINT_IDS.includes(f.tint as FactorTint) ? (f.tint as FactorTint) : 'none',
-      initial: clamp01(num(f.initial, 0.5)),
+      initial: value(f.id, f.initial, v1 ? 0.5 : 50),
       inertia: Math.min(100, Math.max(0.4, num(f.inertia, 2))),
       position: { x: num(pos.x, 60 + (i % 4) * 240), y: num(pos.y, 60 + Math.floor(i / 4) * 160) },
       pinnedToChart: f.pinnedToChart === true,
     };
     if (typeof f.note === 'string') factor.note = f.note.slice(0, LETTERS);
     if (f.desirability === 1 || f.desirability === -1 || f.desirability === 0) factor.desirability = f.desirability;
-    if (q) factor.quantity = q;
+    if (unit) factor.unit = unit;
+    if (v1 ? scale?.stock : f.kind === 'stock') factor.kind = 'stock';
+    else if (!v1 && f.kind === 'auxiliary') factor.kind = 'auxiliary';
+    if (!v1 && f.min === null) factor.min = null;
+    else if (!v1 && finite(f.min)) factor.min = f.min;
+    if (!v1 && finite(f.max)) factor.max = f.max;
+    // A starting value outside its own limits starts at the limit.
+    factor.initial = Math.min(factor.max ?? Infinity, Math.max(factor.min === null ? -Infinity : factor.min ?? 0, factor.initial));
     return [factor];
   });
   const ids = new Set(factors.map((f) => f.id));
@@ -156,6 +170,8 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     if (typeof l.sourcePort === 'string') link.sourcePort = l.sourcePort.slice(0, 20);
     if (typeof l.targetPort === 'string') link.targetPort = l.targetPort.slice(0, 20);
     if (typeof l.label === 'string') link.label = l.label.slice(0, 200);
+    if (!v1 && finite(l.rate)) link.rate = Math.max(-10000, Math.min(10000, l.rate));
+    if (!v1 && finite(l.delayTime)) link.delayTime = Math.max(0, Math.min(MAX_HORIZON, l.delayTime));
     return [link];
   });
 
@@ -176,7 +192,12 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
   const scenarios: Scenario[] = (Array.isArray(raw.scenarios) ? raw.scenarios : []).flatMap((s, i): Scenario[] => {
     if (!isObj(s)) return [];
     const overrides = isObj(s.overrides)
-      ? Object.fromEntries(Object.entries(s.overrides).flatMap(([id, o]) => (override(o) ? [[id, override(o)!]] : [])))
+      ? Object.fromEntries(
+          Object.entries(s.overrides).flatMap(([id, o]) => {
+            const out = override(o, id, value);
+            return out && out.initial !== undefined && Number.isFinite(out.initial) ? [[id, out]] : [];
+          }),
+        )
       : {};
     return [
       {
@@ -207,10 +228,10 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
 
   const optional = (key: 'category' | 'author' | 'question' | 'boundary') =>
     typeof meta[key] === 'string' ? { [key]: (meta[key] as string).slice(0, LETTERS) } : {};
-  const scenarioMatrix = matrix(raw.scenarioMatrix);
+  const scenarioMatrix = matrix(raw.scenarioMatrix, value);
 
   return tidyReferences({
-    schemaVersion: '1.0.0',
+    schemaVersion: '2.0.0',
     meta: {
       id: text(meta.id, 'imported', 200),
       title: text(meta.title, 'Untitled model', 200),
@@ -221,7 +242,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
       horizon: Math.max(4, Math.min(MAX_HORIZON, num(meta.horizon, 24))),
       dt: Math.min(0.5, Math.max(0.05, num(meta.dt, 0.1))),
       ...(meta.isCustomTemplate === true ? { isCustomTemplate: true } : {}),
-      ...(meta.engine === 'tendency' || meta.engine === 'stock-flow' ? { engine: meta.engine } : {}),
+      engine: 'stock-flow',
       ...optional('question'),
       ...optional('boundary'),
     },

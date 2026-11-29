@@ -4,6 +4,7 @@ import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
 import { engineFor } from '../engine/engine';
 import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
+import { scaleOf } from '../engine/quantity';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
@@ -132,13 +133,10 @@ function MatrixSetup({ exo, onCreate }: { exo: Factor[]; onCreate: (m: ScenarioM
   const { t } = useT();
   const [x, setX] = useState(exo[0].id);
   const [y, setY] = useState(exo[1].id);
-  const axis = (factorId: string): CriticalUncertainty => ({
-    factorId,
-    lowLabel: t('level.low'),
-    highLabel: t('level.high'),
-    low: 0.2,
-    high: 0.8,
-  });
+  const axis = (factorId: string): CriticalUncertainty => {
+    const scale = scaleOf(exo.find((f) => f.id === factorId)!);
+    return { factorId, lowLabel: t('level.low'), highLabel: t('level.high'), low: 0.2 * scale, high: 0.8 * scale };
+  };
   const empty = { name: '', narrative: '' };
   return (
     <div className="mx-auto flex max-w-[var(--measure)] flex-col gap-4 px-5 py-10">
@@ -223,7 +221,7 @@ function AxisEditor({
 
 function PoleSlider({ label, factor, value, onCommit }: { label: string; factor?: Factor; value: number; onCommit: (v: number) => void }) {
   const reading = useReading();
-  const slider = useSlider(value, onCommit);
+  const slider = useSlider(value, onCommit, factor ? scaleOf(factor) : 100);
   return (
     <label className="flex flex-col gap-1">
       <span className="flex text-xs font-semibold text-fg-soft">

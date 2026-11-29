@@ -84,7 +84,12 @@ export function Sidebar() {
       <div className="flex h-[var(--topbar-height)] items-center gap-2.5 px-3.5 md:px-4">
         <img src={logo} alt="" className="size-7 shrink-0" />
         <div className="hidden leading-tight md:block">
-          <div className="font-serif text-[15px] font-semibold tracking-tight">{t('shell.brand.top')}</div>
+          <div className="flex items-center gap-1.5 font-serif text-[15px] font-semibold tracking-tight">
+            {t('shell.brand.top')}
+            <span className="rounded-[4px] border border-brand/40 px-1 py-px font-sans text-[9px] font-bold tracking-[0.08em] text-brand">
+              BETA
+            </span>
+          </div>
           <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint">{t('shell.brand.bottom')}</div>
         </div>
       </div>

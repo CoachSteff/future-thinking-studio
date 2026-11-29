@@ -19,10 +19,13 @@ describe('copying and pasting cards', () => {
     expect(cardsFromText('{"factors": []}')).toBeNull();
     expect(cardsFromText(JSON.stringify({ kind: 'future-thinking-studio/cards', factors: [], notes: [] }))).toBeNull();
     const odd = cardsFromText(
-      JSON.stringify({ kind: 'future-thinking-studio/cards', factors: [{ id: 'x', label: 'X', initial: 7 }], links: [{ source: 'x', target: 'gone' }] }),
+      JSON.stringify({ kind: 'future-thinking-studio/cards', version: 2, factors: [{ id: 'x', label: 'X', initial: 7 }], links: [{ source: 'x', target: 'gone' }] }),
     )!;
-    expect(odd.factors[0].initial).toBe(1);
+    expect(odd.factors[0].initial).toBe(7);
     expect(odd.links).toEqual([]);
+    // Cards copied before the stock-flow engine held 0..1 values; they arrive converted.
+    const old = cardsFromText(JSON.stringify({ kind: 'future-thinking-studio/cards', version: 1, factors: [{ id: 'y', label: 'Y', initial: 0.3 }] }))!;
+    expect(old.factors[0].initial).toBeCloseTo(30);
   });
 
   it('pastes with fresh ids, shifted, as one undo step, and selects the first card', async () => {

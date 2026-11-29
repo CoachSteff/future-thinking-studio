@@ -5,6 +5,7 @@ import { engineFor } from '../engine/engine';
 import type { Robustness } from '../engine/windtunnel';
 import { type Factor, QUADRANTS, type Scenario } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
+import { scaleOf } from '../engine/quantity';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
@@ -201,7 +202,7 @@ function Notice({ text, action, onAction }: { text: string; action: string; onAc
 
 function LeverSlider({ factor, value, onCommit }: { factor: Factor; value: number; onCommit: (v: number) => void }) {
   const reading = useReading();
-  const slider = useSlider(value, onCommit);
+  const slider = useSlider(value, onCommit, scaleOf(factor));
   return (
     <label className="flex flex-col gap-0.5">
       <span className="flex text-[11px] text-fg-soft">

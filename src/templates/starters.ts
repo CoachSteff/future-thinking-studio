@@ -1,7 +1,11 @@
 import { normalizeModel } from '../engine/model';
 import type { ScenarioModel } from '../engine/types';
 
-export const BUILTIN_TEMPLATES: ScenarioModel[] = [
+/**
+ * The starters as written for schema 1 (values on 0..1). They load through `normalizeModel`, like an older file,
+ * until they are rebuilt for the stock-flow engine.
+ */
+const SCHEMA_1_STARTERS = [
   // 1. Agency Growth & Burnout (Signature Workshop Starter + Wired 2x2 Windtunnel)
   {
     schemaVersion: '1.0.0',
@@ -848,6 +852,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
   },
 ];
 
+export const BUILTIN_TEMPLATES: ScenarioModel[] = SCHEMA_1_STARTERS.map((m) => normalizeModel(m)!);
+
 const CUSTOM_TEMPLATES_KEY = 'fts:custom-templates:v1';
 
 export function loadCustomTemplates(): ScenarioModel[] {
@@ -893,7 +899,7 @@ export function deleteCustomTemplate(templateId: string): ScenarioModel[] {
 
 export function createBlankModel(): ScenarioModel {
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '2.0.0',
     meta: {
       id: `blank-${Date.now()}`,
       title: 'Untitled system',

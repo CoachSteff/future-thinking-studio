@@ -1,4 +1,5 @@
-import { runSimulation } from './solver';
+import { runStockFlow } from './stockflow';
+import { scaleOf } from './quantity';
 import { QUADRANTS, type Quadrant, type ScenarioModel, type ScenarioOverride, type SimulationResult } from './types';
 
 /** The standard qualitative scale of wind tunnelling: ++, +, 0, -, --. */
@@ -9,7 +10,10 @@ export interface TunnelCell {
   quadrant: Quadrant;
   strategyId: string;
   rating: Rating;
-  /** Change of the performance indicators (aligned so higher is better), end minus start, on the 0..1 scale. */
+  /**
+   * Change of the performance indicators (aligned so higher is better), end minus start, as a share of each
+   * indicator's scale (see `scaleOf`), averaged.
+   */
   delta: number;
   /** The aligned indicator average over time, sampled for a small chart. */
   series: number[];
@@ -59,8 +63,9 @@ function alignedSeries(model: ScenarioModel, result: SimulationResult, ids: stri
   return Array.from({ length: samples + 1 }, (_, i) => {
     const step = Math.round((i / samples) * (n - 1));
     const vals = ids.map((id) => {
-      const v = result.values[id][step];
-      return model.factors.find((f) => f.id === id)?.desirability === -1 ? 1 - v : v;
+      const f = model.factors.find((x) => x.id === id)!;
+      const v = result.values[id][step] / scaleOf(f);
+      return f.desirability === -1 ? -v : v;
     });
     return vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
   });
@@ -71,7 +76,7 @@ function alignedSeries(model: ScenarioModel, result: SimulationResult, ids: stri
  * the strategy sets the policy variables; the scenario wins where both name the same variable.
  * Null when there is no scenario matrix or no performance indicator to judge by.
  */
-export function windTunnel(model: ScenarioModel, run = runSimulation): TunnelResult | null {
+export function windTunnel(model: ScenarioModel, run = runStockFlow): TunnelResult | null {
   const ids = indicatorIds(model);
   if (!model.scenarioMatrix || ids.length === 0) return null;
   const cells: TunnelCell[] = [];

@@ -2,6 +2,7 @@ import { Cloud, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
+import { readFactor } from '../engine/quantity';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
@@ -369,7 +370,7 @@ export function Canvas(props: Props) {
           <FactorCard
             key={f.id}
             factor={f}
-            x={values?.[f.id] ?? f.initial}
+            x={readFactor(f, values?.[f.id] ?? f.initial).ratio}
             text={reading(f, values?.[f.id] ?? f.initial)}
             selected={selection?.kind === 'factor' && selection.id === f.id}
             watched={watchId === f.id}
@@ -781,6 +782,7 @@ function FactorCard({
   onClickRun,
 }: {
   factor: Factor;
+  /** How full the bar is, 0..1 of the variable's scale; the text says when the value is beyond it. */
   x: number;
   text: string;
   selected: boolean;
