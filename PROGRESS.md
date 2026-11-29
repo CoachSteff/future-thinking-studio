@@ -77,3 +77,28 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: studio 92 tests, hosted 70; browser checks of the pub, a formula S-curve, the agency in NL and an
   archetype with the mock account.
 - Next: deploy after Steff's go; the coachsteff.live assistant endpoint should use the `rules` field.
+
+## 2026-11-29 11:57 — v0.3.0 live, the assistant reads the studio's rules
+- Done: hosted edition on studio v0.3.0 deployed live (build index-PZpkJmKL.js); SiteBridge PR #237 merged
+  (3b8c38a) so a connected app's assistant takes the app's `rules` as reference; coachsteff.live redeployed
+  with it. Backlog (BACKLOG.md, started by another session) groomed: B-003 now includes multi-card
+  copy and paste, B-007 (browser and touch checks) and B-008 (deferred review items) added.
+- Verified: studio 92 tests and build, hosted 70 tests, both on main; live site and coachsteff.live answer 200;
+  the assistant route answers 401 without a session.
+- Not verified: an assistant answer signed in (needs Steff's account); Safari, Firefox, touch (B-007).
+- Next: the backlog, from B-004 (link curvature) and B-003 (drag-select).
+
+## 2026-11-29 — v0.4.0: working the backlog
+- Done: B-004 links bow half as much (new and starter links; hand-shaped ones untouched); B-003 a selection
+  box on empty canvas picks several cards with their arrows, which move, nudge, delete, copy, cut and paste
+  as one (panning moved to two-finger scroll, Space+drag, middle button and touch); B-005 a dragged card
+  snaps onto another card's centre line with a faint guide; B-006 the share menu exports the diagram as SVG
+  and PNG, drawn from the model in light colours; B-001 the edition's `Aside` (was `MapAside`) sits beside
+  every step and `currentView()` tells an assistant what is on screen. The freelancer starter retuned so the
+  protected outreach habit also earns more cash. A multilingual lexicon (docs/lexicon.*) for translations.
+  SiteBridge v2.4.0 tagged so pinned sites get the assistant rules.
+- Steff's calls: retune the freelancer; keep the lexicon in the repo; flatter links look right.
+- Verified: 99 tests, type check and build; each item browser-checked (B-001 in the hosted mock against the
+  local studio, on all five steps).
+- Not verified: an image download in a normal browser (the pane saves none); Safari, Firefox, touch (B-007).
+- Next: hosted edition onto v0.4.0, then deploy on Steff's go.
