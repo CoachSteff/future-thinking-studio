@@ -4,6 +4,7 @@ import { getEdition } from '../edition';
 import { DEFAULT_CURVATURE } from '../canvas/geometry';
 import { tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
+import type { Cards } from '../lib/clipboard';
 import { isStepId, type StepId } from '../lib/steps';
 import { translate } from '../i18n';
 import { useLocale } from '../i18n/locale';
@@ -113,6 +114,11 @@ interface StudioState {
   /** Moves or resizes a text box without a history entry; the drag pushes one snapshot when it ends. */
   placeNote: (id: string, patch: Partial<Pick<CanvasNote, 'position' | 'width'>>) => void;
   deleteNote: (id: string) => void;
+  /**
+   * Adds copied cards with fresh ids, shifted by `offset` so they do not hide the originals, as one undo step.
+   * The arrows between them come along; the first card is selected.
+   */
+  pasteCards: (cards: Cards, offset: { x: number; y: number }) => void;
   /** Replaces parts of the model (scenario matrix, strategies) as one undo step. */
   patchModel: (patch: Partial<ScenarioModel>) => void;
   /** Names a feedback loop (empty removes the name). */
@@ -268,6 +274,25 @@ export const useStudio = create<StudioState>()(
         deleteLink: (id) => {
           edit((m) => ({ ...m, links: m.links.filter((l) => l.id !== id) }));
           set({ selection: null });
+        },
+        pasteCards: (cards, offset) => {
+          const ids = new Map(cards.factors.map((f) => [f.id, newId('f')]));
+          const move = (p: { x: number; y: number }) => ({ x: p.x + offset.x, y: p.y + offset.y });
+          const factors = cards.factors.map((f) => ({ ...f, id: ids.get(f.id)!, position: move(f.position) }));
+          const notes = cards.notes.map((n) => ({ ...n, id: newId('n'), position: move(n.position) }));
+          const links = cards.links.flatMap((l) => {
+            const source = ids.get(l.source);
+            const target = ids.get(l.target);
+            return source && target ? [{ ...l, id: newId('l'), source, target }] : [];
+          });
+          if (factors.length === 0 && notes.length === 0) return;
+          edit((m) => ({
+            ...m,
+            factors: [...m.factors, ...factors],
+            links: [...m.links, ...links],
+            notes: [...(m.notes ?? []), ...notes],
+          }));
+          set({ selection: factors[0] ? { kind: 'factor', id: factors[0].id } : { kind: 'note', id: notes[0].id } });
         },
         patchModel: (patch) => edit((m) => ({ ...m, ...patch })),
         setLoopLabel: (key, label) =>

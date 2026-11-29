@@ -6,6 +6,7 @@ import { Inspector } from '../components/Inspector';
 import { getEdition } from '../edition';
 import type { ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
+import { cardsFromText, cardsToText } from '../lib/clipboard';
 import { isTyping } from '../lib/keys';
 import { useLoops } from '../lib/modelKeys';
 import { useRun } from '../store/useRun';
@@ -35,7 +36,7 @@ export function MapStep() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e)) return;
+      if (isTyping(e) || onClipboardKey(e)) return;
       const st = useStudio.getState();
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === 'z') {
@@ -62,8 +63,95 @@ export function MapStep() {
         else st.updateNote(id, { position });
       }
     };
+    // Cut, copy and paste of the selected card through the system clipboard, as JSON, so cards also move
+    // between models, tabs and browsers. Safari fires no copy event without selected text and may hold back
+    // the paste event, so the keys write the clipboard themselves and keep a copy here for pasting in this tab.
+    // Each paste of the same cards lands a step further down and right.
+    let memory = '';
+    let pasted = { text: '', count: 0 };
+    // One entry per ⌘V not yet answered by a paste event.
+    const waiting: { answered: boolean }[] = [];
+    const selectedCards = () => {
+      const st = useStudio.getState();
+      const sel = st.selection;
+      if (sel?.kind !== 'factor' && sel?.kind !== 'note') return null;
+      return cardsToText(st.model, sel.kind === 'factor' ? [sel.id] : [], sel.kind === 'note' ? [sel.id] : []);
+    };
+    const remember = (text: string) => {
+      memory = text;
+      pasted = { text: '', count: 0 };
+    };
+    const removeSelected = () => {
+      const st = useStudio.getState();
+      if (st.selection?.kind === 'factor') st.deleteFactor(st.selection.id);
+      else if (st.selection?.kind === 'note') st.deleteNote(st.selection.id);
+    };
+    const paste = (text: string) => {
+      const cards = cardsFromText(text);
+      if (!cards) return false;
+      pasted = { text, count: pasted.text === text ? pasted.count + 1 : 1 };
+      // After a cut the originals are gone, so the first paste goes back where they were.
+      const st = useStudio.getState();
+      const present =
+        cards.factors.some((f) => st.model.factors.some((x) => x.id === f.id)) ||
+        cards.notes.some((n) => st.model.notes?.some((x) => x.id === n.id));
+      const steps = present ? pasted.count : pasted.count - 1;
+      st.pasteCards(cards, { x: 32 * steps, y: 32 * steps });
+      return true;
+    };
+    const onClipboardKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || isTyping(e)) return false;
+      const key = e.key.toLowerCase();
+      if (key === 'c' || key === 'x') {
+        const text = selectedCards();
+        if (!text) return false;
+        e.preventDefault();
+        remember(text);
+        void navigator.clipboard?.writeText(text).catch(() => {});
+        if (key === 'x') removeSelected();
+        return true;
+      }
+      if (key === 'v') {
+        // The paste event comes right after this key when the browser sends one; otherwise use the copy here.
+        const press = { answered: false };
+        waiting.push(press);
+        setTimeout(() => {
+          waiting.splice(waiting.indexOf(press), 1);
+          if (!press.answered && memory) paste(memory);
+        }, 50);
+        return true;
+      }
+      return false;
+    };
+    // Edit menu copy and cut, and browsers that send the events.
+    const onCopy = (e: ClipboardEvent) => {
+      if (isTyping(e) || !e.clipboardData) return false;
+      const text = selectedCards();
+      if (!text) return false;
+      e.clipboardData.setData('text/plain', text);
+      e.preventDefault();
+      remember(text);
+      return true;
+    };
+    const onCut = (e: ClipboardEvent) => {
+      if (onCopy(e)) removeSelected();
+    };
+    const onPaste = (e: ClipboardEvent) => {
+      if (isTyping(e)) return;
+      const press = waiting.find((p) => !p.answered);
+      if (press) press.answered = true;
+      if (paste(e.clipboardData?.getData('text/plain') ?? '')) e.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('copy', onCopy);
+    window.addEventListener('cut', onCut);
+    window.addEventListener('paste', onPaste);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('copy', onCopy);
+      window.removeEventListener('cut', onCut);
+      window.removeEventListener('paste', onPaste);
+    };
   }, []);
 
   const addAtCenter = () => {
