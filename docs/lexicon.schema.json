@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://futurethinkingstudio.coachsteff.live/schemas/lexicon.schema.json",
+  "title": "Future Thinking Studio Multilingual Lexicon",
+  "description": "Machine-readable multilingual terminology lexicon for systems thinking, system dynamics, system archetypes, scenario thinking, complexity thinking and cybernetics across European languages with 20M+ speakers.",
+  "type": "object",
+  "required": ["version", "updated", "license", "description", "languages", "domains", "terms"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "license": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "selectionCriteria": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "required": ["code", "name", "nativeName", "script", "euOfficial", "approxSpeakersMillions"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["en", "nl", "fr", "de", "es", "it", "pt", "pl", "ro", "uk", "ru"]
+          },
+          "name": { "type": "string" },
+          "nativeName": { "type": "string" },
+          "script": { "type": "string", "enum": ["Latin", "Cyrillic"] },
+          "euOfficial": { "type": "boolean" },
+          "approxSpeakersMillions": {
+            "type": "object",
+            "required": ["europe", "global"],
+            "additionalProperties": false,
+            "properties": {
+              "europe": { "type": "number", "minimum": 0 },
+              "global": { "type": "number", "minimum": 20 }
+            }
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "systems-thinking",
+              "system-dynamics",
+              "system-archetypes",
+              "scenario-thinking",
+              "complexity-thinking",
+              "cybernetics-and-control"
+            ]
+          },
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "domain", "coreInStudio", "definition", "references", "related", "translations"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "systems-thinking",
+              "system-dynamics",
+              "system-archetypes",
+              "scenario-thinking",
+              "complexity-thinking",
+              "cybernetics-and-control"
+            ]
+          },
+          "coreInStudio": {
+            "type": "boolean",
+            "description": "True when this concept appears directly in Future Thinking Studio's interface or documentation."
+          },
+          "ftsKeys": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Corresponding i18n message keys in src/i18n/messages/."
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Standard symbolic notation or abbreviation where established (e.g. R, B, +, -, ||)."
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 15
+          },
+          "disambiguation": {
+            "type": "string",
+            "description": "Clarification of frequent misconceptions or translation traps."
+          },
+          "references": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "translations": {
+            "type": "object",
+            "required": ["en", "nl", "fr", "de", "es", "it", "pt", "pl", "ro", "uk", "ru"],
+            "additionalProperties": false,
+            "properties": {
+              "en": { "$ref": "#/$defs/localizedTerm" },
+              "nl": { "$ref": "#/$defs/localizedTerm" },
+              "fr": { "$ref": "#/$defs/localizedTerm" },
+              "de": { "$ref": "#/$defs/localizedTerm" },
+              "es": { "$ref": "#/$defs/localizedTerm" },
+              "it": { "$ref": "#/$defs/localizedTerm" },
+              "pt": { "$ref": "#/$defs/localizedTerm" },
+              "pl": { "$ref": "#/$defs/localizedTerm" },
+              "ro": { "$ref": "#/$defs/localizedTerm" },
+              "uk": { "$ref": "#/$defs/localizedTerm" },
+              "ru": { "$ref": "#/$defs/localizedTerm" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "localizedTerm": {
+      "type": "object",
+      "required": ["term"],
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "avoid": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Everyday or misleading words to avoid in formal systems and foresight contexts."
+        }
+      }
+    }
+  }
+}
