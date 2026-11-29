@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { type Edition, setEdition } from './edition';
+import { startAutosave, useLibrary } from './store/useLibrary';
 import { useStudio } from './store/useStudio';
 import './index.css';
 
@@ -13,7 +14,9 @@ export async function mount(edition: Edition, root: HTMLElement | null = documen
   if (!root) throw new Error('#root missing in index.html');
   setEdition(edition);
   await useStudio.persist.rehydrate();
+  await useLibrary.persist.rehydrate();
   useStudio.getState().syncAddress();
+  startAutosave();
   const { App } = await import('./App');
   createRoot(root).render(
     <StrictMode>

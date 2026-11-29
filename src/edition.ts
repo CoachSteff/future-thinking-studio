@@ -23,8 +23,16 @@ export interface Edition {
   ModelMenuItems?: ComponentType<{ close: () => void }>;
   /** A panel at the right edge of the causal loop diagram, beside the side panel: an assistant, say. */
   MapAside?: ComponentType;
-  /** Extra folders of models in the starter gallery (Framing step), shown after the built-in starters. */
+  /** Extra folders of models in the starter gallery (Projects screen), shown after the built-in starters. */
   starterFolders?: StarterFolder[];
+  /**
+   * The edition's own place for saved models, in place of the browser library: its panel at the top of the
+   * Projects screen, and its most recent models for the sidebar. Open a model with
+   * `useStudio.getState().loadModel(model, id)` so the sidebar can mark it as the open one.
+   */
+  projects?: EditionProjects;
+  /** Extra settings at the bottom of the Settings screen: an account's preferences, say. */
+  SettingsSection?: ComponentType;
   /** Extra screens in the sidebar, below the method steps. */
   screens?: ExtraScreen[];
   /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */
@@ -38,6 +46,18 @@ export interface StarterFolder {
   description: string;
   /** The folder's models in the interface language; picking one opens it on the canvas like any starter. */
   models: (locale: Locale) => ScenarioModel[];
+}
+
+export interface RecentModel {
+  id: string;
+  title: string;
+}
+
+export interface EditionProjects {
+  Panel: ComponentType;
+  /** A React hook: the most recent models first. */
+  useRecent: () => RecentModel[];
+  open: (id: string) => void;
 }
 
 export interface ExtraScreen {

@@ -16,24 +16,29 @@ device unless they choose to share it.
 
 **Status:** working prototype, ready to be tried in a first workshop.
 
-## The steps
+## The sidebar
+
+**New model** opens a blank canvas. **Projects** holds your own models, kept automatically in this browser
+in folders, and the starter models as a folder of their own. **Recent** lists the models you opened or
+changed last, with a dot beside the open one. **Settings** holds language, appearance and the chart's range.
+In between are the steps on the open model:
 
 | Step | What participants do |
 |---|---|
-| 1. Framing | Pick a starter model or a blank canvas; it opens on the canvas straight away. |
-| 2. Causal loop diagram | Set the research question, the time horizon and the system boundary in the side panel. Draw variables and causal links, each with a polarity (+ or −), a strength and a delay, and add comment boxes (with a colour and markdown). Feedback loops (R, B) appear on the canvas as soon as a chain of links closes; click one to read about it, name it, see when it dominates and which system archetype it belongs to; the side panel lists every loop and archetype. Press Simulate under the canvas to open the behaviour-over-time chart and watch dots travel along the active links; apply pulses, keep editing, and optionally predict the behaviour of one variable first. A strip under the chart shows which loop dominates when. |
-| 3. Scenarios | Turn two critical uncertainties, carried by exogenous variables, into a scenario matrix of four plausible futures. |
-| 4. Wind tunnelling | Test up to four strategies, each a set of policy variables, in all four scenarios and see which one is robust. |
-| 5. Present | The trainer builds the diagram up loop by loop on the projector, full screen. |
+| Models | Set the research question, the time horizon and the system boundary in the side panel. Draw variables and causal links, each with a polarity (+ or −), a strength and a delay, and add comment boxes (with a colour and markdown). Feedback loops (R, B) appear on the canvas as soon as a chain of links closes; click one to read about it, name it, see when it dominates and which system archetype it belongs to; the side panel lists every loop and archetype. Press Simulate under the canvas to open the behaviour-over-time chart and watch dots travel along the active links; apply pulses, keep editing, and optionally predict the behaviour of one variable first. A strip under the chart shows which loop dominates when. |
+| Scenarios | Turn two critical uncertainties, carried by exogenous variables, into a scenario matrix of four plausible futures. |
+| Windtunnel | Test up to four strategies, each a set of policy variables, in all four scenarios and see which one is robust. |
+| Presentation | The trainer builds the diagram up loop by loop on the projector, full screen. |
 
 ## Running a workshop
 
-**Before.** Pick a starter model, or prepare your own and save it as a file. Check the Present step: starter
+**Before.** Pick a starter model under Projects, or prepare your own and save it as a file. Check the
+Presentation step: starter
 models come with a prepared walkthrough; your own models are revealed feedback loop by feedback loop.
 
 **In the room.** Open the model menu at the top right and choose *Show QR code*. Participants scan it and
 get their own copy of the starter model on their laptop or phone. For a model you built yourself, copy the
-share link and post it in the chat. Present with the Present step; let participants work through the steps
+share link and post it in the chat. Present with the Presentation step; let participants work through the steps
 on their own device.
 
 **After.** Participants save their model as a `.scenario.json` file, or keep working: the app remembers the
@@ -98,9 +103,12 @@ mount({
   TopbarExtra: AccountButton,       // controls in the top bar
   ModelMenuItems: LibraryItems,     // extra entries in the model menu
   MapAside: Assistant,              // a panel beside the causal loop diagram
+  // a folder beside the starter models under Projects
   starterFolders: [{ id: 'archetypes', label: 'x.archetypes', description: 'x.archetypes.about', models: (locale) => archetypeModels(locale) }],
-  screens: [{ id: 'settings', icon: Settings, label: 'x.settings', render: SettingsScreen }],
-  messages: { nl: { 'x.settings': 'Instellingen' }, en: { 'x.settings': 'Settings' }, fr: { 'x.settings': 'Réglages' } },
+  // its own saved models in place of the browser library: a panel on Projects, and the Recent list
+  projects: { Panel: MyModels, useRecent: useRecentModels, open: (id) => openFromAccount(id) },
+  SettingsSection: AccountSettings, // below the studio's own settings
+  messages: { nl: { 'x.archetypes': 'Archetypes' }, en: { 'x.archetypes': 'Archetypes' }, fr: { 'x.archetypes': 'Archétypes' } },
 });
 ```
 

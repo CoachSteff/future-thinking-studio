@@ -1,11 +1,12 @@
-import { ArrowLeft, Check, Folder, Info, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Folder, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { getEdition, type StarterFolder } from '../edition';
+import { LocalProjects } from '../components/LocalProjects';
 import { MiniMap } from '../components/MiniMap';
 import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
-import { blankModel, useStudio } from '../store/useStudio';
+import { useStudio } from '../store/useStudio';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
 
@@ -45,20 +46,29 @@ function StarterCard({ model, selected, onPick }: { model: ScenarioModel; select
   );
 }
 
-export function FrameStep() {
+/** The built-in starters, as a fixed folder beside the edition's own (the hosted edition's archetypes). */
+const STARTERS: StarterFolder = {
+  id: 'starters',
+  label: 'frame.starters.title',
+  description: 'frame.starters.intro',
+  // Starters load in the interface language; once loaded, the words are the participant's own.
+  models: (locale) => BUILTIN_TEMPLATES.map((m) => localizeStarter(m, locale)),
+};
+
+/** Your own models (the browser library, or the edition's), then the fixed folders of models to begin from. */
+export function ProjectsStep() {
   const { t, locale } = useT();
   const current = useStudio((s) => s.model.meta.id);
   const loadModel = useStudio((s) => s.loadModel);
   const setStep = useStudio((s) => s.setStep);
-  // Picking a starter (or the blank canvas) opens it on the canvas straight away.
+  const Own = getEdition().projects?.Panel ?? LocalProjects;
+  // Picking a starter opens it on the canvas straight away, as a new model of your own.
   const open = (m: ScenarioModel) => {
     loadModel(m);
     setStep('map');
   };
-  // Starters show and load in the interface language; once loaded, the words are the participant's own.
-  const starters = useMemo(() => BUILTIN_TEMPLATES.map((m) => localizeStarter(m, locale)), [locale]);
-  // An edition can add folders of models (the hosted edition's system archetypes); one opens in place.
-  const folders = getEdition().starterFolders ?? [];
+  // An edition can add folders of models (the hosted edition's system archetypes); each opens in place.
+  const folders = [STARTERS, ...(getEdition().starterFolders ?? [])];
   const [folderId, setFolderId] = useState<string | null>(null);
   const folder = folders.find((f) => f.id === folderId);
   const folderModels = useMemo(() => folder?.models(locale) ?? [], [folder, locale]);
@@ -73,10 +83,11 @@ export function FrameStep() {
             className="flex items-center gap-1.5 self-start rounded-md px-1.5 py-1 text-sm text-fg-soft hover:bg-canvas-alt hover:text-fg"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            {t('frame.folder.back')}
+            {t('steps.projects.label')}
           </button>
           <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t(folder.label as MessageKey)}</h2>
           <p className="m-0 text-fg-soft">{t(folder.description as MessageKey)}</p>
+          {folder === STARTERS && <p className="m-0 text-xs text-fg-faint">{t('frame.starters.contentLanguage')}</p>}
         </section>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {folderModels.map((m) => (
@@ -89,35 +100,11 @@ export function FrameStep() {
 
   return (
     <div className="mx-auto flex max-w-[var(--container-max)] flex-col gap-6 px-5 py-6 lg:py-8">
-      <section className="flex flex-col gap-1">
-        <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t('frame.starters.title')}</h2>
-        <p className="m-0 text-fg-soft">{t('frame.starters.intro')}</p>
-        <p className="m-0 text-xs text-fg-faint">{t('frame.starters.contentLanguage')}</p>
-      </section>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {starters.map((m) => (
-          <StarterCard key={m.meta.id} model={m} selected={current === m.meta.id} onPick={() => open(m)} />
-        ))}
+      <Own />
+      <div className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2 xl:grid-cols-3">
         {folders.map((f) => (
           <FolderCard key={f.id} folder={f} locale={locale} onOpen={() => setFolderId(f.id)} />
         ))}
-        <button
-          type="button"
-          onClick={() => {
-            const blank = blankModel();
-            open({ ...blank, meta: { ...blank.meta, title: t('frame.blank.untitled') } });
-          }}
-          aria-pressed={current === 'blank'}
-          className={[
-            'flex min-h-48 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-dashed p-4 text-center transition-colors hover:border-line-strong hover:bg-card/60',
-            current === 'blank' ? 'border-brand bg-card' : 'border-line',
-          ].join(' ')}
-        >
-          <Plus className="size-5 text-brand" aria-hidden />
-          <span className="font-semibold">{t('frame.blank.title')}</span>
-          <span className="text-sm text-fg-soft">{t('frame.blank.body')}</span>
-        </button>
       </div>
 
       <aside className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-brand-soft p-4">

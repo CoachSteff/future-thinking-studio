@@ -41,3 +41,19 @@ Chronological spine of the project. Append a block at every milestone; never rew
   Reputation brake / De reputatierem / Le frein de la réputation.
 - Verified: 58 tests pass, tsc and vite build clean, checked in the browser.
 - Next: commit, tag, bump the tag in the hosted repo, deploy the hosted repo.
+
+## 2026-11-29 — v0.2.4 shipped to GitHub; new sidebar (v0.2.5)
+- Done: the code review fixes committed in six commits, pushed and tagged v0.2.4.
+- Done (Steff's sketch and answers): a new sidebar in both editions. New model opens a blank canvas (also on a
+  first visit); Projects holds your own models in folders, with the starter models as a fixed folder beside an
+  edition's own folders (the hosted archetypes); the model steps are renamed in NL/EN/FR (Models, Scenarios,
+  Windtunnel, Presentation); Framing is no longer a step, its fields live in the side panel and `#/frame` opens
+  Projects; Recent lists the last eight models with a dot beside the open one; Settings holds language,
+  appearance and chart range. The community edition keeps models in a browser library (`src/store/useLibrary.ts`,
+  autosaved after a pause; an untouched blank canvas is not kept). Editions get `projects` (panel, recent list,
+  open) and `SettingsSection`; the open model is known by `useStudio.docId`.
+- Hosted: Mijn modellen is the Projects panel, the archetypes a starter folder, profile under Settings, old
+  `#/x-library` and `#/x-settings` addresses redirect. The archetype "Bewaar een kopie" button is gone.
+- Verified: studio 58 tests, hosted 69 tests, type checks clean; both editions checked in the browser (hosted
+  against the mock API).
+- Next: deploy the hosted edition on v0.2.5 to the live site after Steff's go.

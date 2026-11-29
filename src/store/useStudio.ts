@@ -5,15 +5,14 @@ import { DEFAULT_CURVATURE } from '../canvas/geometry';
 import { tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { isStepId, type StepId } from '../lib/steps';
+import { translate } from '../i18n';
 import { useLocale } from '../i18n/locale';
 import { useRun } from './useRun';
-import { BUILTIN_TEMPLATES } from '../templates/starters';
-import { localizeStarter } from '../templates/translations';
 
-export function blankModel(): ScenarioModel {
+export function blankModel(title = 'Untitled model'): ScenarioModel {
   return {
     schemaVersion: '1.0.0',
-    meta: { id: 'blank', title: 'Untitled model', description: '', timeUnit: 'Months', horizon: 24, dt: 0.1 },
+    meta: { id: 'blank', title, description: '', timeUnit: 'Months', horizon: 24, dt: 0.1 },
     factors: [],
     links: [],
     loopLabels: {},
@@ -27,7 +26,7 @@ export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string 
 
 const pickStorage = () => (getEdition().persistLocally === false ? sessionStorage : localStorage);
 // Sandboxed frames, strict privacy modes and a full disk make storage throw; the studio then simply keeps no copy.
-const editionStorage: StateStorage = {
+export const editionStorage: StateStorage = {
   getItem: (name) => {
     try {
       return pickStorage().getItem(name);
@@ -62,15 +61,20 @@ const stepFromHash = (): StepId | null => {
   const id = window.location.hash.replace(/^#\/?/, '');
   // Simulation and feedback loops used to be steps of their own; both now live on the causal loop diagram.
   if (id === 'run' || id === 'loops') return 'map';
+  // Framing used to be a step: its fields are in the side panel now, its starter gallery under Projects.
+  if (id === 'frame') return 'projects';
   return isStepId(id) ? id : null;
 };
 
-const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const HISTORY_LIMIT = 100;
+const untitled = () => blankModel(translate(useLocale.getState().locale, 'frame.blank.untitled'));
 
 interface StudioState {
   step: StepId;
   model: ScenarioModel;
+  /** Which saved model this is (see `useLibrary`); a new model, a starter or an opened file gets a fresh one. */
+  docId: string;
   selection: Selection;
   /** Present mode on a projector: sidebar and top bar hidden, browser in full screen where allowed. */
   presenting: boolean;
@@ -83,7 +87,10 @@ interface StudioState {
   setScreen: (screen: string) => void;
   /** Reads the step or extra screen from the address again; `mount()` calls it once the edition is known. */
   syncAddress: () => void;
-  loadModel: (model: ScenarioModel) => void;
+  /** Opens a model; pass `docId` to reopen a saved one, leave it out to start a new saved copy. */
+  loadModel: (model: ScenarioModel, docId?: string) => void;
+  /** A blank canvas on the diagram. */
+  newModel: () => void;
   select: (selection: Selection) => void;
   /** Saves a snapshot for undo; call before a change that bypasses `edit` (a drag). */
   pushHistory: (snapshot: ScenarioModel) => void;
@@ -126,9 +133,10 @@ export const useStudio = create<StudioState>()(
         set({ model: fn(model), past: [...past, model].slice(-HISTORY_LIMIT), future: [] });
       };
       return {
-        step: stepFromHash() ?? 'frame',
-        // A first visit starts on the first starter, in the visitor's interface language.
-        model: structuredClone(localizeStarter(BUILTIN_TEMPLATES[0], useLocale.getState().locale)),
+        step: stepFromHash() ?? 'map',
+        // A first visit starts on a blank canvas; starter models are under Projects.
+        model: untitled(),
+        docId: newId('m'),
         selection: null,
         presenting: false,
         setPresenting: (presenting) => set({ presenting }),
@@ -144,10 +152,14 @@ export const useStudio = create<StudioState>()(
           set({ screen, selection: null });
         },
         syncAddress: () => set((s) => ({ step: stepFromHash() ?? s.step, screen: screenFromHash() })),
-        loadModel: (model) => {
+        loadModel: (model, docId) => {
           // A run, its pulses and its prediction belong to the model they were made on.
           useRun.getState().reset();
-          set({ model: structuredClone(model), selection: null, past: [], future: [] });
+          set({ model: structuredClone(model), docId: docId ?? newId('m'), selection: null, past: [], future: [] });
+        },
+        newModel: () => {
+          get().loadModel(untitled());
+          get().setStep('map');
         },
         select: (selection) => set({ selection }),
         pushHistory: (snapshot) => set((s) => ({ past: [...s.past, snapshot].slice(-HISTORY_LIMIT), future: [] })),
@@ -281,7 +293,7 @@ export const useStudio = create<StudioState>()(
     },
     {
       name: 'fts-studio',
-      partialize: (s) => ({ model: s.model }),
+      partialize: (s) => ({ model: s.model, docId: s.docId }),
       // The edition decides whether work outlives the browser tab (see `Edition.persistLocally`). The store can
       // be created by an import before `mount()` sets the edition, so the choice is made on every read and write,
       // and saved work is only loaded when `mount()` calls `rehydrate()`.

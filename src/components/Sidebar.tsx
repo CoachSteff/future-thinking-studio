@@ -1,28 +1,67 @@
+import { Plus } from 'lucide-react';
+import { useMemo } from 'react';
 import logo from '../../public/favicon.svg';
-import { getEdition } from '../edition';
+import { getEdition, type RecentModel } from '../edition';
 import { type MessageKey, useT } from '../i18n';
-import { STEPS, stepHint, stepLabel } from '../lib/steps';
+import { STEPS, type StepDef, stepHint, stepLabel } from '../lib/steps';
+import { useLibrary } from '../store/useLibrary';
 import { useStudio } from '../store/useStudio';
 
-/** The path through the method. Below md the labels fold away and only the icons remain. */
+const RECENT_LIMIT = 8;
+
+const item = (active: boolean) =>
+  [
+    'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
+    active ? 'bg-card font-medium text-fg shadow-sm' : 'text-fg-soft hover:bg-card/60 hover:text-fg',
+  ].join(' ');
+
+const Divider = () => <li role="separator" className="mx-2.5 my-1.5 border-t border-line" />;
+
+/** The browser library's newest models; an edition with its own projects lists its own. */
+function useLocalRecent(): RecentModel[] {
+  const models = useLibrary((s) => s.models);
+  const { t } = useT();
+  return useMemo(
+    () =>
+      [...models]
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .slice(0, RECENT_LIMIT)
+        .map((m) => ({ id: m.id, title: m.model.meta.title || t('frame.blank.untitled') })),
+    [models, t],
+  );
+}
+
+const openLocal = (id: string) => {
+  const saved = useLibrary.getState().models.find((m) => m.id === id);
+  if (saved) useStudio.getState().loadModel(saved.model, saved.id);
+};
+
+/**
+ * New model, Projects, the steps on the open model, the recent models and Settings.
+ * Below md the labels fold away and only the icons remain; the recent list then hides.
+ */
 export function Sidebar() {
   const { t } = useT();
   const step = useStudio((s) => s.step);
   const setStep = useStudio((s) => s.setStep);
   const screen = useStudio((s) => s.screen);
   const setScreen = useStudio((s) => s.setScreen);
-  const screens = getEdition().screens ?? [];
-  const item = (active: boolean) =>
-    [
-      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
-      active ? 'bg-card font-medium text-fg shadow-sm' : 'text-fg-soft hover:bg-card/60 hover:text-fg',
-    ].join(' ');
+  const newModel = useStudio((s) => s.newModel);
+  const docId = useStudio((s) => s.docId);
+  const edition = getEdition();
+  const screens = edition.screens ?? [];
+  const recent = (edition.projects?.useRecent ?? useLocalRecent)();
+  const openRecent = (id: string) => {
+    if (id !== docId) (edition.projects?.open ?? openLocal)(id);
+    // From Projects or Settings a model opens on its diagram; on a model step you stay where you are.
+    if (screen || !STEPS.find((s) => s.id === step)?.model) setStep('map');
+  };
 
-  const renderStep = (s: (typeof STEPS)[number], last = false) => {
+  const renderStep = (s: StepDef) => {
     const Icon = s.icon;
     const active = !screen && s.id === step;
     return (
-      <li key={s.id} className={last ? 'mt-auto' : undefined}>
+      <li key={s.id}>
         <button
           type="button"
           aria-current={active ? 'page' : undefined}
@@ -32,14 +71,6 @@ export function Sidebar() {
         >
           <Icon className={`size-4 shrink-0 ${active ? 'text-brand' : ''}`} aria-hidden />
           <span className="hidden flex-1 md:inline">{t(stepLabel(s.id))}</span>
-          {s.n !== undefined && (
-            <span
-              className={`hidden text-[11px] tabular md:inline text-fg-faint`}
-              aria-label={t('shell.nav.step', { n: s.n })}
-            >
-              {s.n}
-            </span>
-          )}
         </button>
       </li>
     );
@@ -57,24 +88,39 @@ export function Sidebar() {
           <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint">{t('shell.brand.bottom')}</div>
         </div>
       </div>
-      <ul className="m-0 flex flex-1 list-none flex-col gap-0.5 p-2">
-        {STEPS.filter((s) => s.n !== undefined).map((s) => renderStep(s))}
-        {screens.length > 0 && (
-          <li className="mt-auto border-t border-line pt-1.5">
+      <ul className="m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 overflow-y-auto p-2">
+        <li>
+          <button type="button" onClick={newModel} title={t('shell.new')} className={item(false)}>
+            <Plus className="size-4 shrink-0 text-brand" aria-hidden />
+            <span className="hidden flex-1 font-medium text-fg md:inline">{t('shell.new')}</span>
+          </button>
+        </li>
+        <Divider />
+        {renderStep(STEPS.find((s) => s.id === 'projects')!)}
+        <Divider />
+        {STEPS.filter((s) => s.model).map(renderStep)}
+        {recent.length > 0 && (
+          <li className="hidden md:block">
+            <div role="separator" className="mx-2.5 my-1.5 border-t border-line" />
+            <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint">
+              {t('shell.recent')}
+            </div>
             <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-              {screens.map((x) => {
-                const Icon = x.icon;
-                const active = screen === x.id;
+              {recent.map((r) => {
+                const open = r.id === docId;
                 return (
-                  <li key={x.id}>
+                  <li key={r.id}>
                     <button
                       type="button"
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setScreen(x.id)}
-                      className={item(active)}
+                      onClick={() => openRecent(r.id)}
+                      title={r.title}
+                      aria-current={open ? 'true' : undefined}
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1 text-left text-sm text-fg-soft hover:bg-card/60 hover:text-fg"
                     >
-                      <Icon className={`size-4 shrink-0 ${active ? 'text-brand' : ''}`} aria-hidden />
-                      <span className="hidden flex-1 md:inline">{t(x.label as MessageKey)}</span>
+                      <span className={`min-w-0 flex-1 truncate ${open ? 'font-medium text-fg' : ''}`}>{r.title}</span>
+                      {open && (
+                        <span className="size-2 shrink-0 rounded-full bg-brand" aria-label={t('shell.recent.active')} />
+                      )}
                     </button>
                   </li>
                 );
@@ -82,7 +128,28 @@ export function Sidebar() {
             </ul>
           </li>
         )}
-        {STEPS.filter((s) => s.n === undefined).map((s) => renderStep(s, screens.length === 0))}
+        <li className="mt-auto pt-1.5">
+          <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+            {screens.map((x) => {
+              const Icon = x.icon;
+              const active = screen === x.id;
+              return (
+                <li key={x.id}>
+                  <button
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setScreen(x.id)}
+                    className={item(active)}
+                  >
+                    <Icon className={`size-4 shrink-0 ${active ? 'text-brand' : ''}`} aria-hidden />
+                    <span className="hidden flex-1 md:inline">{t(x.label as MessageKey)}</span>
+                  </button>
+                </li>
+              );
+            })}
+            {renderStep(STEPS.find((s) => s.id === 'settings')!)}
+          </ul>
+        </li>
       </ul>
     </nav>
   );

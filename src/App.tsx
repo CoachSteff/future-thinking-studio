@@ -7,10 +7,11 @@ import { BUILTIN_TEMPLATES } from './templates/starters';
 import { localizeStarter } from './templates/translations';
 import { useLocale, useT } from './i18n';
 import { Topbar } from './components/Topbar';
-import { FrameStep } from './steps/FrameStep';
 import { MapStep } from './steps/MapStep';
 import { PresentStep } from './steps/PresentStep';
+import { ProjectsStep } from './steps/ProjectsStep';
 import { ScenariosStep } from './steps/ScenariosStep';
+import { SettingsStep } from './steps/SettingsStep';
 import { WindTunnelStep } from './steps/WindTunnelStep';
 import { useStudio } from './store/useStudio';
 
@@ -51,7 +52,8 @@ export function App() {
   }, []);
 
   // Canvas steps and the side-panel screens manage their own scrolling; the rest scroll as a page.
-  const canvas = !Screen && step !== 'frame';
+  const canvas = !Screen && step !== 'projects' && step !== 'settings';
+  const Step = { projects: ProjectsStep, map: MapStep, futures: ScenariosStep, stress: WindTunnelStep, present: PresentStep, settings: SettingsStep }[step];
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
       {!presenting && <Sidebar />}
@@ -72,13 +74,7 @@ export function App() {
           </div>
         )}
         <main className={`min-h-0 flex-1 ${canvas ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          {Screen ? <Screen /> : step === 'frame' ? <FrameStep /> : step === 'map' ? <MapStep /> : step === 'futures' ? (
-            <ScenariosStep />
-          ) : step === 'stress' ? (
-            <WindTunnelStep />
-          ) : (
-            <PresentStep />
-          )}
+          {Screen ? <Screen /> : <Step />}
         </main>
       </div>
     </div>
