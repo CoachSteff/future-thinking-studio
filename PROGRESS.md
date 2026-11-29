@@ -120,3 +120,14 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: 99 tests, tsc clean; canvas marks and link panel checked in the browser in both notations, NL and EN.
 - Not verified: the lexicon terms in de, es, it, pt, pl, ro, uk, ru (written without a native speaker).
 - Next: Steff checks the live assistant signed in and a PNG download in her own browser; then B-007.
+
+## 2026-11-29 14:30 — v0.4.1: exports for members
+- Done (Steff): exported images have a transparent background and the line "Future Thinking Studio ©
+  CoachSteff.live", also written into the file metadata (SVG Dublin Core, PNG iTXt). Editions can let a person
+  style exports (`useExportStyling`): light or dark, shadows, copyright line on or off; the hosted edition allows
+  it for Leverage and Leap. The share menu widens to its labels. Also in this release: links are same or opposite
+  (gelijk / tegengesteld), with + / − or s / o as the arrow marks.
+- Verified: studio 102 tests, tsc and build; hosted 70 tests against the local checkout; in the hosted mock a
+  Leap member sees the export settings and a Learn member does not; four export styles rendered; a PNG with the
+  metadata decodes with a transparent corner.
+- Not verified: a real download in a normal browser of the new files; Safari, Firefox, touch (B-007).
