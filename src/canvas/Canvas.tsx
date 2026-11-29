@@ -3,6 +3,7 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { readFactor } from '../engine/quantity';
+import { polaritySymbol, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
@@ -118,6 +119,7 @@ export function Canvas(props: Props) {
   const { model, mode, selection, values, signals, watchId, fitKey } = props;
   const { t } = useT();
   const reading = useReading();
+  const notation = usePreferences((s) => s.polarityNotation);
   const ref = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useState({ x: 0, y: 0, k: 1 });
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
@@ -573,7 +575,7 @@ export function Canvas(props: Props) {
                 <g transform={`translate(${geo.polarityPos.x} ${geo.polarityPos.y})`}>
                   <circle r={8.5} fill="var(--color-surface)" stroke={stroke} strokeWidth={1.4} />
                   <text textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={stroke} y={0.5}>
-                    {l.polarity === 1 ? '+' : '−'}
+                    {polaritySymbol(l.polarity, notation)}
                   </text>
                 </g>
                 {edit && (

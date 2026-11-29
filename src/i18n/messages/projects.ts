@@ -23,6 +23,9 @@ export default defineMessages({
     'projects.model.delete': 'Model verwijderen',
     'projects.model.deleteConfirm': 'Model "{name}" verwijderen? Dit kan niet ongedaan gemaakt worden.',
     'settings.chart': 'Grafieken',
+    'settings.polarity': 'Tekens op de pijlen',
+    'settings.polarity.sdHint': '+ en −, de standaard in systeemdynamica.',
+    'settings.polarity.sengeHint': 's (gelijk) en o (tegengesteld), zoals bij Senge.',
   },
   en: {
     'shell.new': 'New model',
@@ -45,6 +48,9 @@ export default defineMessages({
     'projects.model.delete': 'Delete model',
     'projects.model.deleteConfirm': 'Delete the model "{name}"? This cannot be undone.',
     'settings.chart': 'Charts',
+    'settings.polarity': 'Marks on the arrows',
+    'settings.polarity.sdHint': '+ and −, the system dynamics standard.',
+    'settings.polarity.sengeHint': 's (same) and o (opposite), as in Senge.',
   },
   fr: {
     'shell.new': 'Nouveau modèle',
@@ -67,5 +73,8 @@ export default defineMessages({
     'projects.model.delete': 'Supprimer le modèle',
     'projects.model.deleteConfirm': 'Supprimer le modèle « {name} » ? Cette action est irréversible.',
     'settings.chart': 'Graphiques',
+    'settings.polarity': 'Signes sur les flèches',
+    'settings.polarity.sdHint': '+ et −, le standard de la dynamique des systèmes.',
+    'settings.polarity.sengeHint': 's (même sens) et o (sens opposé), comme chez Senge.',
   },
 });

@@ -51,23 +51,23 @@ Each entry in `terms` inside `docs/lexicon.json` has the following shape:
 
 ```json
 {
-  "id": "positive-polarity",
+  "id": "same-direction",
   "domain": "system-dynamics",
   "coreInStudio": true,
-  "ftsKeys": ["link.positive", "help.link.positive.title"],
+  "ftsKeys": ["link.same", "help.link.same.title"],
   "symbol": "+",
-  "definition": "Link polarity indicating that cause and effect change in the same direction...",
-  "disambiguation": "Positive polarity means same direction of change ('S'), never that the effect is morally good or desirable.",
+  "definition": "Link polarity indicating that cause and effect change in the same direction... Marked + in system dynamics and s in Senge (1990).",
+  "disambiguation": "Marks the same direction of change, never a good or desirable effect. Systems thinking does not call a link positive: say same (s) or mark it +.",
   "references": ["Sterman (2000)", "Senge (1990)"],
-  "related": ["polarity", "negative-polarity", "causal-link", "reinforcing-loop"],
+  "related": ["polarity", "opposite-direction", "causal-link", "reinforcing-loop"],
   "translations": {
-    "en": { "term": "Positive polarity", "aliases": ["Same-direction polarity", "S link"], "avoid": ["Good effect"] },
-    "nl": { "term": "Positieve polariteit", "aliases": ["Gelijkgerichte polariteit"], "avoid": ["Goed effect"] }
+    "en": { "term": "Same direction", "aliases": ["Same polarity", "s link", "+ link"], "avoid": ["Positive polarity", "Positive link", "Good effect"] },
+    "nl": { "term": "Gelijke relatie", "aliases": ["De relatie is gelijk", "Zelfde richting"], "avoid": ["Positieve polariteit", "Positieve relatie", "Goed effect"] }
   }
 }
 ```
 
-Every `related` entry references another valid `id` in the same file, forming a closed concept graph. The optional `avoid` field flags everyday terms that distort technical meaning (such as calling a scenario a forecast, or positive polarity a good effect).
+Every `related` entry references another valid `id` in the same file, forming a closed concept graph. The optional `avoid` field flags everyday terms that distort technical meaning (such as calling a scenario a forecast, or a link positive or negative when it only runs in the same or the opposite direction).
 
 ## Using the lexicon in software and AI tools
 

@@ -1,6 +1,6 @@
 {
   "$schema": "./lexicon.schema.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-11-29",
   "license": "CC-BY-SA-4.0",
   "description": "Multilingual terminology lexicon for systems thinking, system dynamics, system archetypes, scenario thinking, complexity thinking and cybernetics across all European languages with 20M+ speakers.",
@@ -1853,7 +1853,7 @@
         "run.empty"
       ],
       "symbol": "CLD",
-      "definition": "A visual diagram representing variables connected by directed causal links with polarities (+ or −) and delays, revealing the reinforcing and balancing feedback loops that drive system behaviour.",
+      "definition": "A visual diagram representing variables connected by directed causal links with polarities (same or opposite, marked + and − or s and o) and delays, revealing the reinforcing and balancing feedback loops that drive system behaviour.",
       "references": [
         "Sterman (2000)",
         "Senge (1990)",
@@ -2268,8 +2268,8 @@
       "related": [
         "causal-loop-diagram",
         "polarity",
-        "positive-polarity",
-        "negative-polarity",
+        "same-direction",
+        "opposite-direction",
         "delay"
       ],
       "translations": {
@@ -2365,15 +2365,15 @@
         "inspector.link.direction",
         "help.link.polarity.title"
       ],
-      "definition": "The direction of change along a causal link: whether an increase in the cause produces an increase (+) or a decrease (−) in the effect, all else equal.",
+      "definition": "The direction of change along a causal link: whether a change in the cause moves the effect in the same direction (marked + in system dynamics, s in Senge's notation) or in the opposite direction (− or o), all else equal. Polarity describes direction only, never whether an effect is good or bad.",
       "references": [
         "Sterman (2000)",
         "Richardson (1986)"
       ],
       "related": [
         "causal-link",
-        "positive-polarity",
-        "negative-polarity",
+        "same-direction",
+        "opposite-direction",
         "feedback-loop"
       ],
       "translations": {
@@ -2422,195 +2422,269 @@
       }
     },
     {
-      "id": "positive-polarity",
+      "id": "same-direction",
       "domain": "system-dynamics",
       "coreInStudio": true,
       "ftsKeys": [
-        "link.positive",
-        "help.link.positive.title"
+        "link.same",
+        "help.link.same.title"
       ],
       "symbol": "+",
-      "definition": "Link polarity indicating that cause and effect change in the same direction: if the cause rises above what it would otherwise have been, the effect rises too (and if it falls, the effect falls).",
-      "disambiguation": "Positive polarity means same direction of change ('S'), never that the effect is morally good or desirable.",
+      "definition": "Link polarity indicating that cause and effect change in the same direction: if the cause rises above what it would otherwise have been, the effect rises too (and if it falls, the effect falls). Marked + in system dynamics and s in Senge (1990).",
+      "disambiguation": "Marks the same direction of change, never a good or desirable effect. Systems thinking does not call a link positive: say same (s) or mark it +.",
       "references": [
         "Sterman (2000)",
         "Senge (1990)"
       ],
       "related": [
         "polarity",
-        "negative-polarity",
+        "opposite-direction",
         "causal-link",
         "reinforcing-loop"
       ],
       "translations": {
         "en": {
-          "term": "Positive polarity",
+          "term": "Same direction",
           "aliases": [
-            "Same-direction polarity",
-            "S link"
+            "Same polarity",
+            "s link",
+            "+ link"
           ],
           "avoid": [
+            "Positive polarity",
+            "Positive link",
             "Good effect"
           ]
         },
         "nl": {
-          "term": "Positieve polariteit",
+          "term": "Gelijke relatie",
           "aliases": [
-            "Gelijkgerichte polariteit"
+            "De relatie is gelijk",
+            "Zelfde richting"
           ],
           "avoid": [
+            "Positieve polariteit",
+            "Positieve relatie",
             "Goed effect"
           ]
         },
         "fr": {
-          "term": "Polarité positive",
+          "term": "Même sens",
           "aliases": [
-            "Lien de même sens"
+            "Lien de même sens",
+            "Polarité de même sens"
           ],
           "avoid": [
+            "Polarité positive",
+            "Lien positif",
             "Effet bénéfique"
           ]
         },
         "de": {
-          "term": "Positive Polarität",
+          "term": "Gleiche Richtung",
           "aliases": [
-            "Gleichgerichtete Wirkung"
+            "Gleichgerichtete Wirkung",
+            "Gleichsinnige Polarität"
+          ],
+          "avoid": [
+            "Positive Polarität"
           ]
         },
         "es": {
-          "term": "Polaridad positiva",
+          "term": "Mismo sentido",
           "aliases": [
             "Relación en el mismo sentido"
+          ],
+          "avoid": [
+            "Polaridad positiva"
           ]
         },
         "it": {
-          "term": "Polarità positiva",
+          "term": "Stesso verso",
           "aliases": [
             "Relazione nella stessa direzione"
+          ],
+          "avoid": [
+            "Polarità positiva"
           ]
         },
         "pt": {
-          "term": "Polaridade positiva",
+          "term": "Mesmo sentido",
           "aliases": [
             "Relação no mesmo sentido"
+          ],
+          "avoid": [
+            "Polaridade positiva"
           ]
         },
         "pl": {
-          "term": "Polaryzacja dodatnia",
+          "term": "Ten sam kierunek",
           "aliases": [
-            "Zależność dodatnia"
+            "Zależność zgodna"
+          ],
+          "avoid": [
+            "Polaryzacja dodatnia"
           ]
         },
         "ro": {
-          "term": "Polaritate pozitivă"
+          "term": "Același sens",
+          "aliases": [
+            "Relație în același sens"
+          ],
+          "avoid": [
+            "Polaritate pozitivă"
+          ]
         },
         "uk": {
-          "term": "Позитивна полярність",
+          "term": "Той самий напрям",
           "aliases": [
             "Односпрямований зв’язок"
+          ],
+          "avoid": [
+            "Позитивна полярність"
           ]
         },
         "ru": {
-          "term": "Положительная полярность",
+          "term": "То же направление",
           "aliases": [
             "Однонаправленная связь"
+          ],
+          "avoid": [
+            "Положительная полярность"
           ]
         }
       }
     },
     {
-      "id": "negative-polarity",
+      "id": "opposite-direction",
       "domain": "system-dynamics",
       "coreInStudio": true,
       "ftsKeys": [
-        "link.negative",
-        "help.link.negative.title"
+        "link.opposite",
+        "help.link.opposite.title"
       ],
       "symbol": "−",
-      "definition": "Link polarity indicating that cause and effect change in opposite directions: if the cause rises above what it would otherwise have been, the effect falls (and vice versa).",
-      "disambiguation": "Negative polarity means opposite direction of change ('O'), never that the effect is undesirable or harmful.",
+      "definition": "Link polarity indicating that cause and effect change in opposite directions: if the cause rises above what it would otherwise have been, the effect falls (and vice versa). Marked − in system dynamics and o in Senge (1990).",
+      "disambiguation": "Marks the opposite direction of change, never a bad or harmful effect. Systems thinking does not call a link negative: say opposite (o) or mark it −.",
       "references": [
         "Sterman (2000)",
         "Senge (1990)"
       ],
       "related": [
         "polarity",
-        "positive-polarity",
+        "same-direction",
         "causal-link",
         "balancing-loop"
       ],
       "translations": {
         "en": {
-          "term": "Negative polarity",
+          "term": "Opposite direction",
           "aliases": [
-            "Opposite-direction polarity",
-            "O link"
+            "Opposite polarity",
+            "o link",
+            "− link"
           ],
           "avoid": [
+            "Negative polarity",
+            "Negative link",
             "Bad effect"
           ]
         },
         "nl": {
-          "term": "Negatieve polariteit",
+          "term": "Tegengestelde relatie",
           "aliases": [
-            "Tegengestelde polariteit"
+            "De relatie is tegengesteld",
+            "Tegengestelde richting"
           ],
           "avoid": [
+            "Negatieve polariteit",
+            "Negatieve relatie",
             "Slecht effect"
           ]
         },
         "fr": {
-          "term": "Polarité négative",
+          "term": "Sens opposé",
           "aliases": [
-            "Lien de sens opposé"
+            "Lien de sens opposé",
+            "Polarité de sens opposé"
           ],
           "avoid": [
+            "Polarité négative",
+            "Lien négatif",
             "Effet nuisible"
           ]
         },
         "de": {
-          "term": "Negative Polarität",
+          "term": "Entgegengesetzte Richtung",
           "aliases": [
-            "Entgegengesetzte Wirkung"
+            "Entgegengesetzte Wirkung",
+            "Gegensinnige Polarität"
+          ],
+          "avoid": [
+            "Negative Polarität"
           ]
         },
         "es": {
-          "term": "Polaridad negativa",
+          "term": "Sentido opuesto",
           "aliases": [
             "Relación en sentido opuesto"
+          ],
+          "avoid": [
+            "Polaridad negativa"
           ]
         },
         "it": {
-          "term": "Polarità negativa",
+          "term": "Verso opposto",
           "aliases": [
             "Relazione in direzione opposta"
+          ],
+          "avoid": [
+            "Polarità negativa"
           ]
         },
         "pt": {
-          "term": "Polaridade negativa",
+          "term": "Sentido oposto",
           "aliases": [
             "Relação em sentido oposto"
+          ],
+          "avoid": [
+            "Polaridade negativa"
           ]
         },
         "pl": {
-          "term": "Polaryzacja ujemna",
+          "term": "Przeciwny kierunek",
           "aliases": [
-            "Zależność ujemna"
+            "Zależność przeciwna"
+          ],
+          "avoid": [
+            "Polaryzacja ujemna"
           ]
         },
         "ro": {
-          "term": "Polaritate negativă"
+          "term": "Sens opus",
+          "aliases": [
+            "Relație în sens opus"
+          ],
+          "avoid": [
+            "Polaritate negativă"
+          ]
         },
         "uk": {
-          "term": "Негативна полярність",
+          "term": "Протилежний напрям",
           "aliases": [
             "Протилежно спрямований зв’язок"
+          ],
+          "avoid": [
+            "Негативна полярність"
           ]
         },
         "ru": {
-          "term": "Отрицательная полярность",
+          "term": "Противоположное направление",
           "aliases": [
             "Разнонаправленная связь"
+          ],
+          "avoid": [
+            "Отрицательная полярность"
           ]
         }
       }
@@ -2712,7 +2786,7 @@
         "help.loop.R.title"
       ],
       "symbol": "R",
-      "definition": "A feedback loop containing an even number of negative links (including zero) that amplifies change, generating either accelerating growth (virtuous cycle) or accelerating decline (vicious cycle).",
+      "definition": "A feedback loop containing an even number of opposite links (including zero) that amplifies change, generating either accelerating growth (virtuous cycle) or accelerating decline (vicious cycle).",
       "references": [
         "Meadows (2008)",
         "Sterman (2000)",
@@ -2814,7 +2888,7 @@
         "help.loop.B.title"
       ],
       "symbol": "B",
-      "definition": "A feedback loop containing an odd number of negative links that counteracts change and steers the system towards a goal, constraint or equilibrium.",
+      "definition": "A feedback loop containing an odd number of opposite links that counteracts change and steers the system towards a goal, constraint or equilibrium.",
       "references": [
         "Meadows (2008)",
         "Sterman (2000)",

@@ -1,6 +1,7 @@
 import { arcGeometry, assignPorts, CARD_H, CARD_W, loopMarker, type LoopMarker, type Point } from '../canvas/geometry';
 import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
+import { type PolarityNotation, polaritySymbol, usePreferences } from './preferences';
 import { tintHex } from './tints';
 
 /**
@@ -62,7 +63,7 @@ function markerSvg(m: LoopMarker): string {
 </g>`;
 }
 
-export function modelToSvg(model: ScenarioModel): { svg: string; width: number; height: number } {
+export function modelToSvg(model: ScenarioModel, notation: PolarityNotation = 'sd'): { svg: string; width: number; height: number } {
   const byId = new Map(model.factors.map((f) => [f.id, f]));
   const ports = assignPorts(model);
   const arcs = model.links.flatMap((l) => {
@@ -147,7 +148,7 @@ export function modelToSvg(model: ScenarioModel): { svg: string; width: number; 
     }
     out.push(
       `<g transform="translate(${n(geo.polarityPos.x)} ${n(geo.polarityPos.y)})"><circle r="8.5" fill="${C.surface}" stroke="${C.inkSoft}" stroke-width="1.4"/>`,
-      `<text text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${C.inkSoft}" y="0.5">${l.polarity === 1 ? '+' : '−'}</text></g>`,
+      `<text text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${C.inkSoft}" y="0.5">${polaritySymbol(l.polarity, notation)}</text></g>`,
       '</g>',
     );
   }
@@ -170,12 +171,12 @@ function save(blob: Blob, name: string) {
 }
 
 export function downloadSvg(model: ScenarioModel) {
-  save(new Blob([modelToSvg(model).svg], { type: 'image/svg+xml' }), fileName(model, 'svg'));
+  save(new Blob([modelToSvg(model, usePreferences.getState().polarityNotation).svg], { type: 'image/svg+xml' }), fileName(model, 'svg'));
 }
 
 /** The same picture as a PNG at twice its size, sharp on a projector or a high-resolution screen. */
 export async function downloadPng(model: ScenarioModel, scale = 2) {
-  const { svg, width, height } = modelToSvg(model);
+  const { svg, width, height } = modelToSvg(model, usePreferences.getState().polarityNotation);
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();

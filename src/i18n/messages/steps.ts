@@ -14,7 +14,7 @@ export default defineMessages({
     'steps.present.label': 'Presentatie',
     'steps.present.hint': 'Bouw het diagram lus per lus op voor de groep.',
     'steps.settings.label': 'Instellingen',
-    'steps.settings.hint': 'Taal, weergave en grafieken.',
+    'steps.settings.hint': 'Taal, weergave, pijltekens en grafieken.',
   },
   en: {
     'steps.projects.label': 'Projects',
@@ -28,7 +28,7 @@ export default defineMessages({
     'steps.present.label': 'Presentation',
     'steps.present.hint': 'Build up the diagram loop by loop for the group.',
     'steps.settings.label': 'Settings',
-    'steps.settings.hint': 'Language, appearance and charts.',
+    'steps.settings.hint': 'Language, appearance, arrow marks and charts.',
   },
   fr: {
     'steps.projects.label': 'Projets',
@@ -42,6 +42,6 @@ export default defineMessages({
     'steps.present.label': 'Présentation',
     'steps.present.hint': 'Construisez le diagramme boucle par boucle devant le groupe.',
     'steps.settings.label': 'Paramètres',
-    'steps.settings.hint': 'Langue, affichage et graphiques.',
+    'steps.settings.hint': 'Langue, affichage, signes des flèches et graphiques.',
   },
 });

@@ -51,19 +51,21 @@ the scale are shown, never cut off: a card reads, for example, "Very high ×3.2"
 
 ## Arrows
 
-An arrow says that a change in the cause changes the effect. Its **polarity** says the direction: a positive
-arrow (+) moves the effect the same way as the cause, a negative arrow (−) the opposite way.
+An arrow says that a change in the cause changes the effect. Its **polarity** says the direction: a same-direction
+arrow (+, or s in Senge's notation) moves the effect the same way as the cause, an opposite arrow (−, or o) the
+opposite way. Polarity never means good or bad, so the studio does not call arrows positive or negative. Settings
+choose which marks the arrows show.
 
 What an arrow does depends on the kind of variable it points at.
 
 **Into an auxiliary**, the auxiliary starts at its own starting value and moves with every change in its
 causes, measured from the causes' starting values in the model. The percentage says how much of a change
-comes through: at 100 %, a cause that rises by 10 makes the auxiliary rise by 10 (or fall by 10, for a
-negative arrow).
+comes through: at 100 %, a cause that rises by 10 makes the auxiliary rise by 10 (or fall by 10, for an
+opposite arrow).
 
 > auxiliary = its starting value + Σ (± percentage × (cause − cause's starting value))
 
-**Into a stock**, a share of the cause flows in per time unit, or flows out for a negative arrow. At 10 %, a
+**Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. At 10 %, a
 cause at 70 adds 7 to the stock every time unit, for as long as it stays at 70.
 
 > change of the stock per time unit = Σ (± percentage × cause)
@@ -131,9 +133,9 @@ run as code.
 
 ## Feedback loops
 
-Every closed chain of arrows is a **feedback loop**. A loop with an even number of negative arrows (or none)
+Every closed chain of arrows is a **feedback loop**. A loop with an even number of opposite arrows (or none)
 is **reinforcing (R)**: every change feeds itself, as growth that keeps accelerating or a decline that keeps
-accelerating. A loop with an odd number of negative arrows is **balancing (B)**: it counteracts change and
+accelerating. A loop with an odd number of opposite arrows is **balancing (B)**: it counteracts change and
 pulls towards a level.
 
 **A loop without a stock** has no memory. It moves only through a pulse or a change from outside, and does
@@ -207,7 +209,7 @@ one or two, and **not robust** in three or four.
 ## A worked example: the pub
 
 A pub with four variables in one reinforcing loop: *Revenue* → *Promotion* → *Customers* → *Consumption* →
-*Revenue*, all arrows positive, two of them with a short delay.
+*Revenue*, all arrows in the same direction, two of them with a short delay.
 
 1. **All auxiliaries.** Nothing moves: no variable accumulates, so the loop has no memory and stays at its
    starting values. The side panel marks the loop "no stock". A pulse on *Customers* makes the loop pass the
@@ -216,7 +218,7 @@ A pub with four variables in one reinforcing loop: *Revenue* → *Promotion* →
    promotion: the pub grows exponentially, faster and faster, without a ceiling. This is "dreaming yourself
    rich": the model holds nothing that stops it, so nothing does.
 3. **A limit to growth.** Add *Capacity* (exogenous, 100) and *Crowding* = `max(0, Customers - Capacity *
-   0.8)`, with a negative arrow from *Crowding* to *Customers* (customers leave when it gets too crowded).
+   0.8)`, with an opposite arrow from *Crowding* to *Customers* (customers leave when it gets too crowded).
    Now the pub grows, slows as it approaches its capacity and levels off: an S-curve. The dominance strip
    shows the reinforcing loop first and the balancing loop once it takes over.
 

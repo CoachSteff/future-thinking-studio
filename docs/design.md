@@ -43,7 +43,7 @@ strategy, changed only by a pulse. Formulas are parsed by a small calculator of 
 
 ## Feedback loops and archetypes
 
-All elementary loops are found by depth-first search. A loop with an even number of negative links is
+All elementary loops are found by depth-first search. A loop with an even number of opposite links is
 reinforcing (R), with an odd number balancing (B). Loop dominance follows the Loops That Matter method
 (Schoenberg, Davidsen and Eberlein, 2020): an arrow scores the share of its effect's change it carries, a loop
 the product of its arrows' scores, and the largest score dominates. A stock's own drain (an outflow that grows

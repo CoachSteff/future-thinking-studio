@@ -2,7 +2,7 @@
    do not edit it here). One meaning per colour, and every meaning also has a glyph or a label.
 
    - Blue (signature) is the only accent: selection, focus, primary buttons, the baseline scenario.
-   - Link polarity is drawn, not coloured: solid arrow with "+", dashed arrow with "-", "||" for delay.
+   - Link polarity is drawn, not coloured: solid arrow with "+" (or "s"), dashed arrow with "-" (or "o"), "||" for delay.
    - Reinforcing loops are Orange, balancing loops Purple.
    - Scenario lines: Blue (baseline), Orange, Purple, Leaf.
    - Crimson only for warnings.

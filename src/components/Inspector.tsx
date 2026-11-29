@@ -8,6 +8,7 @@ import { AUX_RATE, DELAY_TIME, kindOf, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
+import { polaritySymbol, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { tintFill, tintLine, TINTS } from '../lib/tints';
@@ -389,6 +390,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
 
 function LinkPanel({ link }: { link: CausalLink }) {
   const { t, fmt } = useT();
+  const notation = usePreferences((s) => s.polarityNotation);
   const factors = useStudio((s) => s.model.factors);
   const update = useStudio((s) => s.updateLink);
   const [fx, setFx] = useState(link.rate !== undefined || link.delayTime !== undefined);
@@ -421,12 +423,12 @@ function LinkPanel({ link }: { link: CausalLink }) {
         onChange={(polarity) => update(link.id, { polarity })}
         help="link.polarity"
         options={[
-          { value: 1, label: <>+ {t('link.positive')}</>, help: 'link.positive' },
-          { value: -1, label: <>{'−'} {t('link.negative')}</>, help: 'link.negative' },
+          { value: 1, label: <>{polaritySymbol(1, notation)} {t('link.same')}</>, help: 'link.same' },
+          { value: -1, label: <>{polaritySymbol(-1, notation)} {t('link.opposite')}</>, help: 'link.opposite' },
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">
-        {link.polarity === 1 ? t('link.positive.hint') : t('link.negative.hint')}
+        {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
       </p>
       <Choice<LinkStrength>
         label={t('inspector.link.strength')}
@@ -639,6 +641,7 @@ function LoopOverview({ loops }: { loops: DetectedLoop[] }) {
 /** A feedback loop picked on the canvas: what kind it is, its chain, a name, and the archetypes it is part of. */
 function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] }) {
   const { t } = useT();
+  const notation = usePreferences((s) => s.polarityNotation);
   const model = useStudio((s) => s.model);
   const setLoopLabel = useStudio((s) => s.setLoopLabel);
   const archetypes = useMemo(
@@ -694,7 +697,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
               {label(id)}
               <span className="whitespace-nowrap text-fg-faint">
                 {' '}
-                ({l?.polarity === -1 ? '−' : '+'}
+                ({polaritySymbol(l?.polarity === -1 ? -1 : 1, notation)}
                 {l && l.delay !== 'instant' ? ' ||' : ''}) →{' '}
               </span>
             </span>

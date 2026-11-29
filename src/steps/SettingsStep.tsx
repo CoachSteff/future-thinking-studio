@@ -4,7 +4,7 @@ import { Segmented, SegmentedOption } from '../components/Segmented';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { getEdition } from '../edition';
 import { useT } from '../i18n';
-import { usePreferences } from '../lib/preferences';
+import { polaritySymbol, usePreferences } from '../lib/preferences';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -21,7 +21,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 /** The studio's own settings, kept in this browser, then whatever the edition adds (an account, say). */
 export function SettingsStep() {
   const { t } = useT();
-  const { chartRange, setChartRange } = usePreferences();
+  const { chartRange, setChartRange, polarityNotation, setPolarityNotation } = usePreferences();
   const Extra = getEdition().SettingsSection;
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6 lg:py-8">
@@ -31,6 +31,20 @@ export function SettingsStep() {
         </Row>
         <Row label={t('shell.theme.label')}>
           <ThemeSwitch />
+        </Row>
+        <Row label={t('settings.polarity')} hint={t(`settings.polarity.${polarityNotation}Hint`)}>
+          <Segmented label={t('settings.polarity')}>
+            {(['sd', 'senge'] as const).map((value) => (
+              <SegmentedOption
+                key={value}
+                pressed={polarityNotation === value}
+                title={t(`settings.polarity.${value}Hint`)}
+                onClick={() => setPolarityNotation(value)}
+              >
+                {polaritySymbol(1, value)} / {polaritySymbol(-1, value)}
+              </SegmentedOption>
+            ))}
+          </Segmented>
         </Row>
         <Row label={t('settings.chart')} hint={t(`run.chart.${chartRange}Hint`)}>
           <Segmented label={t('run.chart.range')}>
