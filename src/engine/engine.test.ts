@@ -71,13 +71,16 @@ describe('Starter stories', () => {
     expect(last(hire, 'clients')).toBeGreaterThan(last(push, 'clients'));
   });
 
-  it('freelancer: reactive selling swings from feast to famine; a protected habit stays steady', () => {
+  it('freelancer: reactive selling swings from feast to famine; a protected habit stays steady and earns more', () => {
     const swing = (r: ReturnType<typeof run>) => {
       const p = r.values.projects.slice(Math.round(6 / 0.1));
       return Math.max(...p) - Math.min(...p);
     };
-    expect(swing(run('feast-famine-freelancer'))).toBeGreaterThan(30);
-    expect(swing(run('feast-famine-freelancer', 'steady-outreach'))).toBeLessThan(10);
+    const reactive = run('feast-famine-freelancer');
+    const habit = run('feast-famine-freelancer', 'steady-outreach');
+    expect(swing(reactive)).toBeGreaterThan(30);
+    expect(swing(habit)).toBeLessThan(10);
+    expect(last(habit, 'cash')).toBeGreaterThan(1.05 * last(reactive, 'cash'));
   });
 
   it('discount spiral: discounting keeps eroding value; holding the price restores value and margin', () => {

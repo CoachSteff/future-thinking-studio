@@ -450,7 +450,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "Calls, networking, and proposals sent to prospective clients.",
         desirability: 0,
-        formula: "[Available time] * (1 - [Protected selling time] / 100) * 2 + [Protected selling time] * 0.3"
+        formula: "[Available time] * (1 - [Protected selling time] / 100) * 2 + [Protected selling time] * 0.5"
       },
       {
         id: "projects",
