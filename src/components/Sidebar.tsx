@@ -1,6 +1,7 @@
+import logo from '../../public/favicon.svg';
 import { getEdition } from '../edition';
 import { type MessageKey, useT } from '../i18n';
-import { CURRENT_PHASE, STEPS, stepHint, stepLabel } from '../lib/steps';
+import { STEPS, stepHint, stepLabel } from '../lib/steps';
 import { useStudio } from '../store/useStudio';
 
 /** The path through the method. Below md the labels fold away and only the icons remain. */
@@ -20,7 +21,6 @@ export function Sidebar() {
   const renderStep = (s: (typeof STEPS)[number], last = false) => {
     const Icon = s.icon;
     const active = !screen && s.id === step;
-    const later = s.phase > CURRENT_PHASE;
     return (
       <li key={s.id} className={last ? 'mt-auto' : undefined}>
         <button
@@ -34,7 +34,7 @@ export function Sidebar() {
           <span className="hidden flex-1 md:inline">{t(stepLabel(s.id))}</span>
           {s.n !== undefined && (
             <span
-              className={`hidden text-[11px] tabular md:inline ${later ? 'text-fg-faint/70' : 'text-fg-faint'}`}
+              className={`hidden text-[11px] tabular md:inline text-fg-faint`}
               aria-label={t('shell.nav.step', { n: s.n })}
             >
               {s.n}
@@ -51,7 +51,7 @@ export function Sidebar() {
       className="flex w-[var(--sidebar-width-compact)] shrink-0 flex-col border-r border-line bg-canvas-alt md:w-[var(--sidebar-width)]"
     >
       <div className="flex h-[var(--topbar-height)] items-center gap-2.5 px-3.5 md:px-4">
-        <img src="./favicon.svg" alt="" className="size-7 shrink-0" />
+        <img src={logo} alt="" className="size-7 shrink-0" />
         <div className="hidden leading-tight md:block">
           <div className="font-serif text-[15px] font-semibold tracking-tight">{t('shell.brand.top')}</div>
           <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint">{t('shell.brand.bottom')}</div>

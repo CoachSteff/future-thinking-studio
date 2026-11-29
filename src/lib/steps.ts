@@ -7,21 +7,16 @@ export interface StepDef {
   id: StepId;
   /** Position on the path; Present has none, it sits apart at the bottom. */
   n?: number;
-  /** The build phase that brings this screen (see docs/00-review-and-plan.md). */
-  phase: number;
   icon: LucideIcon;
 }
 
 export const STEPS: StepDef[] = [
-  { id: 'frame', n: 1, phase: 1, icon: Target },
-  { id: 'map', n: 2, phase: 2, icon: Network },
-  { id: 'futures', n: 3, phase: 4, icon: Grid2X2 },
-  { id: 'stress', n: 4, phase: 4, icon: Wind },
-  { id: 'present', phase: 5, icon: Presentation },
+  { id: 'frame', n: 1, icon: Target },
+  { id: 'map', n: 2, icon: Network },
+  { id: 'futures', n: 3, icon: Grid2X2 },
+  { id: 'stress', n: 4, icon: Wind },
+  { id: 'present', icon: Presentation },
 ];
-
-/** The phase that is built; screens of later phases show a "coming in phase N" note. */
-export const CURRENT_PHASE = 5;
 
 export const stepLabel = (id: StepId) => `steps.${id}.label` as MessageKey;
 export const stepHint = (id: StepId) => `steps.${id}.hint` as MessageKey;
