@@ -8,10 +8,6 @@ last_groomed: 2026-11-29
 ## Doing
 
 ## Ready
-### B-003 Drag-select variables and links, and move the selection  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: dragging on empty canvas draws a selection rectangle that selects every variable and link inside it; dragging any selected variable moves the whole selection with links following; clicking empty canvas or Escape clears it; ⌘C/⌘X/⌘V copy, cut and paste the whole selection with the links between them (the clipboard format, `src/lib/clipboard.ts`, already carries several cards); checked in the browser; tests and build pass.
-
 ### B-005 Snap cards into alignment while dragging  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: dragging a card near another card's horizontal or vertical centre line snaps it onto that line with a faint guide shown; away from any line the card moves freely without snapping; checked in the browser.
@@ -42,6 +38,11 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-003 Drag-select variables and links, and move the selection  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: dragging on empty canvas draws a selection rectangle that selects every variable and link inside it; dragging any selected variable moves the whole selection with links following; clicking empty canvas or Escape clears it; ⌘C/⌘X/⌘V copy, cut and paste the whole selection with the links between them (the clipboard format, `src/lib/clipboard.ts`, already carries several cards); checked in the browser; tests and build pass.
+- Closed: 2026-11-29 · evidence: a mouse drag on empty canvas draws a selection box that picks every variable and text box wholly inside it, with the arrows between those variables; dragging one of them moves all, arrows following, as one undo step; arrow keys nudge the group, Delete removes it; ⌘C/⌘X/⌘V copy, cut and paste the group with its arrows, and a paste of several cards stays selected as a group; Escape or a click on empty canvas clears it. Panning moved to two-finger scroll, Space+drag, the middle button and a finger on touch; the map hint says so in NL, EN and FR. Browser-checked on the agency starter (select two, drag both, copy and paste, cut and paste back in place, Escape, click to clear, Space+drag pans). 93 tests (new: group select, nudge, delete and undo; paste selects the group), type check and build pass.
+
 ### B-004 Flatten the link curvature  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: new and existing default links on a starter map bulge visibly less than in the current build (side-by-side screenshot before/after); links Steff reshaped by hand keep their shape; tests and build pass.

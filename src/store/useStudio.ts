@@ -26,6 +26,19 @@ export function blankModel(title = 'Untitled model'): ScenarioModel {
 /** For a loop, `id` is the loop's key (its variable ids). */
 export type Selection = { kind: 'factor' | 'link' | 'note' | 'loop'; id: string } | null;
 
+/** Several cards picked at once with the selection box: the variables, text boxes and the arrows between them. */
+export interface Group {
+  factors: string[];
+  notes: string[];
+  links: string[];
+}
+
+/** The arrows whose both ends are among the given variables. */
+export const linksBetween = (model: ScenarioModel, factorIds: string[]) => {
+  const ids = new Set(factorIds);
+  return model.links.filter((l) => ids.has(l.source) && ids.has(l.target)).map((l) => l.id);
+};
+
 const pickStorage = () => (getEdition().persistLocally === false ? sessionStorage : localStorage);
 // Sandboxed frames, strict privacy modes and a full disk make storage throw; the studio then simply keeps no copy.
 export const editionStorage: StateStorage = {
@@ -78,6 +91,8 @@ interface StudioState {
   /** Which saved model this is (see `useLibrary`); a new model, a starter or an opened file gets a fresh one. */
   docId: string;
   selection: Selection;
+  /** Several cards selected with the box; `selection` is then null. */
+  group: Group | null;
   /** Present mode on a projector: sidebar and top bar hidden, browser in full screen where allowed. */
   presenting: boolean;
   setPresenting: (presenting: boolean) => void;
@@ -94,6 +109,14 @@ interface StudioState {
   /** A blank canvas on the diagram. */
   newModel: () => void;
   select: (selection: Selection) => void;
+  /** Selects several cards; one card alone becomes a plain selection, nothing clears both. */
+  selectGroup: (factorIds: string[], noteIds: string[]) => void;
+  /** Places several cards at once without a history entry (a group drag pushes one snapshot when it ends). */
+  placeCards: (factors: Record<string, { x: number; y: number }>, notes: Record<string, { x: number; y: number }>) => void;
+  /** Moves the selected group by a step, as one undo step (arrow keys). */
+  nudgeGroup: (dx: number, dy: number) => void;
+  /** Deletes the selected group, with every arrow to or from its variables, as one undo step. */
+  deleteGroup: () => void;
   /** Saves a snapshot for undo; call before a change that bypasses `edit` (a drag). */
   pushHistory: (snapshot: ScenarioModel) => void;
   /** Moves a factor without a history entry; the drag pushes one snapshot when it ends. */
@@ -145,18 +168,19 @@ export const useStudio = create<StudioState>()(
         model: untitled(),
         docId: newId('m'),
         selection: null,
+        group: null,
         presenting: false,
         setPresenting: (presenting) => set({ presenting }),
         past: [],
         future: [],
         setStep: (step) => {
           if (stepFromHash() !== step || screenFromHash()) window.location.hash = `/${step}`;
-          set({ step, screen: null, selection: null });
+          set({ step, screen: null, selection: null, group: null });
         },
         screen: screenFromHash(),
         setScreen: (screen) => {
           if (screenFromHash() !== screen) window.location.hash = `/x-${screen}`;
-          set({ screen, selection: null });
+          set({ screen, selection: null, group: null });
         },
         syncAddress: () => set((s) => ({ step: stepFromHash() ?? s.step, screen: screenFromHash() })),
         loadModel: (model, docId) => {
@@ -164,13 +188,53 @@ export const useStudio = create<StudioState>()(
           useRun.getState().reset();
           // Whatever its source, a model is checked and brought to the current schema before it opens.
           const checked = normalizeModel(structuredClone(model)) ?? structuredClone(model);
-          set({ model: checked, docId: docId ?? newId('m'), selection: null, past: [], future: [] });
+          set({ model: checked, docId: docId ?? newId('m'), selection: null, group: null, past: [], future: [] });
         },
         newModel: () => {
           get().loadModel(untitled());
           get().setStep('map');
         },
-        select: (selection) => set({ selection }),
+        select: (selection) => set({ selection, group: null }),
+        selectGroup: (factorIds, noteIds) => {
+          if (factorIds.length + noteIds.length <= 1) {
+            const one: Selection = factorIds[0] ? { kind: 'factor', id: factorIds[0] } : noteIds[0] ? { kind: 'note', id: noteIds[0] } : null;
+            set({ selection: one, group: null });
+            return;
+          }
+          set({ selection: null, group: { factors: factorIds, notes: noteIds, links: linksBetween(get().model, factorIds) } });
+        },
+        placeCards: (factors, notes) =>
+          set((s) => ({
+            model: {
+              ...s.model,
+              factors: s.model.factors.map((f) => (factors[f.id] ? { ...f, position: factors[f.id] } : f)),
+              notes: s.model.notes?.map((n) => (notes[n.id] ? { ...n, position: notes[n.id] } : n)),
+            },
+          })),
+        nudgeGroup: (dx, dy) => {
+          const g = get().group;
+          if (!g) return;
+          const move = (p: { x: number; y: number }) => ({ x: p.x + dx, y: p.y + dy });
+          edit((m) => ({
+            ...m,
+            factors: m.factors.map((f) => (g.factors.includes(f.id) ? { ...f, position: move(f.position) } : f)),
+            notes: m.notes?.map((n) => (g.notes.includes(n.id) ? { ...n, position: move(n.position) } : n)),
+          }));
+        },
+        deleteGroup: () => {
+          const g = get().group;
+          if (!g) return;
+          const gone = new Set(g.factors);
+          edit((m) =>
+            tidyReferences({
+              ...m,
+              factors: m.factors.filter((f) => !gone.has(f.id)),
+              links: m.links.filter((l) => !gone.has(l.source) && !gone.has(l.target)),
+              notes: m.notes?.filter((n) => !g.notes.includes(n.id)),
+            }),
+          );
+          set({ selection: null, group: null });
+        },
         pushHistory: (snapshot) => set((s) => ({ past: [...s.past, snapshot].slice(-HISTORY_LIMIT), future: [] })),
         moveFactor: (id, position) =>
           set((s) => ({
@@ -189,7 +253,7 @@ export const useStudio = create<StudioState>()(
               { id, label, role: 'dynamic', tint: 'none', initial: 50, inertia: 2, position, pinnedToChart: true },
             ],
           }));
-          set({ selection: { kind: 'factor', id } });
+          set({ group: null, selection: { kind: 'factor', id } });
           return id;
         },
         updateFactor: (id, patch) =>
@@ -212,14 +276,14 @@ export const useStudio = create<StudioState>()(
               links: m.links.filter((l) => l.source !== id && l.target !== id),
             }),
           );
-          set({ selection: null });
+          set({ selection: null, group: null });
         },
         addLink: (source, target, ports = {}) => {
           const { model } = get();
           if (source === target) return;
           const existing = model.links.find((l) => l.source === source && l.target === target);
           if (existing) {
-            set({ selection: { kind: 'link', id: existing.id } });
+            set({ group: null, selection: { kind: 'link', id: existing.id } });
             return;
           }
           const id = newId('l');
@@ -241,7 +305,7 @@ export const useStudio = create<StudioState>()(
               },
             ],
           }));
-          set({ selection: { kind: 'link', id } });
+          set({ group: null, selection: { kind: 'link', id } });
         },
         redockLink: (id, end, factorId, port) => {
           const { model } = get();
@@ -258,7 +322,7 @@ export const useStudio = create<StudioState>()(
         addNote: (position, text) => {
           const id = newId('n');
           edit((m) => ({ ...m, notes: [...(m.notes ?? []), { id, text, position, width: 220 }] }));
-          set({ selection: { kind: 'note', id } });
+          set({ group: null, selection: { kind: 'note', id } });
           return id;
         },
         updateNote: (id, patch) =>
@@ -273,17 +337,17 @@ export const useStudio = create<StudioState>()(
           const prev = past.at(-1);
           // A text box added and left empty disappears as if it was never added: no undo step brings it back.
           if (note && !note.text && prev && !prev.notes?.some((n) => n.id === id)) {
-            set({ model: { ...model, notes: (model.notes ?? []).filter((n) => n.id !== id) }, past: past.slice(0, -1), selection: null });
+            set({ model: { ...model, notes: (model.notes ?? []).filter((n) => n.id !== id) }, past: past.slice(0, -1), selection: null, group: null });
             return;
           }
           edit((m) => ({ ...m, notes: (m.notes ?? []).filter((n) => n.id !== id) }));
-          set({ selection: null });
+          set({ selection: null, group: null });
         },
         updateLink: (id, patch) =>
           edit((m) => ({ ...m, links: m.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
         deleteLink: (id) => {
           edit((m) => ({ ...m, links: m.links.filter((l) => l.id !== id) }));
-          set({ selection: null });
+          set({ selection: null, group: null });
         },
         pasteCards: (cards, offset) => {
           const ids = new Map(cards.factors.map((f) => [f.id, newId('f')]));
@@ -302,7 +366,8 @@ export const useStudio = create<StudioState>()(
             links: [...m.links, ...links],
             notes: [...(m.notes ?? []), ...notes],
           }));
-          set({ selection: factors[0] ? { kind: 'factor', id: factors[0].id } : { kind: 'note', id: notes[0].id } });
+          // Several cards stay selected together, so they can be moved as one right after pasting.
+          get().selectGroup(factors.map((f) => f.id), notes.map((n) => n.id));
         },
         patchModel: (patch) => edit((m) => ({ ...m, ...patch })),
         setLoopLabel: (key, label) =>
@@ -316,13 +381,13 @@ export const useStudio = create<StudioState>()(
           const { past, model, future } = get();
           const prev = past.at(-1);
           if (!prev) return;
-          set({ model: prev, past: past.slice(0, -1), future: [model, ...future], selection: null });
+          set({ model: prev, past: past.slice(0, -1), future: [model, ...future], selection: null, group: null });
         },
         redo: () => {
           const { past, model, future } = get();
           const next = future[0];
           if (!next) return;
-          set({ model: next, past: [...past, model], future: future.slice(1), selection: null });
+          set({ model: next, past: [...past, model], future: future.slice(1), selection: null, group: null });
         },
       };
     },
@@ -346,7 +411,7 @@ export const useStudio = create<StudioState>()(
 
 window.addEventListener('hashchange', () => {
   const screen = screenFromHash();
-  if (screen) return useStudio.setState({ screen, selection: null });
+  if (screen) return useStudio.setState({ screen, selection: null, group: null });
   const step = stepFromHash();
-  if (step) useStudio.setState({ step, screen: null, selection: null });
+  if (step) useStudio.setState({ step, screen: null, selection: null, group: null });
 });

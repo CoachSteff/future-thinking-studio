@@ -28,7 +28,7 @@ describe('copying and pasting cards', () => {
     expect(old.factors[0].initial).toBeCloseTo(30);
   });
 
-  it('pastes with fresh ids, shifted, as one undo step, and selects the first card', async () => {
+  it('pastes with fresh ids, shifted, as one undo step, and selects the pasted cards together', async () => {
     // These tests run without a browser; the store only needs the address and an event hook.
     vi.stubGlobal('window', { location: { hash: '' }, addEventListener: () => {} });
     const { useStudio } = await import('../store/useStudio');
@@ -46,8 +46,51 @@ describe('copying and pasting cards', () => {
     const newIds = new Set(pasted.map((f) => f.id));
     expect(after.links.length - before.links.length).toBe(cards.links.length);
     expect(after.links.slice(before.links.length).every((l) => newIds.has(l.source) && newIds.has(l.target))).toBe(true);
-    expect(useStudio.getState().selection).toEqual({ kind: 'factor', id: pasted[0].id });
+    expect(useStudio.getState().selection).toBeNull();
+    expect(useStudio.getState().group?.factors).toEqual(pasted.map((f) => f.id));
+    expect(useStudio.getState().group?.links).toHaveLength(cards.links.length);
     useStudio.getState().undo();
     expect(useStudio.getState().model).toBe(before);
+    expect(useStudio.getState().group).toBeNull();
+  });
+});
+
+describe('a group of cards picked with the selection box', () => {
+  it('takes the arrows between its variables, moves and deletes as one undo step, and one card is a plain selection', async () => {
+    vi.stubGlobal('window', { location: { hash: '' }, addEventListener: () => {} });
+    const { useStudio } = await import('../store/useStudio');
+    const st = () => useStudio.getState();
+    st().loadModel(structuredClone(starter));
+    const link = starter.links[0];
+    const ids = [link.source, link.target];
+    st().selectGroup(ids, []);
+    expect(st().group?.links).toContain(link.id);
+    expect(st().group?.links.every((id) => {
+      const l = starter.links.find((x) => x.id === id)!;
+      return ids.includes(l.source) && ids.includes(l.target);
+    })).toBe(true);
+
+    const before = st().model;
+    st().nudgeGroup(10, -5);
+    const moved = st().model.factors.filter((f) => ids.includes(f.id));
+    for (const f of moved) {
+      const was = before.factors.find((x) => x.id === f.id)!;
+      expect(f.position).toEqual({ x: was.position.x + 10, y: was.position.y - 5 });
+    }
+    expect(st().past.at(-1)).toBe(before);
+
+    const beforeDelete = st().model;
+    st().deleteGroup();
+    expect(st().model.factors.some((f) => ids.includes(f.id))).toBe(false);
+    expect(st().model.links.some((l) => ids.includes(l.source) || ids.includes(l.target))).toBe(false);
+    expect(st().group).toBeNull();
+    st().undo();
+    expect(st().model).toBe(beforeDelete);
+
+    st().selectGroup([link.source], []);
+    expect(st().group).toBeNull();
+    expect(st().selection).toEqual({ kind: 'factor', id: link.source });
+    st().select(null);
+    expect(st().selection).toBeNull();
   });
 });

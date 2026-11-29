@@ -6,7 +6,7 @@ import { readFactor } from '../engine/quantity';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
-import type { Selection } from '../store/useStudio';
+import type { Group, Selection } from '../store/useStudio';
 import {
   arcGeometry,
   assignPorts,
@@ -39,6 +39,11 @@ interface Props {
   mode: 'edit' | 'run';
   selection: Selection;
   onSelect: (selection: Selection) => void;
+  /** Edit mode: cards picked together with the selection box; dragging one of them moves them all. */
+  group?: Group | null;
+  onGroup?: (factorIds: string[], noteIds: string[]) => void;
+  /** A group drag: the new position of every card in it, live (history on gesture end). */
+  onPlaceCards?: (factors: Record<string, Point>, notes: Record<string, Point>) => void;
   /** Run mode: the current value per factor; edit mode shows starting levels. */
   values?: Record<string, number>;
   /** Run mode: the current signal per link, which thickens active arrows. */
@@ -77,13 +82,20 @@ interface Props {
   onNoteText?: (id: string, text: string) => void;
 }
 
+/** Where every card of a group started, so a group drag moves them all by the pointer's distance. */
+interface Origins {
+  factors: Record<string, Point>;
+  notes: Record<string, Point>;
+}
+
 type Gesture =
   | { kind: 'pan'; sx: number; sy: number; vx: number; vy: number; moved: boolean }
-  | { kind: 'drag'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { kind: 'box'; sx: number; sy: number; from: Point; moved: boolean }
+  | { kind: 'drag'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; origins?: Origins }
   | { kind: 'curve'; id: string; sx: number; sy: number; moved: boolean }
   | { kind: 'connect'; id: string; port: string; from: Point; sx: number; sy: number; moved: boolean }
   | { kind: 'redock'; id: string; end: 'source' | 'target'; from: Point; sx: number; sy: number; moved: boolean }
-  | { kind: 'note'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { kind: 'note'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; origins?: Origins }
   | { kind: 'noteWidth'; id: string; sx: number; sy: number; ow: number; moved: boolean };
 
 const ZOOM_MIN = 0.3;
@@ -107,6 +119,9 @@ export function Canvas(props: Props) {
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [box, setBox] = useState<{ from: Point; to: Point } | null>(null);
+  // Space held down turns a drag on the empty canvas into panning, as in most drawing tools.
+  const spaceHeld = useRef(false);
   const vpRef = useRef(vp);
   vpRef.current = vp;
   const propsRef = useRef(props);
@@ -193,6 +208,23 @@ export function Canvas(props: Props) {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space') spaceHeld.current = e.type === 'keydown';
+    };
+    const onBlur = () => {
+      spaceHeld.current = false;
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
   const zoomBy = (factor: number) => {
     const el = ref.current;
     if (!el) return;
@@ -216,7 +248,13 @@ export function Canvas(props: Props) {
       }
       const p = propsRef.current;
       if (g.kind === 'pan') setVp({ ...vpRef.current, x: g.vx + dx, y: g.vy + dy });
-      else if (g.kind === 'drag') {
+      else if (g.kind === 'box') setBox({ from: g.from, to: toWorld(e.clientX, e.clientY) });
+      else if ((g.kind === 'drag' || g.kind === 'note') && g.origins) {
+        const k = vpRef.current.k;
+        const shift = (o: Record<string, Point>) =>
+          Object.fromEntries(Object.entries(o).map(([id, q]) => [id, { x: Math.round(q.x + dx / k), y: Math.round(q.y + dy / k) }]));
+        p.onPlaceCards?.(shift(g.origins.factors), shift(g.origins.notes));
+      } else if (g.kind === 'drag') {
         const k = vpRef.current.k;
         p.onMove?.(g.id, { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) });
       } else if (g.kind === 'note') {
@@ -251,6 +289,29 @@ export function Canvas(props: Props) {
       const p = propsRef.current;
       if (g.kind === 'pan') {
         if (!g.moved) p.onSelect(null);
+      } else if (g.kind === 'box') {
+        setBox(null);
+        if (!g.moved || cancelled) {
+          p.onSelect(null);
+          return;
+        }
+        // Everything that lies wholly inside the box is picked.
+        const to = toWorld(e.clientX, e.clientY);
+        const x0 = Math.min(g.from.x, to.x);
+        const x1 = Math.max(g.from.x, to.x);
+        const y0 = Math.min(g.from.y, to.y);
+        const y1 = Math.max(g.from.y, to.y);
+        const inside = (x: number, y: number, w: number, h: number) => x >= x0 && y >= y0 && x + w <= x1 && y + h <= y1;
+        const factorIds = p.model.factors
+          .filter((f) => !p.hidden?.has(f.id) && inside(f.position.x, f.position.y, CARD_W, CARD_H))
+          .map((f) => f.id);
+        const noteIds = (p.model.notes ?? [])
+          .filter((n) => {
+            const h = ref.current?.querySelector<HTMLElement>(`[data-note-id="${n.id}"]`)?.offsetHeight ?? 40;
+            return inside(n.position.x, n.position.y, n.width, h);
+          })
+          .map((n) => n.id);
+        p.onGroup?.(factorIds, noteIds);
       } else if (g.kind === 'drag') {
         if (g.moved) p.onGestureEnd?.();
         else p.onSelect({ kind: 'factor', id: g.id });
@@ -276,7 +337,8 @@ export function Canvas(props: Props) {
   );
 
   const begin = (e: React.PointerEvent, g: Gesture) => {
-    if (e.button !== 0) return;
+    // The middle button pans; everything else works with the main button only.
+    if (e.button !== 0 && !(g.kind === 'pan' && e.button === 1)) return;
     e.stopPropagation();
     gesture.current = g;
     const all = portsRef.current;
@@ -302,6 +364,14 @@ export function Canvas(props: Props) {
   );
 
   const edit = mode === 'edit';
+  const group = edit ? props.group : null;
+  // Dragging a card of the group takes the whole group along.
+  const groupOrigins = (): Origins | undefined => {
+    if (!group) return undefined;
+    const pick = <T extends { id: string; position: Point }>(items: T[], ids: string[]) =>
+      Object.fromEntries(items.filter((x) => ids.includes(x.id)).map((x) => [x.id, x.position]));
+    return { factors: pick(model.factors, group.factors), notes: pick(model.notes ?? [], group.notes) };
+  };
   const byId = new Map(model.factors.map((f) => [f.id, f]));
   const usedPorts = new Map<string, Set<string>>();
   for (const l of model.links) {
@@ -330,7 +400,12 @@ export function Canvas(props: Props) {
         backgroundSize: `${grid}px ${grid}px`,
         backgroundPosition: `${vp.x}px ${vp.y}px`,
       }}
-      onPointerDown={(e) => begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false })}
+      onPointerDown={(e) =>
+        // In edit mode a mouse drag on empty canvas draws a selection box; a finger, the middle button or Space pans.
+        edit && e.button === 0 && e.pointerType !== 'touch' && !spaceHeld.current
+          ? begin(e, { kind: 'box', sx: e.clientX, sy: e.clientY, from: toWorld(e.clientX, e.clientY), moved: false })
+          : begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false })
+      }
       onDoubleClick={(e) => {
         if (!edit || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
         const w = toWorld(e.clientX, e.clientY);
@@ -372,14 +447,23 @@ export function Canvas(props: Props) {
             factor={f}
             x={readFactor(f, values?.[f.id] ?? f.initial).ratio}
             text={reading(f, values?.[f.id] ?? f.initial)}
-            selected={selection?.kind === 'factor' && selection.id === f.id}
+            selected={(selection?.kind === 'factor' && selection.id === f.id) || (group?.factors.includes(f.id) ?? false)}
             watched={watchId === f.id}
             dimmed={props.highlight !== undefined && !props.highlight.factors.has(f.id)}
             edit={edit}
             used={usedPorts.get(f.id)}
             portTitle={t('canvas.connect')}
             onPointerDown={(e) =>
-              begin(e, { kind: 'drag', id: f.id, sx: e.clientX, sy: e.clientY, ox: f.position.x, oy: f.position.y, moved: false })
+              begin(e, {
+                kind: 'drag',
+                id: f.id,
+                sx: e.clientX,
+                sy: e.clientY,
+                ox: f.position.x,
+                oy: f.position.y,
+                moved: false,
+                origins: group?.factors.includes(f.id) ? groupOrigins() : undefined,
+              })
             }
             onPortDown={(e, port) =>
               begin(e, { kind: 'connect', id: f.id, port, from: portPoint(f, port), sx: e.clientX, sy: e.clientY, moved: false })
@@ -393,12 +477,21 @@ export function Canvas(props: Props) {
             key={n.id}
             note={n}
             edit={edit}
-            selected={selection?.kind === 'note' && selection.id === n.id}
+            selected={(selection?.kind === 'note' && selection.id === n.id) || (group?.notes.includes(n.id) ?? false)}
             editing={edit && (editingNote === n.id || (selection?.kind === 'note' && selection.id === n.id && n.text === ''))}
             placeholder={t('canvas.notePlaceholder')}
             resizeTitle={t('canvas.noteResize')}
             onPointerDown={(e) =>
-              begin(e, { kind: 'note', id: n.id, sx: e.clientX, sy: e.clientY, ox: n.position.x, oy: n.position.y, moved: false })
+              begin(e, {
+                kind: 'note',
+                id: n.id,
+                sx: e.clientX,
+                sy: e.clientY,
+                ox: n.position.x,
+                oy: n.position.y,
+                moved: false,
+                origins: group?.notes.includes(n.id) ? groupOrigins() : undefined,
+              })
             }
             onResizeDown={(e) => begin(e, { kind: 'noteWidth', id: n.id, sx: e.clientX, sy: e.clientY, ow: n.width, moved: false })}
             onStartEditing={() => setEditingNote(n.id)}
@@ -412,7 +505,7 @@ export function Canvas(props: Props) {
         {/* Above the cards and comments: the arrows themselves, so an arrow is never hidden behind anything. */}
         <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
           {arcs.map(({ l, s: src, geo }) => {
-            const selected = selectedLink?.id === l.id;
+            const selected = selectedLink?.id === l.id || (group?.links.includes(l.id) ?? false);
             const hl = props.highlight?.links.get(l.id);
             const dimmed = props.highlight !== undefined && !hl;
             const stroke = selected ? 'var(--color-signature)' : (hl ?? 'var(--color-ink-soft)');
@@ -504,6 +597,18 @@ export function Canvas(props: Props) {
             />
           )}
         </svg>
+
+        {box && (
+          <div
+            className="pointer-events-none absolute rounded-[3px] border border-brand bg-brand/10"
+            style={{
+              left: Math.min(box.from.x, box.to.x),
+              top: Math.min(box.from.y, box.to.y),
+              width: Math.abs(box.to.x - box.from.x),
+              height: Math.abs(box.to.y - box.from.y),
+            }}
+          />
+        )}
 
         {edit && selectedLink && (
           <EndHandles

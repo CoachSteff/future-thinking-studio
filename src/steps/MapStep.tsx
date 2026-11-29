@@ -43,13 +43,20 @@ export function MapStep() {
         e.preventDefault();
         if (e.shiftKey) st.redo();
         else st.undo();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.group) {
+        e.preventDefault();
+        st.deleteGroup();
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && st.selection) {
         e.preventDefault();
         if (st.selection.kind === 'factor') st.deleteFactor(st.selection.id);
         else if (st.selection.kind === 'note') st.deleteNote(st.selection.id);
         else if (st.selection.kind === 'link') st.deleteLink(st.selection.id);
       } else if (e.key === 'Escape') st.select(null);
-      else if (e.key.startsWith('Arrow') && (st.selection?.kind === 'factor' || st.selection?.kind === 'note')) {
+      else if (e.key.startsWith('Arrow') && st.group) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        st.nudgeGroup(e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0, e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0);
+      } else if (e.key.startsWith('Arrow') && (st.selection?.kind === 'factor' || st.selection?.kind === 'note')) {
         // Fine positioning: arrow keys nudge the selected card or text box one pixel, ten with Shift.
         e.preventDefault();
         const step = e.shiftKey ? 10 : 1;
@@ -73,6 +80,7 @@ export function MapStep() {
     const waiting: { answered: boolean }[] = [];
     const selectedCards = () => {
       const st = useStudio.getState();
+      if (st.group) return cardsToText(st.model, st.group.factors, st.group.notes);
       const sel = st.selection;
       if (sel?.kind !== 'factor' && sel?.kind !== 'note') return null;
       return cardsToText(st.model, sel.kind === 'factor' ? [sel.id] : [], sel.kind === 'note' ? [sel.id] : []);
@@ -83,7 +91,8 @@ export function MapStep() {
     };
     const removeSelected = () => {
       const st = useStudio.getState();
-      if (st.selection?.kind === 'factor') st.deleteFactor(st.selection.id);
+      if (st.group) st.deleteGroup();
+      else if (st.selection?.kind === 'factor') st.deleteFactor(st.selection.id);
       else if (st.selection?.kind === 'note') st.deleteNote(st.selection.id);
     };
     const paste = (text: string) => {
@@ -172,6 +181,9 @@ export function MapStep() {
             watchId={simOpen ? sim.watch?.id : undefined}
             selection={s.selection}
             onSelect={s.select}
+            group={s.group}
+            onGroup={s.selectGroup}
+            onPlaceCards={s.placeCards}
             fitKey={s.model.meta.id}
             apiRef={api}
             markers={markers}
