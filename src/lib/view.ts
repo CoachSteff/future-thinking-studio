@@ -13,8 +13,14 @@ export interface StudioView {
   [detail: string]: unknown;
 }
 
-/** The slide Present is on: it lives in that step's own state, so the step reports it here. */
-export const usePresentSlide = create<{ slide: { number: number; of: number; title: string } | null }>(() => ({ slide: null }));
+/**
+ * The slide Present is on: it lives in that step's own state, so the step reports it here. `request` asks the
+ * step to show a slide by number (an assistant's action); the step clears it once shown.
+ */
+export const usePresentSlide = create<{ slide: { number: number; of: number; title: string } | null; request: number | null }>(() => ({
+  slide: null,
+  request: null,
+}));
 
 export function currentView(): StudioView {
   const { step, screen, model, selection } = useStudio.getState();

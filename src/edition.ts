@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { ScenarioModel } from './engine/types';
 import type { Locale } from './i18n/locale';
+import type { StudioAction } from './lib/actions';
 
 /**
  * An edition decides what the studio adds around the method. The community edition (this repository) adds
@@ -44,6 +45,11 @@ export interface Edition {
    * Sections that share a `group` key appear under one heading.
    */
   settingsSections?: SettingsSectionDef[];
+  /**
+   * Extra actions for an assistant, beside the studio's own (see `studioActions()` in `lib/actions.ts`): the
+   * edition's library, say. Each one does what a person can do in the edition's own interface.
+   */
+  actions?: StudioAction[];
   /** Extra screens in the sidebar, below the method steps. */
   screens?: ExtraScreen[];
   /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */

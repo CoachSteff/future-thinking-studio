@@ -23,4 +23,13 @@ export { decodeModel, downloadModel, encodeModel, readModelFile, shareUrl } from
 export { useStudio } from './store/useStudio';
 export { MODEL_RULES } from './lib/modelRules';
 export { currentView, type StudioView } from './lib/view';
+export {
+  ActionError,
+  type ActionSchema,
+  actionDeclarations,
+  describeModel,
+  runAction,
+  type StudioAction,
+  studioActions,
+} from './lib/actions';
 export { formulaName, renameInFormula } from './engine/formula';

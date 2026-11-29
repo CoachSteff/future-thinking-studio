@@ -56,6 +56,12 @@ export function PresentStep() {
   const [index, setIndex] = useState(0);
   // Another model loaded while presenting starts its walkthrough from the top.
   useEffect(() => setIndex(0), [model.meta.id]);
+  const request = usePresentSlide((s) => s.request);
+  useEffect(() => {
+    if (request === null) return;
+    setIndex(Math.max(0, Math.min(total - 1, request - 1)));
+    usePresentSlide.setState({ request: null });
+  }, [request, total]);
   const at = Math.min(index, total - 1);
   const isLast = at === total - 1;
   const visible = new Set(isLast ? model.factors.map((f) => f.id) : reveals[at].factorIds);

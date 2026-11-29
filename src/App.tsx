@@ -1,6 +1,7 @@
 import { TriangleAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getEdition } from './edition';
+import { getEdition, useCanStyleExports } from './edition';
+import { setExportStylingCheck } from './lib/actions';
 import { Sidebar } from './components/Sidebar';
 import { decodeModel, SHARE_PARAM, STARTER_PARAM } from './lib/share';
 import { BUILTIN_TEMPLATES } from './templates/starters';
@@ -16,6 +17,9 @@ import { WindTunnelStep } from './steps/WindTunnelStep';
 import { useStudio } from './store/useStudio';
 
 export function App() {
+  // Actions run outside React; they ask this whether the member may style exports.
+  const canStyle = useCanStyleExports();
+  useEffect(() => setExportStylingCheck(() => canStyle), [canStyle]);
   const step = useStudio((s) => s.step);
   const presenting = useStudio((s) => s.presenting);
   const screenId = useStudio((s) => s.screen);
