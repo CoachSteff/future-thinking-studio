@@ -24,25 +24,30 @@ in a share link that carries the whole model, compressed.
 
 ## The simulation model
 
-Every variable has a value between 0 and 1. Each simulation step it moves, with a first-order lag (its
-inertia), towards a target. The target is a logistic function of the weighted deviations of its causes from
-the midpoint: a positive link pushes the effect the same way as the cause, a negative link the opposite way.
-Strength sets the weight. A delay inserts a first-order exponential delay on the link. Integration is
-fourth-order Runge-Kutta.
+A stock-and-flow model in the sense of system dynamics, with the full rules in
+[model-rules.md](model-rules.md). In short: every endogenous variable is a stock, which accumulates what
+flows in and out through its arrows, or an auxiliary, which follows its causes. Values are real numbers in
+the variable's own unit, or an index where 50 is average and 100 is high. Each simple choice (weak, normal,
+strong; no, short, long delay) stands for a fixed exact value that ƒx can replace, and an auxiliary can carry
+a formula. Delays are first-order. Integration is fourth-order Runge-Kutta (`src/engine/stockflow.ts`).
 
-Exogenous variables and policy variables without incoming links keep their value: they are set by the
-scenario or by the strategy, and change only through a pulse.
+The engine adds no limits, targets or smoothing of its own: a reinforcing loop with nothing to stop it grows
+without bound, and a model levels off only through a limit or a balancing loop it contains. That is the
+lesson the studio exists to teach, so the engine must never undercut it. An earlier engine on a 0..1 scale
+pulled every variable back to its starting value; it hid exactly those limits and was replaced. Older files
+are converted when they are read (`normalizeModel` in `src/engine/model.ts`, schema 1 to 2).
 
-A variable may carry a `quantity` (unit, low and high value, level or stock). The engine ignores it; the
-display uses it to show "32 clients" instead of "medium". A stock-and-flow engine can later be added beside
-this one behind the same `SimulationEngine` interface (`src/engine/engine.ts`) without touching the screens.
+Exogenous variables and policy variables without incoming arrows are constants: set by the scenario or the
+strategy, changed only by a pulse. Formulas are parsed by a small calculator of our own
+(`src/engine/formula.ts`) that can only compute and never runs text as code.
 
 ## Feedback loops and archetypes
 
 All elementary loops are found by depth-first search. A loop with an even number of negative links is
-reinforcing (R), with an odd number balancing (B). Loop dominance is approximated from the strength of the
-signals along each loop at each moment, averaged per link so a loop's length does not count; it is not the
-formal Loops That Matter method.
+reinforcing (R), with an odd number balancing (B). Loop dominance follows the Loops That Matter method
+(Schoenberg, Davidsen and Eberlein, 2020): an arrow scores the share of its effect's change it carries, a loop
+the product of its arrows' scores, and the largest score dominates. A stock's own drain (an outflow that grows
+with the stock) is left out of archetype matching.
 
 System archetypes are recognised from loop structure, richest pattern first, each loop used once:
 

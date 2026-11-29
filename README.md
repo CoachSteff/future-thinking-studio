@@ -25,7 +25,7 @@ In between are the steps on the open model:
 
 | Step | What participants do |
 |---|---|
-| Models | Set the research question, the time horizon and the system boundary in the side panel. Draw variables and causal links, each with a polarity (+ or −), a strength and a delay, and add comment boxes (with a colour and markdown). Feedback loops (R, B) appear on the canvas as soon as a chain of links closes; click one to read about it, name it, see when it dominates and which system archetype it belongs to; the side panel lists every loop and archetype. Press Simulate under the canvas to open the behaviour-over-time chart and watch dots travel along the active links; apply pulses, keep editing, and optionally predict the behaviour of one variable first. A strip under the chart shows which loop dominates when. |
+| Models | Set the research question, the time horizon and the system boundary in the side panel. Draw variables, as stocks or auxiliaries, and causal links, each with a polarity (+ or −), a strength and a delay (exact values and formulas behind ƒx), and add comment boxes (with a colour and markdown). Feedback loops (R, B) appear on the canvas as soon as a chain of links closes; click one to read about it, name it, see when it dominates and which system archetype it belongs to; the side panel lists every loop and archetype. Press Simulate under the canvas to open the behaviour-over-time chart and watch dots travel along the active links; apply pulses, keep editing, and optionally predict the behaviour of one variable first. A strip under the chart shows which loop dominates when. |
 | Scenarios | Turn two critical uncertainties, carried by exogenous variables, into a scenario matrix of four plausible futures. |
 | Windtunnel | Test up to four strategies, each a set of policy variables, in all four scenarios and see which one is robust. |
 | Presentation | The trainer builds the diagram up loop by loop on the projector, full screen. |
@@ -62,13 +62,15 @@ Every starter is available in Dutch, English and French and loads in the languag
 
 ## What the model is, and is not
 
-The engine is a qualitative simulation model. Every variable is normalised between 0 and 1 and adjusts,
-with a first-order lag, towards a level set by the polarity, strength and delay of its causal links. It
-shows how feedback loops and delays shape behaviour over time. It does not forecast numbers, and it does
-not model stocks and flows. The wind tunnel judges strategies on a qualitative scale (++ to −−), not on
-scores. Loop dominance is an approximation, and the app says so.
+The engine is a stock-and-flow simulation in the sense of system dynamics. Variables are stocks, which
+accumulate, or auxiliaries, which follow their causes. You can build and run a model without a single number
+(low to high, weak to strong, no to long delay); behind **ƒx** the same model takes a unit, exact values,
+limits, exact percentages and delays, and formulas. The engine adds no limits of its own: a reinforcing loop
+grows until something in the model stops it. It shows what your assumptions imply over time; it does not
+forecast. Loop dominance follows the Loops That Matter method. The studio is in beta while this settles.
 
-More background: [docs/design.md](docs/design.md).
+How every rule works, with a worked example: [docs/model-rules.md](docs/model-rules.md).
+More background on how the app is built: [docs/design.md](docs/design.md).
 
 ## Run it yourself
 

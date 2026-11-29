@@ -20,3 +20,4 @@ export { type Locale, LOCALES, type MessageKey, translate, useLocale, useT } fro
 export { type ChartRange, usePreferences } from './lib/preferences';
 export { decodeModel, downloadModel, encodeModel, readModelFile, shareUrl } from './lib/share';
 export { useStudio } from './store/useStudio';
+export { MODEL_RULES } from './lib/modelRules';

@@ -1,0 +1,229 @@
+# How Future Thinking Studio calculates
+
+The rules the simulation follows, complete and in plain words. For trainers and participants who want to
+know why a model behaves as it does, and for the studio's assistant, which reads this document when it
+explains a model. Nothing happens in a simulation that is not described here: the studio adds no hidden
+limits, targets or smoothing of its own.
+
+## Two faces, one rule
+
+A model can be built without a single number. Every variable has a starting value on a slider from low to
+high, and every arrow has a polarity (+ or −), a strength (weak, normal, strong) and a delay (none, short,
+long). That is enough to draw a causal loop diagram and run it.
+
+Behind the **ƒx** button the same model shows its exact values: a unit, a starting value as a number,
+limits, the exact effect of each arrow in percent, the exact delay in time units, and formulas. The simple
+choices are not a separate, rougher model: each one stands for a fixed exact value, listed below, and ƒx
+only lets you replace it. A model built in the simple face and one built with ƒx run on the same rule.
+
+## Variables
+
+Every variable has a **role**:
+
+- **Endogenous** variables are determined inside the system by the arrows that point at them. Only they
+  can be part of a feedback loop and change by themselves during a simulation.
+- **Policy variables** are set by you: a choice, such as a marketing budget or a pricing rule. Strategies
+  set them.
+- **Exogenous variables** come from outside the system, such as market demand or client budgets. You
+  cannot steer them; scenarios set them.
+
+A policy or exogenous variable with no arrow pointing at it is a **constant**: it keeps its value during the
+simulation unless a pulse moves it. One that does have arrows pointing at it is computed like an auxiliary.
+
+Every endogenous variable is of one of two **kinds**, the distinction system dynamics rests on:
+
+- An **auxiliary** follows its causes directly. Crowding, a gap between goal and reality, revenue per month.
+  It keeps nothing itself: when its causes fall back, it falls back with them. A new variable is an
+  auxiliary.
+- A **stock** accumulates. Clients, cash, knowledge, inventory. It changes through what flows in and out per
+  time unit, and keeps what is in it even when its causes fall back. Growth, decline and memory live in
+  stocks.
+
+## Values
+
+A value is a real number in the variable's own **unit** (clients, EUR, hours). A variable without a unit is
+an **index**: 50 is average and 100 is high, but a value may grow far beyond 100. The slider covers 0 to 100;
+ƒx takes any number.
+
+A variable's **scale** is where its bar on the card is full and its value reads "very high": its maximum if
+it has one, otherwise 100 for an index, or twice its starting value for a variable with a unit. Values beyond
+the scale are shown, never cut off: a card reads, for example, "Very high ×3.2".
+
+## Arrows
+
+An arrow says that a change in the cause changes the effect. Its **polarity** says the direction: a positive
+arrow (+) moves the effect the same way as the cause, a negative arrow (−) the opposite way.
+
+What an arrow does depends on the kind of variable it points at.
+
+**Into an auxiliary**, the auxiliary starts at its own starting value and moves with every change in its
+causes, measured from the causes' starting values in the model. The percentage says how much of a change
+comes through: at 100 %, a cause that rises by 10 makes the auxiliary rise by 10 (or fall by 10, for a
+negative arrow).
+
+> auxiliary = its starting value + Σ (± percentage × (cause − cause's starting value))
+
+**Into a stock**, a share of the cause flows in per time unit, or flows out for a negative arrow. At 10 %, a
+cause at 70 adds 7 to the stock every time unit, for as long as it stays at 70.
+
+> change of the stock per time unit = Σ (± percentage × cause)
+
+The simple strengths stand for these percentages:
+
+| Strength | Into an auxiliary | Into a stock (per time unit) |
+|---|---|---|
+| Weak | 50 % | 5 % |
+| Normal | 100 % | 10 % |
+| Strong | 200 % | 20 % |
+
+Behind ƒx you can set any percentage instead.
+
+**Delays.** An arrow with a delay passes on a smoothed version of its cause (a first-order exponential
+delay): after the delay time about two thirds of a change has come through, and the rest follows gradually.
+Short is 2 time units, long is 6; behind ƒx you can set any number of time units. Delays are a main source of
+surprising behaviour: in a balancing loop they cause overshoot and oscillation. On the canvas, marks across
+an arrow show its delay.
+
+## Limits
+
+By default a variable cannot go below zero and has no upper limit. Behind ƒx you can set a maximum, set a
+different minimum, or tick "May go below zero" (for cash that can go into overdraft, say). A stock at its
+limit takes no more in that direction; an auxiliary at its limit stays there.
+
+The studio itself puts no ceiling on anything. A reinforcing loop with nothing to stop it keeps growing; if a
+model should level off, the reason has to be in the model, as a limit or, better, as a balancing loop that
+can be seen and discussed. The one exception is technical: a value that runs away beyond a billion is held
+there so the numbers stay finite. It only means "runs away".
+
+## Formulas
+
+Behind ƒx an auxiliary can carry a **formula** instead of using the percentages on its arrows. A formula
+computes the auxiliary from its causes:
+
+```
+[Active clients] * [Churn rate]
+max(0, Clients - Capacity * 0.8)
+if(Quality < 40, 0.2, 0.05)
+```
+
+- **Names** are written as on the canvas, in square brackets when they have more than one word. Case does
+  not matter.
+- A formula may only use variables that have an **arrow into** its variable, so the diagram always shows
+  what a formula depends on. Draw the arrow first.
+- **Arithmetic**: `+ - * / ^` and brackets. **Comparisons**: `< <= > >= = <>`, which give 1 (true) or 0
+  (false).
+- **Functions**: `min`, `max`, `abs`, `exp`, `ln`, `sqrt`, `round`, and `if(condition, then, else)`.
+- Decimals use a point; arguments are separated by a comma or a semicolon.
+- A result that cannot be computed (dividing by zero, the root of a negative number) counts as 0.
+- An arrow into a variable with a formula passes on its cause as usual, delay included, but its percentage
+  no longer counts: the formula decides.
+- With a formula, the variable's **starting value is the formula's outcome** at the start, whatever the
+  starting value field says.
+- Renaming a variable updates every formula that uses it. A formula that cannot be read is ignored, and the
+  variable falls back to the percentages on its arrows; the side panel says what is wrong.
+
+A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary
+*Churn* = `[Active clients] * 0.05`, draw *Churn* → *Active clients* as a negative arrow, and set its
+percentage to 100 % behind ƒx: then exactly *Churn* leaves the stock every month.
+
+Formulas are read by the studio's own small calculator. They can only compute; no text in a formula is ever
+run as code.
+
+## Feedback loops
+
+Every closed chain of arrows is a **feedback loop**. A loop with an even number of negative arrows (or none)
+is **reinforcing (R)**: every change feeds itself, as growth that keeps accelerating or a decline that keeps
+accelerating. A loop with an odd number of negative arrows is **balancing (B)**: it counteracts change and
+pulls towards a level.
+
+**A loop without a stock** has no memory. It moves only through a pulse or a change from outside, and does
+not keep growing by itself. A loop must hold some time to exist, so where a loop of auxiliaries without any
+delay closes, the studio uses a delay of 1 time unit. The side panel marks such loops "no stock" and says
+this. If something in the loop accumulates, make that variable a stock.
+
+A **drain**, a stock that empties through an outflow that grows with the stock itself (churn, finishing
+work), is a balancing loop too, but it describes how a stock behaves on its own. It is left out when the
+studio looks for system archetypes.
+
+## Loop dominance
+
+The strip under the behaviour-over-time chart shows which loop drives the behaviour at each moment. It
+follows the **Loops That Matter** method (Schoenberg, Davidsen and Eberlein, 2020):
+
+- An arrow's score at a moment is the share of its effect's change that came through that arrow: for an
+  auxiliary, of the change in its value; for a stock, of the change in its net flow. It carries the arrow's
+  polarity.
+- A loop's score is the product of its arrows' scores, so its sign is the loop's polarity. Arrows that carry
+  the whole change of their effect do not weaken a long loop.
+- The loop with the largest score dominates. A system at rest has no dominant loop.
+
+For an arrow into a formula, its share is how much the formula's outcome would differ if that cause were
+still at its starting value.
+
+## System archetypes
+
+The studio recognises four archetypes from the structure of the loops (Senge, *The Fifth Discipline*),
+richest pattern first, each loop used once:
+
+- **Shifting the burden**: a fast and a delayed balancing loop on the same symptom, often with a reinforcing
+  side effect that runs through both.
+- **Limits to growth**: a reinforcing loop meeting a delayed balancing loop.
+- **Fixes that fail**: a fast balancing fix with a delayed reinforcing side effect.
+- **Balancing process with delay**: a delayed balancing loop on its own.
+
+A match is a hint to discuss, not proof.
+
+## Running a simulation
+
+The simulation steps through time from 0 to the horizon in steps of 0.1 time unit, with fourth-order
+Runge-Kutta integration. At each step the constants are read, the auxiliaries are computed in the order of
+their dependencies, and the stocks and delays move according to their flows.
+
+A **pulse** pushes a variable by 15 % of its scale at the moment you give it. On a stock the pulse stays,
+because a stock keeps what is in it. On an auxiliary it shifts the auxiliary's level for good, as an
+auxiliary keeps nothing of its own. On a constant it changes the constant.
+
+A **strategy** sets policy variables; a **scenario** sets exogenous variables. Auxiliaries that follow them
+measure the change from the model's own values, so a strategy that sets marketing higher than the model
+does moves everything downstream from the very start.
+
+## The behaviour-over-time chart
+
+- **Automatic** (the default) gives every line its own vertical range, so variables in very different
+  units, such as 300 clients and EUR 12,000, are all readable. The real value of each line is shown at its
+  tip and follows when you drag along the chart.
+- **Zoomed** puts all lines on one axis, as a share of each variable's scale, zoomed in on the range they
+  use.
+- **Full** puts all lines on one axis from zero to high, and beyond when a line grows past high.
+
+## Wind tunnelling
+
+Every strategy is simulated in every quadrant of the scenario matrix. The result per cell is the change of
+the performance indicators from start to end, each as a share of its scale, turned around for indicators
+where lower is better, and averaged. A change of 4 % or more counts as + (12 % or more as ++); the same
+falls count as − and −−. A strategy is **robust** when it is unfavourable in no scenario, **fragile** in
+one or two, and **not robust** in three or four.
+
+## A worked example: the pub
+
+A pub with four variables in one reinforcing loop: *Revenue* → *Promotion* → *Customers* → *Consumption* →
+*Revenue*, all arrows positive, two of them with a short delay.
+
+1. **All auxiliaries.** Nothing moves: no variable accumulates, so the loop has no memory and stays at its
+   starting values. The side panel marks the loop "no stock". A pulse on *Customers* makes the loop pass the
+   change round; at normal strength (100 %) it keeps adding up, at weak strength it settles.
+2. **Customers as a stock.** Promotion now brings in customers every month, and more customers mean more
+   promotion: the pub grows exponentially, faster and faster, without a ceiling. This is "dreaming yourself
+   rich": the model holds nothing that stops it, so nothing does.
+3. **A limit to growth.** Add *Capacity* (exogenous, 100) and *Crowding* = `max(0, Customers - Capacity *
+   0.8)`, with a negative arrow from *Crowding* to *Customers* (customers leave when it gets too crowded).
+   Now the pub grows, slows as it approaches its capacity and levels off: an S-curve. The dominance strip
+   shows the reinforcing loop first and the balancing loop once it takes over.
+
+The ceiling in step 3 exists because the model says so, and anyone can point at it on the canvas.
+
+## What a model is not
+
+A model is not a forecast. It shows what your assumptions imply over time: how feedback loops, delays and
+limits shape behaviour. Its numbers are only as good as the assumptions behind them, and the same model
+with other plausible assumptions can behave quite differently. That is the point of trying them.
