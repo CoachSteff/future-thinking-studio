@@ -6,16 +6,16 @@ last_groomed: 2026-11-29
 ---
 
 ## Doing
+### B-002 The assistant can do everything the user can do  `P1`
+- Added: 2026-11-29 · source: Steff · scoped 2026-11-29 (Steff): every action a user can take, the assistant can take too; only for Leverage and Leap members; it works on anything, not only the open map.
+- Done when: in the hosted edition a signed-in Leverage or Leap member can ask the assistant to do, in words, anything the interface lets them do, and it does it on screen: variables (add, rename, delete, kind, role, starting value, tint, formula), causal links (draw, delete, polarity, strength, delay, exact rate), comment boxes, framing fields, loop names, running the simulation with pulses and reading the results, scenarios (axes, names), the wind tunnel (strategies, ratings), presentation, opening, creating and saving models (library, starters, archetypes) and the settings; each change it makes is one undo step; Learn members and signed-out visitors get no assistant at all, enforced on the server (the assistant's tiers) as well as in the page; a test lists the studio's actions and fails when a user action has no assistant action; checked in the hosted mock and on the live site.
+- Notes: likely shape: the studio exports one action API over its stores (`useStudio`, library, preferences) that the interface and the assistant share; the hosted assistant offers those actions as tools to the model through SiteBridge and runs the tool calls in the browser. Outside agents over MCP can come later on the same action API.
+- Progress 2026-11-29: shipped except the engine. Studio v0.6.0 (tagged, action API and the coverage test); hosted on v0.6.0, committed and deployed (live build `index-CtpqNX_4.js`); coachsteff-live `site.yaml` has `actions: true` and a prompt that coaches by default and acts when asked (fb98c5b). SiteBridge: CS-Workx/sitebridge#239, open, waiting for Steff's merge; until it is merged and the server redeployed the live assistant answers as before. Left: merge #239, `ssh hostinger-web ~/sitebridge/scripts/server-deploy.sh coachsteff.live`, then a live check with Gemini as a Leverage or Leap member (add a variable, undo it, simulate) and as a Learn member (no assistant).
 
 ## Ready
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
-
-### B-013 Add the other lexicon languages to the interface  `P3`
-- Added: 2026-11-29 · source: Steff
-- Done when: the language picker offers DE, ES, IT, PT, PL, RO, UK and RU next to NL, EN and FR; every interface message has a translation in each (no fallback to English, checked by a test over all message keys); systems thinking terms match `docs/lexicon.json` for that language (checked by a test on the studio i18n keys the lexicon names); the six starters are translated or clearly fall back; checked in the browser in at least DE and UK (Cyrillic).
-- Notes: the language switch is three buttons today; with eleven languages it likely becomes a menu, possibly inside B-011's Language section.
 
 ### B-018 Make the help panel follow whatever is selected  `P2`
 - Added: 2026-11-29 · source: Steff
@@ -27,11 +27,6 @@ last_groomed: 2026-11-29
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
 - Done when: (not yet defined) — decide per item to do or drop: refuse arrows into exogenous and policy variables; Canvas ref writes during render; an accessibility pass; a fallback for `light-dark()`; Biome; component tests.
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
-
-### B-002 Let the assistant and outside agents drive the studio through MCP or a similar protocol  `P3`
-- Added: 2026-11-29 · source: Steff
-- Done when: (not yet defined) — scope to settle first: which actions (create, connect, set values and formulas, run, read results), which edition hosts it, and whether it runs against a saved model file or the open browser session.
-- Checked: 2026-11-29, newly added.
 
 ## Blocked
 
@@ -113,3 +108,8 @@ last_groomed: 2026-11-29
 - Closed: 2026-11-29 · evidence: default bow halved (`DEFAULT_CURVATURE` 0.25 to 0.12, every starter link's curvature halved with its sign kept, so two-way lenses still open to opposite sides); the arrow geometry itself is unchanged, so a link reshaped by hand keeps its stored curvature and skew and draws as before. Side-by-side of the agency starter at the same view in `notes/b004-before-after.png` (local, git-ignored). 92 tests, type check and build pass. Models saved before this keep the bows they were saved with.
 
 ## Dropped
+### B-013 Add the other lexicon languages to the interface  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: the language picker offers DE, ES, IT, PT, PL, RO, UK and RU next to NL, EN and FR; every interface message has a translation in each (no fallback to English, checked by a test over all message keys); systems thinking terms match `docs/lexicon.json` for that language (checked by a test on the studio i18n keys the lexicon names); the six starters are translated or clearly fall back; checked in the browser in at least DE and UK (Cyrillic).
+- Notes: the language switch is three buttons today; with eleven languages it likely becomes a menu, possibly inside B-011's Language section.
+- Dropped: 2026-11-29 · reason: Steff keeps the interface to NL, EN and FR for now; the lexicon keeps its 11 languages. Reopen when that changes.
