@@ -1,4 +1,4 @@
-import { ChevronDown, Download, FileText, FolderOpen, Image as ImageIcon, Link2, QrCode } from 'lucide-react';
+import { ChevronDown, Download, FolderOpen, Image as ImageIcon, Link2, QrCode, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getEdition, useCanStyleExports } from '../edition';
 import { useT } from '../i18n';
@@ -7,7 +7,7 @@ import { downloadModel, encodeModel, readModelFile, shareUrl } from '../lib/shar
 import { useStudio } from '../store/useStudio';
 import { QrDialog } from './QrDialog';
 
-/** The current model's name, with save, open and share behind it. */
+/** "Share": save, export, open and share the current model. */
 export function ModelMenu() {
   const { t } = useT();
   const model = useStudio((s) => s.model);
@@ -58,11 +58,12 @@ export function ModelMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        title={t('shell.model.label')}
+        title={t('shell.share.hint')}
+        aria-label={t('shell.share')}
         className="flex max-w-[14rem] items-center gap-1.5 rounded-full border border-line px-1.5 py-1 text-xs text-fg-soft hover:border-line-strong hover:text-fg lg:px-2.5"
       >
-        <FileText className="size-3.5 shrink-0" aria-hidden />
-        <span className="sr-only lg:not-sr-only lg:truncate">{model.meta.title || t('shell.model.none')}</span>
+        <Share2 className="size-3.5 shrink-0" aria-hidden />
+        <span className="hidden lg:inline">{t('shell.share')}</span>
         <ChevronDown className="size-3 shrink-0" aria-hidden />
       </button>
       {open && (
