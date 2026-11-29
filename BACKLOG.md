@@ -12,57 +12,15 @@ last_groomed: 2026-11-29
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
 
-### B-009 Remove "My models" from the user menu  `P2`
-- Added: 2026-11-29 · source: Steff (screenshot of the hosted user menu)
-- Done when: the avatar menu in the hosted edition shows no "Mijn modellen / My models / Mes modèles" entry in any language; saved models stay reachable from the Projects step; checked in the browser; hosted tests and build pass.
-- Notes: the menu lives in `future-thinking-studio-hosted/src/main.tsx`, the panel in `src/screens/LibraryPanel.tsx`.
-
-### B-010 Add a Settings entry to the user menu  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: the avatar menu has a "Settings" item (NL/EN/FR labels) between "My account" and "Log out" that opens the settings panel of B-011; checked in the browser.
-- Notes: depends on B-011.
-
-### B-011 Build a settings panel with sections in a side list  `P2`
-- Added: 2026-11-29 · source: Steff (reference: Vidgrove's settings screen)
-- Done when: a settings panel opens with a left list of sections, each with a title and a one-line description, grouped under headings, and the chosen section's content on the right; at least Appearance (light, dark, system, as the current toggle does) and Language are real sections that change the studio live and are remembered on reload; reachable in the community edition too (it has no user menu); checked in the browser in NL, EN and FR.
-
-### B-012 Add an About section to the settings panel  `P2`
-- Added: 2026-11-29 · source: Steff (reference: the Dayshade "Designed by CoachSteff" card)
-- Done when: Settings has an About section showing the studio name and version, the licences (code and content, as in LICENSE and LICENSE-CONTENT.md) with a GitHub link, and a "Designed by CoachSteff" card with the CoachSteff logo, a short line about Steff and a "Visit coachsteff.live" link; texts in NL, EN and FR; checked in the browser.
-- Notes: depends on B-011.
-
 ### B-013 Add the other lexicon languages to the interface  `P3`
 - Added: 2026-11-29 · source: Steff
 - Done when: the language picker offers DE, ES, IT, PT, PL, RO, UK and RU next to NL, EN and FR; every interface message has a translation in each (no fallback to English, checked by a test over all message keys); systems thinking terms match `docs/lexicon.json` for that language (checked by a test on the studio i18n keys the lexicon names); the six starters are translated or clearly fall back; checked in the browser in at least DE and UK (Cyrillic).
 - Notes: the language switch is three buttons today; with eleven languages it likely becomes a menu, possibly inside B-011's Language section.
 
-### B-019 Align the assistant's Send button with the prompt field  `P2`
-- Added: 2026-11-29 · source: Steff (screenshot: the button sits below the field's centre line)
-- Done when: the Send button's vertical centre matches the prompt field's at one line and stays aligned (centred or bottom-aligned, consistently) as the field grows to several lines; checked in the browser in light and dark.
-- Notes: the assistant input lives in `future-thinking-studio-hosted`.
-
-### B-017 Rename the share and export menu to "Share", or give it a clearer icon  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: the top-bar button that opens save, open, share link and QR reads "Share" / "Delen" / "Partager" (or carries a share icon with that tooltip and accessible name); checked in the browser in NL, EN and FR.
-
-### B-016 Add a button to collapse the left sidebar  `P2`
-- Added: 2026-11-29 · source: Steff (reference: an icon rail with a sidebar toggle)
-- Done when: a sidebar toggle button collapses the left sidebar to a narrow icon rail and expands it again; the steps stay reachable from the rail with tooltips; the choice is remembered on reload; the canvas uses the freed width; checked in the browser.
-
 ### B-018 Make the help panel follow whatever is selected  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
 - Notes: help texts today cover frame, factor, link, loop, role, indicator, note and title (`src/i18n/messages/help.ts`).
-
-### B-014 Add a setting for drop shadows behind canvas cards  `P3`
-- Added: 2026-11-29 · source: Steff
-- Done when: Settings > Appearance has an on/off option for card shadows; switched on, every card on the canvas casts a soft shadow in light and dark; the choice is remembered on reload and does not end up in saved model files or exports; checked in the browser.
-- Notes: depends on B-011.
-
-### B-015 Add a setting for the interface font size  `P3`
-- Added: 2026-11-29 · source: Steff
-- Done when: Settings > Appearance offers at least three text sizes (smaller, default, larger); the whole interface, panels and canvas cards included, scales with it without clipped or overlapping text; the choice is remembered on reload; checked in the browser at the smallest and largest size.
-- Notes: depends on B-011.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
@@ -78,6 +36,57 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-009 Remove "My models" from the user menu  `P2`
+- Added: 2026-11-29 · source: Steff (screenshot of the hosted user menu)
+- Done when: the avatar menu in the hosted edition shows no "Mijn modellen / My models / Mes modèles" entry in any language; saved models stay reachable from the Projects step; checked in the browser; hosted tests and build pass.
+- Notes: the menu lives in `future-thinking-studio-hosted/src/main.tsx`, the panel in `src/screens/LibraryPanel.tsx`.
+- Closed: 2026-11-29 · evidence: the avatar menu now holds My account, Settings and Log out; the "Mijn modellen / My models / Mes modèles" entry and its key are gone (`AccountButton.tsx`, `messages.ts` in the hosted repo). Saved models stay on Projects. Browser-checked in the hosted mock as a Leap member against the local studio; hosted 70 tests and type check pass. Ships with the next studio release: the hosted change is uncommitted until then.
+
+### B-010 Add a Settings entry to the user menu  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the avatar menu has a "Settings" item (NL/EN/FR labels) between "My account" and "Log out" that opens the settings panel of B-011; checked in the browser.
+- Notes: depends on B-011.
+- Closed: 2026-11-29 · evidence: "Instellingen / Settings / Paramètres" sits between My account and Log out and opens the settings panel (`setScreen('settings')`). Browser-checked in the hosted mock. Ships with the next studio release: the hosted change is uncommitted until then.
+
+### B-011 Build a settings panel with sections in a side list  `P2`
+- Added: 2026-11-29 · source: Steff (reference: Vidgrove's settings screen)
+- Done when: a settings panel opens with a left list of sections, each with a title and a one-line description, grouped under headings, and the chosen section's content on the right; at least Appearance (light, dark, system, as the current toggle does) and Language are real sections that change the studio live and are remembered on reload; reachable in the community edition too (it has no user menu); checked in the browser in NL, EN and FR.
+- Closed: 2026-11-29 · evidence: Settings is a panel: on the left the sections under headings (General: Appearance, Language; Modelling: Diagram, Charts, Exporting images for members; the edition's own, e.g. Account: Profile; Info: About), each with a one-line description; on the right the chosen section with its title and description. Appearance (system, light, dark) and Language change the studio live and survive a reload; the last section chosen is remembered for the tab. Editions add sections with `settingsSections` (replaces `SettingsSection`; README updated). Reachable from the sidebar in the community edition. Browser-checked in NL, EN and FR (section names read back in each), light and dark. Studio 102 tests, type check and build pass.
+
+### B-012 Add an About section to the settings panel  `P2`
+- Added: 2026-11-29 · source: Steff (reference: the Dayshade "Designed by CoachSteff" card)
+- Done when: Settings has an About section showing the studio name and version, the licences (code and content, as in LICENSE and LICENSE-CONTENT.md) with a GitHub link, and a "Designed by CoachSteff" card with the CoachSteff logo, a short line about Steff and a "Visit coachsteff.live" link; texts in NL, EN and FR; checked in the browser.
+- Notes: depends on B-011.
+- Closed: 2026-11-29 · evidence: About shows the studio mark, "Future Thinking Studio" and the version from package.json (0.4.1 at the time), the code licence (AGPL-3.0-or-later) and the content licence (CC BY-SA 4.0) with links to LICENSE and LICENSE-CONTENT.md on GitHub, a GitHub link, and a "Designed by CoachSteff" card with the CoachSteff logo (from Dayshade, drawn as a mask so it follows light and dark), a short line about Steff and a "Visit coachsteff.live" button; NL, EN, FR. Browser-checked in light and dark.
+
+### B-014 Add a setting for drop shadows behind canvas cards  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: Settings > Appearance has an on/off option for card shadows; switched on, every card on the canvas casts a soft shadow in light and dark; the choice is remembered on reload and does not end up in saved model files or exports; checked in the browser.
+- Notes: depends on B-011.
+- Closed: 2026-11-29 · evidence: Settings > Appearance > Card shadows, on or off (default off). On, variables and comment boxes on the canvas get a soft two-layer shadow that is visible in light and dark (`--card-shadow` in index.css, set through `data-card-shadows` on <html>). It is a browser preference, so it never enters model files; image exports keep their own shadow setting. Remembered on reload (browser-checked). Note: cards used to carry a barely visible fixed shadow; with the setting off they are now flat.
+
+### B-015 Add a setting for the interface font size  `P3`
+- Added: 2026-11-29 · source: Steff
+- Done when: Settings > Appearance offers at least three text sizes (smaller, default, larger); the whole interface, panels and canvas cards included, scales with it without clipped or overlapping text; the choice is remembered on reload; checked in the browser at the smallest and largest size.
+- Notes: depends on B-011.
+- Closed: 2026-11-29 · evidence: Settings > Appearance > Text size: smaller (87.5 %), default, larger (112.5 %), set as the root font size so every rem-based part scales; the canvas zooms by the same factor (and its fit and empty-canvas zoom follow it), so cards grow whole instead of clipping their text. The sidebar brand moved from px to rem so it no longer wraps at the smaller size. Remembered on reload. Browser-checked at the smallest and largest size.
+
+### B-016 Add a button to collapse the left sidebar  `P2`
+- Added: 2026-11-29 · source: Steff (reference: an icon rail with a sidebar toggle)
+- Done when: a sidebar toggle button collapses the left sidebar to a narrow icon rail and expands it again; the steps stay reachable from the rail with tooltips; the choice is remembered on reload; the canvas uses the freed width; checked in the browser.
+- Closed: 2026-11-29 · evidence: a "Collapse sidebar" button at the bottom of the sidebar folds it to the icon rail and back (PanelLeftClose / PanelLeftOpen); on the rail every step shows its name and hint as a tooltip; the choice is remembered on reload; the canvas takes the freed width. Below md the sidebar is the rail anyway and the button hides. Browser-checked collapsed and expanded after a reload.
+
+### B-017 Rename the share and export menu to "Share", or give it a clearer icon  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the top-bar button that opens save, open, share link and QR reads "Share" / "Delen" / "Partager" (or carries a share icon with that tooltip and accessible name); checked in the browser in NL, EN and FR.
+- Closed: 2026-11-29 · evidence: the top-bar button now reads "Delen / Share / Partager" with a share icon (the label shows from lg up, the icon always), with tooltip "Save, export, open and share" and the same accessible name in each language; it no longer repeats the model's title. Browser-checked in NL, EN, FR.
+
+### B-019 Align the assistant's Send button with the prompt field  `P2`
+- Added: 2026-11-29 · source: Steff (screenshot: the button sits below the field's centre line)
+- Done when: the Send button's vertical centre matches the prompt field's at one line and stays aligned (centred or bottom-aligned, consistently) as the field grows to several lines; checked in the browser in light and dark.
+- Notes: the assistant input lives in `future-thinking-studio-hosted`.
+- Closed: 2026-11-29 · evidence: the prompt field starts one line high, the same 36 px as the Send button at default size, and grows with what is typed up to about eight lines, then scrolls; the button stays bottom-aligned. Measured in the hosted mock at the larger text size: one line, field centre 734.0 px and button centre 734.3 px; four lines, field 106 px high with both bottoms at 754.5 px; emptied, back to one line. Checked in light and dark. Ships with the next studio release: the hosted change is uncommitted until then.
+
 ### B-001 Show the AI assistant on every step, not only the map  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: the assistant opens from Projects, Scenarios, Wind tunnel and Present as well as the map, and its question carries that step's context (e.g. the active scenario or strategy); checked in the browser in the hosted edition.
