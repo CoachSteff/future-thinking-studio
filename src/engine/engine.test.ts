@@ -13,7 +13,7 @@ import { dominantLoop } from './stockflow';
 import { readFactor, scaleOf } from './quantity';
 import { classifyShape, SHAPES, shapeCurve } from './shape';
 import { dominanceSegments } from './dominance';
-import { loopMarker } from '../canvas/geometry';
+import { loopMarker, snapCard } from '../canvas/geometry';
 
 describe('Stock-flow engine on the starters', () => {
   it('runs every starter with finite values for every variable', () => {
@@ -612,5 +612,27 @@ describe('Starter models in Dutch and French', () => {
 
   it('keeps English as it is', () => {
     for (const m of BUILTIN_TEMPLATES) expect(localizeStarter(m, 'en')).toBe(m);
+  });
+});
+
+describe('Snapping a dragged card', () => {
+  const card = (id: string, x: number, y: number) =>
+    ({ id, label: id, role: 'dynamic', tint: 'none', initial: 50, inertia: 2, position: { x, y }, pinnedToChart: true }) as const;
+  const others = [card('a', 0, 0), card('b', 400, 300)];
+
+  it('snaps onto a nearby centre line, each direction on its own, with a guide', () => {
+    const near = snapCard([...others], new Set(['m']), { x: 5, y: 200 }, 7);
+    expect(near.position).toEqual({ x: 0, y: 200 });
+    expect(near.guides).toEqual([expect.objectContaining({ axis: 'x', at: 0 + CARD_W / 2 })]);
+    const both = snapCard([...others], new Set(['m']), { x: 3, y: 296 }, 7);
+    expect(both.position).toEqual({ x: 0, y: 300 });
+    expect(both.guides.map((g) => g.axis).sort()).toEqual(['x', 'y']);
+  });
+
+  it('moves freely away from every line and ignores the cards being moved', () => {
+    const free = snapCard([...others], new Set(['m']), { x: 150, y: 150 }, 7);
+    expect(free).toEqual({ position: { x: 150, y: 150 }, guides: [] });
+    const own = snapCard([...others], new Set(['a', 'b']), { x: 2, y: 2 }, 7);
+    expect(own.position).toEqual({ x: 2, y: 2 });
   });
 });

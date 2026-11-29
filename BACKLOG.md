@@ -8,10 +8,6 @@ last_groomed: 2026-11-29
 ## Doing
 
 ## Ready
-### B-005 Snap cards into alignment while dragging  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: dragging a card near another card's horizontal or vertical centre line snaps it onto that line with a faint guide shown; away from any line the card moves freely without snapping; checked in the browser.
-
 ### B-006 Export the model as SVG or PNG  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: an export action on the map downloads an SVG and a PNG of the current model; both files open outside the studio and show every variable, link, polarity and loop marker; checked on a starter.
@@ -62,6 +58,11 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-005 Snap cards into alignment while dragging  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: dragging a card near another card's horizontal or vertical centre line snaps it onto that line with a faint guide shown; away from any line the card moves freely without snapping; checked in the browser.
+- Closed: 2026-11-29 · evidence: while a variable is dragged, its centre snaps onto another variable's vertical or horizontal centre line within 7 screen pixels (each direction on its own, nearest card wins) and a faint dashed guide is drawn between the two; further away it moves pixel-exact without snapping; in a group drag the card under the pointer snaps and the group keeps its shape. `snapCard` in src/canvas/geometry.ts with two tests. Browser-checked on the agency starter: Klantverloop held near Werkdruk's line snapped to its exact y with one guide; moved away it followed the pointer exactly with no guide; release cleared the guide. 95 tests, type check and build pass.
+
 ### B-003 Drag-select variables and links, and move the selection  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: dragging on empty canvas draws a selection rectangle that selects every variable and link inside it; dragging any selected variable moves the whole selection with links following; clicking empty canvas or Escape clears it; ⌘C/⌘X/⌘V copy, cut and paste the whole selection with the links between them (the clipboard format, `src/lib/clipboard.ts`, already carries several cards); checked in the browser; tests and build pass.

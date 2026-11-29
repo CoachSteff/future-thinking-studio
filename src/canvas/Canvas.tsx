@@ -20,6 +20,8 @@ import {
   portOffset,
   portPoint,
   shapeFromPointer,
+  type SnapGuide,
+  snapCard,
 } from './geometry';
 
 export interface CanvasApi {
@@ -99,6 +101,8 @@ type Gesture =
   | { kind: 'noteWidth'; id: string; sx: number; sy: number; ow: number; moved: boolean };
 
 const ZOOM_MIN = 0.3;
+/** How close, in screen pixels, a dragged card's centre must come to another card's centre line to snap onto it. */
+const SNAP_PX = 7;
 const ZOOM_MAX = 2.5;
 
 /** What is under the pointer when a connection is dropped. */
@@ -120,6 +124,7 @@ export function Canvas(props: Props) {
   const [hoverLink, setHoverLink] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [box, setBox] = useState<{ from: Point; to: Point } | null>(null);
+  const [guides, setGuides] = useState<SnapGuide[]>([]);
   // Space held down turns a drag on the empty canvas into panning, as in most drawing tools.
   const spaceHeld = useRef(false);
   const vpRef = useRef(vp);
@@ -251,12 +256,25 @@ export function Canvas(props: Props) {
       else if (g.kind === 'box') setBox({ from: g.from, to: toWorld(e.clientX, e.clientY) });
       else if ((g.kind === 'drag' || g.kind === 'note') && g.origins) {
         const k = vpRef.current.k;
+        // The card under the pointer snaps; the rest of the group keeps its distance to it.
+        let sx = dx / k;
+        let sy = dy / k;
+        if (g.kind === 'drag') {
+          const want = { x: Math.round(g.ox + sx), y: Math.round(g.oy + sy) };
+          const snap = snapCard(p.model.factors, new Set(Object.keys(g.origins.factors)), want, SNAP_PX / k);
+          setGuides(snap.guides);
+          sx += snap.position.x - want.x;
+          sy += snap.position.y - want.y;
+        }
         const shift = (o: Record<string, Point>) =>
-          Object.fromEntries(Object.entries(o).map(([id, q]) => [id, { x: Math.round(q.x + dx / k), y: Math.round(q.y + dy / k) }]));
+          Object.fromEntries(Object.entries(o).map(([id, q]) => [id, { x: Math.round(q.x + sx), y: Math.round(q.y + sy) }]));
         p.onPlaceCards?.(shift(g.origins.factors), shift(g.origins.notes));
       } else if (g.kind === 'drag') {
         const k = vpRef.current.k;
-        p.onMove?.(g.id, { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) });
+        const want = { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) };
+        const snap = snapCard(p.model.factors, new Set([g.id]), want, SNAP_PX / k);
+        setGuides(snap.guides);
+        p.onMove?.(g.id, snap.position);
       } else if (g.kind === 'note') {
         const k = vpRef.current.k;
         p.onNotePlace?.(g.id, { position: { x: Math.round(g.ox + dx / k), y: Math.round(g.oy + dy / k) } });
@@ -285,6 +303,7 @@ export function Canvas(props: Props) {
       const g = gesture.current;
       gesture.current = null;
       frozen.current = null;
+      setGuides([]);
       if (!g) return;
       const p = propsRef.current;
       if (g.kind === 'pan') {
@@ -583,6 +602,19 @@ export function Canvas(props: Props) {
               active={props.activeMarker === m.key}
               dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
               onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
+            />
+          ))}
+          {guides.map((gd) => (
+            <line
+              key={gd.axis}
+              x1={gd.axis === 'x' ? gd.at : gd.from}
+              x2={gd.axis === 'x' ? gd.at : gd.to}
+              y1={gd.axis === 'x' ? gd.from : gd.at}
+              y2={gd.axis === 'x' ? gd.to : gd.at}
+              stroke="var(--color-signature)"
+              strokeOpacity={0.55}
+              strokeWidth={1}
+              strokeDasharray="4 4"
             />
           ))}
           {ghost && (

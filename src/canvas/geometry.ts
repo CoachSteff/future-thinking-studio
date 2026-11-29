@@ -271,6 +271,57 @@ export function shapeFromPointer(
   return { curvature: clampCurvature(dx * chordN.x + dy * chordN.y), skew: clampSkew(dx * chordT.x + dy * chordT.y) };
 }
 
+/** A faint line shown while a dragged card sits on another card's centre line. */
+export interface SnapGuide {
+  axis: 'x' | 'y';
+  /** The shared centre: an x for a vertical line, a y for a horizontal one. */
+  at: number;
+  from: number;
+  to: number;
+}
+
+/**
+ * Snaps a card being dragged to `pos` onto the vertical or horizontal centre line of a nearby card, when it is
+ * within `tolerance` (world units) of that line; each direction snaps on its own. Cards in `moving` are ignored.
+ * Returns the position to use and the guides to draw; away from every line the position is unchanged.
+ */
+export function snapCard(
+  factors: Factor[],
+  moving: Set<string>,
+  pos: Point,
+  tolerance: number,
+): { position: Point; guides: SnapGuide[] } {
+  const cx = pos.x + CARD_W / 2;
+  const cy = pos.y + CARD_H / 2;
+  let bestX: Factor | undefined;
+  let bestY: Factor | undefined;
+  for (const f of factors) {
+    if (moving.has(f.id)) continue;
+    const dx = Math.abs(f.position.x + CARD_W / 2 - cx);
+    const dy = Math.abs(f.position.y + CARD_H / 2 - cy);
+    if (dx <= tolerance && (!bestX || dx < Math.abs(bestX.position.x + CARD_W / 2 - cx))) bestX = f;
+    if (dy <= tolerance && (!bestY || dy < Math.abs(bestY.position.y + CARD_H / 2 - cy))) bestY = f;
+  }
+  const position = { x: bestX ? bestX.position.x : pos.x, y: bestY ? bestY.position.y : pos.y };
+  const guides: SnapGuide[] = [];
+  const margin = 18;
+  if (bestX)
+    guides.push({
+      axis: 'x',
+      at: bestX.position.x + CARD_W / 2,
+      from: Math.min(position.y, bestX.position.y) - margin,
+      to: Math.max(position.y, bestX.position.y) + CARD_H + margin,
+    });
+  if (bestY)
+    guides.push({
+      axis: 'y',
+      at: bestY.position.y + CARD_H / 2,
+      from: Math.min(position.x, bestY.position.x) - margin,
+      to: Math.max(position.x, bestY.position.x) + CARD_W + margin,
+    });
+  return { position, guides };
+}
+
 export interface LoopMarker {
   key: string;
   code: string;
