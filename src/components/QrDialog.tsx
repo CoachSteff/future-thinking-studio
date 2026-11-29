@@ -36,16 +36,19 @@ export function QrDialog({ onClose }: { onClose: () => void }) {
   const [source, setSource] = useState<Source>(starter ? 'starter' : 'model');
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const starterId = starter?.meta.id;
 
+  // Depends on the starter's id, not the object: localizeStarter makes a new object on every render.
   useEffect(() => {
     let live = true;
     setUrl(null);
-    if (source === 'starter' && starter) setUrl(starterUrl(starter.meta.id));
+    setCopied(false);
+    if (source === 'starter' && starterId) setUrl(starterUrl(starterId));
     else void encodeModel(model).then((code) => live && setUrl(shareUrl(code)));
     return () => {
       live = false;
     };
-  }, [source, starter, model]);
+  }, [source, starterId, model]);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

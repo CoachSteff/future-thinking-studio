@@ -11,6 +11,7 @@ import { usePreferences } from '../lib/preferences';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
+import { behaviourKey } from '../lib/modelKeys';
 
 const NUDGE = 0.15;
 /** Seconds of real time for a whole run at 1x. */
@@ -33,20 +34,6 @@ const unitKey = (timeUnit: string) => {
   const u = timeUnit.toLowerCase();
   return ['months', 'weeks', 'quarters', 'years'].includes(u) ? u : 'other';
 };
-
-/**
- * Only what changes the behaviour. Moving a card, renaming a variable or reshaping an arrow keeps the run going;
- * changing a starting level, a polarity or a delay starts it over.
- */
-function behaviourKey(m: ScenarioModel): string {
-  return JSON.stringify([
-    m.meta.horizon,
-    m.meta.dt,
-    m.meta.engine,
-    m.factors.map((f) => [f.id, f.role, f.initial, f.inertia]),
-    m.links.map((l) => [l.id, l.source, l.target, l.polarity, l.strength, l.delay]),
-  ]);
-}
 
 export type Simulation = ReturnType<typeof useSimulation>;
 

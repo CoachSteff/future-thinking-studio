@@ -47,6 +47,8 @@ export function Timeline({
 }) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
+  const stopScrub = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopScrub.current?.(), []);
   const [width, setWidth] = useState(600);
 
   useEffect(() => {
@@ -79,6 +81,13 @@ export function Timeline({
       .map((f) => ({ id: f.id, y: sy(result.values[f.id][last]) + 3.5 }))
       .sort((a, b) => a.y - b.y);
     for (let i = 1; i < tips.length; i++) tips[i].y = Math.max(tips[i].y, tips[i - 1].y + 12);
+    // Pushed below the plot, the stack is shifted up again so no label runs into the axis or the loop band.
+    const floor = PLOT_H - PAD.bottom - 2;
+    const top = PAD.top + 8;
+    for (let i = tips.length - 1; i >= 0; i--) {
+      const limit = i === tips.length - 1 ? floor : tips[i + 1].y - 12;
+      tips[i].y = Math.max(top, Math.min(tips[i].y, limit));
+    }
     for (const tip of tips) labelY.set(tip.id, tip.y);
   }
 
@@ -98,8 +107,16 @@ export function Timeline({
         onPointerDown={(e) => {
           scrub(e.clientX);
           const move = (ev: PointerEvent) => scrub(ev.clientX);
+          const end = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+            stopScrub.current = null;
+          };
+          stopScrub.current = end;
           window.addEventListener('pointermove', move);
-          window.addEventListener('pointerup', () => window.removeEventListener('pointermove', move), { once: true });
+          window.addEventListener('pointerup', end);
+          window.addEventListener('pointercancel', end);
         }}
         role="img"
         aria-label={t('run.chart.title')}

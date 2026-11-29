@@ -1,10 +1,11 @@
 import { ArrowRight, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
-import { windTunnel } from '../engine/windtunnel';
+import { engineFor } from '../engine/engine';
 import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
+import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
@@ -19,7 +20,7 @@ export function ScenariosStep() {
   const setStep = useStudio((s) => s.setStep);
   const exo = model.factors.filter((f) => f.role === 'external');
   const m = model.scenarioMatrix;
-  const tunnel = useMemo(() => windTunnel(model), [model]);
+  const tunnel = useMemo(() => engineFor(model).windtunnel(model), [model]);
 
   if (!m) {
     if (exo.length < 2) {
@@ -184,7 +185,6 @@ function AxisEditor({
   onChange: (axis: CriticalUncertainty) => void;
 }) {
   const { t } = useT();
-  const reading = useReading();
   const factor = exo.find((f) => f.id === axis.factorId);
   const text = (key: 'lowLabel' | 'highLabel', labelKey: MessageKey) => (
     <label className="flex flex-col gap-1">
@@ -195,25 +195,6 @@ function AxisEditor({
         defaultValue={axis[key]}
         onBlur={(e) => e.currentTarget.value !== axis[key] && onChange({ ...axis, [key]: e.currentTarget.value })}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      />
-    </label>
-  );
-  const slider = (key: 'low' | 'high', labelKey: MessageKey) => (
-    <label className="flex flex-col gap-1">
-      <span className="flex text-xs font-semibold text-fg-soft">
-        <span className="flex-1">{t(labelKey)}</span>
-        <span className="font-normal">{factor ? reading(factor, axis[key]) : ''}</span>
-      </span>
-      <input
-        key={`${key}-${axis[key]}`}
-        type="range"
-        min={5}
-        max={95}
-        step={5}
-        defaultValue={Math.round(axis[key] * 100)}
-        className="accent-[var(--color-signature)]"
-        onPointerUp={(e) => onChange({ ...axis, [key]: Number(e.currentTarget.value) / 100 })}
-        onKeyUp={(e) => onChange({ ...axis, [key]: Number(e.currentTarget.value) / 100 })}
       />
     </label>
   );
@@ -234,8 +215,22 @@ function AxisEditor({
         {text('lowLabel', 'futures.axis.lowLabel')}
         {text('highLabel', 'futures.axis.highLabel')}
       </div>
-      {slider('low', 'futures.axis.low')}
-      {slider('high', 'futures.axis.high')}
+      <PoleSlider label={t('futures.axis.low')} factor={factor} value={axis.low} onCommit={(low) => onChange({ ...axis, low })} />
+      <PoleSlider label={t('futures.axis.high')} factor={factor} value={axis.high} onCommit={(high) => onChange({ ...axis, high })} />
     </section>
+  );
+}
+
+function PoleSlider({ label, factor, value, onCommit }: { label: string; factor?: Factor; value: number; onCommit: (v: number) => void }) {
+  const reading = useReading();
+  const slider = useSlider(value, onCommit);
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="flex text-xs font-semibold text-fg-soft">
+        <span className="flex-1">{label}</span>
+        <span className="font-normal">{factor ? reading(factor, slider.draft) : ''}</span>
+      </span>
+      <input type="range" min={5} max={95} step={5} className="accent-[var(--color-signature)]" {...slider.props} />
+    </label>
   );
 }

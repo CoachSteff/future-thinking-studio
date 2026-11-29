@@ -1,13 +1,13 @@
 import { MessageSquareText, Plus, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Canvas, type CanvasApi, ToolButton } from '../canvas/Canvas';
 import { CARD_H, CARD_W, loopMarker } from '../canvas/geometry';
 import { Inspector } from '../components/Inspector';
 import { getEdition } from '../edition';
-import { engineFor } from '../engine/engine';
 import type { ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { isTyping } from '../lib/keys';
+import { useLoops } from '../lib/modelKeys';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { SimulateButton, SimulationCards, SimulationPanel, useSimulation, useSimulationKeys } from './simulation';
@@ -23,7 +23,7 @@ export function MapStep() {
   useSimulationKeys(sim);
   const simOpen = useRun((r) => r.open);
   // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
-  const loops = useMemo(() => engineFor(s.model).loops(s.model), [s.model]);
+  const loops = useLoops(s.model);
   const markers = loops.flatMap((l) => loopMarker(s.model, l) ?? []);
   const loop = s.selection?.kind === 'loop' ? loops.find((l) => l.key === s.selection!.id) : undefined;
   const highlight = loop

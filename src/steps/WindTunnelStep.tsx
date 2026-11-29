@@ -1,10 +1,12 @@
 import { ArrowRight, Plus, ShieldAlert, ShieldCheck, ShieldX, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
-import { type Robustness, windTunnel } from '../engine/windtunnel';
-import { QUADRANTS, type Scenario } from '../engine/types';
+import { engineFor } from '../engine/engine';
+import type { Robustness } from '../engine/windtunnel';
+import { type Factor, QUADRANTS, type Scenario } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useReading } from '../lib/reading';
+import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
 import { primaryButton } from './ScenariosStep';
 
@@ -19,11 +21,10 @@ const ROBUST: Record<Robustness, { icon: typeof ShieldCheck; color: string }> = 
 /** Wind tunnelling: every strategy against every scenario, rated on the standard ++ to -- scale. */
 export function WindTunnelStep() {
   const { t } = useT();
-  const reading = useReading();
   const model = useStudio((s) => s.model);
   const patchModel = useStudio((s) => s.patchModel);
   const setStep = useStudio((s) => s.setStep);
-  const tunnel = useMemo(() => windTunnel(model), [model]);
+  const tunnel = useMemo(() => engineFor(model).windtunnel(model), [model]);
   const m = model.scenarioMatrix;
   const levers = model.factors.filter((f) => f.role === 'lever');
 
@@ -96,29 +97,14 @@ export function WindTunnelStep() {
                   onBlur={(e) => (e.currentTarget.value || undefined) !== s.description && update(s.id, { description: e.currentTarget.value || undefined })}
                   className="w-full resize-none border-0 bg-transparent p-0 text-xs text-fg-soft outline-none placeholder:text-fg-faint"
                 />
-                {levers.map((f) => {
-                  const value = s.overrides[f.id]?.initial ?? f.initial;
-                  const commit = (v: number) => update(s.id, { overrides: { ...s.overrides, [f.id]: { ...s.overrides[f.id], initial: v } } });
-                  return (
-                    <label key={f.id} className="flex flex-col gap-0.5">
-                      <span className="flex text-[11px] text-fg-soft">
-                        <span className="flex-1 truncate font-semibold">{f.label}</span>
-                        <span>{reading(f, value)}</span>
-                      </span>
-                      <input
-                        key={`${s.id}-${f.id}-${value}`}
-                        type="range"
-                        min={5}
-                        max={95}
-                        step={5}
-                        defaultValue={Math.round(value * 100)}
-                        className="accent-[var(--color-signature)]"
-                        onPointerUp={(e) => commit(Number(e.currentTarget.value) / 100)}
-                        onKeyUp={(e) => commit(Number(e.currentTarget.value) / 100)}
-                      />
-                    </label>
-                  );
-                })}
+                {levers.map((f) => (
+                  <LeverSlider
+                    key={f.id}
+                    factor={f}
+                    value={s.overrides[f.id]?.initial ?? f.initial}
+                    onCommit={(v) => update(s.id, { overrides: { ...s.overrides, [f.id]: { ...s.overrides[f.id], initial: v } } })}
+                  />
+                ))}
                 {model.scenarios.length > 1 && (
                   <button
                     type="button"
@@ -210,5 +196,19 @@ function Notice({ text, action, onAction }: { text: string; action: string; onAc
         <ArrowRight className="size-3.5" aria-hidden />
       </button>
     </div>
+  );
+}
+
+function LeverSlider({ factor, value, onCommit }: { factor: Factor; value: number; onCommit: (v: number) => void }) {
+  const reading = useReading();
+  const slider = useSlider(value, onCommit);
+  return (
+    <label className="flex flex-col gap-0.5">
+      <span className="flex text-[11px] text-fg-soft">
+        <span className="flex-1 truncate font-semibold">{factor.label}</span>
+        <span>{reading(factor, slider.draft)}</span>
+      </span>
+      <input type="range" min={5} max={95} step={5} className="accent-[var(--color-signature)]" {...slider.props} />
+    </label>
   );
 }

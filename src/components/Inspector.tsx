@@ -4,7 +4,9 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
+import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { useReading } from '../lib/reading';
+import { useSlider } from '../lib/useSlider';
 import { tintFill, tintLine, TINTS } from '../lib/tints';
 import { useStudio } from '../store/useStudio';
 import { Choice } from './Choice';
@@ -26,7 +28,7 @@ export function Inspector() {
   const deleteLink = useStudio((s) => s.deleteLink);
   const factor = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const link = selection?.kind === 'link' ? model.links.find((l) => l.id === selection.id) : undefined;
-  const loops = useMemo(() => engineFor(model).loops(model), [model]);
+  const loops = useLoops(model);
   const loop = selection?.kind === 'loop' ? loops.find((l) => l.key === selection.id) : undefined;
   const note = selection?.kind === 'note' ? model.notes?.find((n) => n.id === selection.id) : undefined;
   const deleteNote = useStudio((s) => s.deleteNote);
@@ -111,6 +113,7 @@ function FactorPanel({ factor }: { factor: Factor }) {
   const { t } = useT();
   const reading = useReading();
   const update = useStudio((s) => s.updateFactor);
+  const start = useSlider(factor.initial, (initial) => update(factor.id, { initial }));
   return (
     <>
       <label data-help="factor.name" className="flex flex-col gap-1.5">
@@ -143,19 +146,9 @@ function FactorPanel({ factor }: { factor: Factor }) {
       <label data-help="factor.start" className="flex flex-col gap-1.5">
         <span className="flex text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>
-          <span className="font-normal tabular">{reading(factor, factor.initial)}</span>
+          <span className="font-normal tabular">{reading(factor, start.draft)}</span>
         </span>
-        <input
-          key={`${factor.id}-start-${factor.initial}`}
-          type="range"
-          min={5}
-          max={95}
-          step={5}
-          defaultValue={Math.round(factor.initial * 100)}
-          className="accent-[var(--color-signature)]"
-          onPointerUp={(e) => update(factor.id, { initial: Number(e.currentTarget.value) / 100 })}
-          onKeyUp={(e) => update(factor.id, { initial: Number(e.currentTarget.value) / 100 })}
-        />
+        <input type="range" min={5} max={95} step={5} className="accent-[var(--color-signature)]" {...start.props} />
       </label>
       <Choice<-1 | 0 | 1>
         label={t('inspector.factor.indicator')}
@@ -403,15 +396,16 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
   const setLoopLabel = useStudio((s) => s.setLoopLabel);
   const archetypes = useMemo(
     () => engineFor(model).archetypes(model, loops).filter((a) => Object.values(a.roles).includes(loop.key)),
-    [model, loops, loop.key],
+    [loops, loop.key],
   );
   const label = (id: string) => model.factors.find((f) => f.id === id)?.label ?? id;
   const links = loop.linkIds.map((id) => model.links.find((l) => l.id === id));
   // When this loop drives the behaviour, in the baseline run (no pulses).
-  const dominant = useMemo(() => {
-    const engine = engineFor(model);
-    return dominanceSegments(engine.run(model, { loops })).filter((seg) => seg.key === loop.key);
-  }, [model, loops, loop.key]);
+  const dominant = useBehaviourMemo(
+    model,
+    (m) => dominanceSegments(engineFor(m).run(m, { loops })).filter((seg) => seg.key === loop.key),
+    [loops, loop.key],
+  );
   const unit = unitKey(model.meta.timeUnit);
   const code = (key?: string) => {
     const l = key ? loops.find((x) => x.key === key) : undefined;

@@ -2,9 +2,9 @@ import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
-import { engineFor } from '../engine/engine';
 import type { DetectedLoop, ScenarioModel } from '../engine/types';
 import { type MessageKey, type Translate, useT } from '../i18n';
+import { useLoops } from '../lib/modelKeys';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
 
@@ -42,7 +42,7 @@ export function PresentStep() {
   const model = useStudio((s) => s.model);
   const presenting = useStudio((s) => s.presenting);
   const setPresenting = useStudio((s) => s.setPresenting);
-  const loops = useMemo(() => engineFor(model).loops(model), [model]);
+  const loops = useLoops(model);
   const reveals: Reveal[] = useMemo(
     () =>
       model.walkthrough.length > 0
@@ -53,6 +53,8 @@ export function PresentStep() {
   // The last step is always the complete diagram.
   const total = reveals.length + 1;
   const [index, setIndex] = useState(0);
+  // Another model loaded while presenting starts its walkthrough from the top.
+  useEffect(() => setIndex(0), [model.meta.id]);
   const at = Math.min(index, total - 1);
   const isLast = at === total - 1;
   const visible = new Set(isLast ? model.factors.map((f) => f.id) : reveals[at].factorIds);
@@ -71,11 +73,14 @@ export function PresentStep() {
       } else if (e.key.toLowerCase() === 'f') {
         if (useStudio.getState().presenting) exit();
         else start();
+      } else if (e.key === 'Escape' && useStudio.getState().presenting && !document.fullscreenElement) {
+        // Where full screen was refused, the browser's own Escape does nothing, so leave present mode here.
+        exit();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [total]);
 
   useEffect(() => {
     const onChange = () => {

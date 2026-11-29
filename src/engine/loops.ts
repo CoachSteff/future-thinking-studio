@@ -29,6 +29,9 @@ export function detectLoops(model: ScenarioModel): DetectedLoop[] {
   const MAX_LEN = 7;
   const MAX_LOOPS = 24;
 
+  // Every cycle is found once, from its smallest variable id: the search from a start never enters smaller ids.
+  // The cap is applied after sorting, so short core loops are never crowded out by long ones found first.
+  const SEARCH_CAP = 2000;
   for (const startFactor of model.factors) {
     const startId = startFactor.id;
     const stackFactors: string[] = [startId];
@@ -36,7 +39,7 @@ export function detectLoops(model: ScenarioModel): DetectedLoop[] {
     const visited = new Set<string>([startId]);
 
     const dfs = (current: string) => {
-      if (rawCycles.length >= MAX_LOOPS) return;
+      if (rawCycles.length >= SEARCH_CAP) return;
       const edges = adj.get(current) ?? [];
       for (const edge of edges) {
         if (edge.target === startId && stackFactors.length >= 2) {
@@ -50,7 +53,7 @@ export function detectLoops(model: ScenarioModel): DetectedLoop[] {
               links: [...stackLinks, edge],
             });
           }
-        } else if (!visited.has(edge.target) && stackFactors.length < MAX_LEN) {
+        } else if (edge.target > startId && !visited.has(edge.target) && stackFactors.length < MAX_LEN) {
           visited.add(edge.target);
           stackFactors.push(edge.target);
           stackLinks.push(edge);
@@ -71,7 +74,7 @@ export function detectLoops(model: ScenarioModel): DetectedLoop[] {
   let rCount = 0;
   let bCount = 0;
 
-  return rawCycles.map((cycle) => {
+  return rawCycles.slice(0, MAX_LOOPS).map((cycle) => {
     const polarityProduct = cycle.links.reduce((acc, l) => acc * l.polarity, 1);
     const type: 'R' | 'B' = polarityProduct > 0 ? 'R' : 'B';
     const code = type === 'R' ? `R${++rCount}` : `B${++bCount}`;

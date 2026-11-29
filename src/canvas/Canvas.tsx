@@ -239,6 +239,10 @@ export function Canvas(props: Props) {
   const onPointerUp = useCallback(
     (e: PointerEvent) => {
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      // The browser or the OS can take over a touch gesture: keep what moved, but drop nothing anywhere.
+      const cancelled = e.type === 'pointercancel';
       const g = gesture.current;
       gesture.current = null;
       frozen.current = null;
@@ -257,7 +261,7 @@ export function Canvas(props: Props) {
         else p.onSelect({ kind: 'note', id: g.id });
       } else {
         setGhost(null);
-        const drop = g.moved ? dropAt(e.clientX, e.clientY) : null;
+        const drop = g.moved && !cancelled ? dropAt(e.clientX, e.clientY) : null;
         if (!drop) return;
         if (g.kind === 'connect') p.onConnect?.(g.id, g.port, drop);
         else {
@@ -283,10 +287,18 @@ export function Canvas(props: Props) {
       frozen.current = new Map(all);
     }
     window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp, { once: true });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
   };
 
-  useEffect(() => () => window.removeEventListener('pointermove', onPointerMove), [onPointerMove]);
+  useEffect(
+    () => () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    },
+    [onPointerMove, onPointerUp],
+  );
 
   const edit = mode === 'edit';
   const byId = new Map(model.factors.map((f) => [f.id, f]));
