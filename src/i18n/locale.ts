@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-/** The interface languages. NL is the source and the fallback. */
+/** The interface languages. NL is the source of the catalogue; a first visit opens in English. */
 export const LOCALES = ['nl', 'en', 'fr'] as const
 export type Locale = (typeof LOCALES)[number]
 
@@ -24,7 +24,7 @@ export function applyLocale(locale: Locale) {
 export const useLocale = create<LocaleState>()(
   persist(
     (set) => ({
-      locale: 'nl',
+      locale: 'en',
       setLocale: (locale) => {
         applyLocale(locale)
         set({ locale })
@@ -33,7 +33,7 @@ export const useLocale = create<LocaleState>()(
     {
       name: 'fts-locale',
       onRehydrateStorage: () => (state) => {
-        if (state && !(LOCALES as readonly string[]).includes(state.locale)) state.locale = 'nl'
+        if (state && !(LOCALES as readonly string[]).includes(state.locale)) state.locale = 'en'
         if (state) applyLocale(state.locale)
       },
     },
