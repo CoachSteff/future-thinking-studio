@@ -6,6 +6,7 @@ import { bindFormula, formulaName } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
+import { ARCHETYPE_ROLES } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { polaritySymbol, usePreferences } from '../lib/preferences';
@@ -769,13 +770,8 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
         )}
       </div>
       {archetypes.map((a) => {
-        const params = {
-          r: code(a.roles.r),
-          b: code(a.roles.b),
-          fast: code(a.roles.fast),
-          slow: code(a.roles.slow),
-          side: code(a.roles.side) || 'none',
-        };
+        // Every role as a parameter; a role the archetype does not fill reads 'none' (for optional loops).
+        const params = Object.fromEntries(ARCHETYPE_ROLES.map((role) => [role, code(a.roles[role]) || 'none']));
         return (
           <div key={a.id} data-help="loop.archetype" className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-line p-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-faint">{t('loops.archetypes.title')}</span>

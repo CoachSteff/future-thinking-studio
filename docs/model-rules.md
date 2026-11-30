@@ -183,8 +183,9 @@ exist, so where such a loop closes without any delay, the studio uses a delay of
 marks such loops "no stock" and says this. A loop with a level or a stock in it has memory.
 
 A **drain**, a stock that empties through an outflow that grows with the stock itself (churn, finishing
-work), is a balancing loop too, but it describes how a stock behaves on its own. It is left out when the
-studio looks for system archetypes.
+work), is a balancing loop too, but it describes how a stock behaves on its own. The same goes for an inflow
+that shrinks as the stock grows (forgetting inside a learning rate). Both are left out when the studio looks
+for system archetypes; see there for the exact rule.
 
 ## Loop dominance
 
@@ -206,16 +207,54 @@ comes first, so a brief flicker does not read as a shift.
 
 ## System archetypes
 
-The studio recognises four archetypes from the structure of the loops (Senge, *The Fifth Discipline*),
-richest pattern first, each loop used once:
+The studio recognises the ten classic archetypes (Senge, *The Fifth Discipline*; Kim, *Systems Archetypes
+I*) from the structure of the loops alone: loop type, shared variables, polarities, delays, the symmetry of two
+actors and a shared resource. Names and ids play no part. A match is a hint to discuss, not proof.
 
-- **Shifting the burden**: a fast and a delayed balancing loop on the same symptom, often with a reinforcing
-  side effect that runs through both.
-- **Limits to growth**: a reinforcing loop meeting a delayed balancing loop.
-- **Fixes that fail**: a fast balancing fix with a delayed reinforcing side effect.
-- **Balancing process with delay**: a delayed balancing loop on its own.
+Two terms the rules use. A loop is **fast** when the delays round it add up to at most 1 time unit, and
+**slow** otherwise. A **drain** is a balancing loop of just a stock and an auxiliary that act on each other
+without delay, where the auxiliary works on nothing else in a loop (every loop through it goes on into that
+stock). It may be the stock's outflow or an inflow the stock holds back; either way it is how the stock
+behaves on its own, so the rules skip it, except where noted.
 
-A match is a hint to discuss, not proof.
+Each loop explains one archetype at most. The studio tries the richest patterns first, in this order, and
+finds each archetype once:
+
+1. **Accidental adversaries**: two balancing loops without a shared variable, each partner's own fix; a
+   reinforcing loop that runs through every variable of both (each fix harms the other partner, the
+   hostility); and a second reinforcing loop through both balancing loops and a variable of its own (the
+   partnership). Drains count here, because a partner's fix often looks like one.
+2. **Tragedy of the commons**: two or more reinforcing growth loops that share nothing with each other, each
+   paired with a balancing loop it shares a variable with; all those balancing loops meet in one variable, the
+   shared resource, which no growth loop contains. One user alone is limits to growth.
+3. **Growth and underinvestment**: limits to growth (a reinforcing loop and a balancing loop that share a
+   variable), plus a slow balancing loop, the investment in capacity, that shares a variable with the limit
+   but not with the growth loop. A further loop through the investment and a variable of its own, the
+   drifting performance standard, joins it when there is one.
+4. **Escalation**: two balancing loops of the same length, one per party. Either they share no variable, have
+   as many opposite links each, and one reinforcing loop runs through every variable of both (drains count
+   here); or they meet in exactly one auxiliary, A relative to B, with opposite links both into and out of it,
+   the figure-eight of Senge.
+5. **Success to the successful**: two reinforcing loops that meet in exactly one auxiliary, the allocation,
+   with opposite links both into and out of it: what favours one starves the other.
+6. **Eroding goals**: two balancing loops that meet in exactly one auxiliary, the gap, entering it with
+   opposite links: a same link from the goal, an opposite one from the state. The faster loop is the one that
+   lowers the goal; when both are equally fast, the one with the same link. Senge calls it a special case of
+   shifting the burden, so it is tried first.
+7. **Shifting the burden**: a fast balancing loop (the symptomatic solution) and a slow balancing loop (the
+   fundamental solution, the slowest one if there are several) that share a variable, the symptom. A
+   reinforcing loop through both is the side effect, preferably one through the quick fix itself.
+8. **Limits to growth**: a reinforcing loop and a slow balancing loop that share a variable.
+9. **Fixes that fail**: a fast balancing loop, the fix, and a slow reinforcing loop through the fix itself
+   (a variable of the fix that is not a stock, so not just the symptom), the slowest one if there are several.
+10. **Balancing process with delay**: when nothing else matched, a slow balancing loop on its own.
+
+Two loops that meet in a stock are its inflow and outflow, not two parties or a goal and a state, so rules 4
+to 6 ask for an auxiliary where they meet.
+
+What the rules cannot see: a limit that brakes growth at once through an outflow of the stock itself reads as
+a drain, so limits to growth needs a delay or a variable in between. And a structure that fits two patterns is
+named after the first one in the order above.
 
 ## Running a simulation
 

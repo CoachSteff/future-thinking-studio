@@ -1,6 +1,6 @@
 {
   "$schema": "./lexicon.schema.json",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "updated": "2026-11-30",
   "license": "CC-BY-SA-4.0",
   "description": "Multilingual terminology lexicon for systems thinking, system dynamics, system archetypes, scenario thinking, complexity thinking and cybernetics across all European languages with 20M+ speakers.",
@@ -4769,7 +4769,13 @@
         "leverage-point",
         "limits-to-growth",
         "shifting-the-burden",
-        "fixes-that-fail"
+        "fixes-that-fail",
+        "eroding-goals",
+        "escalation",
+        "success-to-the-successful",
+        "tragedy-of-the-commons",
+        "growth-and-underinvestment",
+        "accidental-adversaries"
       ],
       "translations": {
         "en": {
@@ -5120,7 +5126,10 @@
     {
       "id": "eroding-goals",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.eroding-goals.name"
+      ],
       "definition": "A system archetype in which a gap between a goal and actual performance is closed by gradually lowering the standard or goal rather than taking corrective action to improve performance.",
       "references": [
         "Senge (1990)",
@@ -5141,8 +5150,9 @@
           ]
         },
         "nl": {
-          "term": "Eroderende doelen",
+          "term": "Uithollende doelen",
           "aliases": [
+            "Eroderende doelen",
             "Afglijdende normen"
           ]
         },
@@ -5206,7 +5216,10 @@
     {
       "id": "escalation",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.escalation.name"
+      ],
       "definition": "A system archetype in which two or more actors each view the other's defensive balancing action as a threat, creating a figure-eight reinforcing spiral of intensifying competition or conflict.",
       "references": [
         "Senge (1990)",
@@ -5266,7 +5279,10 @@
     {
       "id": "success-to-the-successful",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.success-to-the-successful.name"
+      ],
       "definition": "A system archetype in which two activities or actors compete for limited support or resources, and whichever achieves an early advantage receives progressively more resources while the other starves.",
       "references": [
         "Senge (1990)",
@@ -5295,8 +5311,9 @@
           ]
         },
         "fr": {
-          "term": "Le succès va au succès",
+          "term": "Succès aux plus performants",
           "aliases": [
+            "Le succès va au succès",
             "Effet Matthieu"
           ]
         },
@@ -5353,7 +5370,10 @@
     {
       "id": "tragedy-of-the-commons",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.tragedy-of-the-commons.name"
+      ],
       "definition": "A system archetype in which multiple actors independently draw on a shared finite resource for individual benefit until collective overuse depletes or destroys the commons for everyone.",
       "references": [
         "Hardin (1968)",
@@ -5378,9 +5398,9 @@
           ]
         },
         "fr": {
-          "term": "Tragédie des biens communs",
+          "term": "Tragédie des communs",
           "aliases": [
-            "Tragédie des communs"
+            "Tragédie des biens communs"
           ]
         },
         "de": {
@@ -5430,7 +5450,10 @@
     {
       "id": "growth-and-underinvestment",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.growth-and-underinvestment.name"
+      ],
       "definition": "A system archetype extending limits to growth in which growth approaches a capacity limit that could be lifted by investing in capacity, but delayed recognition leads to lowered performance standards and chronic underinvestment.",
       "references": [
         "Senge (1990)",
@@ -5481,7 +5504,10 @@
     {
       "id": "accidental-adversaries",
       "domain": "system-archetypes",
-      "coreInStudio": false,
+      "coreInStudio": true,
+      "ftsKeys": [
+        "archetype.accidental-adversaries.name"
+      ],
       "definition": "A system archetype in which partners who intend to collaborate take unilateral protective fixes that inadvertently obstruct each other, eroding trust and turning allies into opponents.",
       "references": [
         "Senge et al. (1994)",

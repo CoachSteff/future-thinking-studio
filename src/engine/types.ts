@@ -189,16 +189,47 @@ export interface DetectedLoop {
   hasDelay: boolean;
 }
 
-export type ArchetypeType = 'limits-to-growth' | 'fixes-that-fail' | 'shifting-the-burden' | 'balancing-with-delay';
+export type ArchetypeType =
+  | 'balancing-with-delay'
+  | 'limits-to-growth'
+  | 'fixes-that-fail'
+  | 'shifting-the-burden'
+  | 'eroding-goals'
+  | 'escalation'
+  | 'success-to-the-successful'
+  | 'tragedy-of-the-commons'
+  | 'growth-and-underinvestment'
+  | 'accidental-adversaries';
+
+/**
+ * The part a loop plays in an archetype, by type:
+ * - balancing with delay: `b`, the delayed correction;
+ * - limits to growth: `r`, the growth engine, and `b`, the limit;
+ * - fixes that fail: `b`, the quick fix, and `r`, its unintended consequence;
+ * - shifting the burden: `fast`, the symptomatic solution, `slow`, the fundamental solution, and `side`, the side
+ *   effect (optional);
+ * - eroding goals: `goal`, the loop that lowers the goal, and `correction`, the loop that corrects the state;
+ * - escalation: `partyA` and `partyB`, each party's balancing loop, and `spiral`, the reinforcing loop through both
+ *   (absent when the two loops meet in one variable, the figure-eight);
+ * - success to the successful: `partyA` and `partyB`, each party's reinforcing loop;
+ * - tragedy of the commons: `growthA` and `growthB`, each user's growth loop, and `depleteA` and `depleteB`, each
+ *   user's balancing loop through the shared resource;
+ * - growth and underinvestment: `r`, the growth engine, `b`, the limit, `invest`, the delayed investment in
+ *   capacity, and `standard`, the drifting performance standard (optional);
+ * - accidental adversaries: `partnership`, the reinforcing loop of mutual help, `fixA` and `fixB`, each partner's
+ *   own fix, and `hostility`, the reinforcing loop through both fixes.
+ */
+export const ARCHETYPE_ROLES = [
+  'r', 'b', 'fast', 'slow', 'side', 'goal', 'correction', 'partyA', 'partyB', 'spiral',
+  'growthA', 'growthB', 'depleteA', 'depleteB', 'invest', 'standard', 'partnership', 'fixA', 'fixB', 'hostility',
+] as const;
+export type ArchetypeRole = (typeof ARCHETYPE_ROLES)[number];
 
 /** A recognised system archetype: which loops play which role in it. Wording lives in the interface. */
 export interface DetectedArchetype {
   id: string;
   type: ArchetypeType;
-  /**
-   * Loop keys by role: `r` and `b` for the reinforcing and balancing loop; `fast`, `slow` and `side` for the
-   * symptomatic solution, the fundamental solution and the side effect in shifting the burden.
-   */
-  roles: Partial<Record<'r' | 'b' | 'fast' | 'slow' | 'side', string>>;
+  /** Loop keys by role; see `ArchetypeRole`. */
+  roles: Partial<Record<ArchetypeRole, string>>;
   involvedFactorIds: string[];
 }

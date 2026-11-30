@@ -43,7 +43,7 @@ European languages below 20M speakers (such as Greek, Hungarian, Czech, Swedish 
 | `complexity-thinking` | Complex adaptive systems, emergence, self-organisation, tipping points, resilience, antifragility and Cynefin | 24 |
 | `cybernetics-and-control` | Circular causality, homeostasis, Ashby's law of requisite variety, VSM, feedforward and double-loop learning | 11 |
 
-Forty-eight concepts carry `coreInStudio: true`, indicating direct alignment with Future Thinking Studio's Dutch, English and French interface (`ftsKeys` points to the matching keys in `src/i18n/messages/`).
+Fifty-four concepts carry `coreInStudio: true`, indicating direct alignment with Future Thinking Studio's Dutch, English and French interface (`ftsKeys` points to the matching keys in `src/i18n/messages/`).
 
 ## Entry structure
 
