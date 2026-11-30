@@ -6,12 +6,6 @@ last_groomed: 2026-11-29
 ---
 
 ## Doing
-### B-002 The assistant can do everything the user can do  `P1`
-- Added: 2026-11-29 · source: Steff · scoped 2026-11-29 (Steff): every action a user can take, the assistant can take too; only for Leverage and Leap members; it works on anything, not only the open map.
-- Done when: in the hosted edition a signed-in Leverage or Leap member can ask the assistant to do, in words, anything the interface lets them do, and it does it on screen: variables (add, rename, delete, kind, role, starting value, tint, formula), causal links (draw, delete, polarity, strength, delay, exact rate), comment boxes, framing fields, loop names, running the simulation with pulses and reading the results, scenarios (axes, names), the wind tunnel (strategies, ratings), presentation, opening, creating and saving models (library, starters, archetypes) and the settings; each change it makes is one undo step; Learn members and signed-out visitors get no assistant at all, enforced on the server (the assistant's tiers) as well as in the page; a test lists the studio's actions and fails when a user action has no assistant action; checked in the hosted mock and on the live site.
-- Notes: likely shape: the studio exports one action API over its stores (`useStudio`, library, preferences) that the interface and the assistant share; the hosted assistant offers those actions as tools to the model through SiteBridge and runs the tool calls in the browser. Outside agents over MCP can come later on the same action API.
-- Progress 2026-11-29: everything shipped. Studio v0.6.0; hosted on v0.6.0 and deployed (`index-CtpqNX_4.js`); coachsteff-live `site.yaml` `actions: true` (fb98c5b); SiteBridge CS-Workx/sitebridge#239 merged (03f09c7) and coachsteff.live redeployed on it (PM2 restart 2026-11-29 18:56 UTC). Checked live: home 200, a signed-out assistant call is refused (401 signed-out). Left before closing: Steff's live check with Gemini as a Leverage or Leap member (add a variable, undo it, simulate) and as a Learn member (no assistant).
-
 ## Ready
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
@@ -31,6 +25,12 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-002 The assistant can do everything the user can do  `P1`
+- Added: 2026-11-29 · source: Steff · scoped 2026-11-29 (Steff): every action a user can take, the assistant can take too; only for Leverage and Leap members; it works on anything, not only the open map.
+- Done when: in the hosted edition a signed-in Leverage or Leap member can ask the assistant to do, in words, anything the interface lets them do, and it does it on screen: variables (add, rename, delete, kind, role, starting value, tint, formula), causal links (draw, delete, polarity, strength, delay, exact rate), comment boxes, framing fields, loop names, running the simulation with pulses and reading the results, scenarios (axes, names), the wind tunnel (strategies, ratings), presentation, opening, creating and saving models (library, starters, archetypes) and the settings; each change it makes is one undo step; Learn members and signed-out visitors get no assistant at all, enforced on the server (the assistant's tiers) as well as in the page; a test lists the studio's actions and fails when a user action has no assistant action; checked in the hosted mock and on the live site.
+- Notes: likely shape: the studio exports one action API over its stores (`useStudio`, library, preferences) that the interface and the assistant share; the hosted assistant offers those actions as tools to the model through SiteBridge and runs the tool calls in the browser. Outside agents over MCP can come later on the same action API.
+- Closed: 2026-11-30 · evidence: studio v0.6.0 (one action API, 36 actions with the library ones, a coverage test over every store method, 110 tests); SiteBridge CS-Workx/sitebridge#239 merged (03f09c7, opt-in `assistant.actions`) and coachsteff.live redeployed on it; hosted on v0.6.0 and deployed (`index-CtpqNX_4.js`) with 4 library actions of its own; coachsteff-live `site.yaml` `actions: true` and a coach-by-default prompt (fb98c5b). Checked live: a signed-out call is refused (401); Steff confirmed on the live site, signed in, that the assistant makes the changes asked for, each undone in one step.
+
 ### B-009 Remove "My models" from the user menu  `P2`
 - Added: 2026-11-29 · source: Steff (screenshot of the hosted user menu)
 - Done when: the avatar menu in the hosted edition shows no "Mijn modellen / My models / Mes modèles" entry in any language; saved models stay reachable from the Projects step; checked in the browser; hosted tests and build pass.
