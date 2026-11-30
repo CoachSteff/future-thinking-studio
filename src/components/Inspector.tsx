@@ -14,6 +14,7 @@ import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { tintFill, tintLine, TINTS } from '../lib/tints';
 import { useStudio } from '../store/useStudio';
+import { useCoarsePointer } from '../lib/touch';
 import { Choice } from './Choice';
 import { selectionTopic } from '../lib/help';
 import { HelpBox, helpTarget } from './HelpBox';
@@ -42,6 +43,9 @@ export function Inspector() {
   const deleteNote = useStudio((s) => s.deleteNote);
   // With nothing selected the panel frames the model itself; on small screens it then stays out of the way.
   const framing = !factor && !link && !loop && !note;
+  // Below the wide layout the model's own panel opens on request, so the canvas keeps the room.
+  const [framingOpen, setFramingOpen] = useState(false);
+  const touch = useCoarsePointer();
   const [help, setHelp] = useState<string | null>(null);
   useEffect(() => setHelp(null), [selection?.kind, selection?.id]);
   const pickHelp = (e: React.SyntheticEvent) => {
@@ -64,6 +68,17 @@ export function Inspector() {
 
   return (
     <>
+      {framing && !framingOpen && (
+        <button
+          type="button"
+          data-ui
+          onClick={() => setFramingOpen(true)}
+          className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1 text-xs font-semibold text-fg shadow-[var(--shadow-sm)] hover:bg-canvas-alt lg:hidden"
+        >
+          <SlidersHorizontal className="size-3.5 text-brand" aria-hidden />
+          {t('frame.model.title')}
+        </button>
+      )}
       {collapsed && (
         <div data-ui className="hidden w-11 shrink-0 flex-col items-center border-l border-line bg-card py-2 lg:flex">
           <button
@@ -81,8 +96,8 @@ export function Inspector() {
       <aside
         data-ui
         className={[
-          'absolute inset-y-0 right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
-          framing ? 'hidden' : 'flex',
+          'absolute inset-y-0 bottom-[var(--run-height,0px)] right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
+          framing && !framingOpen ? 'hidden' : 'flex',
           collapsed ? 'lg:hidden' : 'lg:flex',
         ].join(' ')}
       >
@@ -99,13 +114,13 @@ export function Inspector() {
               <Trash2 className="size-4" aria-hidden />
             </button>
           )}
-          {!framing && (
+          {(!framing || framingOpen) && (
             <button
               type="button"
-              onClick={() => select(null)}
+              onClick={() => (framing ? setFramingOpen(false) : select(null))}
               title={t('inspector.close')}
               aria-label={t('inspector.close')}
-              className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+              className={`flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg ${framing ? 'lg:hidden' : ''}`}
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -128,7 +143,7 @@ export function Inspector() {
           {framing && <ModelPanel />}
           {framing && <LoopOverview loops={loops} />}
         </div>
-        <HelpBox topic={topic} hint={topic === 'step.map' ? t('map.hint') : undefined} className="max-h-[40%] shrink-0" />
+        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className="max-h-[40%] shrink-0" />
     </aside>
     </>
   );

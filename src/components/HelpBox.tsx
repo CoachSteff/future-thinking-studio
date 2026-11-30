@@ -8,7 +8,7 @@ import { type MessageKey, useT } from '../i18n';
 export function HelpBox({ topic, hint, className = '' }: { topic: string; hint?: string; className?: string }) {
   const { t } = useT();
   return (
-    <div className={`overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3 ${className}`} aria-live="polite">
+    <div data-help-box className={`overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3 ${className}`} aria-live="polite">
       <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-fg">
         <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
         {t(`help.${topic}.title` as MessageKey)}
