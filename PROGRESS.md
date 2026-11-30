@@ -223,3 +223,14 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-11-30 — v0.7.5: help follows the selection
 - Done: B-018, a help box on every step for what is selected, or the step itself.
 - Verified: 119 tests, tsc, build; hosted 75 tests and tsc.
+
+## 2026-11-30 21:00 — Model review with simulations; engine, detector and all 16 models retuned
+- Done: every provided model (6 starters, 10 hosted archetypes) run through the engine and reviewed; none told
+  its story cleanly. A delayed arrow now starts empty (breaking for saved models with delays); dominance periods
+  under 1.5 time units merge. The detector recognises all ten archetypes (names follow the lexicon). All six
+  starters retuned with a behaviour test each; the ten archetypes retuned in the hosted repo (separate commit).
+- Verified: studio 160 tests, tsc, build; hosted 77 tests and tsc against the local studio.
+- Next: release a studio tag, bump the hosted pin, deploy, on Steff's go. Open questions on AI adoption pinning,
+  consultancy's dominance band, the shop's safety-stock cash dip, shifting the burden's opening band and the
+  commons band for two symmetric actors.
+- Note: an empty stock can still pay out through a plain arrow; documented in model-rules.md, not fixed.
