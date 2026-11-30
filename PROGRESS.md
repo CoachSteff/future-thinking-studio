@@ -219,3 +219,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: a help box on every step explains what is selected (variable by kind or role, link, loop, comment,
   scenario axis, scenario, strategy, indicators) or else the step itself. New column on Wind tunnel.
 - Verified: 119 tests, tsc, build; browser-checked each step in EN, NL and FR read back.
+
+## 2026-11-30 — v0.7.5: help follows the selection
+- Done: B-018, a help box on every step for what is selected, or the step itself.
+- Verified: 119 tests, tsc, build; hosted 75 tests and tsc.
