@@ -186,3 +186,11 @@ Chronological spine of the project. Append a block at every milestone; never rew
   the run; the model and the wind tunnel keep their limits; the assistant's simulate follows the switch.
   "Can exceed 100%" (default off) moved from behind ƒx to under the start slider.
 - Verified: 117 tests, tsc, build, checked in the local studio.
+
+## 2026-11-30 17:22 — Handover: polarity wording audit
+- Done: v0.7.3 live (studio tag v0.7.3, hosted 7a1a900 deployed). Audited Steff's remark that links are
+  never "positive" or "negative": the Settings switch + / − versus s / o already exists, and the lexicon's
+  same-direction and opposite-direction entries carry "avoid: positive/negative" in all 11 languages.
+- Gaps found, not yet fixed: docs/model-rules.md line 148 says "a negative arrow"; the lexicon's
+  `polarity` entry has no `avoid` field in any language.
+- Next: close those two gaps, then a full wording sweep (see HANDOVER.md).
