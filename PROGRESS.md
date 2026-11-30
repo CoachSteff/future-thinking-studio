@@ -170,3 +170,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
   adoption 14 at 36; coaching first reaches 100).
 - Breaking: saved models with plain variables behave differently.
 - Next: the user guide (docs repo) still describes the old rule.
+
+## 2026-11-30 — v0.7.1: ƒx help on limits
+- Done: the ƒx help says an index runs from 0 to 100 unless it may grow above; with a unit there is no upper
+  limit by default. Found by the user guide session (docs commit 7e7d95e).
+- Verified: 116 tests, tsc, build.
