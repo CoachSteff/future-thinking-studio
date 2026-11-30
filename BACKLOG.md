@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 21
+next_id: 24
 last_groomed: 2026-11-30
 ---
 
@@ -15,6 +15,21 @@ last_groomed: 2026-11-30
 - Added: 2026-11-30 · source: Steff
 - Done when: on an iPad in portrait (820×1180) and landscape (1180×820), in Safari, every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) and the settings panel fit the screen without clipped, overlapping or unreachable controls; by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan and pinch-zoom the canvas, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing you need; tap targets are at least 44 px; checked in the iOS Simulator or on a real iPad, with screenshots per orientation.
 - Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
+
+### B-021 Delete a model from the sidebar's recent list  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: each model in the sidebar's recent list offers Delete both on right-click and from a "…" button that appears on hover or focus (and is reachable by keyboard); Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on an empty or Projects state without errors; works in EN and NL; `npm test` and `npm run build` pass.
+- Notes: Projects already deletes via `remove()` in `src/components/LocalProjects.tsx`; the sidebar list is `useLocalRecent()` in `src/components/Sidebar.tsx`. An edition with its own projects lists its own, so the menu should only show where the studio's library owns the model.
+
+### B-022 Keep each model's assistant conversation with that model  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: chat with the assistant on model A, switch to model B (empty or its own chat), switch back to A and A's conversation is shown again, also after a page reload; a new model starts with an empty conversation; deleting a model deletes its conversation; verified in the browser with two models.
+- Notes: the assistant is the edition's right-hand panel (`src/edition.ts`, around line 26), so the conversation may live in the host app; first find where it is stored, then key it by model id.
+
+### B-023 Show the "Behaviour over time" chart full screen  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: the chart has a full-screen button; full screen shows the same series, legend and time axis at the larger size, with hover values still working; Esc and a close button return to the step exactly as it was; works in light and dark theme and in EN and NL; `npm run build` passes.
+- Notes: the chart is `src/components/Timeline.tsx`.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
