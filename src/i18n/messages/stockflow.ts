@@ -10,7 +10,7 @@ export default defineMessages({
     'kind.level.hint': 'Beweegt geleidelijk naar waar haar oorzaken haar duwen, tussen 0 en 100.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van het midden (50): zo ver als de oorzaak zelf van haar midden staat, maal het percentage van de pijl. Ze beweegt geleidelijk die kant op en blijft tussen 0 en 100, en haar kaart vult zich tijdens een simulatie. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus tot rust. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
+      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van het midden (50): zo ver als de oorzaak zelf van haar midden staat, maal het percentage van de pijl. Ze beweegt geleidelijk die kant op en blijft tussen 0 en 100. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus tot rust. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
     'kind.auxiliary.hint': 'Volgt haar oorzaken: verandert een oorzaak, dan verandert zij mee.',
     'kind.stock.hint': 'Stapelt op: haar oorzaken laten er per tijdseenheid iets bij- of afstromen.',
     'fx.toggle': 'Exacte waarden',
@@ -75,7 +75,7 @@ export default defineMessages({
     'kind.level.hint': 'Moves gradually towards where its causes push it, between 0 and 100.',
     'help.kind.level.title': 'Level',
     'help.kind.level':
-      'A variable without a unit or formula. Every cause pushes it away from the middle (50): as far as the cause itself sits from its middle, times the arrow’s percentage. It moves gradually that way and stays between 0 and 100, and its card fills up during a simulation. So a reinforcing loop grows until it is full and a balancing loop settles. With a unit or formula behind ƒx it becomes an exact auxiliary.',
+      'A variable without a unit or formula. Every cause pushes it away from the middle (50): as far as the cause itself sits from its middle, times the arrow’s percentage. It moves gradually that way and stays between 0 and 100. So a reinforcing loop grows until it is full and a balancing loop settles. With a unit or formula behind ƒx it becomes an exact auxiliary.',
     'kind.auxiliary.hint': 'Follows its causes: when a cause changes, it changes along.',
     'kind.stock.hint': 'Accumulates: its causes make something flow in or out per time unit.',
     'fx.toggle': 'Exact values',
@@ -140,7 +140,7 @@ export default defineMessages({
     'kind.level.hint': 'Évolue progressivement vers là où ses causes la poussent, entre 0 et 100.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Une variable sans unité ni formule. Chaque cause l’écarte du milieu (50) : autant que la cause elle-même s’écarte de son milieu, multiplié par le pourcentage de la flèche. Elle évolue progressivement dans ce sens et reste entre 0 et 100, et sa carte se remplit pendant une simulation. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage se stabilise. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
+      'Une variable sans unité ni formule. Chaque cause l’écarte du milieu (50) : autant que la cause elle-même s’écarte de son milieu, multiplié par le pourcentage de la flèche. Elle évolue progressivement dans ce sens et reste entre 0 et 100. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage se stabilise. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
     'kind.auxiliary.hint': 'Suit ses causes : quand une cause change, elle change avec.',
     'kind.stock.hint': 'S’accumule : ses causes font entrer ou sortir quelque chose à chaque unité de temps.',
     'fx.toggle': 'Valeurs exactes',

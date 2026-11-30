@@ -480,7 +480,6 @@ export function Canvas(props: Props) {
             factor={f}
             x={readFactor(f, values?.[f.id] ?? f.initial).ratio}
             text={reading(f, values?.[f.id] ?? f.initial)}
-            filling={values !== undefined}
             selected={(selection?.kind === 'factor' && selection.id === f.id) || (group?.factors.includes(f.id) ?? false)}
             watched={watchId === f.id}
             dimmed={props.highlight !== undefined && !props.highlight.factors.has(f.id)}
@@ -934,13 +933,10 @@ function FactorCard({
   onPointerDown,
   onPortDown,
   onClickRun,
-  filling,
 }: {
   factor: Factor;
-  /** How full the bar is, 0..1 of the variable's scale; the text says when the value is beyond it. */
+  /** How full the bar or ring is, 0..1 of the variable's scale; the text says when the value is beyond it. */
   x: number;
-  /** While a simulation runs, the whole card fills from the bottom to its level. */
-  filling?: boolean;
   text: string;
   selected: boolean;
   watched: boolean;
@@ -953,6 +949,9 @@ function FactorCard({
   onClickRun: () => void;
 }) {
   const RoleIcon = factor.role === 'lever' ? SlidersHorizontal : factor.role === 'external' ? Cloud : null;
+  // A stock shows how full it is as a ring; every other variable as a bar.
+  const stock = factor.role === 'dynamic' && factor.kind === 'stock';
+  const colour = tintLine(factor.tint) ?? (watched ? 'var(--color-signature)' : 'var(--color-ink-faint)');
   return (
     <div
       data-factor-id={factor.id}
@@ -962,21 +961,9 @@ function FactorCard({
         edit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',
       ].join(' ')}
-      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: filling ? 'var(--color-surface)' : tintFill(factor.tint) }}
+      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: tintFill(factor.tint) }}
       onPointerDown={edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
     >
-      {filling && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[13px]">
-          <div
-            className="absolute inset-x-0 bottom-0 transition-[height] duration-150 ease-linear"
-            style={{
-              height: `${Math.round(x * 1000) / 10}%`,
-              background: `color-mix(in srgb, ${tintLine(factor.tint) ?? 'var(--color-signature)'} 40%, transparent)`,
-              borderTop: `2px solid ${tintLine(factor.tint) ?? 'var(--color-signature)'}`,
-            }}
-          />
-        </div>
-      )}
       <div className="relative flex items-start gap-1.5 px-3 pt-2.5">
         <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
         {RoleIcon && (
@@ -984,15 +971,27 @@ function FactorCard({
         )}
       </div>
       <div className="absolute inset-x-3 bottom-2.5 flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas-alt">
-          <div
-            className="h-full rounded-full"
-            style={{
-              width: `${Math.round(x * 100)}%`,
-              background: tintLine(factor.tint) ?? (watched ? 'var(--color-signature)' : 'var(--color-ink-faint)'),
-            }}
-          />
-        </div>
+        {stock ? (
+          <svg viewBox="0 0 20 20" className="-my-1.5 size-[26px] shrink-0 -rotate-90" aria-hidden>
+            <circle cx="10" cy="10" r="7.5" fill="none" strokeWidth="3" className="stroke-canvas-alt" />
+            <circle
+              cx="10"
+              cy="10"
+              r="7.5"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap={x > 0.01 ? 'round' : 'butt'}
+              pathLength={100}
+              strokeDasharray={`${Math.round(x * 100)} 100`}
+              stroke={colour}
+            />
+          </svg>
+        ) : (
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas-alt">
+            <div className="h-full rounded-full" style={{ width: `${Math.round(x * 100)}%`, background: colour }} />
+          </div>
+        )}
+        {stock && <span className="flex-1" />}
         <span className="whitespace-nowrap text-[11px] tabular text-fg-soft">{text}</span>
       </div>
 

@@ -210,7 +210,7 @@ A **strategy** sets policy variables; a **scenario** sets exogenous variables. A
 middle, an auxiliary against the model's own values; either way a strategy that sets marketing higher moves
 everything downstream from the very start.
 
-While a simulation runs, every card fills from the bottom to its value as a share of its scale.
+Every card shows its value as a share of its scale: a stock as a ring, every other variable as a bar.
 
 ## The behaviour-over-time chart
 
