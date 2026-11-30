@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 20
+next_id: 21
 last_groomed: 2026-11-29
 ---
 
@@ -15,6 +15,11 @@ last_groomed: 2026-11-29
 - Added: 2026-11-29 · source: Steff
 - Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
 - Notes: help texts today cover frame, factor, link, loop, role, indicator, note and title (`src/i18n/messages/help.ts`).
+
+### B-020 Make the studio work on tablets such as the iPad  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: on an iPad in portrait (820×1180) and landscape (1180×820), in Safari, every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) and the settings panel fit the screen without clipped, overlapping or unreachable controls; by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan and pinch-zoom the canvas, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing you need; tap targets are at least 44 px; checked in the iOS Simulator or on a real iPad, with screenshots per orientation.
+- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
