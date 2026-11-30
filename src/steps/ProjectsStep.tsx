@@ -1,5 +1,6 @@
 import { ArrowLeft, Check, Folder, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { HelpBox } from '../components/HelpBox';
 import { getEdition, type StarterFolder } from '../edition';
 import { LocalProjects } from '../components/LocalProjects';
 import { MiniMap } from '../components/MiniMap';
@@ -107,6 +108,7 @@ export function ProjectsStep() {
         ))}
       </div>
 
+      <HelpBox topic="step.projects" className="rounded-[var(--radius-lg)] border border-line" />
       <aside className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-brand-soft p-4">
         <Info className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
         <div>

@@ -1,4 +1,4 @@
-import { CircleHelp, Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
@@ -14,14 +14,16 @@ import { useSlider } from '../lib/useSlider';
 import { tintFill, tintLine, TINTS } from '../lib/tints';
 import { useStudio } from '../store/useStudio';
 import { Choice } from './Choice';
+import { selectionTopic } from '../lib/help';
+import { HelpBox, helpTarget } from './HelpBox';
 import { ModelPanel } from './ModelPanel';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
 /**
  * The side panel of the Map step: edit the selected factor, arrow or loop, or frame the model. Every change is one
- * undo step. Whatever is clicked or focused in the panel is explained at its bottom (elements name their topic in
- * `data-help`, a key under `help.` in the catalogue). On wide screens it folds to a narrow strip, like the hosted
+ * undo step. Its bottom explains what is selected, or the step when nothing is; whatever is clicked or focused in
+ * the panel takes over (elements name their topic in `data-help`, a key under `help.` in the catalogue). On wide screens it folds to a narrow strip, like the hosted
  * assistant's, and stays folded (remembered in the browser) until it is opened again; the strip names what is selected.
  */
 export function Inspector() {
@@ -42,9 +44,11 @@ export function Inspector() {
   const [help, setHelp] = useState<string | null>(null);
   useEffect(() => setHelp(null), [selection?.kind, selection?.id]);
   const pickHelp = (e: React.SyntheticEvent) => {
-    const topic = (e.target as HTMLElement).closest<HTMLElement>('[data-help]')?.dataset.help;
+    const topic = helpTarget(e);
     if (topic) setHelp(topic);
   };
+  // What the help box explains: the field last clicked in the panel, else what is selected, else the step.
+  const topic = help ?? selectionTopic(model, selection, loops) ?? 'step.map';
   const collapsed = usePreferences((s) => s.inspectorCollapsed);
   const setCollapsed = usePreferences((s) => s.setInspectorCollapsed);
   const title = factor
@@ -123,20 +127,8 @@ export function Inspector() {
           {framing && <ModelPanel />}
           {framing && <LoopOverview loops={loops} />}
         </div>
-        <div className="max-h-[40%] shrink-0 overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3" aria-live="polite">
-          {help ? (
-            <>
-              <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-fg">
-                <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
-                {t(`help.${help}.title` as MessageKey)}
-              </p>
-              <p className="m-0 mt-1 text-xs leading-relaxed text-fg-soft">{t(`help.${help}` as MessageKey)}</p>
-            </>
-          ) : (
-            <p className="m-0 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>
-          )}
-        </div>
-      </aside>
+        <HelpBox topic={topic} hint={topic === 'step.map' ? t('map.hint') : undefined} className="max-h-[40%] shrink-0" />
+    </aside>
     </>
   );
 }

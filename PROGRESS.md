@@ -214,3 +214,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: the sidebar toggle sits beside the logo; the Map step's side panel folds to a strip; hosted "My account"
   opens the profile page; no surface calls a link positive or negative (lexicon 1.2.0).
 - Verified: 117 tests, tsc, build; hosted 75 tests and tsc.
+
+## 2026-11-30 18:30 — B-018: help follows the selection
+- Done: a help box on every step explains what is selected (variable by kind or role, link, loop, comment,
+  scenario axis, scenario, strategy, indicators) or else the step itself. New column on Wind tunnel.
+- Verified: 119 tests, tsc, build; browser-checked each step in EN, NL and FR read back.

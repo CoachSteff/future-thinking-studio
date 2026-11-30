@@ -2,7 +2,7 @@
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
 next_id: 21
-last_groomed: 2026-11-29
+last_groomed: 2026-11-30
 ---
 
 ## Doing
@@ -10,11 +10,6 @@ last_groomed: 2026-11-29
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
-
-### B-018 Make the help panel follow whatever is selected  `P2`
-- Added: 2026-11-29 · source: Steff
-- Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
-- Notes: help texts today cover frame, factor, link, loop, role, indicator, note and title (`src/i18n/messages/help.ts`).
 
 ### B-020 Make the studio work on tablets such as the iPad  `P2`
 - Added: 2026-11-30 · source: Steff
@@ -30,6 +25,12 @@ last_groomed: 2026-11-29
 ## Blocked
 
 ## Done
+### B-018 Make the help panel follow whatever is selected  `P2`
+- Added: 2026-11-29 · source: Steff
+- Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
+- Notes: help texts today cover frame, factor, link, loop, role, indicator, note and title (`src/i18n/messages/help.ts`).
+- Closed: 2026-11-30 · evidence: one help box (`HelpBox`) explains what is selected, else the step. Models: a stock, a flow (a variable whose arrow runs into a stock), an endogenous, policy or exogenous variable, a same or opposite link, a reinforcing or balancing loop, a comment; clicking a field in the panel still explains that field. Scenarios: an axis (critical uncertainty) or a scenario, in a help box under the side panel. Wind tunnel: a strategy, a scenario row or the indicators, in a new right-hand column. Projects and Presentation explain the step. The steps today are Projects, Models (framing, map, run and loops live here), Scenarios, Wind tunnel and Presentation; Settings explains itself. Ten new topics in NL, EN, FR; `help.test.ts` fails when a step or a selectable item has no help in a language (119 tests). Browser-checked by clicking through every step, in EN, with NL and FR read back.
+
 ### B-002 The assistant can do everything the user can do  `P1`
 - Added: 2026-11-29 · source: Steff · scoped 2026-11-29 (Steff): every action a user can take, the assistant can take too; only for Leverage and Leap members; it works on anything, not only the open map.
 - Done when: in the hosted edition a signed-in Leverage or Leap member can ask the assistant to do, in words, anything the interface lets them do, and it does it on screen: variables (add, rename, delete, kind, role, starting value, tint, formula), causal links (draw, delete, polarity, strength, delay, exact rate), comment boxes, framing fields, loop names, running the simulation with pulses and reading the results, scenarios (axes, names), the wind tunnel (strategies, ratings), presentation, opening, creating and saving models (library, starters, archetypes) and the settings; each change it makes is one undo step; Learn members and signed-out visitors get no assistant at all, enforced on the server (the assistant's tiers) as well as in the page; a test lists the studio's actions and fails when a user action has no assistant action; checked in the hosted mock and on the live site.

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { HelpBox } from '../components/HelpBox';
 import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
 import type { DetectedLoop, ScenarioModel } from '../engine/types';
@@ -186,7 +187,7 @@ export function PresentStep() {
             <span key={i} className={`h-1 flex-1 rounded-full ${i <= at ? 'bg-brand' : 'bg-canvas-alt'}`} />
           ))}
         </div>
-        {!presenting && <p className="m-0 mt-2 text-xs text-fg-faint">{t('present.keys')}</p>}
+        {!presenting && <HelpBox topic="step.present" hint={t('present.keys')} className="-mx-5 -mb-4 mt-3 lg:-mx-8" />}
       </section>
     </div>
   );
