@@ -209,3 +209,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
   in all 11 languages. Code comments and a test name say opposite instead of negative.
 - Swept: interface messages (only "May go below zero" remains, about values), the assistant's actions and rules,
   the hosted src, the live prompt in site.yaml, the user guide (one example fixed). 117 tests, tsc, build.
+
+## 2026-11-30 — v0.7.4: sidebar toggle by the logo, folding side panel, same/opposite wording
+- Done: the sidebar toggle sits beside the logo; the Map step's side panel folds to a strip; hosted "My account"
+  opens the profile page; no surface calls a link positive or negative (lexicon 1.2.0).
+- Verified: 117 tests, tsc, build; hosted 75 tests and tsc.
