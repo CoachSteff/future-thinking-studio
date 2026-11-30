@@ -480,6 +480,7 @@ export function Canvas(props: Props) {
             factor={f}
             x={readFactor(f, values?.[f.id] ?? f.initial).ratio}
             text={reading(f, values?.[f.id] ?? f.initial)}
+            filling={values !== undefined}
             selected={(selection?.kind === 'factor' && selection.id === f.id) || (group?.factors.includes(f.id) ?? false)}
             watched={watchId === f.id}
             dimmed={props.highlight !== undefined && !props.highlight.factors.has(f.id)}
@@ -933,10 +934,13 @@ function FactorCard({
   onPointerDown,
   onPortDown,
   onClickRun,
+  filling,
 }: {
   factor: Factor;
   /** How full the bar is, 0..1 of the variable's scale; the text says when the value is beyond it. */
   x: number;
+  /** While a simulation runs, the whole card fills from the bottom to its level. */
+  filling?: boolean;
   text: string;
   selected: boolean;
   watched: boolean;
@@ -958,10 +962,22 @@ function FactorCard({
         edit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',
       ].join(' ')}
-      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: tintFill(factor.tint) }}
+      style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: filling ? 'var(--color-surface)' : tintFill(factor.tint) }}
       onPointerDown={edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
     >
-      <div className="flex items-start gap-1.5 px-3 pt-2.5">
+      {filling && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[13px]">
+          <div
+            className="absolute inset-x-0 bottom-0 transition-[height] duration-150 ease-linear"
+            style={{
+              height: `${Math.round(x * 1000) / 10}%`,
+              background: `color-mix(in srgb, ${tintLine(factor.tint) ?? 'var(--color-signature)'} 40%, transparent)`,
+              borderTop: `2px solid ${tintLine(factor.tint) ?? 'var(--color-signature)'}`,
+            }}
+          />
+        </div>
+      )}
+      <div className="relative flex items-start gap-1.5 px-3 pt-2.5">
         <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
         {RoleIcon && (
           <RoleIcon className={`mt-0.5 size-3.5 shrink-0 ${factor.role === 'lever' ? 'text-brand' : 'text-fg-faint'}`} aria-hidden />
