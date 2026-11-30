@@ -422,6 +422,7 @@ export function Canvas(props: Props) {
     const lp = ports.get(l.id);
     return s && tg && lp ? [{ l, s, geo: arcGeometry(l, s, tg, lp) }] : [];
   });
+  const isActive = (id: string) => selectedLink?.id === id || (gesture.current?.kind === 'curve' && gesture.current.id === id);
 
   return (
     <div
@@ -536,7 +537,18 @@ export function Canvas(props: Props) {
 
         {/* Above the cards and comments: the arrows themselves, so an arrow is never hidden behind anything. */}
         <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
-          {arcs.map(({ l, s: src, geo }) => {
+          {/* Loop identifiers below the arrows, so an arrow and its curve handle stay on top of them. */}
+          {props.markers?.map((m) => (
+            <LoopMarkerGlyph
+              key={m.key}
+              marker={m}
+              active={props.activeMarker === m.key}
+              dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
+              onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
+            />
+          ))}
+          {/* The arrow being worked on (selected or reshaped) is drawn last, above the other arrows. */}
+          {[...arcs].sort((a, b) => Number(isActive(a.l.id)) - Number(isActive(b.l.id))).map(({ l, s: src, geo }) => {
             const selected = selectedLink?.id === l.id || (group?.links.includes(l.id) ?? false);
             const hl = props.highlight?.links.get(l.id);
             const dimmed = props.highlight !== undefined && !hl;
@@ -608,15 +620,6 @@ export function Canvas(props: Props) {
               </g>
             );
           })}
-          {props.markers?.map((m) => (
-            <LoopMarkerGlyph
-              key={m.key}
-              marker={m}
-              active={props.activeMarker === m.key}
-              dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
-              onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
-            />
-          ))}
           {guides.map((gd) => (
             <line
               key={gd.axis}
