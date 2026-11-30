@@ -6,40 +6,50 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-020 Make the studio work on tablets such as the iPad  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
+- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
+- Started: 2026-11-30
+- Sprint: 261130-witty-ripple · worker: 261130-awake-carbon · attempt: 1
+
+### B-021 Delete a model from the sidebar's recent list  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: each model in the sidebar's recent list offers Delete on right-click (context menu) and from a "…" button that appears on hover and on keyboard focus, opens with Enter or Space and closes with Escape; Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on Projects or an empty model with no console error; the menu does not appear when the edition supplies its own projects list (`edition.projects`); the menu's labels exist in NL, EN and FR (the i18n key test passes); a unit test removes the open model through the same function the menu calls and checks the library and the recent list no longer hold it; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
+- Notes: Projects already deletes via `remove()` in `src/components/LocalProjects.tsx`; the sidebar list is `useLocalRecent()` in `src/components/Sidebar.tsx`. An edition with its own projects lists its own, so the menu should only show where the studio's library owns the model.
+- Started: 2026-11-30
+- Sprint: 261130-witty-ripple · worker: 261130-silver-crow · attempt: 1
+
+### B-022 Keep each model's assistant conversation with that model  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the hosted mock (`npm run dev:mock`, against the local studio), chat on model A, open model B (empty chat), back to A shows A's conversation, also after a reload; a brand-new model starts empty; deleting a model (Projects, and the sidebar once B-021 lands) removes its conversation from storage; storage holds one entry per model id, capped (oldest messages trimmed past a stated limit) so it cannot grow without bound; a hosted unit test covers switch, reload and delete; the conversation stays in the browser and is never written into the model file or a share link; hosted tests, `tsc` and build pass; studio tests pass if the studio needed a hook (e.g. a model-deleted event).
+- Notes: the assistant is the edition's right-hand panel (`src/edition.ts`, around line 26), so the conversation may live in the host app; first find where it is stored, then key it by model id.
+- Started: 2026-11-30
+- Sprint: 261130-witty-ripple · worker: 261130-quick-fox · attempt: 1 · repo: future-thinking-studio-hosted, branch sprint/b022-chat
+
+### B-023 Show the "Behaviour over time" chart full screen  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: the chart has a full-screen button with an accessible name and tooltip in NL, EN and FR; full screen shows the same series, colours, legend and time axis filling the viewport, with hover values still working; it is a modal dialog (focus moves into it, Tab stays inside, focus returns to the button on close); Esc and a close button return to the step with selection, time position and scroll unchanged; checked in the browser in light and dark, EN and NL, with a screenshot of each theme in `notes/b023/` (local); `npm test`, `npx tsc -b` and `npm run build` pass.
+- Notes: the chart is `src/components/Timeline.tsx`.
+- Started: 2026-11-30
+- Sprint: 261130-witty-ripple · worker: 261130-silent-cobalt · attempt: 1
+
+### B-025 Keep every starter's share link within the QR limit  `P3`
+- Added: 2026-11-30 · source: session 261130-vital-summit
+- Done when: a test encodes every starter's share link, in NL, EN and FR, with the same function and error-correction level the share dialog uses (`src/lib/qr.ts`), and fails when any of the 18 does not fit; the limit comes from the QR library, not a hard-coded number; the test is shown to fail once against a deliberately over-long link (reported, not committed); all 18 pass; `npm test` passes and the test prints the remaining margin per starter.
+- Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
+- Started: 2026-11-30
+- Sprint: 261130-witty-ripple · worker: 261130-fair-jasmine · attempt: 1
+
 ## Ready
 ### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
 - Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
 
-### B-020 Make the studio work on tablets such as the iPad  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: on an iPad in portrait (820×1180) and landscape (1180×820), in Safari, every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) and the settings panel fit the screen without clipped, overlapping or unreachable controls; by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan and pinch-zoom the canvas, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing you need; tap targets are at least 44 px; checked in the iOS Simulator or on a real iPad, with screenshots per orientation.
-- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
-
-### B-021 Delete a model from the sidebar's recent list  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: each model in the sidebar's recent list offers Delete both on right-click and from a "…" button that appears on hover or focus (and is reachable by keyboard); Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on an empty or Projects state without errors; works in EN and NL; `npm test` and `npm run build` pass.
-- Notes: Projects already deletes via `remove()` in `src/components/LocalProjects.tsx`; the sidebar list is `useLocalRecent()` in `src/components/Sidebar.tsx`. An edition with its own projects lists its own, so the menu should only show where the studio's library owns the model.
-
-### B-022 Keep each model's assistant conversation with that model  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: chat with the assistant on model A, switch to model B (empty or its own chat), switch back to A and A's conversation is shown again, also after a page reload; a new model starts with an empty conversation; deleting a model deletes its conversation; verified in the browser with two models.
-- Notes: the assistant is the edition's right-hand panel (`src/edition.ts`, around line 26), so the conversation may live in the host app; first find where it is stored, then key it by model id.
-
-### B-023 Show the "Behaviour over time" chart full screen  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: the chart has a full-screen button; full screen shows the same series, legend and time axis at the larger size, with hover values still working; Esc and a close button return to the step exactly as it was; works in light and dark theme and in EN and NL; `npm run build` passes.
-- Notes: the chart is `src/components/Timeline.tsx`.
-
 ### B-024 Bring the user guide up to studio v0.8.0  `P2`
 - Added: 2026-11-30 · source: session 261130-vital-summit (model review)
 - Done when: the user guide (future-thinking-studio-docs) in every language says the studio recognises ten archetypes and names them as the lexicon does; it explains that a delayed arrow starts empty and that tied loops show as one period (R1+R2); every starter description or quoted behaviour matches v0.8.0 (consultancy now has the moat and copycat loops); `grep -ri "four archetypes"` and its NL/FR equivalents find nothing; the guide builds and is deployed after Steff's go.
 - Notes: found in `en/guide/05-feedback-loops.md`; source of truth is `docs/model-rules.md` in the studio.
-
-### B-025 Keep every starter's share link within the QR limit  `P3`
-- Added: 2026-11-30 · source: session 261130-vital-summit
-- Done when: a test fails when any starter's share link, in NL, EN or FR, is longer than what the QR code can carry; all six starters pass in all three languages.
-- Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
