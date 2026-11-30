@@ -6,7 +6,8 @@ import { useReading } from '../lib/reading';
 import type { ChartRange } from '../lib/preferences';
 import { tintLine } from '../lib/tints';
 
-const PLOT_H = 150;
+/** The plot height in the panel; full screen it grows to fill the dialog. */
+const BASE_H = 150;
 /** The loop dominance strip under the time axis, when given. */
 const BAND_H = 14;
 
@@ -35,7 +36,10 @@ export function Timeline({
   bandsLabel,
   onBand,
   onScrub,
+  fill = false,
 }: {
+  /** Fill the parent's height as well as its width, for the full-screen view. */
+  fill?: boolean;
   bands?: Band[];
   bandsLabel?: string;
   onBand?: (key: string) => void;
@@ -53,20 +57,25 @@ export function Timeline({
   const stopScrub = useRef<(() => void) | null>(null);
   useEffect(() => () => stopScrub.current?.(), []);
   const [width, setWidth] = useState(600);
+  const [height, setHeight] = useState(BASE_H);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(240, entry.contentRect.width)));
+    const ro = new ResizeObserver(([entry]) => {
+      setWidth(Math.max(240, entry.contentRect.width));
+      setHeight(entry.contentRect.height);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   const horizon = model.meta.horizon;
+  const plotH = fill ? Math.max(BASE_H, Math.floor(height) - (bands ? BAND_H + 6 : 0)) : BASE_H;
   // Automatic puts the real value beside each label, which needs more room at the right.
   const innerW = width - PAD.left - (range === 'auto' ? 150 : PAD.right);
-  const H = PLOT_H + (bands ? BAND_H + 6 : 0);
-  const innerH = PLOT_H - PAD.top - PAD.bottom;
+  const H = plotH + (bands ? BAND_H + 6 : 0);
+  const innerH = plotH - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
   const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
   // Automatic: every line spans its own range over the run. Otherwise each line is a share of its variable's
@@ -107,7 +116,7 @@ export function Timeline({
       .sort((a, b) => a.y - b.y);
     for (let i = 1; i < tips.length; i++) tips[i].y = Math.max(tips[i].y, tips[i - 1].y + 12);
     // Pushed below the plot, the stack is shifted up again so no label runs into the axis or the loop band.
-    const floor = PLOT_H - PAD.bottom - 2;
+    const floor = plotH - PAD.bottom - 2;
     const top = PAD.top + 8;
     for (let i = tips.length - 1; i >= 0; i--) {
       const limit = i === tips.length - 1 ? floor : tips[i + 1].y - 12;
@@ -124,7 +133,7 @@ export function Timeline({
   };
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className={fill ? 'size-full overflow-hidden' : 'w-full'}>
       <svg
         width={width}
         height={H}
@@ -161,7 +170,7 @@ export function Timeline({
           </>
         )}
         {ticks.map((tick) => (
-          <text key={tick} x={sx(tick)} y={PLOT_H - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
+          <text key={tick} x={sx(tick)} y={plotH - 6} textAnchor="middle" fontSize={10} fill="var(--color-ink-faint)" className="tabular">
             {tick}
           </text>
         ))}
@@ -220,7 +229,7 @@ export function Timeline({
 
         {bands && (
           <g aria-label={bandsLabel}>
-            <text x={PAD.left + innerW + 6} y={PLOT_H + 10} textAnchor="start" fontSize={9.5} fill="var(--color-ink-faint)">
+            <text x={PAD.left + innerW + 6} y={plotH + 10} textAnchor="start" fontSize={9.5} fill="var(--color-ink-faint)">
               {bandsLabel}
             </text>
             {bands.map((b, i) => {
@@ -236,9 +245,9 @@ export function Timeline({
                     onBand(b.key);
                   }}
                 >
-                  <rect x={x} y={PLOT_H} width={w} height={BAND_H} fill={b.color ?? 'var(--color-paper-alt)'} opacity={b.key ? 0.85 : 1} />
+                  <rect x={x} y={plotH} width={w} height={BAND_H} fill={b.color ?? 'var(--color-paper-alt)'} opacity={b.key ? 0.85 : 1} />
                   {b.label && w > Math.max(26, b.label.length * 6 + 8) && (
-                    <text x={x + w / 2} y={PLOT_H + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} style={{ fill: 'var(--on-loop)' }}>
+                    <text x={x + w / 2} y={plotH + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} style={{ fill: 'var(--on-loop)' }}>
                       {b.label}
                     </text>
                   )}

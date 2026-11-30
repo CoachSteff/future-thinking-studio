@@ -1,6 +1,7 @@
-import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChartDialog } from '../components/ChartDialog';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
@@ -154,6 +155,19 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
     : undefined;
   const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
+  const [fullScreen, setFullScreen] = useState(false);
+  const chart = {
+    model,
+    result: sim.result,
+    stepIndex: sim.stepIndex,
+    watchId: sim.watch?.id,
+    ghost: sim.ghost,
+    range: chartRange,
+    bands,
+    bandsLabel: t('loops.dominance.title'),
+    onBand: (key: string) => select({ kind: 'loop', id: key }),
+    onScrub: (time: number) => (run.setPlaying(false), run.setTime(time)),
+  };
 
   return (
     <section data-ui className="shrink-0 border-t border-line bg-card px-4 pb-2 pt-3">
@@ -171,6 +185,15 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           <ChevronDown className="size-4" aria-hidden />
         </button>
         <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+        <button
+          type="button"
+          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+          onClick={() => setFullScreen(true)}
+          title={t('run.chart.fullscreen')}
+          aria-label={t('run.chart.fullscreen')}
+        >
+          <Maximize2 className="size-3.5" aria-hidden />
+        </button>
         <Segmented label={t('run.chart.range')}>
           {(['auto', 'fit', 'full'] as const).map((value) => (
             <SegmentedOption
@@ -230,18 +253,12 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           {run.playing ? t('run.pause') : t('run.play')}
         </button>
       </div>
-      <Timeline
-        model={model}
-        result={sim.result}
-        stepIndex={sim.stepIndex}
-        watchId={sim.watch?.id}
-        ghost={sim.ghost}
-        range={chartRange}
-        bands={bands}
-        bandsLabel={t('loops.dominance.title')}
-        onBand={(key) => select({ kind: 'loop', id: key })}
-        onScrub={(time) => (run.setPlaying(false), run.setTime(time))}
-      />
+      <Timeline {...chart} />
+      {fullScreen && (
+        <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
+          <Timeline {...chart} fill />
+        </ChartDialog>
+      )}
     </section>
   );
 }
