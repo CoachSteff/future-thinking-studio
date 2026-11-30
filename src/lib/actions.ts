@@ -2,6 +2,7 @@ import { CARD_H, CARD_W } from '../canvas/geometry';
 import { getEdition } from '../edition';
 import { engineFor } from '../engine/engine';
 import { SHAPES, type Shape } from '../engine/shape';
+import { kindOf } from '../engine/stockflow';
 import {
   type CausalLink,
   type Factor,
@@ -122,7 +123,8 @@ export function describeModel(m: ScenarioModel = model()) {
     variables: m.factors.map((f) => ({
       id: f.id,
       name: f.label,
-      kind: f.kind ?? 'auxiliary',
+      // How it is computed: a plain variable with causes is a level (0 to 100, moves towards where its causes push it).
+      kind: kindOf(f, m.links.some((l) => l.target === f.id)),
       role: ROLE_OUT[f.role],
       start: f.initial,
       ...(f.unit ? { unit: f.unit } : {}),
@@ -200,12 +202,12 @@ function oneStep<T>(fn: () => T): T {
 // --- variables -----------------------------------------------------------------------------------------
 
 const VARIABLE_FIELDS: Record<string, ActionSchema> = {
-  kind: { type: 'string', enum: ['stock', 'auxiliary'], description: 'A stock accumulates what flows in and out; an auxiliary follows its causes directly.' },
+  kind: { type: 'string', enum: ['stock', 'auxiliary'], description: 'A stock accumulates what flows in and out. Otherwise: without a unit or formula a level, which moves gradually towards where its causes push it, between 0 and 100; with a unit or formula an auxiliary, which follows its causes exactly.' },
   role: { type: 'string', enum: ['endogenous', 'policy', 'exogenous'], description: 'Endogenous: driven by the model. Policy: a choice the actor controls. Exogenous: set outside the system boundary.' },
-  start: { type: 'number', description: 'Starting value, in the unit; without a unit an index where 50 is average and 100 is high.' },
+  start: { type: 'number', description: 'Starting value, in the unit; without a unit an index from 0 to 100 where 50 is the middle: above or below it, a variable pushes its effects from the start.' },
   unit: { type: 'string', description: 'What the value counts, such as "clients" or "EUR". Empty for an index.' },
   min: { type: 'number', nullable: true, description: 'Lower limit (default 0); null lets the value go below zero.' },
-  max: { type: 'number', nullable: true, description: 'Upper limit; null for none.' },
+  max: { type: 'number', nullable: true, description: 'Upper limit; null for none. An index without one stops at 100; null lets it grow above.' },
   formula: { type: 'string', description: 'An auxiliary\'s value as a formula over its causes, names in square brackets, e.g. "[Clients] * 0.05". Empty removes it.' },
   indicator: { type: 'string', enum: ['higher-is-better', 'lower-is-better', 'none'], description: 'Makes it a performance indicator for the wind tunnel.' },
   colour: { type: 'string', enum: TINTS as string[] },

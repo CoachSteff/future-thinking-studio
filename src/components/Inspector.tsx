@@ -4,7 +4,7 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { bindFormula, formulaName } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
-import { AUX_RATE, DELAY_TIME, kindOf, STOCK_RATE } from '../engine/stockflow';
+import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
@@ -115,7 +115,7 @@ export function Inspector() {
 
 /** Exact values are open by default for a variable that already has some. */
 const hasExact = (f: Factor) =>
-  f.unit !== undefined || f.min !== undefined || (f.max !== undefined && f.max !== null) || Boolean(f.formula);
+  f.unit !== undefined || f.min !== undefined || f.max !== undefined || Boolean(f.formula);
 
 /** The ƒx switch: opens the exact values behind a simple choice. */
 function FxToggle({ open, onClick, help }: { open: boolean; onClick: () => void; help: string }) {
@@ -284,11 +284,16 @@ function FactorPanel({ factor }: { factor: Factor }) {
             onChange={(kind) => update(factor.id, { kind })}
             help="factor.kind"
             options={[
-              { value: 'auxiliary', label: t('kind.auxiliary'), help: 'kind.auxiliary' },
+              // A plain variable is a level; with a unit or a formula it is an exact auxiliary.
+              isIndex(factor)
+                ? { value: 'auxiliary', label: t('kind.level'), help: 'kind.level' }
+                : { value: 'auxiliary', label: t('kind.auxiliary'), help: 'kind.auxiliary' },
               { value: 'stock', label: t('kind.stock'), help: 'kind.stock' },
             ]}
           />
-          <p className="-mt-3 m-0 text-xs text-fg-faint">{t(factor.kind === 'stock' ? 'kind.stock.hint' : 'kind.auxiliary.hint')}</p>
+          <p className="-mt-3 m-0 text-xs text-fg-faint">
+            {t(factor.kind === 'stock' ? 'kind.stock.hint' : isIndex(factor) ? 'kind.level.hint' : 'kind.auxiliary.hint')}
+          </p>
         </>
       )}
       <TintPicker help="factor.tint" value={factor.tint} onChange={(tint) => update(factor.id, { tint })} />
@@ -339,10 +344,22 @@ function FactorPanel({ factor }: { factor: Factor }) {
             <NumberField
               label={t('inspector.factor.max')}
               value={factor.max ?? undefined}
-              placeholder={t('inspector.factor.none')}
+              placeholder={factor.max === null || !isIndex(factor) ? t('inspector.factor.none') : String(INDEX_TOP)}
+              disabled={factor.max === null}
               onCommit={(max) => update(factor.id, { max })}
             />
           </div>
+          {isIndex(factor) && (
+            <label className="flex items-center gap-2 text-xs text-fg-soft">
+              <input
+                type="checkbox"
+                checked={factor.max === null}
+                onChange={(e) => update(factor.id, { max: e.currentTarget.checked ? null : undefined })}
+                className="size-3.5 accent-[var(--color-signature)]"
+              />
+              {t('inspector.factor.noCeiling')}
+            </label>
+          )}
           <label className="flex items-center gap-2 text-xs text-fg-soft">
             <input
               type="checkbox"
@@ -396,9 +413,10 @@ function LinkPanel({ link }: { link: CausalLink }) {
   const [fx, setFx] = useState(link.rate !== undefined || link.delayTime !== undefined);
   useEffect(() => setFx(link.rate !== undefined || link.delayTime !== undefined), [link.id]);
   const target = factors.find((f) => f.id === link.target);
-  const intoStock = target ? kindOf(target, true) === 'stock' : false;
+  const into = target ? kindOf(target, true) : 'auxiliary';
+  const intoStock = into === 'stock';
   const byFormula = !intoStock && Boolean(target?.formula?.trim());
-  const simpleRate = (intoStock ? STOCK_RATE : AUX_RATE)[link.strength];
+  const simpleRate = (intoStock ? STOCK_RATE : into === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
   const a = factors.find((f) => f.id === link.source)?.label ?? '';
   const b = factors.find((f) => f.id === link.target)?.label ?? '';
   return (
@@ -478,7 +496,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
             </div>
           </div>
           <p className="m-0 text-xs text-fg-faint">
-            {byFormula ? t('inspector.link.byFormula', { name: b }) : t(intoStock ? 'inspector.link.rate.stock' : 'inspector.link.rate.aux')}
+            {byFormula ? t('inspector.link.byFormula', { name: b }) : t(intoStock ? 'inspector.link.rate.stock' : into === 'level' ? 'inspector.link.rate.level' : 'inspector.link.rate.aux')}
           </p>
         </div>
       )}
@@ -552,8 +570,12 @@ function NotePanel({ note }: { note: CanvasNote }) {
 const LOOP_COLOR = { R: 'var(--loop-reinforcing)', B: 'var(--loop-balancing)' } as const;
 
 /** A loop with no stock in it has no memory: it moves only when pushed, and needs a delay where it closes. */
+/** A loop with no memory: all its variables are exact auxiliaries (a unit or a formula), none a stock or a level. */
 const withoutStock = (loop: DetectedLoop, factors: Factor[]) =>
-  !loop.factorIds.some((id) => factors.find((f) => f.id === id)?.kind === 'stock');
+  loop.factorIds.every((id) => {
+    const f = factors.find((x) => x.id === id);
+    return !f || kindOf(f, true) === 'auxiliary';
+  });
 
 const unitKey = (timeUnit: string) => {
   const u = timeUnit.toLowerCase();

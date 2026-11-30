@@ -1,4 +1,5 @@
 import { bindFormula, evaluate, type Node } from './formula';
+import { scaleOf } from './quantity';
 import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
 
 /**
@@ -6,6 +7,17 @@ import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNud
  * that flows in per time unit. Into an auxiliary: percent of each change in the cause that the effect follows.
  */
 export const STOCK_RATE: Record<LinkStrength, number> = { gentle: 5, normal: 10, strong: 20 };
+/**
+ * Into a level: how far its cause pushes it from the middle, in percent of how far the cause itself sits from
+ * the middle. Above 100 % on purpose: a reinforcing loop amplifies, so it grows; a balancing loop still settles.
+ */
+export const LEVEL_RATE: Record<LinkStrength, number> = { gentle: 110, normal: 130, strong: 160 };
+/** The middle of an index: a cause here pushes nothing. */
+export const INDEX_MIDDLE = 50;
+/** A level closes about two thirds of the gap to where its causes push it in this many time units. */
+export const LEVEL_TIME = 2;
+/** An index without its own maximum lives between 0 and this. */
+export const INDEX_TOP = 100;
 export const AUX_RATE: Record<LinkStrength, number> = { gentle: 50, normal: 100, strong: 200 };
 /** Kort en lang, in time units. */
 export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 2, long: 6 };
@@ -41,20 +53,26 @@ export function dominantLoop(loops: DetectedLoop[], linkScore: Map<string, numbe
   return best;
 }
 
-type Kind = 'stock' | 'auxiliary' | 'constant';
+type Kind = 'stock' | 'level' | 'auxiliary' | 'constant';
+
+/** A variable without a unit or a formula reads as an index from 0 to 100, with 50 in the middle. */
+export const isIndex = (f: Factor) => !f.unit && !f.formula?.trim();
 
 /**
- * How a variable is computed: policy and exogenous variables without causes are constants; the others are
- * auxiliaries unless marked as a stock, so a plain causal loop diagram behaves the way people read it and a
- * stock is a deliberate step.
+ * How a variable is computed. Without causes, a policy or exogenous variable is a constant. A stock is a
+ * stock. Every other variable with causes is a level when it is an index (no unit, no formula): it fills and
+ * drains, the way people read a causal loop diagram. With a unit or a formula (set behind ƒx) it is an
+ * auxiliary, the exact system dynamics rule.
  */
 export function kindOf(f: Factor, hasCauses: boolean): Kind {
-  if (f.role !== 'dynamic') return hasCauses ? 'auxiliary' : 'constant';
-  return f.kind === 'stock' ? 'stock' : 'auxiliary';
+  if (f.role !== 'dynamic' && !hasCauses) return 'constant';
+  if (f.role === 'dynamic' && f.kind === 'stock') return 'stock';
+  if (!hasCauses) return 'auxiliary';
+  return isIndex(f) ? 'level' : 'auxiliary';
 }
 
 export const linkRate = (link: CausalLink, targetKind: Kind): number =>
-  link.rate ?? (targetKind === 'stock' ? STOCK_RATE : AUX_RATE)[link.strength];
+  link.rate ?? (targetKind === 'stock' ? STOCK_RATE : targetKind === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
 
 export const linkDelay = (link: CausalLink): number => Math.max(0, link.delayTime ?? DELAY_TIME[link.delay]);
 
@@ -62,7 +80,8 @@ export const linkDelay = (link: CausalLink): number => Math.max(0, link.delayTim
 export const RUNAWAY = 1e9;
 
 const lower = (f: Factor) => (f.min === null ? -Infinity : f.min ?? 0);
-const upper = (f: Factor) => (f.max === null || f.max === undefined ? Infinity : f.max);
+/** No upper limit, unless the variable sets one or is an index, which tops out at 100 (null: no limit). */
+const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ? INDEX_TOP : Infinity));
 
 /**
  * A stock-and-flow simulation. Stocks accumulate: each cause adds (or, through a negative link, removes) a
@@ -98,6 +117,13 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const base = Float64Array.from(reference);
   const lo = Float64Array.from(factors, (f) => Math.max(-RUNAWAY, lower(f)));
   const hi = Float64Array.from(factors, (f) => Math.min(RUNAWAY, upper(f)));
+  // An index has a middle and a range; a cause is read against them by a level. A variable with a unit is
+  // read as its change from its model value, as a share of its scale.
+  const index01 = factors.map((f) => isIndex(f) && Number.isFinite(lower(f)) && Number.isFinite(upper(f)));
+  const middle = Float64Array.from(factors, (_, i) => (index01[i] ? (lo[i] + hi[i]) / 2 : INDEX_MIDDLE));
+  const span = Float64Array.from(factors, (f, i) => (index01[i] ? Math.max(1e-9, hi[i] - lo[i]) / 100 : scaleOf(f) / 100));
+  /** How far a cause sits from where it pushes nothing, in points of 100. */
+  const push = (src: number, seen: number) => (seen - (index01[src] ? middle[src] : reference[src])) / span[src];
 
   // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant).
   type In = { src: number; gain: number; slot: number };
@@ -137,7 +163,8 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   });
 
   const value = Float64Array.from(start);
-  const stocks = factors.map((_, i) => i).filter((i) => kind[i] === 'stock');
+  // Stocks and levels carry their own value from step to step.
+  const stocks = factors.map((_, i) => i).filter((i) => kind[i] === 'stock' || kind[i] === 'level');
   const nS = stocks.length;
   const nD = delayed.length;
   const delay = Float64Array.from(delayed, (d) => start[d.src]);
@@ -171,8 +198,14 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     for (let k = 0; k < nS; k++) {
       const i = stocks[k];
       let flow = 0;
-      for (const inp of inputs[i]) flow += inp.gain * (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
-      // A stock at its limit takes no more in that direction.
+      if (kind[i] === 'level') {
+        let target = middle[i];
+        for (const inp of inputs[i]) target += inp.gain * push(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]) * span[i];
+        flow = (Math.min(hi[i], Math.max(lo[i], target)) - s[k]) / LEVEL_TIME;
+      } else {
+        for (const inp of inputs[i]) flow += inp.gain * (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
+      }
+      // A stock or level at its limit takes no more in that direction.
       ds[k] = (s[k] <= lo[i] && flow < 0) || (s[k] >= hi[i] && flow > 0) ? 0 : flow;
     }
     for (let j = 0; j < nD; j++) dd[j] = (v[delayed[j].src] - d[j]) / delayed[j].tau;
@@ -201,7 +234,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const nudge = sorted[cursor++];
       const i = index.get(nudge.factorId);
       if (i === undefined) continue;
-      if (kind[i] === 'stock') {
+      if (kind[i] === 'stock' || kind[i] === 'level') {
         const k = stocks.indexOf(i);
         s[k] = Math.min(hi[i], Math.max(lo[i], s[k] + nudge.delta));
       } else if (kind[i] === 'auxiliary') base[i] += nudge.delta;
@@ -218,6 +251,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const seen = inp.slot >= 0 ? delay[inp.slot] : value[inp.src];
       const formula = formulas[i];
       if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * seen;
+      else if (kind[i] === 'level') linkSignals[l.id][step] = inp.gain * push(inp.src, seen);
       else if (!formula) linkSignals[l.id][step] = inp.gain * (seen - reference[inp.src]);
       else {
         // Into a formula: how much its outcome would differ if this cause were still at its model value.
@@ -262,7 +296,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       for (let i = 0; i < n; i++) {
         if (incoming[i].length === 0) continue;
         const change = incoming[i].map((l) => linkSignals[l.id][b] - linkSignals[l.id][a]);
-        const total = kind[i] === 'stock' ? change.reduce((x, y) => x + y, 0) : values[factors[i].id][b] - values[factors[i].id][a];
+        const total = kind[i] === 'stock' || kind[i] === 'level' ? change.reduce((x, y) => x + y, 0) : values[factors[i].id][b] - values[factors[i].id][a];
         incoming[i].forEach((l, k) => score.set(l.id, Math.abs(total) > 1e-12 ? Math.abs(change[k] / total) * l.polarity : 0));
       }
       dominantLoopByStep[step] = dominantLoop(loops, score);

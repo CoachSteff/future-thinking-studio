@@ -62,11 +62,12 @@ Every starter is available in Dutch, English and French and loads in the languag
 
 ## What the model is, and is not
 
-The engine is a stock-and-flow simulation in the sense of system dynamics. Variables are stocks, which
-accumulate, or auxiliaries, which follow their causes. You can build and run a model without a single number
-(low to high, weak to strong, no to long delay); behind **ƒx** the same model takes a unit, exact values,
-limits, exact percentages and delays, and formulas. The engine adds no limits of its own: a reinforcing loop
-grows until something in the model stops it. It shows what your assumptions imply over time; it does not
+You can build and run a model without a single number (low to high, weak to strong, no to long delay). A
+plain variable is a level from 0 to 100 that moves towards where its causes push it, read against the middle,
+so a setting of 80 pushes from the first moment, a reinforcing loop fills up in an S-curve and a balancing loop
+settles; the cards fill and drain while it runs. Variables that really pile up are stocks. Behind **ƒx** a
+variable takes a unit, exact values, limits, exact percentages and delays, and formulas, and then runs on the
+exact stock-and-flow rule of system dynamics. It shows what your assumptions imply over time; it does not
 forecast. Loop dominance follows the Loops That Matter method. The studio is in beta while this settles.
 
 How every rule works, with a worked example: [docs/model-rules.md](docs/model-rules.md).

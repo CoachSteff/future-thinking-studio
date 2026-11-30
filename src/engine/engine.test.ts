@@ -351,7 +351,8 @@ describe('Feedback loops, dominance and archetypes', () => {
   });
 
   it('finds the reinforcing loop dominant in a free pub, the brake in a braked one, and nothing at rest', () => {
-    const f = (id: string, initial: number, extra = {}) => ({ id, label: id, initial, ...extra });
+    // With units, so the pub runs on the exact rule.
+    const f = (id: string, initial: number, extra = {}) => ({ id, label: id, initial, unit: 'x', ...extra });
     const L = (id: string, source: string, target: string, extra = {}) => ({ id, source, target, polarity: 1, ...extra });
     const m = normalizeModel({
       schemaVersion: '2.0.0',

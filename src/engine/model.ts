@@ -138,7 +138,8 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     else if (!v1 && f.kind === 'auxiliary') factor.kind = 'auxiliary';
     if (!v1 && f.min === null) factor.min = null;
     else if (!v1 && finite(f.min)) factor.min = f.min;
-    if (!v1 && finite(f.max)) factor.max = f.max;
+    if (!v1 && f.max === null) factor.max = null;
+    else if (!v1 && finite(f.max)) factor.max = f.max;
     if (!v1 && typeof f.formula === 'string' && f.formula.trim()) factor.formula = f.formula.trim().slice(0, MAX_FORMULA);
     // A starting value outside its own limits starts at the limit.
     factor.initial = Math.min(factor.max ?? Infinity, Math.max(factor.min === null ? -Infinity : factor.min ?? 0, factor.initial));

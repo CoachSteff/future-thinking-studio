@@ -15,13 +15,66 @@ const M = (factors: Factor[], links: CausalLink[], horizon = 24): ScenarioModel 
 });
 const at = (r: ReturnType<typeof runStockFlow>, id: string, t: number) => r.values[id][Math.round(t / 0.1)];
 
-// The pub from the workshop: one reinforcing loop; customers accumulate, the rest follow (auxiliaries, the default).
-const pubFactors = () => [F('omzet', 45), F('promotie', 70), F('klanten', 65, { kind: 'stock' }), F('consumptie', 55)];
+// The pub from the workshop, with units, so it runs on the exact rule: customers accumulate, the rest follow.
+const U = { unit: 'x' } as const;
+const pubFactors = () => [F('omzet', 45, U), F('promotie', 70, U), F('klanten', 65, { kind: 'stock', ...U }), F('consumptie', 55, U)];
 const pubLinks = () => [
   L('omzet', 'promotie', { delay: 'short' }), L('promotie', 'klanten', { delay: 'short' }), L('klanten', 'consumptie'), L('consumptie', 'omzet'),
 ];
 
-describe('the stock-flow engine', () => {
+describe('plain variables: levels that fill and drain', () => {
+  // Without a unit or formula a variable is an index from 0 to 100, and every arrow reads its cause against the middle.
+  const loop = (polarity: 1 | -1, extra: Partial<CausalLink> = {}) =>
+    M([F('a', 50), F('b', 50), F('c', 50)], [L('a', 'b'), L('b', 'c', { polarity, ...extra }), L('c', 'a')], 36);
+  const pulse = [{ time: 1, factorId: 'a', delta: 15 }];
+
+  it('rests when everything sits at the middle', () => {
+    const r = runStockFlow(loop(1));
+    for (const id of ['a', 'b', 'c']) expect(r.values[id].every((v) => Math.abs(v - 50) < 1e-9)).toBe(true);
+  });
+
+  it('lets a reinforcing loop fill up after a push, in an S-curve that stops at 100', () => {
+    const r = runStockFlow(loop(1), { nudges: pulse });
+    const a = (t: number) => at(r, 'a', t);
+    expect(a(36)).toBeGreaterThan(98);
+    expect(Math.max(...r.values.a)).toBeLessThanOrEqual(100);
+    // It speeds up first and slows down near the top.
+    expect(a(12) - a(6)).toBeGreaterThan(a(6) - a(2));
+    expect(a(36) - a(30)).toBeLessThan(a(12) - a(6));
+  });
+
+  it('lets a balancing loop pull a push back to the middle, and swing for longer when it holds a delay', () => {
+    const swing = (r: ReturnType<typeof runStockFlow>) => Math.max(...r.values.a.slice(100).map((v) => Math.abs(v - 50)));
+    const fast = runStockFlow(loop(-1), { nudges: pulse });
+    expect(Math.abs(at(fast, 'a', 36) - 50)).toBeLessThan(1);
+    expect(Math.min(...fast.values.a)).toBeLessThan(50); // it overshoots a little
+    const slow = runStockFlow(loop(-1, { delay: 'long' }), { nudges: pulse });
+    expect(swing(slow)).toBeGreaterThan(2 * swing(fast));
+  });
+
+  it('lets a setting above or below the middle push its effects from the start', () => {
+    const m = (lever: number) => M([F('prijs', lever, { role: 'lever' }), F('vraag', 50), F('omzet', 50)], [L('prijs', 'vraag', { polarity: -1 }), L('vraag', 'omzet')]);
+    expect(at(runStockFlow(m(50)), 'omzet', 24)).toBeCloseTo(50, 6);
+    const high = runStockFlow(m(70));
+    expect(at(high, 'vraag', 24)).toBeCloseTo(50 - 1.3 * 20, 0);
+    expect(at(high, 'omzet', 24)).toBeLessThan(at(high, 'vraag', 24));
+    const low = runStockFlow(m(30));
+    expect(at(low, 'vraag', 24)).toBeCloseTo(50 + 1.3 * 20, 0);
+    // A strategy does the same.
+    expect(at(runStockFlow(m(50), { overrides: { prijs: { initial: 70 } } }), 'vraag', 24)).toBeCloseTo(at(high, 'vraag', 24), 6);
+  });
+
+  it('stops an index stock at 100, unless it may grow above', () => {
+    const plainPub = (max?: null) => [F('omzet', 50), F('promotie', 50), F('klanten', 50, { kind: 'stock', ...(max === null ? { max } : {}) }), F('consumptie', 50)];
+    const capped = runStockFlow(M(plainPub(), pubLinks(), 60));
+    expect(Math.max(...capped.values.klanten)).toBeLessThanOrEqual(100);
+    expect(at(capped, 'klanten', 60)).toBeCloseTo(100, 3);
+    const free = runStockFlow(M(plainPub(null), pubLinks(), 60));
+    expect(at(free, 'klanten', 60)).toBeGreaterThan(200);
+  });
+});
+
+describe('the stock-flow engine, with units', () => {
   it('lets a reinforcing loop without a brake keep growing, faster and faster', () => {
     const r = runStockFlow(M(pubFactors(), pubLinks(), 36));
     const omzet = (t: number) => at(r, 'omzet', t);
@@ -37,7 +90,7 @@ describe('the stock-flow engine', () => {
   });
 
   it('levels off only through a balancing loop drawn in the model', () => {
-    const factors = [...pubFactors(), F('capaciteit', 100, { role: 'external' }), F('drukte', 0, { kind: 'auxiliary', min: null })];
+    const factors = [...pubFactors(), F('capaciteit', 100, { role: 'external', ...U }), F('drukte', 0, { kind: 'auxiliary', min: null, ...U })];
     const links = [
       ...pubLinks(),
       L('klanten', 'drukte'),
@@ -53,10 +106,10 @@ describe('the stock-flow engine', () => {
 
   it('lets a goal-seeking loop reach its goal, without overshoot when there is no delay', () => {
     const factors = [
-      F('doel', 80, { role: 'lever' }),
-      F('kloof', 50, { kind: 'auxiliary' }),
-      F('actie', 50, { kind: 'auxiliary' }),
-      F('toestand', 30, { kind: 'stock' }),
+      F('doel', 80, { role: 'lever', ...U }),
+      F('kloof', 50, { kind: 'auxiliary', ...U }),
+      F('actie', 50, { kind: 'auxiliary', ...U }),
+      F('toestand', 30, { kind: 'stock', ...U }),
     ];
     const links = [L('doel', 'kloof'), L('toestand', 'kloof', { polarity: -1 }), L('kloof', 'actie'), L('actie', 'toestand')];
     const r = runStockFlow(M(factors, links, 60));
@@ -66,10 +119,10 @@ describe('the stock-flow engine', () => {
 
   it('overshoots and comes back when the action works with a delay', () => {
     const factors = [
-      F('doel', 80, { role: 'lever' }),
-      F('kloof', 50, { kind: 'auxiliary', min: null }),
-      F('actie', 50, { kind: 'auxiliary', min: null }),
-      F('toestand', 30, { kind: 'stock' }),
+      F('doel', 80, { role: 'lever', ...U }),
+      F('kloof', 50, { kind: 'auxiliary', min: null, ...U }),
+      F('actie', 50, { kind: 'auxiliary', min: null, ...U }),
+      F('toestand', 30, { kind: 'stock', ...U }),
     ];
     const links = [
       L('doel', 'kloof'), L('toestand', 'kloof', { polarity: -1 }), L('kloof', 'actie'), L('actie', 'toestand', { delay: 'long', strength: 'strong' }),
@@ -86,7 +139,7 @@ describe('the stock-flow engine', () => {
     expect(at(drain(null), 'kas', 24)).toBeCloseTo(100 - 0.1 * 50 * 24, 6);
   });
 
-  it('treats variables as auxiliaries unless marked as a stock, so a loop without a stock does not grow', () => {
+  it('treats variables with a unit as auxiliaries unless marked as a stock, so a loop without a stock does not grow', () => {
     const plain = pubFactors().map(({ kind, ...f }) => f);
     const r = runStockFlow(M(plain, pubLinks(), 36));
     expect(at(r, 'klanten', 36)).toBeCloseTo(65, 6);
@@ -112,7 +165,7 @@ describe('the stock-flow engine', () => {
   });
 
   it('survives a loop of auxiliaries without a stock', () => {
-    const factors = [F('a', 50, { kind: 'auxiliary' }), F('b', 50, { kind: 'auxiliary' }), F('push', 60, { role: 'external' })];
+    const factors = [F('a', 50, { kind: 'auxiliary', ...U }), F('b', 50, { kind: 'auxiliary', ...U }), F('push', 60, { role: 'external' })];
     const links = [L('a', 'b'), L('b', 'a', { strength: 'gentle' }), L('push', 'a')];
     const r = runStockFlow(M(factors, links));
     expect(r.values.a.every(Number.isFinite)).toBe(true);
@@ -120,7 +173,7 @@ describe('the stock-flow engine', () => {
   });
 
   it('lets a strategy move the auxiliaries a policy variable feeds, from the start', () => {
-    const m = M([F('prijs', 50, { role: 'lever' }), F('vraag', 50)], [L('prijs', 'vraag', { polarity: -1 })]);
+    const m = M([F('prijs', 50, { role: 'lever', ...U }), F('vraag', 50, U)], [L('prijs', 'vraag', { polarity: -1 })]);
     expect(at(runStockFlow(m), 'vraag', 0)).toBeCloseTo(50, 6);
     const r = runStockFlow(m, { overrides: { prijs: { initial: 70 } } });
     expect(at(r, 'vraag', 0)).toBeCloseTo(30, 6);

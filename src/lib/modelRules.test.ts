@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { AUX_RATE, DELAY_TIME, LOOP_CLOSURE_DELAY, STOCK_RATE } from '../engine/stockflow';
+import { AUX_RATE, DELAY_TIME, INDEX_MIDDLE, INDEX_TOP, LEVEL_RATE, LEVEL_TIME, LOOP_CLOSURE_DELAY, STOCK_RATE } from '../engine/stockflow';
 import { MODEL_RULES } from './modelRules';
 
 describe('the documented rules', () => {
   it('state the same values for the simple choices as the engine uses', () => {
     for (const [strength, label] of [['gentle', 'Weak'], ['normal', 'Normal'], ['strong', 'Strong']] as const)
-      expect(MODEL_RULES).toContain(`| ${label} | ${AUX_RATE[strength]} % | ${STOCK_RATE[strength]} % |`);
+      expect(MODEL_RULES).toContain(`| ${label} | ${LEVEL_RATE[strength]} % | ${AUX_RATE[strength]} % | ${STOCK_RATE[strength]} % |`);
     expect(MODEL_RULES).toContain(`Short is ${DELAY_TIME.short} time units, long is ${DELAY_TIME.long}`);
     expect(MODEL_RULES).toContain(`a delay of ${LOOP_CLOSURE_DELAY} time unit`);
+    expect(MODEL_RULES).toContain(`two thirds of the gap in ${LEVEL_TIME} time units`);
+    expect(MODEL_RULES).toContain(`where a level heads = ${INDEX_MIDDLE} +`);
+    expect(MODEL_RULES).toContain(`cannot go above ${INDEX_TOP}`);
   });
 
   it('list every function the formula calculator knows', () => {

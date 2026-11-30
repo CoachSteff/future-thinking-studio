@@ -2,8 +2,7 @@
 
 The rules the simulation follows, complete and in plain words. For trainers and participants who want to
 know why a model behaves as it does, and for the studio's assistant, which reads this document when it
-explains a model. Nothing happens in a simulation that is not described here: the studio adds no hidden
-limits, targets or smoothing of its own.
+explains a model. Nothing happens in a simulation that is not described here.
 
 ## Two faces, one rule
 
@@ -28,22 +27,26 @@ Every variable has a **role**:
   cannot steer them; scenarios set them.
 
 A policy or exogenous variable with no arrow pointing at it is a **constant**: it keeps its value during the
-simulation unless a pulse moves it. One that does have arrows pointing at it is computed like an auxiliary.
+simulation unless a pulse moves it. One that does have arrows pointing at it is computed like any other
+variable with causes.
 
-Every endogenous variable is of one of two **kinds**, the distinction system dynamics rests on:
+A variable with causes is of one of three **kinds**:
 
-- An **auxiliary** follows its causes directly. Crowding, a gap between goal and reality, revenue per month.
-  It keeps nothing itself: when its causes fall back, it falls back with them. A new variable is an
-  auxiliary.
+- A **level** is a plain variable: no unit and no formula. It is how a causal loop diagram reads, and a new
+  variable is a level. It sits between 0 and 100, with 50 in the middle, and moves gradually towards where
+  its causes push it. Its card fills and drains as it moves.
 - A **stock** accumulates. Clients, cash, knowledge, inventory. It changes through what flows in and out per
-  time unit, and keeps what is in it even when its causes fall back. Growth, decline and memory live in
-  stocks.
+  time unit, and keeps what is in it even when its causes fall back. Mark a variable as a stock when
+  something really piles up.
+- An **auxiliary** follows its causes directly, the exact rule of system dynamics. A variable becomes an
+  auxiliary when it gets a unit or a formula behind ƒx: crowding as customers above capacity, revenue in EUR.
+  It keeps nothing itself: when its causes fall back, it falls back with them.
 
 ## Values
 
 A value is a real number in the variable's own **unit** (clients, EUR, hours). A variable without a unit is
-an **index**: 50 is average and 100 is high, but a value may grow far beyond 100. The slider covers 0 to 100;
-ƒx takes any number.
+an **index** from 0 to 100: 50 is the middle, 100 is high. An index stays between 0 and 100 unless it is
+allowed to grow above 100 behind ƒx ("May grow above 100"). The slider covers 0 to 100; ƒx takes any number.
 
 A variable's **scale** is where its bar on the card is full and its value reads "very high": its maximum if
 it has one, otherwise 100 for an index, or twice its starting value for a variable with a unit. Values beyond
@@ -57,6 +60,21 @@ opposite way. Polarity never means good or bad, so the studio does not call arro
 choose which marks the arrows show.
 
 What an arrow does depends on the kind of variable it points at.
+
+**Into a level**, the arrow reads how far its cause sits above or below the middle, and pushes the level that
+far from the middle, times its percentage. The level then moves towards that point, gradually: it closes about
+two thirds of the gap in 2 time units. A cause at the middle pushes nothing; a policy variable at 80 pushes
+its effects up from the very first moment, one at 20 pushes them down.
+
+> where a level heads = 50 + Σ (± percentage × (cause − cause's middle))
+
+A cause with a unit counts by how far it moved from its starting value, as a share of its scale. Where a level
+heads is cut to 0 and 100, so a level slows down as it nears either end, like a glass that fills.
+
+The percentages for a level are above 100 % on purpose. Around a reinforcing loop each arrow passes on a
+little more than it got, so the loop grows until it fills up (or empties): an S-curve. Around a balancing loop
+the same arrows pull back, so the loop settles, overshooting a little, and swinging for longer when it holds a
+delay.
 
 **Into an auxiliary**, the auxiliary starts at its own starting value and moves with every change in its
 causes, measured from the causes' starting values in the model. The percentage says how much of a change
@@ -72,11 +90,11 @@ cause at 70 adds 7 to the stock every time unit, for as long as it stays at 70.
 
 The simple strengths stand for these percentages:
 
-| Strength | Into an auxiliary | Into a stock (per time unit) |
-|---|---|---|
-| Weak | 50 % | 5 % |
-| Normal | 100 % | 10 % |
-| Strong | 200 % | 20 % |
+| Strength | Into a level | Into an auxiliary | Into a stock (per time unit) |
+|---|---|---|---|
+| Weak | 110 % | 50 % | 5 % |
+| Normal | 130 % | 100 % | 10 % |
+| Strong | 160 % | 200 % | 20 % |
 
 Behind ƒx you can set any percentage instead.
 
@@ -88,14 +106,16 @@ an arrow show its delay.
 
 ## Limits
 
-By default a variable cannot go below zero and has no upper limit. Behind ƒx you can set a maximum, set a
-different minimum, or tick "May go below zero" (for cash that can go into overdraft, say). A stock at its
-limit takes no more in that direction; an auxiliary at its limit stays there.
+By default a variable cannot go below zero. An index (no unit) cannot go above 100; a variable with a unit has
+no upper limit. Behind ƒx you can set a maximum, set a different minimum, tick "May go below zero" (for cash
+that can go into overdraft, say) or, for an index, tick "May grow above 100". A stock at its limit takes no
+more in that direction; a level or an auxiliary at its limit stays there.
 
-The studio itself puts no ceiling on anything. A reinforcing loop with nothing to stop it keeps growing; if a
-model should level off, the reason has to be in the model, as a limit or, better, as a balancing loop that
-can be seen and discussed. The one exception is technical: a value that runs away beyond a billion is held
-there so the numbers stay finite. It only means "runs away".
+Beyond that the studio puts no ceiling on anything. A stock with a unit, or an index allowed above 100, keeps
+growing in a reinforcing loop with nothing to stop it; if it should level off, the reason has to be in the
+model, as a limit or, better, as a balancing loop that can be seen and discussed. The one exception is
+technical: a value that runs away beyond a billion is held there so the numbers stay finite. It only means
+"runs away".
 
 ## Formulas
 
@@ -138,10 +158,10 @@ is **reinforcing (R)**: every change feeds itself, as growth that keeps accelera
 accelerating. A loop with an odd number of opposite arrows is **balancing (B)**: it counteracts change and
 pulls towards a level.
 
-**A loop without a stock** has no memory. It moves only through a pulse or a change from outside, and does
-not keep growing by itself. A loop must hold some time to exist, so where a loop of auxiliaries without any
-delay closes, the studio uses a delay of 1 time unit. The side panel marks such loops "no stock" and says
-this. If something in the loop accumulates, make that variable a stock.
+**A loop of auxiliaries only** (every variable in it has a unit or a formula) has no memory. It moves only
+through a pulse or a change from outside, and does not keep growing by itself. A loop must hold some time to
+exist, so where such a loop closes without any delay, the studio uses a delay of 1 time unit. The side panel
+marks such loops "no stock" and says this. A loop with a level or a stock in it has memory.
 
 A **drain**, a stock that empties through an outflow that grows with the stock itself (churn, finishing
 work), is a balancing loop too, but it describes how a stock behaves on its own. It is left out when the
@@ -182,12 +202,15 @@ Runge-Kutta integration. At each step the constants are read, the auxiliaries ar
 their dependencies, and the stocks and delays move according to their flows.
 
 A **pulse** pushes a variable by 15 % of its scale at the moment you give it. On a stock the pulse stays,
-because a stock keeps what is in it. On an auxiliary it shifts the auxiliary's level for good, as an
-auxiliary keeps nothing of its own. On a constant it changes the constant.
+because a stock keeps what is in it. On a level it moves the level, which then carries on from there towards
+where its causes push it. On an auxiliary it shifts the auxiliary's level for good, as an auxiliary keeps
+nothing of its own. On a constant it changes the constant.
 
-A **strategy** sets policy variables; a **scenario** sets exogenous variables. Auxiliaries that follow them
-measure the change from the model's own values, so a strategy that sets marketing higher than the model
-does moves everything downstream from the very start.
+A **strategy** sets policy variables; a **scenario** sets exogenous variables. A level reads them against the
+middle, an auxiliary against the model's own values; either way a strategy that sets marketing higher moves
+everything downstream from the very start.
+
+While a simulation runs, every card fills from the bottom to its value as a share of its scale.
 
 ## The behaviour-over-time chart
 
@@ -208,19 +231,18 @@ one or two, and **not robust** in three or four.
 
 ## A worked example: the pub
 
-A pub with four variables in one reinforcing loop: *Revenue* → *Promotion* → *Customers* → *Consumption* →
-*Revenue*, all arrows in the same direction, two of them with a short delay.
+A pub with four plain variables in one reinforcing loop: *Revenue* → *Promotion* → *Customers* →
+*Consumption* → *Revenue*, all arrows in the same direction, two of them with a short delay.
 
-1. **All auxiliaries.** Nothing moves: no variable accumulates, so the loop has no memory and stays at its
-   starting values. The side panel marks the loop "no stock". A pulse on *Customers* makes the loop pass the
-   change round; at normal strength (100 %) it keeps adding up, at weak strength it settles.
-2. **Customers as a stock.** Promotion now brings in customers every month, and more customers mean more
-   promotion: the pub grows exponentially, faster and faster, without a ceiling. This is "dreaming yourself
-   rich": the model holds nothing that stops it, so nothing does.
-3. **A limit to growth.** Add *Capacity* (exogenous, 100) and *Crowding* = `max(0, Customers - Capacity *
-   0.8)`, with an opposite arrow from *Crowding* to *Customers* (customers leave when it gets too crowded).
-   Now the pub grows, slows as it approaches its capacity and levels off: an S-curve. The dominance strip
-   shows the reinforcing loop first and the balancing loop once it takes over.
+1. **Everything at the middle.** Nothing moves: every variable sits at 50, so no arrow pushes anything.
+2. **A push.** A pulse on *Customers*, or *Promotion* set to 70 as a policy, sets the loop going. Each arrow
+   passes on a little more than it got, so the pub grows faster and faster, then slows as the cards fill up and
+   levels off near 100: an S-curve. The dominance strip shows the reinforcing loop.
+3. **A real limit.** The ceiling of 100 only says "as high as this index goes". To discuss why the pub stops
+   growing, draw it: add *Crowding* and an opposite arrow from *Crowding* to *Customers* (customers leave when
+   it gets too crowded). Now the balancing loop stops the pub below the top, and the dominance strip shows it
+   take over. With units and a formula behind ƒx, *Crowding* = `max(0, Customers - Capacity * 0.8)`, the same
+   model runs on exact numbers.
 
 The ceiling in step 3 exists because the model says so, and anyone can point at it on the canvas.
 
