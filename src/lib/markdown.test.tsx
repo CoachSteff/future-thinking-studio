@@ -17,6 +17,12 @@ describe('Comment markdown', () => {
     expect(out).toMatch(/<blockquote[^>]*>said<\/blockquote>/);
   });
 
+  it('keeps a fenced code block as it is, markup and all', () => {
+    const out = html('Before\n```\n**not bold**\n  <b>x</b>\n```\nAfter');
+    expect(out).toMatch(/<pre[^>]*><code>\*\*not bold\*\*\n  &lt;b&gt;x&lt;\/b&gt;<\/code><\/pre>/);
+    expect(out).toContain('After</p>');
+  });
+
   it('keeps line breaks inside a paragraph', () => {
     expect(html('a\nb')).toMatch(/a<br\/>b/);
   });

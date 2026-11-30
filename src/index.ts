@@ -17,6 +17,7 @@ export type { CanvasNote, CausalLink, Factor, ScenarioModel } from './engine/typ
 export { normalizeModel } from './engine/model';
 export { engineFor } from './engine/engine';
 export { MiniMap } from './components/MiniMap';
+export { Markdown } from './lib/markdown';
 export { type Locale, LOCALES, type MessageKey, translate, useLocale, useT } from './i18n';
 export { type ChartRange, usePreferences } from './lib/preferences';
 export { decodeModel, downloadModel, encodeModel, readModelFile, shareUrl } from './lib/share';

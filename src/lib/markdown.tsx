@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from 'react';
 /**
  * A small markdown renderer for comment boxes. It builds React elements, never HTML strings, so text from a
  * shared model can never inject markup. Supported: headings (#, ##, ###), paragraphs with line breaks,
- * bullet (-, *) and numbered (1.) lists, quotes (>), **bold**, *italic* or _italic_, ~~strikethrough~~,
+ * bullet (-, *) and numbered (1.) lists, quotes (>), fenced code blocks (```), **bold**, *italic* or _italic_, ~~strikethrough~~,
  * `code` and [links](https://...). Only http, https and mailto links become links.
  */
 export function Markdown({ text }: { text: string }) {
@@ -14,11 +14,22 @@ type Block =
   | { kind: 'h'; level: 1 | 2 | 3; text: string }
   | { kind: 'p'; lines: string[] }
   | { kind: 'ul' | 'ol'; items: string[] }
-  | { kind: 'quote'; lines: string[] };
+  | { kind: 'quote'; lines: string[] }
+  | { kind: 'code'; lines: string[] };
 
 function parse(text: string): Block[] {
   const out: Block[] = [];
+  let fence: Block | null = null;
   for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+    if (/^\s*```/.test(line)) {
+      if (fence) fence = null;
+      else out.push((fence = { kind: 'code', lines: [] }));
+      continue;
+    }
+    if (fence?.kind === 'code') {
+      fence.lines.push(line);
+      continue;
+    }
     const last = out.at(-1);
     const heading = /^(#{1,3})\s+(.*)$/.exec(line);
     const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
@@ -65,6 +76,12 @@ function blocks(text: string): ReactNode[] {
           </List>
         );
       }
+      case 'code':
+        return (
+          <pre key={i} className="m-0 mb-1 overflow-x-auto whitespace-pre rounded bg-canvas-alt px-2 py-1.5 text-[0.92em]">
+            <code>{b.lines.join('\n')}</code>
+          </pre>
+        );
       case 'quote':
         return (
           <blockquote key={i} className="m-0 mb-1 border-l-2 border-line-strong pl-2 italic">
