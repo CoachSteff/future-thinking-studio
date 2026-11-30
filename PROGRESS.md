@@ -158,3 +158,15 @@ Chronological spine of the project. Append a block at every milestone; never rew
   covers a curve handle; the markdown renderer reads fenced code blocks and is exported (`Markdown`), which the
   hosted assistant now uses for its answers.
 - Verified: 111 tests, tsc, build; in the hosted mock the selected arrow is drawn last and the labels first.
+
+## 2026-11-30 — v0.7.0: levels that fill, settings that push
+- Done: a plain variable (no unit, no formula) is a level from 0 to 100, read against the middle: a cause pushes
+  it from 50 by 110/130/160 % of its own distance from the middle and it moves there with a lag of 2 time
+  units. Reinforcing loops fill up in an S-curve, balancing loops settle (longer with a delay), a setting of 80
+  pushes from the first month. An index stops at 100 unless "May grow above 100". Variables with a unit or
+  formula keep the exact stock-and-flow rule. Cards fill from the bottom during a run. Discount spiral and AI
+  adoption starters retuned; `docs/model-rules.md`, help and the assistant's actions rewritten.
+- Verified: 116 tests, tsc, build; the AI adoption starter in the browser (safety to 0 by month 18, real
+  adoption 14 at 36; coaching first reaches 100).
+- Breaking: saved models with plain variables behave differently.
+- Next: the user guide (docs repo) still describes the old rule.
