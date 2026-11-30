@@ -576,7 +576,7 @@ export function Canvas(props: Props) {
                     strength={sig}
                     delay={l.delay}
                     color={tintLine(src.tint) ?? stroke}
-                    negative={l.polarity === -1}
+                    opposite={l.polarity === -1}
                   />
                 )}
                 {marks > 0 && (
@@ -773,20 +773,20 @@ const FLOW_SECONDS = { instant: 1.1, short: 1.8, long: 2.8 } as const;
 
 /**
  * Signal travelling along an arrow: one to three dots moving from cause to effect. Slower on delayed links, so
- * a delay is something you see. A negative link carries hollow dots.
+ * a delay is something you see. An opposite link carries hollow dots.
  */
 function FlowDots({
   path,
   strength,
   delay,
   color,
-  negative,
+  opposite,
 }: {
   path: string;
   strength: number;
   delay: keyof typeof FLOW_SECONDS;
   color: string;
-  negative: boolean;
+  opposite: boolean;
 }) {
   const count = strength > 0.66 ? 3 : strength > 0.33 ? 2 : 1;
   const dur = FLOW_SECONDS[delay];
@@ -796,8 +796,8 @@ function FlowDots({
         <circle
           key={i}
           r={4.2 + strength * 2.4}
-          style={{ fill: negative ? 'var(--color-surface)' : color, stroke: color }}
-          strokeWidth={negative ? 1.8 : 0}
+          style={{ fill: opposite ? 'var(--color-surface)' : color, stroke: color }}
+          strokeWidth={opposite ? 1.8 : 0}
         >
           <animateMotion dur={`${dur}s`} begin={`${(-i * dur) / count}s`} repeatCount="indefinite" path={path} />
         </circle>

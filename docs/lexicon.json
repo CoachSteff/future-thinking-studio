@@ -1,7 +1,7 @@
 {
   "$schema": "./lexicon.schema.json",
-  "version": "1.1.0",
-  "updated": "2026-11-29",
+  "version": "1.2.0",
+  "updated": "2026-11-30",
   "license": "CC-BY-SA-4.0",
   "description": "Multilingual terminology lexicon for systems thinking, system dynamics, system archetypes, scenario thinking, complexity thinking and cybernetics across all European languages with 20M+ speakers.",
   "selectionCriteria": "Includes all European languages with 20M+ speakers: European Union official languages meeting the threshold in Europe or globally (English, Dutch, French, German, Spanish, Italian, Portuguese, Polish, Romanian), plus major non-EU European languages with 20M+ speakers in Europe (Ukrainian and Russian). Languages under 20M speakers (such as Greek, Hungarian, Czech, Swedish and Catalan) and primarily non-European transcontinental languages (such as Turkish) are excluded.",
@@ -2381,45 +2381,82 @@
           "term": "Polarity",
           "aliases": [
             "Link polarity"
+          ],
+          "avoid": [
+            "Positive or negative polarity",
+            "Good or bad link"
           ]
         },
         "nl": {
-          "term": "Polariteit"
+          "term": "Polariteit",
+          "avoid": [
+            "Positieve of negatieve polariteit",
+            "Goede of slechte relatie"
+          ]
         },
         "fr": {
-          "term": "Polarité"
+          "term": "Polarité",
+          "avoid": [
+            "Polarité positive ou négative",
+            "Lien bénéfique ou nuisible"
+          ]
         },
         "de": {
           "term": "Polarität",
           "aliases": [
             "Wirkungsrichtung"
+          ],
+          "avoid": [
+            "Positive oder negative Polarität"
           ]
         },
         "es": {
-          "term": "Polaridad"
+          "term": "Polaridad",
+          "avoid": [
+            "Polaridad positiva o negativa"
+          ]
         },
         "it": {
-          "term": "Polarità"
+          "term": "Polarità",
+          "avoid": [
+            "Polarità positiva o negativa"
+          ]
         },
         "pt": {
-          "term": "Polaridade"
+          "term": "Polaridade",
+          "avoid": [
+            "Polaridade positiva ou negativa"
+          ]
         },
         "pl": {
           "term": "Polaryzacja",
           "aliases": [
             "Biegunowość"
+          ],
+          "avoid": [
+            "Polaryzacja dodatnia lub ujemna"
           ]
         },
         "ro": {
-          "term": "Polaritate"
+          "term": "Polaritate",
+          "avoid": [
+            "Polaritate pozitivă sau negativă"
+          ]
         },
         "uk": {
-          "term": "Полярність"
+          "term": "Полярність",
+          "avoid": [
+            "Позитивна або негативна полярність"
+          ]
         },
         "ru": {
-          "term": "Полярность"
+          "term": "Полярность",
+          "avoid": [
+            "Положительная или отрицательная полярность"
+          ]
         }
-      }
+      },
+      "disambiguation": "Polarity is a direction, never a value: a link is same (+ or s) or opposite (− or o), never positive or negative."
     },
     {
       "id": "same-direction",

@@ -12,7 +12,7 @@ function canonicalCycleKey(factorIds: string[]): string {
 
 /**
  * Enumerates elementary feedback loops (up to length 7, max 24 loops)
- * and classifies each as Reinforcing (R, even negatives) or Balancing (B, odd negatives).
+ * and classifies each as Reinforcing (R, an even number of opposite links) or Balancing (B, an odd number).
  */
 export function detectLoops(model: ScenarioModel): DetectedLoop[] {
   const factorById = new Map(model.factors.map((f) => [f.id, f]));

@@ -86,7 +86,7 @@ const lower = (f: Factor) => (f.min === null ? -Infinity : f.min ?? 0);
 const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ? INDEX_TOP : Infinity));
 
 /**
- * A stock-and-flow simulation. Stocks accumulate: each cause adds (or, through a negative link, removes) a
+ * A stock-and-flow simulation. Stocks accumulate: each cause adds (or, through an opposite link, removes) a
  * share of its value per time unit. Auxiliaries follow: each starts at its own value and moves with the
  * changes in its causes. Nothing is pulled back to where it started and nothing has a ceiling unless the
  * model sets one, so a reinforcing loop keeps growing until something in the model brakes it.

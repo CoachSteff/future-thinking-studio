@@ -202,3 +202,10 @@ Chronological spine of the project. Append a block at every milestone; never rew
   remembered in the browser, and the assistant's change_settings has panel_collapsed.
 - Hosted: "My account" opens the profile page on coachsteff.live (/account/settings, per language).
 - Verified: 117 tests, tsc, build, checked in the browser at 1440x900; hosted 75 tests and tsc.
+
+## 2026-11-30 17:50 — Polarity wording: no link is positive or negative
+- Steff confirmed "Same" / "Opposite" for links. model-rules.md: Churn is drawn as an opposite (− or o) arrow.
+- Lexicon 1.2.0: `polarity` gets a disambiguation and `avoid` ("positive or negative polarity" and equivalents)
+  in all 11 languages. Code comments and a test name say opposite instead of negative.
+- Swept: interface messages (only "May go below zero" remains, about values), the assistant's actions and rules,
+  the hosted src, the live prompt in site.yaml, the user guide (one example fixed). 117 tests, tsc, build.

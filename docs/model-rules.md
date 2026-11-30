@@ -145,7 +145,7 @@ if(Quality < 40, 0.2, 0.05)
   variable falls back to the percentages on its arrows; the side panel says what is wrong.
 
 A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary
-*Churn* = `[Active clients] * 0.05`, draw *Churn* → *Active clients* as a negative arrow, and set its
+*Churn* = `[Active clients] * 0.05`, draw *Churn* → *Active clients* as an opposite (− or o) arrow, and set its
 percentage to 100 % behind ƒx: then exactly *Churn* leaves the stock every month.
 
 Formulas are read by the studio's own small calculator. They can only compute; no text in a formula is ever

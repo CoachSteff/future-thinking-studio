@@ -65,7 +65,7 @@ export interface CausalLink {
   label?: string;
   /**
    * Stock-flow engine, set behind ƒx: the exact effect in percent, in place of `strength`. Into a stock, the
-   * share of the cause that flows in (or out, for a negative link) per time unit; into an auxiliary, how many
+   * share of the cause that flows in (or out, for an opposite link) per time unit; into an auxiliary, how many
    * units the effect moves per unit the cause moves.
    */
   rate?: number;
@@ -180,7 +180,7 @@ export interface DetectedLoop {
   key: string;
   /** R1, R2, B1, B2: numbered per type, shortest loops first. */
   code: string;
-  /** R = reinforcing (an even number of negative links), B = balancing (an odd number). */
+  /** R = reinforcing (an even number of opposite links), B = balancing (an odd number). */
   type: 'R' | 'B';
   /** The name the user gave the loop, if any. All other wording lives in the interface catalogue. */
   label?: string;

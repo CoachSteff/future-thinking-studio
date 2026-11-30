@@ -299,11 +299,11 @@ describe('Connector bullets', () => {
 describe('Feedback loops, dominance and archetypes', () => {
   const byId = (id: string) => BUILTIN_TEMPLATES.find((m) => m.meta.id === id)!;
 
-  it('classifies a loop as reinforcing when it has an even number of negative links', () => {
+  it('classifies a loop as reinforcing when it has an even number of opposite links', () => {
     for (const m of BUILTIN_TEMPLATES) {
       for (const loop of engineFor(m).loops(m)) {
-        const negatives = loop.linkIds.filter((id) => m.links.find((l) => l.id === id)?.polarity === -1).length;
-        expect(loop.type, `${m.meta.id} ${loop.code}`).toBe(negatives % 2 === 0 ? 'R' : 'B');
+        const opposites = loop.linkIds.filter((id) => m.links.find((l) => l.id === id)?.polarity === -1).length;
+        expect(loop.type, `${m.meta.id} ${loop.code}`).toBe(opposites % 2 === 0 ? 'R' : 'B');
       }
     }
   });
