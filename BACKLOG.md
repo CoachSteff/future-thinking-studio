@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 24
+next_id: 26
 last_groomed: 2026-11-30
 ---
 
@@ -30,6 +30,16 @@ last_groomed: 2026-11-30
 - Added: 2026-11-30 · source: Steff
 - Done when: the chart has a full-screen button; full screen shows the same series, legend and time axis at the larger size, with hover values still working; Esc and a close button return to the step exactly as it was; works in light and dark theme and in EN and NL; `npm run build` passes.
 - Notes: the chart is `src/components/Timeline.tsx`.
+
+### B-024 Bring the user guide up to studio v0.8.0  `P2`
+- Added: 2026-11-30 · source: session 261130-vital-summit (model review)
+- Done when: the user guide (future-thinking-studio-docs) in every language says the studio recognises ten archetypes and names them as the lexicon does; it explains that a delayed arrow starts empty and that tied loops show as one period (R1+R2); every starter description or quoted behaviour matches v0.8.0 (consultancy now has the moat and copycat loops); `grep -ri "four archetypes"` and its NL/FR equivalents find nothing; the guide builds and is deployed after Steff's go.
+- Notes: found in `en/guide/05-feedback-loops.md`; source of truth is `docs/model-rules.md` in the studio.
+
+### B-025 Keep every starter's share link within the QR limit  `P3`
+- Added: 2026-11-30 · source: session 261130-vital-summit
+- Done when: a test fails when any starter's share link, in NL, EN or FR, is longer than what the QR code can carry; all six starters pass in all three languages.
+- Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
