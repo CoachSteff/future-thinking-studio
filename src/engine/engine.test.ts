@@ -72,15 +72,15 @@ describe('Starter stories', () => {
   });
 
   it('freelancer: reactive selling swings from feast to famine; a protected habit stays steady and earns more', () => {
-    const swing = (r: ReturnType<typeof run>) => {
-      const p = r.values.projects.slice(Math.round(6 / 0.1));
-      return Math.max(...p) - Math.min(...p);
+    const fallAfterPeak = (r: ReturnType<typeof run>) => {
+      const p = r.values.projects;
+      return Math.max(...p) - Math.min(...p.slice(p.indexOf(Math.max(...p))));
     };
     const reactive = run('feast-famine-freelancer');
     const habit = run('feast-famine-freelancer', 'steady-outreach');
-    expect(swing(reactive)).toBeGreaterThan(30);
-    expect(swing(habit)).toBeLessThan(10);
-    expect(last(habit, 'cash')).toBeGreaterThan(1.05 * last(reactive, 'cash'));
+    expect(fallAfterPeak(reactive)).toBeGreaterThan(20);
+    expect(fallAfterPeak(habit)).toBeLessThan(10);
+    expect(last(habit, 'cash')).toBeGreaterThan(1.3 * last(reactive, 'cash'));
   });
 
   it('discount spiral: discounting keeps eroding value; holding the price restores value and margin', () => {
@@ -100,12 +100,12 @@ describe('Starter stories', () => {
     expect(last(coach, 'adoption')).toBeGreaterThan(2 * last(mandate, 'adoption'));
   });
 
-  it('shop: supplier delay makes shelves overshoot and run down again; a safety stock keeps them fuller', () => {
+  it('shop: supplier delay lets shelves run short before orders land, then refill; a safety stock keeps them fuller', () => {
     const base = run('shop-cash-inventory');
-    const peak = Math.max(...base.values.stock);
-    const after = base.values.stock.slice(base.values.stock.indexOf(peak));
-    expect(peak).toBeGreaterThan(3 * at(base, 'stock', 0));
-    expect(Math.min(...after)).toBeLessThan(peak / 2);
+    const trough = Math.min(...base.values.stock);
+    const after = base.values.stock.slice(base.values.stock.indexOf(trough));
+    expect(trough).toBeLessThan(at(base, 'stock', 0) / 2);
+    expect(Math.max(...after)).toBeGreaterThan(2 * trough);
     const safe = run('shop-cash-inventory', 'safety-stock');
     expect(Math.min(...safe.values.stock.slice(30))).toBeGreaterThan(Math.min(...base.values.stock.slice(30)));
   });

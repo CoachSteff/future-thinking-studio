@@ -54,7 +54,7 @@ const nl: Record<string, StarterText> = {
         q1: { name: 'Ambachtelijke premium', narrative: 'Budgetten groeien en AI verspreidt zich traag. Klanten betalen voor menselijk vakmanschap.' },
         q2: { name: 'Groei door AI', narrative: 'Budgetten groeien en AI verspreidt zich snel. Levering schaalt, verwachtingen stijgen.' },
         q3: { name: 'Langzaam knellen', narrative: 'Budgetten zijn krap en AI verspreidt zich traag. Over elke euro wordt onderhandeld.' },
-        q4: { name: 'Automatiseringsrace', narrative: 'Budgetten zijn krap en AI verspreidt zich snel. Klanten doen meer zelf.' },
+        q4: { name: 'Automatiseringsrace', narrative: 'Budgetten zijn krap en AI verspreidt zich snel. Elke klant vraagt minder werk, dus het team kan meer aan.' },
       },
     },
     walkthrough: {
@@ -75,9 +75,9 @@ const nl: Record<string, StarterText> = {
     category: 'Balancerend proces met vertraging',
     factors: {
       'free-time': { label: 'Beschikbare tijd', note: 'Niet-geboekte uren voor prospectie en offertes.' },
-      outreach: { label: 'Wekelijkse prospectie', note: 'Gesprekken, netwerken en offertes naar potentiële klanten.' },
-      projects: { label: 'Geboekte projecten', note: 'Lopende betaalde klantprojecten. Het duurt weken voor prospectie omzet wordt.' },
-      cash: { label: 'Kasbuffer', note: 'Het aantal maanden dat je kunt overbruggen met je zakelijke rekening.' },
+      outreach: { label: 'Prospectie', note: 'Gesprekken, netwerken en offertes naar potentiële klanten.' },
+      projects: { label: 'Geboekte projecten', note: 'Lopende betaalde klantprojecten. Het duurt maanden voor prospectie omzet wordt.' },
+      cash: { label: 'Kasbuffer', note: 'Het geld op je zakelijke rekening.' },
       'sales-time': { label: 'Beschermde verkooptijd', note: 'Uren in je agenda die vastliggen voor verkoop, hoe druk je ook bent. Een beleidsvariabele.' },
       finished: { label: 'Afgeronde projecten', note: 'Projecten die elke maand klaar zijn: ongeveer een vijfde van wat geboekt staat.' },
       costs: { label: 'Vaste kosten', note: 'Wat de freelancer elke maand uitgeeft, hoeveel werk er ook is.' },
@@ -92,7 +92,7 @@ const nl: Record<string, StarterText> = {
     },
     walkthrough: {
       'ff-1': { title: '1. De vertraagde verkooplus', note: 'Als je tijd hebt, verkoop je. Projecten komen maanden later binnen en nemen je tijd om te verkopen weg.' },
-      'ff-2': { title: '2. De kas voelt de vertraging', note: 'Omdat facturatie achterloopt op geboekt werk, zakt de kas net wanneer je het drukst bent.' },
+      'ff-2': { title: '2. De kas voelt de vertraging', note: 'Je kas blijft nog maanden stijgen na de drukste periode, en zakt dan terwijl je je pijplijn weer probeert te vullen. Een vaste verkoopgewoonte houdt werk en kas stabieler.' },
     },
   },
   'discount-death-spiral': {
@@ -139,7 +139,13 @@ const nl: Record<string, StarterText> = {
       'coaching-budget': { label: 'Begeleidingsbudget', note: 'Tijd en geld voor leren op de werkvloer. Een beleidsvariabele.' },
       learning: { label: 'Leren', note: 'Wat het team elke maand bijleert, min wat het vergeet: coaching landt alleen waar mensen zich veilig voelen om te proberen.' },
     },
-    loops: {},
+    loops: {
+      'learning>skills': 'Vergeten',
+      'mandates>usage>pressure': 'Snelle oplossing: verplichten',
+      'adoption>pressure>coaching>learning>skills': 'Echte oplossing: begeleiding',
+      'adoption>pressure>mandates>safety>learning>skills': 'Neveneffect via veiligheid',
+      'adoption>pressure>coaching>safety>learning>skills': 'Begeleiding bouwt veiligheid op',
+    },
     strategies: {
       baseline: { name: 'Huidig beleid', description: 'Wat verplichtingen, wat begeleiding.' },
       'mandate-only': { name: 'Alleen verplichten', description: 'Toolgebruik streng afdwingen en het begeleidingsbudget schrappen.' },
@@ -162,11 +168,11 @@ const nl: Record<string, StarterText> = {
   },
   'shop-cash-inventory': {
     title: 'Kas en leveringsvertraging in een winkel',
-    description: 'Hoe levertijden van leveranciers tegelijk lege rekken en een krappe kas veroorzaken.',
+    description: 'Hoe levertijden van leveranciers je rekken leeg laten lopen en daarna je kas onder druk zetten.',
     category: 'Balancerend proces met vertraging',
     factors: {
       demand: { label: 'Klantvraag', note: 'Lokale passage en seizoensgebonden koopzin.' },
-      stock: { label: 'Voorraad in de rekken', note: 'Goederen die vandaag verkocht kunnen worden.' },
+      stock: { label: 'Voorraad in de rekken', note: 'Goederen die vandaag verkocht kunnen worden. Bij de start is er net een grote levering binnen.' },
       orders: { label: 'Bestellingen bij leveranciers', note: 'Bestellingen die je plaatst als de voorraad laag wordt.' },
       runway: { label: 'Kasreserve', note: 'De beschikbare kas na vooruitbetaling aan leveranciers.' },
       'safety-stock': { label: 'Beleid voor veiligheidsvoorraad', note: 'Hoeveel buffer je bijbestelt bovenop wat de rekken nu nodig hebben. Een beleidsvariabele.' },
@@ -183,9 +189,9 @@ const nl: Record<string, StarterText> = {
     walkthrough: {
       'sh-1': {
         title: '1. De bevoorradingsvertraging',
-        note: 'Lege rekken leiden tot grote bestellingen die weken later aankomen. De voorraad schommelt tussen tekort en overschot.',
+        note: 'Lege rekken leiden tot grote bestellingen die maanden later aankomen. De voorraad schommelt tussen tekort en overschot.',
       },
-      'sh-2': { title: '2. De kas komt onder druk', note: 'Leveranciers betalen voor de goederen er zijn, zet de kas net tijdens een drukke piek onder druk.' },
+      'sh-2': { title: '2. De kas komt onder druk', note: 'Je betaalt leveranciers voor de goederen er zijn. Zo zakt je kasreserve enkele maanden nadat de rekken leeg raakten.' },
     },
   },
   'consultancy-2x2-windtunnel': {
@@ -273,7 +279,7 @@ const fr: Record<string, StarterText> = {
         q1: { name: 'Premium artisanal', narrative: 'Les budgets augmentent et l’IA se diffuse lentement. Les clients paient pour le savoir-faire humain.' },
         q2: { name: 'Croissance par l’IA', narrative: 'Les budgets augmentent et l’IA se diffuse vite. La production passe à l’échelle, les attentes montent.' },
         q3: { name: 'Lent étranglement', narrative: 'Les budgets sont serrés et l’IA se diffuse lentement. Chaque euro se négocie.' },
-        q4: { name: 'Course à l’automatisation', narrative: 'Les budgets sont serrés et l’IA se diffuse vite. Les clients en font plus eux-mêmes.' },
+        q4: { name: 'Course à l’automatisation', narrative: 'Les budgets sont serrés et l’IA se diffuse vite. Chaque client demande moins de travail, l’équipe peut donc en servir davantage.' },
       },
     },
     walkthrough: {
@@ -294,9 +300,9 @@ const fr: Record<string, StarterText> = {
     category: 'Processus d’équilibrage avec retard',
     factors: {
       'free-time': { label: 'Temps disponible', note: 'Les heures non réservées pour la prospection et les propositions.' },
-      outreach: { label: 'Prospection hebdomadaire', note: 'Appels, réseautage et propositions envoyées à des clients potentiels.' },
-      projects: { label: 'Projets réservés', note: 'Les projets clients payants en cours. La prospection met des semaines à se convertir.' },
-      cash: { label: 'Coussin de trésorerie', note: 'Le nombre de mois de trésorerie sur le compte professionnel.' },
+      outreach: { label: 'Prospection', note: 'Appels, réseautage et propositions envoyées à des clients potentiels.' },
+      projects: { label: 'Projets réservés', note: 'Les projets clients payants en cours. La prospection met des mois à se convertir.' },
+      cash: { label: 'Coussin de trésorerie', note: 'L’argent sur le compte professionnel.' },
       'sales-time': { label: 'Temps de vente protégé', note: 'Les heures bloquées dans l’agenda pour vendre, quelle que soit la charge. Une variable de décision.' },
       finished: { label: 'Projets terminés', note: 'Les projets achevés chaque mois : environ un cinquième de ce qui est réservé.' },
       costs: { label: 'Frais fixes', note: 'Ce que le freelance dépense chaque mois, quel que soit le travail.' },
@@ -311,7 +317,7 @@ const fr: Record<string, StarterText> = {
     },
     walkthrough: {
       'ff-1': { title: '1. La boucle de vente retardée', note: 'Quand vous avez du temps, vous vendez. Les projets arrivent des mois plus tard et vous privent du temps pour vendre.' },
-      'ff-2': { title: '2. La trésorerie ressent le retard', note: 'Comme la facturation suit le travail réservé avec retard, la trésorerie baisse juste quand vous êtes le plus occupé.' },
+      'ff-2': { title: '2. La trésorerie ressent le retard', note: 'La trésorerie continue de monter pendant des mois après la période la plus chargée, puis baisse pendant que vous cherchez à remplir à nouveau le carnet de commandes. Une habitude de vente protégée rend le travail et la trésorerie plus stables.' },
     },
   },
   'discount-death-spiral': {
@@ -358,7 +364,13 @@ const fr: Record<string, StarterText> = {
       'coaching-budget': { label: 'Budget d’accompagnement', note: 'Le temps et l’argent réservés à l’apprentissage sur le terrain. Une variable de décision.' },
       learning: { label: 'Apprentissage', note: 'Ce que l’équipe apprend chaque mois, moins ce qu’elle oublie : le coaching ne prend que là où l’on ose essayer.' },
     },
-    loops: {},
+    loops: {
+      'learning>skills': 'L’oubli',
+      'mandates>usage>pressure': 'Solution rapide : imposer',
+      'adoption>pressure>coaching>learning>skills': 'Vraie solution : l’accompagnement',
+      'adoption>pressure>mandates>safety>learning>skills': 'Effet secondaire par la sécurité',
+      'adoption>pressure>coaching>safety>learning>skills': 'L’accompagnement construit la sécurité',
+    },
     strategies: {
       baseline: { name: 'Politique actuelle', description: 'Quelques obligations, un peu d’accompagnement.' },
       'mandate-only': { name: 'Seulement imposer', description: 'Imposer fermement l’usage des outils et supprimer le budget d’accompagnement.' },
@@ -381,11 +393,11 @@ const fr: Record<string, StarterText> = {
   },
   'shop-cash-inventory': {
     title: 'Trésorerie et délais de livraison d’un commerce',
-    description: 'Comment les délais des fournisseurs provoquent à la fois des rayons vides et une trésorerie tendue.',
+    description: 'Comment les délais des fournisseurs vident les rayons, puis mettent la trésorerie sous tension.',
     category: 'Processus d’équilibrage avec retard',
     factors: {
       demand: { label: 'Demande des clients', note: 'La fréquentation locale et l’envie d’achat saisonnière.' },
-      stock: { label: 'Stock en rayon', note: 'Les marchandises prêtes à être vendues aujourd’hui.' },
+      stock: { label: 'Stock en rayon', note: 'Les marchandises prêtes à être vendues aujourd’hui. Au départ, une grosse livraison vient d’arriver.' },
       orders: { label: 'Commandes aux fournisseurs', note: 'Les commandes passées quand le stock devient bas.' },
       runway: { label: 'Réserve de trésorerie', note: 'La trésorerie disponible après le paiement anticipé des fournisseurs.' },
       'safety-stock': { label: 'Politique de stock de sécurité', note: 'La marge de stock que vous commandez au-delà des besoins actuels des rayons. Une variable de décision.' },
@@ -402,9 +414,9 @@ const fr: Record<string, StarterText> = {
     walkthrough: {
       'sh-1': {
         title: '1. Le retard de réapprovisionnement',
-        note: 'Des rayons vides déclenchent de grosses commandes qui arrivent des semaines plus tard. Le stock oscille entre rupture et surplus.',
+        note: 'Des rayons vides déclenchent de grosses commandes qui arrivent des mois plus tard. Le stock oscille entre rupture et surplus.',
       },
-      'sh-2': { title: '2. La trésorerie sous tension', note: 'Payer les fournisseurs avant l’arrivée des marchandises met la trésorerie sous tension en pleine période chargée.' },
+      'sh-2': { title: '2. La trésorerie sous tension', note: 'Vous payez les fournisseurs avant l’arrivée des marchandises. La trésorerie baisse donc quelques mois après que les rayons se sont vidés.' },
     },
   },
   'consultancy-2x2-windtunnel': {

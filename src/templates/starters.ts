@@ -51,30 +51,31 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "Current active client portfolio generating revenue and delivery work.",
         desirability: 1,
-        kind: "stock"
+        kind: "stock",
+        max: null
       },
       {
         id: "workload",
         label: "Team workload",
         role: "dynamic",
         tint: "amber",
-        initial: 56,
+        initial: 30,
         inertia: 1.8,
         position: {
           x: 660,
           y: 185
         },
         pinnedToChart: true,
-        note: "How stretched delivery capacity is. Above 75%, mistakes and fatigue climb.",
+        note: "How stretched delivery capacity is. Above 50, quality starts to slip.",
         desirability: -1,
-        formula: "[Active clients] / [Delivery capacity] * 50 * (1 - ([AI adoption in the market] - 50) / 200)"
+        formula: "[Active clients] / max(5, [Delivery capacity]) * 50 * (1 - ([AI adoption in the market] - 50) / 200)"
       },
       {
         id: "quality",
         label: "Service quality",
         role: "dynamic",
         tint: "teal",
-        initial: 60,
+        initial: 70,
         inertia: 2.4,
         position: {
           x: 370,
@@ -90,7 +91,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Word of mouth",
         role: "dynamic",
         tint: "teal",
-        initial: 80,
+        initial: 2.5,
         inertia: 2.5,
         position: {
           x: 80,
@@ -149,7 +150,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 0.9,
         inertia: 2,
         position: {
           x: 80,
@@ -400,7 +401,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         q4: {
           name: "Automation race",
-          narrative: "Budgets are tight and AI spreads fast. Clients do more themselves."
+          narrative: "Budgets are tight and AI spreads fast. Each client takes less work, so the team can carry more."
         }
       }
     }
@@ -425,7 +426,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Available time",
         role: "dynamic",
         tint: "teal",
-        initial: 72,
+        initial: 60,
         inertia: 1.4,
         position: {
           x: 110,
@@ -438,10 +439,10 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       },
       {
         id: "outreach",
-        label: "Weekly outreach",
+        label: "Outreach",
         role: "dynamic",
         tint: "blue",
-        initial: 68,
+        initial: 113,
         inertia: 1.5,
         position: {
           x: 390,
@@ -457,14 +458,14 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Booked projects",
         role: "dynamic",
         tint: "amber",
-        initial: 10,
+        initial: 20,
         inertia: 2,
         position: {
           x: 640,
           y: 185
         },
         pinnedToChart: true,
-        note: "Active paid client projects. Takes weeks to convert from outreach.",
+        note: "Active paid client projects. Takes months to convert from outreach.",
         desirability: 1,
         kind: "stock"
       },
@@ -480,7 +481,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
           y: 315
         },
         pinnedToChart: true,
-        note: "Months of runway in the business bank account.",
+        note: "Money in the business bank account.",
         desirability: 1,
         kind: "stock",
         max: null
@@ -490,7 +491,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Protected selling time",
         role: "lever",
         tint: "blue",
-        initial: 50,
+        initial: 10,
         inertia: 2,
         position: {
           x: 390,
@@ -503,7 +504,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 4,
         inertia: 2,
         position: {
           x: 900,
@@ -518,7 +519,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "external",
         tint: "none",
-        initial: 4,
+        initial: 9,
         inertia: 2,
         position: {
           x: 640,
@@ -557,8 +558,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "long",
         curvature: -0.12,
-        rate: 30,
-        delayTime: 5
+        rate: 25,
+        delayTime: 3
       },
       {
         id: "f3",
@@ -626,7 +627,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         colorIndex: 1,
         overrides: {
           "sales-time": {
-            initial: 90
+            initial: 70
           }
         }
       }
@@ -646,7 +647,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ff-2",
         title: "2. Cash feels the lag",
-        note: "Because billing lags booked work, cash dips right when you feel busiest.",
+        note: "Cash keeps climbing for months after the busiest point, then slides while you scramble to refill the pipeline. A protected selling habit keeps work and cash steadier.",
         visibleFactorIds: [
           "free-time",
           "outreach",
@@ -753,7 +754,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 0.75,
         inertia: 2,
         position: {
           x: 670,
@@ -762,7 +763,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "erosion",
         label: "Value erosion",
-        formula: "([Price discounts] - 40) * 0.08",
+        formula: "([Price discounts] - 40) * 0.05",
         min: null,
         note: "How much perceived value is lost each month while discounts run deep; below a light discount, value slowly recovers."
       }
@@ -1044,7 +1045,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 0.9,
         inertia: 2,
         position: {
           x: 640,
@@ -1176,7 +1177,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 9
+        rate: 6
       },
       {
         id: "coaching-safety",
@@ -1189,7 +1190,13 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         rate: 3
       }
     ],
-    loopLabels: {},
+    loopLabels: {
+      "learning>skills": "Forgetting",
+      "mandates>usage>pressure": "Quick fix: mandates",
+      "adoption>pressure>coaching>learning>skills": "Real fix: coaching",
+      "adoption>pressure>mandates>safety>learning>skills": "Side effect via safety",
+      "adoption>pressure>coaching>safety>learning>skills": "Coaching builds safety"
+    },
     scenarios: [
       {
         id: "baseline",
@@ -1280,7 +1287,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     meta: {
       id: "shop-cash-inventory",
       title: "Shop cash & supply delay",
-      description: "See how supplier lead times create empty shelves and cash crunches at the same time.",
+      description: "See how supplier lead times leave shelves short and then squeeze cash.",
       category: "Balancing process with delay",
       author: "Future Thinking Studio",
       timeUnit: "Months",
@@ -1309,14 +1316,14 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Shelf inventory",
         role: "dynamic",
         tint: "teal",
-        initial: 20,
+        initial: 100,
         inertia: 2,
         position: {
           x: 380,
           y: 95
         },
         pinnedToChart: true,
-        note: "Goods ready to sell today.",
+        note: "Goods ready to sell today. The run starts just after a big delivery.",
         desirability: 1,
         kind: "stock"
       },
@@ -1325,7 +1332,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Supplier reorders",
         role: "dynamic",
         tint: "amber",
-        initial: 50,
+        initial: 0,
         inertia: 1.6,
         position: {
           x: 660,
@@ -1341,7 +1348,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Cash runway",
         role: "dynamic",
         tint: "blue",
-        initial: 20,
+        initial: 110,
         inertia: 2.5,
         position: {
           x: 380,
@@ -1371,7 +1378,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 32.5,
         inertia: 2,
         position: {
           x: 95,
@@ -1448,7 +1455,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "long",
         curvature: -0.12,
-        rate: 100
+        rate: 100,
+        delayTime: 3
       },
       {
         id: "sales-runway",
@@ -1458,7 +1466,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        rate: 110
+        rate: 105
       },
       {
         id: "s4",
@@ -1497,7 +1505,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "sh-1",
         title: "1. The restocking lag",
-        note: "Low shelves trigger big supplier orders that arrive weeks later, swinging between stockouts and overstock.",
+        note: "Low shelves trigger big supplier orders that arrive months later, swinging between stockouts and overstock.",
         visibleFactorIds: [
           "demand",
           "stock",
@@ -1508,7 +1516,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "sh-2",
         title: "2. Cash feels the squeeze",
-        note: "Paying suppliers before goods arrive squeezes cash runway right during a busy spike.",
+        note: "Paying suppliers before goods arrive drains cash runway a few months after the shelves run low.",
         visibleFactorIds: [
           "demand",
           "stock",
@@ -1526,7 +1534,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     meta: {
       id: "consultancy-2x2-windtunnel",
       title: "Consultancy futures",
-      description: "Stress-test hourly billing versus productised advisory across four 2028 market futures.",
+      description: "Stress-test hourly billing versus productised advisory across four market futures.",
       category: "Scenarios & wind tunnelling",
       author: "Future Thinking Studio",
       timeUnit: "Months",
@@ -1547,7 +1555,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
           y: 90
         },
         pinnedToChart: false,
-        note: "How quickly routine analysis and deliverables become automated.",
+        note: "How quickly routine analysis and deliverables become automated. A critical uncertainty.",
         desirability: 0
       },
       {
@@ -1629,7 +1637,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         role: "dynamic",
         tint: "none",
-        initial: 0,
+        initial: 1.8,
         inertia: 2,
         position: {
           x: 400,
@@ -1638,7 +1646,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "imitation",
         label: "Imitation",
-        formula: "[Unique positioning] * 0.05 * [AI commoditisation] / 60",
+        formula: "[Unique positioning] * (0.02 + 0.02 * [AI commoditisation] / 100)",
         note: "Positioning that competitors copy each month; AI makes copying faster."
       }
     ],
@@ -1650,7 +1658,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "short",
-        curvature: -0.1
+        curvature: -0.1,
+        rate: 30
       },
       {
         id: "c2",
@@ -1659,7 +1668,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.1
+        curvature: 0.1,
+        rate: 100
       },
       {
         id: "c5",
@@ -1668,7 +1678,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
-        curvature: 0.1
+        curvature: 0.1,
+        rate: 40
       },
       {
         id: "c3",
@@ -1687,7 +1698,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "short",
         curvature: 0.14,
-        rate: 3
+        rate: 2
       },
       {
         id: "c6",
@@ -1697,7 +1708,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: 0.1,
-        rate: 4
+        rate: 3
       },
       {
         id: "differentiation-imitation",
