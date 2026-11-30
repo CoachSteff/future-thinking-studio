@@ -152,3 +152,9 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: studio 110 tests, tsc, build; hosted 70 tests against the local checkout; in the hosted mock the
   assistant adds a variable (undone in one step) and starts a simulation.
 - Not verified yet: a live check with Gemini.
+
+## 2026-11-30 — v0.6.1: arrows above loop labels, markdown for editions
+- Done: loop labels are drawn under the arrows and the selected arrow above the rest, so a label no longer
+  covers a curve handle; the markdown renderer reads fenced code blocks and is exported (`Markdown`), which the
+  hosted assistant now uses for its answers.
+- Verified: 111 tests, tsc, build; in the hosted mock the selected arrow is drawn last and the labels first.
