@@ -175,3 +175,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: the ƒx help says an index runs from 0 to 100 unless it may grow above; with a unit there is no upper
   limit by default. Found by the user guide session (docs commit 7e7d95e).
 - Verified: 116 tests, tsc, build.
+
+## 2026-11-30 — v0.7.2: stocks as a ring
+- Done: cards no longer fill during a simulation (it repeated the bar and made cards unreadable); a stock
+  shows its level as a ring, every other variable keeps its bar. Help texts (NL/EN/FR) and model-rules updated.
+- Verified: 116 tests, tsc, build, checked in the local studio.
