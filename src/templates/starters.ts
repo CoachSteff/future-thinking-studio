@@ -1001,7 +1001,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Psychological safety",
         role: "dynamic",
         tint: "purple",
-        initial: 60,
+        initial: 70,
         inertia: 2,
         position: {
           x: 90,
@@ -1017,7 +1017,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Mandate policy",
         role: "lever",
         tint: "blue",
-        initial: 50,
+        initial: 55,
         inertia: 2,
         position: {
           x: 40,
@@ -1054,9 +1054,9 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "learning",
         label: "Learning",
-        formula: "[Hands-on coaching] * [Psychological safety] / 100 * 0.12 - [Skills & confidence] * 0.04",
+        formula: "[Hands-on coaching] * [Psychological safety] / 10000 * (100 - [Skills & confidence]) * 0.25 - [Skills & confidence] * (100 - [Psychological safety]) / 100 * 0.08",
         min: null,
-        note: "What the team learns each month, minus what it forgets: coaching only lands where people feel safe to try."
+        note: "What the team learns each month, minus what it forgets. Coaching only lands where people feel safe to try, and less is left to learn as skills grow. Where people do not feel safe, they stop practising and forget faster."
       }
     ],
     links: [
@@ -1156,7 +1156,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         source: "skills",
         target: "adoption",
         polarity: 1,
-        strength: "normal",
+        strength: "gentle",
         delay: "short",
         curvature: 0.12
       },
@@ -1177,7 +1177,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 6
+        rate: 3
       },
       {
         id: "coaching-safety",
@@ -1187,11 +1187,11 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        rate: 3
+        rate: 0.8
       }
     ],
     loopLabels: {
-      "learning>skills": "Forgetting",
+      "learning>skills": "Learning levels off",
       "mandates>usage>pressure": "Quick fix: mandates",
       "adoption>pressure>coaching>learning>skills": "Real fix: coaching",
       "adoption>pressure>mandates>safety>learning>skills": "Side effect via safety",
@@ -1249,7 +1249,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ai-2",
         title: "2. The fundamental solution",
-        note: "Coaching builds skills and confidence, which make adoption real. It works, but only after a long delay.",
+        note: "Coaching builds skills and confidence, which make adoption real. It works, but slowly, and each step up is smaller than the last: the closer skills get to the top, the less there is left to learn.",
         visibleFactorIds: [
           "pressure",
           "mandates",
@@ -1265,7 +1265,24 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ai-3",
         title: "3. The side effect",
-        note: "Mandates erode psychological safety, and with it the skills the fundamental solution needs. The burden shifts.",
+        note: "Mandates erode psychological safety. Where people do not feel safe, coaching lands less and skills fade, so the fundamental solution weakens. Under current policy real adoption rises for about a year and a half, then erodes: the burden has shifted to mandates.",
+        visibleFactorIds: [
+          "pressure",
+          "mandates",
+          "usage",
+          "mandate-policy",
+          "coaching",
+          "skills",
+          "adoption",
+          "coaching-budget",
+          "safety",
+          "learning"
+        ]
+      },
+      {
+        id: "ai-4",
+        title: "4. Compare the strategies",
+        note: "Mandate only pushes visible usage to the top while real adoption collapses and safety runs out after about two and a half years. Safety and coaching first starts worse, as adoption pressure climbs in the first months, then wins: skills level off below the top.",
         visibleFactorIds: [
           "pressure",
           "mandates",
@@ -1534,7 +1551,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     meta: {
       id: "consultancy-2x2-windtunnel",
       title: "Consultancy futures",
-      description: "Stress-test hourly billing versus productised advisory across four market futures.",
+      description: "Stress-test hourly billing versus productised advisory in four market futures. Inside sits limits to growth: reinvesting builds a moat until copycats catch up.",
       category: "Scenarios & wind tunnelling",
       author: "Future Thinking Studio",
       timeUnit: "Months",
@@ -1551,58 +1568,27 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 62,
         inertia: 2,
         position: {
-          x: 95,
-          y: 90
+          x: 40,
+          y: 40
         },
         pinnedToChart: false,
         note: "How quickly routine analysis and deliverables become automated. A critical uncertainty.",
         desirability: 0
       },
       {
-        id: "differentiation",
-        label: "Unique positioning",
         role: "dynamic",
-        tint: "teal",
-        initial: 55,
+        tint: "none",
+        initial: 31,
         inertia: 2,
         position: {
-          x: 95,
-          y: 295
+          x: 300,
+          y: 40
         },
         pinnedToChart: false,
-        note: "Distinct frameworks, reusable toolkits, and trusted advisory niche.",
-        desirability: 1,
-        kind: "stock"
-      },
-      {
-        id: "pricing-power",
-        label: "Pricing power",
-        role: "dynamic",
-        tint: "blue",
-        initial: 58,
-        inertia: 2.2,
-        position: {
-          x: 400,
-          y: 185
-        },
-        pinnedToChart: true,
-        note: "Ability to defend healthy fees without discounting.",
-        desirability: 1
-      },
-      {
-        id: "resilience",
-        label: "Business resilience",
-        role: "dynamic",
-        tint: "teal",
-        initial: 58,
-        inertia: 2.4,
-        position: {
-          x: 675,
-          y: 185
-        },
-        pinnedToChart: true,
-        note: "Recurring stability and profit across shifting market conditions.",
-        desirability: 1
+        id: "ai-pressure",
+        label: "AI price pressure",
+        formula: "[AI commoditisation] * (100 - [Productisation effort]) / 100",
+        note: "The part of your work AI can replace: AI commoditisation times your share of billable hours."
       },
       {
         id: "cbudgets",
@@ -1612,12 +1598,88 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2,
         position: {
-          x: 400,
-          y: -20
+          x: 820,
+          y: 40
         },
         pinnedToChart: false,
         note: "How much clients can spend on advisory work. A critical uncertainty.",
         desirability: 0
+      },
+      {
+        id: "pricing-power",
+        label: "Pricing power",
+        role: "dynamic",
+        tint: "blue",
+        initial: 50,
+        inertia: 2.2,
+        position: {
+          x: 560,
+          y: 40
+        },
+        pinnedToChart: true,
+        note: "Ability to defend healthy fees without discounting.",
+        desirability: 1
+      },
+      {
+        id: "differentiation",
+        label: "Unique positioning",
+        role: "dynamic",
+        tint: "teal",
+        initial: 50,
+        inertia: 2,
+        position: {
+          x: 300,
+          y: 240
+        },
+        pinnedToChart: true,
+        note: "Distinct frameworks, toolkits and a trusted niche. Reinvestment grows it; copycats drain it.",
+        desirability: 1,
+        kind: "stock"
+      },
+      {
+        role: "dynamic",
+        tint: "none",
+        initial: 1.5,
+        inertia: 2,
+        position: {
+          x: 560,
+          y: 240
+        },
+        pinnedToChart: false,
+        id: "imitation",
+        label: "Imitation",
+        formula: "([Pricing power] / 100) ^ 3 * (8 + 6 * [AI commoditisation] / 100)",
+        note: "Positioning that rivals copy each month. Good fees draw them in after a delay; AI speeds them up."
+      },
+      {
+        id: "resilience",
+        label: "Business resilience",
+        role: "dynamic",
+        tint: "teal",
+        initial: 50,
+        inertia: 2.4,
+        position: {
+          x: 820,
+          y: 220
+        },
+        pinnedToChart: true,
+        note: "Recurring stability and profit across shifting market conditions.",
+        desirability: 1
+      },
+      {
+        role: "dynamic",
+        tint: "none",
+        initial: 1.75,
+        inertia: 2,
+        position: {
+          x: 560,
+          y: 440
+        },
+        pinnedToChart: false,
+        id: "reinvestment",
+        label: "Reinvestment",
+        formula: "[Business resilience] * [Productisation effort] / 100 * 0.07",
+        note: "Profit put into new offers each month, scaled by productisation."
       },
       {
         id: "productisation",
@@ -1627,39 +1689,42 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2,
         position: {
-          x: 95,
-          y: 480
+          x: 40,
+          y: 440
         },
         pinnedToChart: false,
         note: "Investment in packaged workshops, toolkits and repeatable offers. A policy variable.",
         desirability: 0
-      },
-      {
-        role: "dynamic",
-        tint: "none",
-        initial: 1.8,
-        inertia: 2,
-        position: {
-          x: 400,
-          y: 420
-        },
-        pinnedToChart: false,
-        id: "imitation",
-        label: "Imitation",
-        formula: "[Unique positioning] * (0.02 + 0.02 * [AI commoditisation] / 100)",
-        note: "Positioning that competitors copy each month; AI makes copying faster."
       }
     ],
     links: [
       {
-        id: "c1",
+        id: "ai-shift-pressure",
         source: "ai-shift",
+        target: "ai-pressure",
+        polarity: 1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.1
+      },
+      {
+        id: "productisation-pressure",
+        source: "productisation",
+        target: "ai-pressure",
+        polarity: -1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.1
+      },
+      {
+        id: "c1",
+        source: "ai-pressure",
         target: "pricing-power",
         polarity: -1,
-        strength: "strong",
+        strength: "normal",
         delay: "short",
-        curvature: -0.1,
-        rate: 30
+        curvature: 0.1,
+        rate: 50
       },
       {
         id: "c2",
@@ -1667,19 +1732,9 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         target: "pricing-power",
         polarity: 1,
         strength: "normal",
-        delay: "short",
+        delay: "instant",
         curvature: 0.1,
         rate: 100
-      },
-      {
-        id: "c5",
-        source: "cbudgets",
-        target: "pricing-power",
-        polarity: 1,
-        strength: "normal",
-        delay: "short",
-        curvature: 0.1,
-        rate: 40
       },
       {
         id: "c3",
@@ -1688,60 +1743,80 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.1
+        curvature: 0.1,
+        rate: 70
+      },
+      {
+        id: "c5",
+        source: "cbudgets",
+        target: "resilience",
+        polarity: 1,
+        strength: "normal",
+        delay: "short",
+        curvature: 0.1,
+        rate: 30
       },
       {
         id: "c4",
         source: "resilience",
-        target: "differentiation",
+        target: "reinvestment",
         polarity: 1,
         strength: "normal",
-        delay: "short",
-        curvature: 0.14,
-        rate: 2
+        delay: "instant",
+        curvature: 0.1
       },
       {
         id: "c6",
         source: "productisation",
+        target: "reinvestment",
+        polarity: 1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.1
+      },
+      {
+        id: "reinvestment-differentiation",
+        source: "reinvestment",
         target: "differentiation",
         polarity: 1,
         strength: "normal",
         delay: "instant",
         curvature: 0.1,
-        rate: 3
+        rate: 100
       },
       {
-        id: "differentiation-imitation",
-        curvature: 0.12,
-        source: "differentiation",
+        id: "pricing-imitation",
+        source: "pricing-power",
         target: "imitation",
         polarity: 1,
         strength: "normal",
-        delay: "instant"
+        delay: "long",
+        curvature: 0.1,
+        delayTime: 10
       },
       {
         id: "ai-shift-imitation",
-        curvature: 0.12,
         source: "ai-shift",
         target: "imitation",
         polarity: 1,
         strength: "normal",
-        delay: "instant"
+        delay: "instant",
+        curvature: 0.12
       },
       {
         id: "imitation-differentiation",
-        curvature: 0.12,
         source: "imitation",
         target: "differentiation",
         polarity: -1,
         strength: "normal",
         delay: "instant",
+        curvature: 0.1,
         rate: 100
       }
     ],
     loopLabels: {
-      "differentiation>imitation": "Imitation drain",
-      "differentiation>pricing-power>resilience": "Reinvestment moat"
+      "differentiation>pricing-power>resilience>reinvestment": "Reinvestment moat",
+      "differentiation>pricing-power>imitation": "Copycats catch up"
     },
     scenarios: [
       {
@@ -1770,39 +1845,59 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
     walkthrough: [
       {
         id: "cw-1",
-        title: "1. The pricing squeeze",
-        note: "AI commoditisation and client budgets, two critical uncertainties, push on pricing power from outside.",
+        title: "1. The outside forces",
+        note: "AI commoditisation and client budgets are the two critical uncertainties. The more hours you sell, the harder AI hits your pricing power. Budgets feed resilience.",
         visibleFactorIds: [
           "ai-shift",
+          "ai-pressure",
           "cbudgets",
-          "pricing-power"
+          "pricing-power",
+          "resilience"
         ]
       },
       {
         id: "cw-2",
         title: "2. The reinvestment moat",
-        note: "Pricing power funds resilience, resilience funds unique positioning, and positioning defends pricing power.",
+        note: "Pricing power funds resilience, resilience funds reinvestment, reinvestment deepens your positioning, and positioning lifts pricing power. A reinforcing loop.",
         visibleFactorIds: [
           "ai-shift",
+          "ai-pressure",
           "cbudgets",
           "pricing-power",
           "resilience",
+          "reinvestment",
+          "differentiation"
+        ]
+      },
+      {
+        id: "cw-3",
+        title: "3. Copycats catch up",
+        note: "Good fees attract copycats, months later. What they copy drains your positioning, and AI speeds them up. The moat leads first, then the copycats take over.",
+        visibleFactorIds: [
+          "ai-shift",
+          "ai-pressure",
+          "cbudgets",
+          "pricing-power",
+          "resilience",
+          "reinvestment",
           "differentiation",
           "imitation"
         ]
       },
       {
-        id: "cw-3",
-        title: "3. Your strategic choice",
-        note: "Productisation effort is the policy variable: how much you invest in packaged, repeatable offers.",
+        id: "cw-4",
+        title: "4. Your strategic choice",
+        note: "Productisation effort is the policy variable. Productised advisory builds a moat for about half a year, then copycats take over. Hourly billing never builds one.",
         visibleFactorIds: [
           "ai-shift",
+          "ai-pressure",
           "cbudgets",
           "pricing-power",
           "resilience",
+          "reinvestment",
           "differentiation",
-          "productisation",
-          "imitation"
+          "imitation",
+          "productisation"
         ]
       }
     ],
@@ -1824,19 +1919,19 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       scenarios: {
         q1: {
           name: "Artisanal premium",
-          narrative: "Budgets grow and routine work stays human. Craft is rewarded."
+          narrative: "Budgets grow and routine work stays human. Hours hold; a productised moat grows longest."
         },
         q2: {
           name: "AI-powered growth",
-          narrative: "Budgets grow and routine work is automated. Insight beats hours."
+          narrative: "Budgets grow and routine work is automated. Hours lose value; copycats catch up faster."
         },
         q3: {
           name: "Slow squeeze",
-          narrative: "Budgets are tight and change is slow. Price pressure everywhere."
+          narrative: "Budgets are tight and change is slow. Hours lose ground; productised offers grow more slowly."
         },
         q4: {
           name: "Automation race",
-          narrative: "Budgets are tight and routine work is automated. Hours lose value."
+          narrative: "Budgets are tight and routine work is automated. Hours are hit hardest; productised holds on."
         }
       }
     }

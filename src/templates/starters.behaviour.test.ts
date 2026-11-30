@@ -8,7 +8,7 @@ import { windTunnel } from '../engine/windtunnel';
 
 /**
  * Each starter's story, as the simulation tells it: its signature behaviour, the archetype the studio detects,
- * and no variable stuck at 0 or 100 for longer than a third of the run unless the story says so.
+ * and no variable stuck at 0 or 100 for longer than a third of the run.
  */
 
 const DT = 0.1;
@@ -53,19 +53,12 @@ function turns(v: number[], prominence = 3) {
 const pinnedMonths = (v: number[]) =>
   Math.max(v.filter((x) => Math.abs(x) < 1e-6).length, v.filter((x) => Math.abs(x - 100) < 1e-6).length) * DT;
 
-/** Where the story itself says a variable bottoms out or fills up: strategy id / variable id. */
-const PINNED_BY_STORY = new Set([
-  'ai-adoption-resistance/mandate-only/safety', // pure mandates wipe out psychological safety
-  'ai-adoption-resistance/coaching-first/skills', // coaching first fills skills to the top
-]);
-
 describe('Starter behaviour', () => {
-  it('no variable sits at 0 or 100 for more than a third of the run, unless the story says so', () => {
+  it('no variable sits at 0 or 100 for more than a third of the run', () => {
     for (const m of BUILTIN_TEMPLATES) {
       for (const s of m.scenarios) {
         const r = run(m.meta.id, s.id);
         for (const f of m.factors.filter((x) => x.role === 'dynamic')) {
-          if (PINNED_BY_STORY.has(`${m.meta.id}/${s.id}/${f.id}`)) continue;
           expect(pinnedMonths(r.values[f.id]), `${m.meta.id} / ${s.name} / ${f.label}`).toBeLessThanOrEqual(m.meta.horizon / 3);
         }
       }
@@ -79,7 +72,7 @@ describe('Starter behaviour', () => {
       'discount-death-spiral': ['fixes-that-fail'],
       'ai-adoption-resistance': ['shifting-the-burden'],
       'shop-cash-inventory': ['balancing-with-delay'],
-      'consultancy-2x2-windtunnel': [],
+      'consultancy-2x2-windtunnel': ['limits-to-growth'],
     };
     for (const m of BUILTIN_TEMPLATES) {
       if (!(m.meta.id in expected)) continue;
@@ -154,8 +147,25 @@ describe('Starter behaviour', () => {
     expect(top * DT).toBeLessThan(27);
     expect(adoption[top]).toBeGreaterThan(at(base, 'adoption', 0) + 10);
     expect(last(base, 'adoption')).toBeLessThan(adoption[top] - 10);
-    expect(last(base, 'safety')).toBeLessThan(at(base, 'safety', 0) / 4);
-    expect(dominanceSegments(base)[0].key).toBe('mandates>usage>pressure');
+    expect(last(base, 'safety')).toBeLessThan(at(base, 'safety', 0) / 2);
+    expect(dominanceSegments(base).some((s) => s.keys.includes('mandates>usage>pressure') && s.from < 12)).toBe(true);
+  });
+
+  it('AI adoption: mandates alone erode safety deeply without pinning it; coaching first gets worse before better', () => {
+    const mandate = run('ai-adoption-resistance', 'mandate-only');
+    const safety = series(mandate, 'safety');
+    expect(Math.min(...safety.slice(0, Math.round(24 / DT)))).toBeGreaterThan(5);
+    expect(pinnedMonths(safety)).toBeLessThan(12);
+    expect(last(mandate, 'adoption')).toBeLessThan(20);
+
+    const coach = run('ai-adoption-resistance', 'coaching-first');
+    expect(Math.max(...series(coach, 'skills'))).toBeLessThan(95);
+    expect(Math.max(...series(coach, 'skills'))).toBeGreaterThan(75);
+    const pressure = series(coach, 'pressure');
+    const peak = argMax(pressure);
+    expect(pressure[peak]).toBeGreaterThan(at(coach, 'pressure', 0) + 5);
+    expect(last(coach, 'pressure')).toBeLessThan(at(coach, 'pressure', 0));
+    expect(last(coach, 'adoption')).toBeGreaterThan(last(mandate, 'adoption') + 50);
   });
 
   it('shop: shelves run short before orders land, cash bottoms out after them; a safety stock never runs short', () => {
@@ -177,16 +187,27 @@ describe('Starter behaviour', () => {
     expect(Math.min(...series(base, 'sales'))).toBeLessThan(0.9 * demand);
   });
 
-  it('consultancy: productised advisory is robust; hourly billing is fragile and depends on both axes', () => {
+  it('consultancy: the moat leads, then copycats take over; productised is robust, hourly is not and both axes matter', () => {
     const m = byId('consultancy-2x2-windtunnel');
     const tunnel = windTunnel(m)!;
-    expect(tunnel.robustness).toEqual({ 'hourly-billing': 'fragile', 'productised-advisory': 'robust' });
+    expect(tunnel.robustness).toEqual({ 'hourly-billing': 'not-robust', 'productised-advisory': 'robust' });
     const hourly = Object.fromEntries(tunnel.cells.filter((c) => c.strategyId === 'hourly-billing').map((c) => [c.quadrant, c.rating]));
     expect(hourly.q1).not.toBe(hourly.q3);
     expect(hourly.q2).not.toBe(hourly.q4);
     expect(hourly.q1).not.toBe(hourly.q2);
 
-    const base = run('consultancy-2x2-windtunnel');
-    expect(at(base, 'pricing-power', 0) - Math.min(...series(base, 'pricing-power'))).toBeLessThan(8);
+    const moat = 'differentiation>pricing-power>resilience>reinvestment';
+    const copycats = 'differentiation>pricing-power>imitation';
+    for (const strategy of [undefined, 'productised-advisory']) {
+      const [first, ...rest] = dominanceSegments(run('consultancy-2x2-windtunnel', strategy));
+      expect(first.keys, strategy ?? 'model').toContain(moat);
+      expect(rest.some((s) => s.keys.includes(copycats) && !s.keys.includes(moat)), strategy ?? 'model').toBe(true);
+    }
+    const productised = run('consultancy-2x2-windtunnel', 'productised-advisory');
+    const positioning = series(productised, 'differentiation');
+    expect(Math.max(...positioning)).toBeGreaterThan(at(productised, 'differentiation', 0) + 20);
+    expect(last(productised, 'differentiation')).toBeLessThan(Math.max(...positioning) - 3);
+    const hourlyRun = run('consultancy-2x2-windtunnel', 'hourly-billing');
+    expect(last(hourlyRun, 'differentiation')).toBeLessThan(at(hourlyRun, 'differentiation', 0) - 10);
   });
 });

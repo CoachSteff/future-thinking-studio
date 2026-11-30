@@ -249,8 +249,8 @@ describe('System archetypes: the starters keep their intended archetype', () => 
     expect(detect(split).roles('shifting-the-burden')).toEqual(expected);
   });
 
-  it('consultancy wind tunnel: no archetype, one growth loop and a drain', () => {
-    expect(detect(starter('consultancy-2x2-windtunnel')).types).toEqual([]);
+  it('consultancy wind tunnel: limits to growth, a reinvestment moat that copycats catch up with', () => {
+    expect(detect(starter('consultancy-2x2-windtunnel')).types).toEqual(['limits-to-growth']);
   });
 });
 
