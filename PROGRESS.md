@@ -234,3 +234,10 @@ Chronological spine of the project. Append a block at every milestone; never rew
   consultancy's dominance band, the shop's safety-stock cash dip, shifting the burden's opening band and the
   commons band for two symmetric actors.
 - Note: an empty stock can still pay out through a plain arrow; documented in model-rules.md, not fixed.
+
+## 2026-11-30 — v0.8.0: models that tell their story
+- Done: delayed arrows start empty (breaking for saved models with delays); the detector knows all ten
+  archetypes; the dominance band shows tied loops of mirror-image actors as one period; all six starters retuned
+  with behaviour tests; AI adoption's learning formula and consultancy's loops reworked (Steff's calls). The ten
+  hosted archetypes retuned in the hosted repo.
+- Verified: 166 tests, tsc, build; hosted 77 tests against the local studio.
