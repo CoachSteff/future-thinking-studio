@@ -91,7 +91,7 @@ const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ?
  * changes in its causes. Nothing is pulled back to where it started and nothing has a ceiling unless the
  * model sets one, so a reinforcing loop keeps growing until something in the model brakes it.
  *
- * Delays are first-order: the effect sees a smoothed copy of the cause. A loop of auxiliaries without a
+ * Delays are first-order: the effect sees a smoothed copy of the cause, starting empty. A loop of auxiliaries without a
  * stock or a delay gets `LOOP_CLOSURE_DELAY` on the link that closes it.
  * Integration is fourth-order Runge-Kutta.
  */
@@ -127,13 +127,14 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   /** How far a cause sits from where it pushes nothing, in points of 100. */
   const push = (src: number, seen: number) => (seen - (index01[src] ? middle[src] : reference[src])) / span[src];
 
-  // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant).
+  // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant). A delay slot
+  // knows the kind of variable it feeds, so it can start empty; a loop-closure slot starts full.
   type In = { src: number; gain: number; slot: number };
-  const delayed: { src: number; tau: number }[] = [];
+  const delayed: { src: number; tau: number; into: Kind | 'loop' }[] = [];
   const inputs: In[][] = incoming.map((list, i) =>
     list.map((l) => {
       const tau = linkDelay(l);
-      const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau }) - 1 : -1;
+      const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau, into: kind[i] }) - 1 : -1;
       return { src: index.get(l.source)!, gain: (l.polarity * linkRate(l, kind[i])) / 100, slot };
     }),
   );
@@ -147,7 +148,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       state[i] = 1;
       for (const inp of inputs[i]) {
         if (inp.slot >= 0 || kind[inp.src] !== 'auxiliary') continue;
-        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY }) - 1;
+        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY, into: 'loop' }) - 1;
         else if (state[inp.src] === 0) visit(inp.src);
       }
       state[i] = 2;
@@ -169,7 +170,19 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const stocks = factors.map((_, i) => i).filter((i) => kind[i] === 'stock' || kind[i] === 'level');
   const nS = stocks.length;
   const nD = delayed.length;
-  const delay = Float64Array.from(delayed, (d) => start[d.src]);
+  /**
+   * A delayed arrow starts empty: nothing is under way through it yet, so it holds the value at which it passes
+   * nothing on. Into a stock that is 0; into a level, the cause's middle; into an auxiliary, the cause's model
+   * value (a formula has no "nothing", so it starts from the model too). A strategy or scenario that sets the
+   * cause differently therefore arrives after the delay. A loop-closure delay starts full, at its cause's value.
+   */
+  const empty = (j: number) => {
+    const { src, into } = delayed[j];
+    if (into === 'loop') return value[src];
+    if (into === 'stock') return 0;
+    return into === 'level' && index01[src] ? middle[src] : reference[src];
+  };
+  const delay = Float64Array.from(delayed, (_, j) => empty(j));
 
   /**
    * Fills `v` (constants and stocks already set) with the auxiliaries, given the delay states. With `init`, an
@@ -216,7 +229,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   // Starting values of formulas, twice so that delayed arrows out of a formula start from its outcome too.
   for (let pass = 0; pass < 2; pass++) {
     solveAux(value, delay, true);
-    for (let j = 0; j < nD; j++) delay[j] = value[delayed[j].src];
+    for (let j = 0; j < nD; j++) delay[j] = empty(j);
   }
 
   const s = Float64Array.from(stocks, (i) => start[i]);

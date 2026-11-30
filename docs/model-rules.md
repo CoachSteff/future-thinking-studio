@@ -64,7 +64,8 @@ What an arrow does depends on the kind of variable it points at.
 **Into a level**, the arrow reads how far its cause sits above or below the middle, and pushes the level that
 far from the middle, times its percentage. The level then moves towards that point, gradually: it closes about
 two thirds of the gap in 2 time units. A cause at the middle pushes nothing; a policy variable at 80 pushes
-its effects up from the very first moment, one at 20 pushes them down.
+its effects up from the very first moment, one at 20 pushes them down. Through a delayed arrow that push
+arrives only after the delay (see Delays).
 
 > where a level heads = 50 + Σ (± percentage × (cause − cause's middle))
 
@@ -104,12 +105,28 @@ Short is 2 time units, long is 6; behind ƒx you can set any number of time unit
 surprising behaviour: in a balancing loop they cause overshoot and oscillation. On the canvas, marks across
 an arrow show its delay.
 
+A delayed arrow **starts empty**: at the start nothing is under way through it, so its effect arrives only
+after the delay, like an order that still has to be delivered. Into a stock it adds nothing at first; into a
+level it pushes nothing at first; into an auxiliary it passes on its cause's starting value in the model.
+A formula has no value that means "nothing", so a delayed arrow into a formula also starts from its cause's
+starting value in the model: the formula starts from the model's own numbers. A strategy or scenario that
+sets the cause differently reaches the effect only after the delay, through any kind of arrow. The delay of
+1 time unit that closes a loop of auxiliaries (see Feedback loops) is technical and starts full.
+
 ## Limits
 
 By default a variable cannot go below zero. An index (no unit) cannot go above 100; a variable with a unit has
 no upper limit. Behind ƒx you can set a maximum, set a different minimum, tick "May go below zero" (for cash
 that can go into overdraft, say) or, for an index, tick "May grow above 100". A stock at its limit takes no
 more in that direction; a level or an auxiliary at its limit stays there.
+
+An **empty stock** stops falling, but the variable that drains it does not know that. Every arrow into a
+stock works on its own, so the studio cannot tell a transfer (sales move goods from the shelf to the till)
+from two separate effects of one cause (a fix that helps A and hurts B). The variable keeps its value, and
+its other arrows keep working: *Spending* that drains an empty *Cash* still adds to *Purchases*. When the
+outflow is a real transfer, let the stock limit it with a formula, such as *Spending* =
+`min([Planned spending], [Cash])` with an arrow from *Cash* to *Spending*. Then the outflow shrinks as the
+stock empties, and the other stock gets only what was really paid out.
 
 Beyond that the studio puts no ceiling on anything. A stock with a unit, or an index allowed above 100, keeps
 growing in a reinforcing loop with nothing to stop it; if it should level off, the reason has to be in the
@@ -146,7 +163,9 @@ if(Quality < 40, 0.2, 0.05)
 
 A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary
 *Churn* = `[Active clients] * 0.05`, draw *Churn* → *Active clients* as an opposite (− or o) arrow, and set its
-percentage to 100 % behind ƒx: then exactly *Churn* leaves the stock every month.
+percentage to 100 % behind ƒx: then exactly *Churn* leaves the stock every month. A flow that moves
+something from one stock to another has an arrow into each, and should read the stock it drains, so it stops
+when that stock is empty (see Limits).
 
 Formulas are read by the studio's own small calculator. They can only compute; no text in a formula is ever
 run as code.
@@ -182,6 +201,9 @@ follows the **Loops That Matter** method (Schoenberg, Davidsen and Eberlein, 202
 For an arrow into a formula, its share is how much the formula's outcome would differ if that cause were
 still at its starting value.
 
+On the strip, a period shorter than 1.5 time units joins the period before it, or the period after it when it
+comes first, so a brief flicker does not read as a shift.
+
 ## System archetypes
 
 The studio recognises four archetypes from the structure of the loops (Senge, *The Fifth Discipline*),
@@ -204,11 +226,12 @@ their dependencies, and the stocks and delays move according to their flows.
 A **pulse** pushes a variable by 15 % of its scale at the moment you give it. On a stock the pulse stays,
 because a stock keeps what is in it. On a level it moves the level, which then carries on from there towards
 where its causes push it. On an auxiliary it shifts the auxiliary's level for good, as an auxiliary keeps
-nothing of its own. On a constant it changes the constant.
+nothing of its own. On an auxiliary with a formula it does the same: it adds to the formula's outcome, for
+the rest of the run. On a constant it changes the constant.
 
 A **strategy** sets policy variables; a **scenario** sets exogenous variables. A level reads them against the
 middle, an auxiliary against the model's own values; either way a strategy that sets marketing higher moves
-everything downstream from the very start.
+everything downstream from the very start, except through a delayed arrow, where it arrives after the delay.
 
 Every card shows its value as a share of its scale: a stock as a ring, every other variable as a bar.
 

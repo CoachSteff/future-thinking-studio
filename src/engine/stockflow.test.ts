@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dominanceSegments } from './dominance';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
 
@@ -195,5 +196,84 @@ describe('the stock-flow engine, with units', () => {
     expect(at(run({}), 'voorraad', 10)).toBeCloseTo(10, 6); // normal: 10 % of 10 per month, 10 months
     expect(at(run({ rate: 50 }), 'voorraad', 10)).toBeCloseTo(50, 6);
     expect(at(run({ delay: 'long', delayTime: 0 }), 'voorraad', 10)).toBeCloseTo(10, 6);
+  });
+});
+
+describe('a delayed arrow starts empty', () => {
+  it('adds nothing to a stock at the start, and delivers after about the delay', () => {
+    const r = runStockFlow(M([F('in', 50, { role: 'external', ...U }), F('s', 0, { kind: 'stock', ...U })], [L('in', 's', { id: 'd', delay: 'short' })], 12));
+    expect(r.linkSignals.d[0]).toBe(0);
+    // After the delay (2) about two thirds of 10 % of 50 has come through.
+    expect(r.linkSignals.d[20]).toBeCloseTo(5 * (1 - Math.exp(-1)), 2);
+    expect(at(r, 's', 2)).toBeCloseTo(5 * (2 - 2 * (1 - Math.exp(-1))), 2);
+    expect(r.linkSignals.d[120]).toBeCloseTo(5, 1);
+  });
+
+  it('pushes a level nothing at the start, even from a policy at 80', () => {
+    const m = M([F('p', 80, { role: 'lever' }), F('x', 50)], [L('p', 'x', { id: 'd', delay: 'long' })], 60);
+    const r = runStockFlow(m);
+    expect(r.linkSignals.d[0]).toBe(0);
+    expect(at(r, 'x', 0.5)).toBeLessThan(51); // without the delay's empty start it would be near 58
+    expect(at(r, 'x', 60)).toBeCloseTo(50 + 1.3 * 30, 0);
+  });
+
+  it('lets a strategy reach an auxiliary only after the delay', () => {
+    const m = M([F('prijs', 50, { role: 'lever', ...U }), F('vraag', 50, U)], [L('prijs', 'vraag', { polarity: -1, delay: 'short' })]);
+    const r = runStockFlow(m, { overrides: { prijs: { initial: 70 } } });
+    expect(at(r, 'vraag', 0)).toBeCloseTo(50, 6);
+    expect(at(r, 'vraag', 2)).toBeCloseTo(50 - 20 * (1 - Math.exp(-1)), 1);
+    expect(at(r, 'vraag', 24)).toBeCloseTo(30, 2);
+  });
+
+  it('still starts a formula from its outcome, read through a delayed arrow', () => {
+    const m = M([F('s', 10, { kind: 'stock', ...U }), F('f', 0, { unit: 'x', formula: '[s] * 2' })], [L('s', 'f', { delay: 'long' })]);
+    const r = runStockFlow(m);
+    expect(r.values.f.every((v) => Math.abs(v - 20) < 1e-9)).toBe(true);
+  });
+});
+
+describe('an empty stock', () => {
+  const model = (formula?: string) =>
+    M(
+      [
+        F('planned', 5, { role: 'lever', ...U }),
+        F('spend', 5, { unit: 'x', ...(formula ? { formula } : {}) }),
+        F('cash', 10, { kind: 'stock', ...U }),
+        F('bought', 0, { kind: 'stock', ...U }),
+      ],
+      [
+        L('planned', 'spend'),
+        ...(formula ? [L('cash', 'spend')] : []),
+        L('spend', 'cash', { polarity: -1, rate: 100 }),
+        L('spend', 'bought', { rate: 100 }),
+      ],
+    );
+
+  it('creates nothing when the flow that drains it reads it in a formula', () => {
+    const r = runStockFlow(model('min([planned], [cash])'));
+    for (let k = 0; k < r.times.length; k++) expect(r.values.cash[k] + r.values.bought[k]).toBeCloseTo(10, 3);
+    expect(at(r, 'cash', 24)).toBeLessThan(0.01);
+  });
+
+  it('keeps paying out through a plain arrow, as documented', () => {
+    const r = runStockFlow(model());
+    expect(at(r, 'cash', 24)).toBe(0);
+    expect(at(r, 'bought', 24)).toBeCloseTo(5 * 24, 3);
+  });
+});
+
+describe('the dominance band', () => {
+  const result = (keys: (string | null)[]) => ({
+    times: keys.map((_, i) => Number((i * 0.1).toFixed(4))), values: {}, linkSignals: {}, dominantLoopByStep: keys,
+  });
+
+  it('merges a short first period into the next one, and short periods into the one before', () => {
+    const keys = [...Array(10).fill('R'), ...Array(50).fill('B'), ...Array(10).fill('R'), ...Array(50).fill('B')];
+    expect(dominanceSegments(result(keys))).toEqual([{ key: 'B', from: 0, to: 11.9 }]);
+  });
+
+  it('keeps periods of 1.5 time units or more', () => {
+    const keys = [...Array(20).fill('R'), ...Array(50).fill('B')];
+    expect(dominanceSegments(result(keys)).map((s) => [s.key, s.from])).toEqual([['R', 0], ['B', 2]]);
   });
 });
