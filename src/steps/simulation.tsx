@@ -138,14 +138,16 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const unit = unitKey(model.meta.timeUnit);
   const bands = sim.loops.length
     ? sim.segments.map((seg) => {
-        const loop = seg.key ? sim.loops.find((l) => l.key === seg.key) : undefined;
-        const name = loop ? (loop.label ? `${loop.code} ${loop.label}` : loop.code) : t('loops.dominance.none');
+        // Tied loops share a polarity, so the first one sets the colour.
+        const tied = seg.keys.map((k) => sim.loops.find((l) => l.key === k)).filter((l) => l !== undefined);
+        const loop = tied[0];
+        const name = loop ? tied.map((l) => (l.label ? `${l.code} ${l.label}` : l.code)).join(' + ') : t('loops.dominance.none');
         return {
           key: seg.key,
           from: seg.from,
           to: seg.to,
           color: loop ? `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})` : undefined,
-          label: loop?.code,
+          label: loop ? tied.map((l) => l.code).join('+') : undefined,
           title: `${name}: ${t('loops.dominance.period', { unit, from: Math.round(seg.from), to: Math.round(seg.to) })}`,
         };
       })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { dominanceSegments } from './dominance';
-import { runStockFlow } from './stockflow';
-import type { CausalLink, Factor, ScenarioModel } from './types';
+import { detectLoops } from './loops';
+import { dominantLoop, dominantLoops, runStockFlow } from './stockflow';
+import type { CausalLink, DetectedLoop, Factor, ScenarioModel } from './types';
 
 const F = (id: string, initial: number, extra: Partial<Factor> = {}): Factor => ({
   id, label: id, role: 'dynamic', tint: 'none', initial, inertia: 2, position: { x: 0, y: 0 }, pinnedToChart: true, ...extra,
@@ -269,11 +270,76 @@ describe('the dominance band', () => {
 
   it('merges a short first period into the next one, and short periods into the one before', () => {
     const keys = [...Array(10).fill('R'), ...Array(50).fill('B'), ...Array(10).fill('R'), ...Array(50).fill('B')];
-    expect(dominanceSegments(result(keys))).toEqual([{ key: 'B', from: 0, to: 11.9 }]);
+    expect(dominanceSegments(result(keys))).toEqual([{ key: 'B', keys: ['B'], from: 0, to: 11.9 }]);
   });
 
   it('keeps periods of 1.5 time units or more', () => {
     const keys = [...Array(20).fill('R'), ...Array(50).fill('B')];
     expect(dominanceSegments(result(keys)).map((s) => [s.key, s.from])).toEqual([['R', 0], ['B', 2]]);
+  });
+
+  it('reads loops that tie as one period, not as loops taking turns', () => {
+    const ties = [...Array(30).fill(['B1']), ...Array(80).fill(['R1', 'R2'])];
+    // The top loop alone alternates every step, which no period of 1.5 time units survives.
+    const top = ties.map((k, i) => (k.length > 1 ? (i % 2 ? 'R1' : 'R2') : 'B1'));
+    expect(dominanceSegments(result(top)).map((s) => s.keys)).toEqual([['B1']]);
+    const r = { ...result(top), dominantLoopsByStep: ties };
+    expect(dominanceSegments(r).map((s) => [s.keys, s.from])).toEqual([[['B1'], 0], [['R1', 'R2'], 3]]);
+  });
+});
+
+describe('loops that tie for dominance', () => {
+  const loop = (key: string, linkIds: string[]) => ({ key, linkIds }) as DetectedLoop;
+  const loops = [loop('R1', ['a']), loop('R2', ['b']), loop('B1', ['c'])];
+
+  it('ties two loops of one polarity with near-equal scores', () => {
+    const score = new Map([['a', 0.5], ['b', 0.49], ['c', -0.3]]);
+    expect(dominantLoop(loops, score)).toBe('R1');
+    expect(dominantLoops(loops, score)).toEqual(['R1', 'R2']);
+  });
+
+  it('keeps one loop when the other is clearly weaker or of the other polarity', () => {
+    expect(dominantLoops(loops, new Map([['a', 0.5], ['b', 0.4], ['c', -0.3]]))).toEqual(['R1']);
+    expect(dominantLoops(loops, new Map([['a', 0.5], ['b', 0.1], ['c', -0.5]]))).toEqual(['R1']);
+    expect(dominantLoops(loops, new Map())).toEqual([]);
+  });
+
+  // The tragedy of the commons: two users, A larger than B, each grow on their own gain from one shared resource.
+  const commons = (rateB = 0.25) => {
+    const stock = { kind: 'stock', max: null } as const;
+    return M(
+      [
+        F('a', 40, stock), F('ga', 3, { formula: '[a] * ([r] / 60 - 0.7) * 0.25', min: null }),
+        F('b', 30, stock), F('gb', 2.25, { formula: `[b] * ([r] / 60 - 0.7) * ${rateB}`, min: null }),
+        F('r', 60, stock), F('regen', 50, { role: 'lever' }),
+      ],
+      [
+        L('a', 'ga', { strength: 'strong' }), L('ga', 'a', { strength: 'strong', rate: 100 }),
+        L('b', 'gb', { strength: 'strong' }), L('gb', 'b', { strength: 'strong', rate: 100 }),
+        L('a', 'r', { polarity: -1, rate: 6 }), L('b', 'r', { polarity: -1, rate: 6 }),
+        L('r', 'ga', { strength: 'strong', delay: 'short' }), L('r', 'gb', { strength: 'strong', delay: 'short' }),
+        L('regen', 'r', { rate: 10 }),
+      ],
+      36,
+    );
+  };
+  const growth = (m: ScenarioModel) => detectLoops(m).filter((l) => l.type === 'R').map((l) => l.key);
+
+  it('shows the growth loops of two mirror-image users as one period, not taking turns', () => {
+    const m = commons();
+    const r = runStockFlow(m, { loops: detectLoops(m) });
+    const both = growth(m);
+    // On their own, the top loops alternate step by step while the users grow.
+    const early = r.dominantLoopByStep.slice(1, 60);
+    expect(both.every((k) => early.includes(k))).toBe(true);
+    const segs = dominanceSegments(r);
+    expect(segs[0]).toMatchObject({ from: 0, keys: both });
+  });
+
+  it('leaves users that are not alike as they were', () => {
+    const m = commons(0.1);
+    const r = runStockFlow(m, { loops: detectLoops(m) });
+    const topOnly = dominanceSegments({ ...r, dominantLoopsByStep: undefined });
+    expect(dominanceSegments(r)).toEqual(topOnly);
   });
 });

@@ -173,6 +173,8 @@ export interface SimulationResult {
   linkSignals: Record<string, number[]>;
   /** Dominant loop key at each step (if loops exist) */
   dominantLoopByStep: Array<string | null>;
+  /** Every loop that dominates at each step: the top loop and loops of its polarity with a near-equal score. */
+  dominantLoopsByStep?: string[][];
 }
 
 export interface DetectedLoop {

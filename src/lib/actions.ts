@@ -1,5 +1,6 @@
 import { CARD_H, CARD_W } from '../canvas/geometry';
 import { getEdition } from '../edition';
+import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { SHAPES, type Shape } from '../engine/shape';
 import { kindOf } from '../engine/stockflow';
@@ -282,14 +283,10 @@ function readRun(m: ScenarioModel, nudges: LiveNudge[], overrides: Record<string
       ];
     }),
   );
-  // Which loop drives the behaviour when, as stretches of time.
-  const dominance: { loop: string; from: number; to: number }[] = [];
-  result.dominantLoopByStep.forEach((key, i) => {
-    const code = loops.find((l) => l.key === key)?.code ?? null;
-    const last = dominance[dominance.length - 1];
-    if (code && last?.loop === code) last.to = round(result.times[i]);
-    else if (code) dominance.push({ loop: code, from: round(result.times[i]), to: round(result.times[i]) });
-  });
+  // Which loop drives the behaviour when, as the periods on the band. Loops that tie read as "R1 + R2".
+  const dominance = dominanceSegments(result)
+    .filter((seg) => seg.keys.length)
+    .map((seg) => ({ loop: seg.keys.map((k) => loops.find((l) => l.key === k)?.code ?? k).join(' + '), from: round(seg.from), to: round(seg.to) }));
   return { timeUnit: m.meta.timeUnit, horizon: m.meta.horizon, sampleTimes: at.map((i) => round(result.times[i])), variables, dominance };
 }
 

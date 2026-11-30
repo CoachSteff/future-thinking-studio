@@ -198,12 +198,18 @@ follows the **Loops That Matter** method (Schoenberg, Davidsen and Eberlein, 202
 - A loop's score is the product of its arrows' scores, so its sign is the loop's polarity. Arrows that carry
   the whole change of their effect do not weaken a long loop.
 - The loop with the largest score dominates. A system at rest has no dominant loop.
+- Loops of the same polarity whose scores lie within 5% of the largest one dominate together, as a tie. Two
+  mirror-image actors, each with its own growth loop, then share one period on the strip, labelled `R1+R2`,
+  instead of taking turns step by step. Loops of opposite polarity never tie: the larger one dominates.
 
 For an arrow into a formula, its share is how much the formula's outcome would differ if that cause were
 still at its starting value.
 
 On the strip, a period shorter than 1.5 time units joins the period before it, or the period after it when it
-comes first, so a brief flicker does not read as a shift.
+comes first, so a brief flicker does not read as a shift. A tie that lasts 1.5 time units is a period of its
+own; a briefer one, as where one loop overtakes another, counts for the top loop alone. The strip shows a tie
+as `R1+R2`, the loop panel counts the period for each loop in the tie, and the assistant reads it as
+`R1 + R2`.
 
 ## System archetypes
 

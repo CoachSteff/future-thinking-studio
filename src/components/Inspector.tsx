@@ -697,7 +697,7 @@ function LoopPanel({ loop, loops }: { loop: DetectedLoop; loops: DetectedLoop[] 
   // When this loop drives the behaviour, in the baseline run (no pulses).
   const dominant = useBehaviourMemo(
     model,
-    (m) => dominanceSegments(engineFor(m).run(m, { loops })).filter((seg) => seg.key === loop.key),
+    (m) => dominanceSegments(engineFor(m).run(m, { loops })).filter((seg) => seg.keys.includes(loop.key)),
     [loops, loop.key],
   );
   const unit = unitKey(model.meta.timeUnit);

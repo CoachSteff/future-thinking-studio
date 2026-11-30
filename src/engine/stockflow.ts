@@ -48,11 +48,27 @@ export function dominantLoop(loops: DetectedLoop[], linkScore: Map<string, numbe
   let best: string | null = null;
   let bestScore = 1e-9;
   for (const loop of loops) {
-    let score = 1;
-    for (const id of loop.linkIds) score *= linkScore.get(id) ?? 0;
+    const score = loopScore(loop, linkScore);
     if (Math.abs(score) > bestScore) (bestScore = Math.abs(score)), (best = loop.key);
   }
   return best;
+}
+
+const loopScore = (loop: DetectedLoop, linkScore: Map<string, number>) => loop.linkIds.reduce((score, id) => score * (linkScore.get(id) ?? 0), 1);
+
+/** Loops whose scores lie within this share of the largest one, with the same polarity, dominate together. */
+export const DOMINANCE_TIE = 0.05;
+
+/**
+ * Every loop that dominates at one moment, in the order of `loops`: the top loop and any loop of the same
+ * polarity whose score is within {@link DOMINANCE_TIE} of it. Two mirror-image actors, each with its own loop,
+ * then dominate together instead of taking turns step by step. Empty for a system at rest.
+ */
+export function dominantLoops(loops: DetectedLoop[], linkScore: Map<string, number>, tie = DOMINANCE_TIE): string[] {
+  const scores = loops.map((loop) => loopScore(loop, linkScore));
+  const top = scores.reduce((best, score) => (Math.abs(score) > Math.abs(best) ? score : best), 0);
+  if (Math.abs(top) <= 1e-9) return [];
+  return loops.filter((_, i) => scores[i] * top > 0 && Math.abs(scores[i]) >= Math.abs(top) * (1 - tie)).map((l) => l.key);
 }
 
 type Kind = 'stock' | 'level' | 'auxiliary' | 'constant';
@@ -304,6 +320,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   // Link scores over each step: forward at the start, backward after. A link's signal is its contribution:
   // to the value of an auxiliary, or to the net flow of a stock, so the two are scored the same way.
   const dominantLoopByStep: (string | null)[] = new Array(steps + 1).fill(null);
+  const dominantLoopsByStep: string[][] = Array.from({ length: steps + 1 }, () => []);
   if (loops.length && steps > 0) {
     const score = new Map<string, number>();
     for (let step = 0; step <= steps; step++) {
@@ -315,7 +332,8 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
         incoming[i].forEach((l, k) => score.set(l.id, Math.abs(total) > 1e-12 ? Math.abs(change[k] / total) * l.polarity : 0));
       }
       dominantLoopByStep[step] = dominantLoop(loops, score);
+      dominantLoopsByStep[step] = dominantLoops(loops, score);
     }
   }
-  return { times, values, linkSignals, dominantLoopByStep };
+  return { times, values, linkSignals, dominantLoopByStep, dominantLoopsByStep };
 }

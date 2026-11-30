@@ -237,7 +237,7 @@ export function Timeline({
                   }}
                 >
                   <rect x={x} y={PLOT_H} width={w} height={BAND_H} fill={b.color ?? 'var(--color-paper-alt)'} opacity={b.key ? 0.85 : 1} />
-                  {b.label && w > 26 && (
+                  {b.label && w > Math.max(26, b.label.length * 6 + 8) && (
                     <text x={x + w / 2} y={PLOT_H + 10.5} textAnchor="middle" fontSize={9.5} fontWeight={700} style={{ fill: 'var(--on-loop)' }}>
                       {b.label}
                     </text>
