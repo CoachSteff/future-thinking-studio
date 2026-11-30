@@ -482,7 +482,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "Months of runway in the business bank account.",
         desirability: 1,
-        kind: "stock"
+        kind: "stock",
+        max: null
       },
       {
         id: "sales-time",
@@ -678,7 +679,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Revenue pressure",
         role: "dynamic",
         tint: "coral",
-        initial: 68,
+        initial: 60,
         inertia: 1.6,
         position: {
           x: 140,
@@ -693,7 +694,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Price discounts",
         role: "dynamic",
         tint: "amber",
-        initial: 60,
+        initial: 55,
         inertia: 1.3,
         position: {
           x: 430,
@@ -708,7 +709,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Perceived value",
         role: "dynamic",
         tint: "teal",
-        initial: 68,
+        initial: 50,
         inertia: 3,
         position: {
           x: 670,
@@ -724,7 +725,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Healthy margin",
         role: "dynamic",
         tint: "blue",
-        initial: 62,
+        initial: 50,
         inertia: 2.2,
         position: {
           x: 410,
@@ -1175,7 +1176,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 3
+        rate: 9
       },
       {
         id: "coaching-safety",
@@ -1349,7 +1350,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "Cash available after paying suppliers upfront.",
         desirability: 1,
-        kind: "stock"
+        kind: "stock",
+        max: null
       },
       {
         id: "safety-stock",
