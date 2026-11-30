@@ -43,6 +43,7 @@ export type Simulation = ReturnType<typeof useSimulation>;
 export function useSimulation() {
   const model = useStudio((s) => s.model);
   const run = useRun();
+  const noLimits = usePreferences((s) => s.noLimits);
   const key = behaviourKey(model);
   const modelRef = useRef(model);
   modelRef.current = model;
@@ -51,8 +52,8 @@ export function useSimulation() {
     const m = modelRef.current;
     const engine = engineFor(m);
     const found = engine.loops(m);
-    return { result: engine.run(m, { nudges: run.nudges, loops: found }), loops: found };
-  }, [key, run.nudges]);
+    return { result: engine.run(m, { nudges: run.nudges, loops: found, noLimits }), loops: found };
+  }, [key, run.nudges, noLimits]);
   const segments = useMemo(() => dominanceSegments(result), [result]);
 
   // A model that behaves differently makes the old run meaningless.
@@ -130,7 +131,7 @@ export function SimulateButton({ sim }: { sim: Simulation }) {
 /** Under the canvas: play controls, pulses for the selected variable, and the behaviour-over-time chart. */
 export function SimulationPanel({ sim }: { sim: Simulation }) {
   const { t } = useT();
-  const { chartRange, setChartRange } = usePreferences();
+  const { chartRange, setChartRange, noLimits, setNoLimits } = usePreferences();
   const selection = useStudio((s) => s.selection);
   const select = useStudio((s) => s.select);
   const { model, run, done } = sim;
@@ -180,6 +181,10 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
             </SegmentedOption>
           ))}
         </Segmented>
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.chart.noLimitsHint')}>
+          <input type="checkbox" className="accent-[var(--color-brand)]" checked={noLimits} onChange={(e) => setNoLimits(e.target.checked)} />
+          {t('run.chart.noLimits')}
+        </label>
         <span className="mr-auto" />
         {selected ? (
           <span className="flex items-center gap-1.5">

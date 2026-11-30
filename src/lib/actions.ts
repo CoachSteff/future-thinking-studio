@@ -268,7 +268,7 @@ const FROM_TO = { from: ref('The cause: a variable name or id.'), to: ref('The e
 function readRun(m: ScenarioModel, nudges: LiveNudge[], overrides: Record<string, { initial?: number }> = {}, only?: string[]) {
   const engine = engineFor(m);
   const loops = engine.loops(m);
-  const result = engine.run(m, { nudges, overrides, loops });
+  const result = engine.run(m, { nudges, overrides, loops, noLimits: usePreferences.getState().noLimits });
   const n = result.times.length;
   const samples = 12;
   const at = Array.from({ length: samples + 1 }, (_, i) => Math.round((i / samples) * (n - 1)));
@@ -893,6 +893,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
         theme: { type: 'string', enum: ['system', 'light', 'dark'] },
         arrow_marks: { type: 'string', enum: ['plus-minus', 's-o'], description: '+ / − (system dynamics) or s / o (Senge).' },
         chart_range: { type: 'string', enum: ['auto', 'fit', 'full'] },
+        no_limits: { type: 'boolean', description: 'Simulations let every variable run past its limits, 0 and 100 included.' },
         card_shadows: { type: 'boolean' },
         text_size: { type: 'string', enum: ['small', 'default', 'large'] },
         sidebar_collapsed: { type: 'boolean' },
@@ -908,6 +909,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (args.arrow_marks !== undefined) p.setPolarityNotation(pick(args.arrow_marks, { 'plus-minus': 'sd', 's-o': 'senge' } as const, 'arrow_marks'));
       if (args.chart_range !== undefined) p.setChartRange(pick(args.chart_range, { auto: 'auto', fit: 'fit', full: 'full' } as const, 'chart_range'));
       if (args.card_shadows !== undefined) p.setCardShadows(!!args.card_shadows);
+      if (args.no_limits !== undefined) p.setNoLimits(!!args.no_limits);
       if (args.text_size !== undefined) p.setTextSize(pick(args.text_size, { small: 'small', default: 'default', large: 'large' } as const, 'text_size'));
       if (args.sidebar_collapsed !== undefined) p.setSidebarCollapsed(!!args.sidebar_collapsed);
       const styling = ['export_theme', 'export_shadows', 'export_copyright'].some((k) => args[k] !== undefined);

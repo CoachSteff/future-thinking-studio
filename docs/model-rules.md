@@ -221,6 +221,11 @@ Every card shows its value as a share of its scale: a stock as a ring, every oth
   use.
 - **Full** puts all lines on one axis from zero to high, and beyond when a line grows past high.
 
+**No limits**, beside the chart, lets every variable run past its limits during a simulation: an index past
+0 and 100, a variable with a minimum or maximum past those. Causes are still read against the same middle
+and scale, so it shows where each variable would go if nothing stopped it. The model itself does not change,
+and the wind tunnel keeps the limits.
+
 ## Wind tunnelling
 
 Every strategy is simulated in every quadrant of the scenario matrix. The result per cell is the change of

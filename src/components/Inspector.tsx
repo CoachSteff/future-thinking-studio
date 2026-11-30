@@ -315,6 +315,18 @@ function FactorPanel({ factor }: { factor: Factor }) {
             {...start.props}
           />
         )}
+        {/* An index stops at 100 unless the member lets it grow past. */}
+        {isIndex(factor) && (
+          <label className="flex items-center gap-2 text-xs text-fg-soft">
+            <input
+              type="checkbox"
+              checked={factor.max === null}
+              onChange={(e) => update(factor.id, { max: e.currentTarget.checked ? null : undefined })}
+              className="size-3.5 accent-[var(--color-signature)]"
+            />
+            {t('inspector.factor.noCeiling')}
+          </label>
+        )}
       </div>
       {fx && (
         <div data-help="factor.fx" className="-mt-2 flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-line bg-canvas-alt/50 p-3">
@@ -349,17 +361,6 @@ function FactorPanel({ factor }: { factor: Factor }) {
               onCommit={(max) => update(factor.id, { max })}
             />
           </div>
-          {isIndex(factor) && (
-            <label className="flex items-center gap-2 text-xs text-fg-soft">
-              <input
-                type="checkbox"
-                checked={factor.max === null}
-                onChange={(e) => update(factor.id, { max: e.currentTarget.checked ? null : undefined })}
-                className="size-3.5 accent-[var(--color-signature)]"
-              />
-              {t('inspector.factor.noCeiling')}
-            </label>
-          )}
           <label className="flex items-center gap-2 text-xs text-fg-soft">
             <input
               type="checkbox"

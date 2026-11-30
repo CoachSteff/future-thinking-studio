@@ -43,6 +43,9 @@ function applyDisplay(s: { cardShadows: boolean; textSize: TextSize }) {
 interface PreferencesState {
   chartRange: ChartRange
   setChartRange: (chartRange: ChartRange) => void
+  /** Simulations let every variable run past its limits. */
+  noLimits: boolean
+  setNoLimits: (noLimits: boolean) => void
   polarityNotation: PolarityNotation
   setPolarityNotation: (polarityNotation: PolarityNotation) => void
   exportStyle: ExportStyle
@@ -61,6 +64,8 @@ export const usePreferences = create<PreferencesState>()(
     (set) => ({
       chartRange: 'auto',
       setChartRange: (chartRange) => set({ chartRange }),
+      noLimits: false,
+      setNoLimits: (noLimits) => set({ noLimits }),
       polarityNotation: 'sd',
       setPolarityNotation: (polarityNotation) => set({ polarityNotation }),
       exportStyle: DEFAULT_EXPORT_STYLE,

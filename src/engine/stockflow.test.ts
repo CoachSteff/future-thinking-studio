@@ -43,6 +43,16 @@ describe('plain variables: levels that fill and drain', () => {
     expect(a(36) - a(30)).toBeLessThan(a(12) - a(6));
   });
 
+  it('runs past 100 and below 0 without limits, and leaves the model as it was', () => {
+    const r = runStockFlow(loop(1), { nudges: pulse, noLimits: true });
+    expect(Math.max(...r.values.a)).toBeGreaterThan(150);
+    const drain = runStockFlow(loop(1), { nudges: [{ time: 1, factorId: 'a', delta: -15 }], noLimits: true });
+    expect(Math.min(...drain.values.a)).toBeLessThan(-50);
+    expect(Math.max(...runStockFlow(loop(1), { nudges: pulse }).values.a)).toBeLessThanOrEqual(100);
+    const stock = M([F('s', 90, { kind: 'stock' }), F('in', 80, U)], [L('in', 's')]);
+    expect(at(runStockFlow(stock, { noLimits: true }), 's', 24)).toBeGreaterThan(100);
+  });
+
   it('lets a balancing loop pull a push back to the middle, and swing for longer when it holds a delay', () => {
     const swing = (r: ReturnType<typeof runStockFlow>) => Math.max(...r.values.a.slice(100).map((v) => Math.abs(v - 50)));
     const fast = runStockFlow(loop(-1), { nudges: pulse });

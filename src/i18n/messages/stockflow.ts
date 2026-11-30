@@ -21,7 +21,7 @@ export default defineMessages({
     'inspector.factor.min': 'Minimum',
     'inspector.factor.max': 'Maximum',
     'inspector.factor.none': 'geen',
-    'inspector.factor.noCeiling': 'Mag boven 100 groeien (geen plafond)',
+    'inspector.factor.noCeiling': 'Kan 100% overschrijden',
     'inspector.factor.negative': 'Mag onder nul gaan',
     'inspector.link.rate': 'Effect in %',
     'inspector.link.rate.stock': 'Zoveel % van de oorzaak stroomt per tijdseenheid bij, of af bij een tegengestelde relatie.',
@@ -59,7 +59,7 @@ export default defineMessages({
       'Begint op haar startwaarde en verandert door wat er per tijdseenheid in- en uitstroomt: elke gelijke relatie laat een deel van de oorzaak binnenstromen, elke tegengestelde laat een deel wegstromen. Wat erin zit blijft, ook als de oorzaken terugvallen.',
     'help.factor.fx.title': 'Exacte waarden (ƒx)',
     'help.factor.fx':
-      'Voor wie verder wil dan hoog en laag: een eenheid, een exacte startwaarde en grenzen. Zonder eenheid is de waarde een index van 0 tot 100 met 50 in het midden; vink aan dat ze boven 100 mag groeien als dat nodig is. Met een eenheid kan een variabele standaard niet onder nul en heeft ze geen bovengrens: wil je een plafond, dan zet je het hier, of je tekent het als remmende lus in het model.',
+      'Voor wie verder wil dan hoog en laag: een eenheid, een exacte startwaarde en grenzen. Zonder eenheid is de waarde een index van 0 tot 100 met 50 in het midden; onder de schuifregelaar vink je aan dat ze 100% mag overschrijden. Met een eenheid kan een variabele standaard niet onder nul en heeft ze geen bovengrens: wil je een plafond, dan zet je het hier, of je tekent het als remmende lus in het model.',
     'help.link.rate.title': 'Effect in %',
     'help.link.rate':
       'Het exacte effect van de relatie, in plaats van zwak, normaal of sterk. Naar een voorraad: het deel van de oorzaak dat per tijdseenheid binnenstroomt (of wegstroomt bij een tegengestelde relatie). Naar een hulpvariabele: hoeveel het gevolg meebeweegt met elke verandering van de oorzaak; 100 % is één op één.',
@@ -86,7 +86,7 @@ export default defineMessages({
     'inspector.factor.min': 'Minimum',
     'inspector.factor.max': 'Maximum',
     'inspector.factor.none': 'none',
-    'inspector.factor.noCeiling': 'May grow above 100 (no ceiling)',
+    'inspector.factor.noCeiling': 'Can exceed 100%',
     'inspector.factor.negative': 'May go below zero',
     'inspector.link.rate': 'Effect in %',
     'inspector.link.rate.stock': 'This % of the cause flows in per time unit, or out for an opposite link.',
@@ -124,7 +124,7 @@ export default defineMessages({
       'Starts at its starting value and changes through what flows in and out per time unit: every same-direction link lets a share of the cause flow in, every opposite link lets a share flow out. What is in it stays, even when the causes fall back.',
     'help.factor.fx.title': 'Exact values (ƒx)',
     'help.factor.fx':
-      'For those who want to go beyond high and low: a unit, an exact starting value and limits. Without a unit the value is an index from 0 to 100 with 50 in the middle; tick that it may grow above 100 when it needs to. With a unit a variable cannot go below zero by default and has no upper limit: if you want a ceiling, set it here, or draw it as a balancing loop in the model.',
+      'For those who want to go beyond high and low: a unit, an exact starting value and limits. Without a unit the value is an index from 0 to 100 with 50 in the middle; under the slider you can tick that it may exceed 100%. With a unit a variable cannot go below zero by default and has no upper limit: if you want a ceiling, set it here, or draw it as a balancing loop in the model.',
     'help.link.rate.title': 'Effect in %',
     'help.link.rate':
       'The exact effect of the link, in place of weak, normal or strong. Into a stock: the share of the cause that flows in per time unit (or out, for an opposite link). Into an auxiliary: how much the effect moves with every change of the cause; 100 % is one to one.',
@@ -151,7 +151,7 @@ export default defineMessages({
     'inspector.factor.min': 'Minimum',
     'inspector.factor.max': 'Maximum',
     'inspector.factor.none': 'aucun',
-    'inspector.factor.noCeiling': 'Peut dépasser 100 (pas de plafond)',
+    'inspector.factor.noCeiling': 'Peut dépasser 100 %',
     'inspector.factor.negative': 'Peut passer sous zéro',
     'inspector.link.rate': 'Effet en %',
     'inspector.link.rate.stock': 'Ce % de la cause entre à chaque unité de temps, ou sort pour un lien de sens opposé.',
@@ -189,7 +189,7 @@ export default defineMessages({
       'Part de sa valeur de départ et change par ce qui entre et sort à chaque unité de temps : chaque lien de même sens fait entrer une part de la cause, chaque lien de sens opposé en fait sortir une part. Ce qui y est reste, même quand les causes reviennent.',
     'help.factor.fx.title': 'Valeurs exactes (ƒx)',
     'help.factor.fx':
-      'Pour qui veut aller au-delà de haut et bas : une unité, une valeur de départ exacte et des limites. Sans unité, la valeur est un indice de 0 à 100 avec 50 au milieu ; cochez qu’elle peut dépasser 100 si nécessaire. Avec une unité, une variable ne peut pas passer sous zéro par défaut et n’a pas de limite haute : pour un plafond, fixez-le ici, ou dessinez-le comme boucle d’équilibrage dans le modèle.',
+      'Pour qui veut aller au-delà de haut et bas : une unité, une valeur de départ exacte et des limites. Sans unité, la valeur est un indice de 0 à 100 avec 50 au milieu ; sous le curseur, cochez qu’elle peut dépasser 100 %. Avec une unité, une variable ne peut pas passer sous zéro par défaut et n’a pas de limite haute : pour un plafond, fixez-le ici, ou dessinez-le comme boucle d’équilibrage dans le modèle.',
     'help.link.rate.title': 'Effet en %',
     'help.link.rate':
       'L’effet exact du lien, à la place de faible, normal ou fort. Vers un stock : la part de la cause qui entre à chaque unité de temps (ou sort, pour un lien de sens opposé). Vers une variable auxiliaire : combien l’effet suit chaque changement de la cause ; 100 % est un pour un.',

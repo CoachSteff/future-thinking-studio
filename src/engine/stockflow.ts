@@ -32,6 +32,8 @@ export interface StockFlowOptions {
   nudges?: LiveNudge[];
   /** When given, the result says which of these loops dominates at each step. */
   loops?: DetectedLoop[];
+  /** Lets every variable run past its limits, 0 and 100 included, to show where it would go without them. */
+  noLimits?: boolean;
 }
 
 /**
@@ -94,7 +96,7 @@ const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ?
  * Integration is fourth-order Runge-Kutta.
  */
 export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {}): SimulationResult {
-  const { overrides = {}, nudges = [], loops = [] } = options;
+  const { overrides = {}, nudges = [], loops = [], noLimits = false } = options;
   const dt = Math.max(0.05, Math.min(0.5, model.meta.dt || 0.1));
   const horizon = Math.max(4, Math.min(120, model.meta.horizon || 24));
   const steps = Math.round(horizon / dt);
@@ -115,13 +117,13 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   // that sets a cause differently moves it from the start. Its own level is its model value; a pulse shifts it.
   const reference = Float64Array.from(factors, (f) => Math.min(upper(f), Math.max(lower(f), Number.isFinite(f.initial) ? f.initial : 0)));
   const base = Float64Array.from(reference);
-  const lo = Float64Array.from(factors, (f) => Math.max(-RUNAWAY, lower(f)));
-  const hi = Float64Array.from(factors, (f) => Math.min(RUNAWAY, upper(f)));
+  const lo = Float64Array.from(factors, (f) => (noLimits ? -RUNAWAY : Math.max(-RUNAWAY, lower(f))));
+  const hi = Float64Array.from(factors, (f) => (noLimits ? RUNAWAY : Math.min(RUNAWAY, upper(f))));
   // An index has a middle and a range; a cause is read against them by a level. A variable with a unit is
-  // read as its change from its model value, as a share of its scale.
+  // read as its change from its model value, as a share of its scale. Without limits they are read the same way.
   const index01 = factors.map((f) => isIndex(f) && Number.isFinite(lower(f)) && Number.isFinite(upper(f)));
-  const middle = Float64Array.from(factors, (_, i) => (index01[i] ? (lo[i] + hi[i]) / 2 : INDEX_MIDDLE));
-  const span = Float64Array.from(factors, (f, i) => (index01[i] ? Math.max(1e-9, hi[i] - lo[i]) / 100 : scaleOf(f) / 100));
+  const middle = Float64Array.from(factors, (f, i) => (index01[i] ? (lower(f) + upper(f)) / 2 : INDEX_MIDDLE));
+  const span = Float64Array.from(factors, (f, i) => (index01[i] ? Math.max(1e-9, upper(f) - lower(f)) / 100 : scaleOf(f) / 100));
   /** How far a cause sits from where it pushes nothing, in points of 100. */
   const push = (src: number, seen: number) => (seen - (index01[src] ? middle[src] : reference[src])) / span[src];
 
