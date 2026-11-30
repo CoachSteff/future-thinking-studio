@@ -180,3 +180,9 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: cards no longer fill during a simulation (it repeated the bar and made cards unreadable); a stock
   shows its level as a ring, every other variable keeps its bar. Help texts (NL/EN/FR) and model-rules updated.
 - Verified: 116 tests, tsc, build, checked in the local studio.
+
+## 2026-11-30 — v0.7.3: No limits
+- Done: a "No limits" switch beside the chart lets every variable run past 0 and 100 (and its own limits) for
+  the run; the model and the wind tunnel keep their limits; the assistant's simulate follows the switch.
+  "Can exceed 100%" (default off) moved from behind ƒx to under the start slider.
+- Verified: 117 tests, tsc, build, checked in the local studio.
