@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { getEdition } from '../edition';
+import { getEdition, type RecentModel } from '../edition';
 import { normalizeModel } from '../engine/model';
 import type { ScenarioModel } from '../engine/types';
-import { editionStorage, newId, useStudio } from './useStudio';
+import { editionStorage, newId, untitled, useStudio } from './useStudio';
 
 export interface SavedModel {
   id: string;
@@ -71,6 +71,23 @@ export const useLibrary = create<LibraryState>()(
     },
   ),
 );
+
+/** The sidebar's Recent list: the newest models first, at most eight. */
+export const recentModels = (models: SavedModel[], untitledTitle: string, limit = 8): RecentModel[] =>
+  [...models]
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, limit)
+    .map((m) => ({ id: m.id, title: m.model.meta.title || untitledTitle }));
+
+/**
+ * Takes a model out of the library, from Projects or from the sidebar. The open model gives way to a blank canvas
+ * first: it would otherwise save itself again on the next edit.
+ */
+export function deleteModel(id: string) {
+  const studio = useStudio.getState();
+  if (studio.docId === id) studio.loadModel(untitled());
+  useLibrary.getState().remove(id);
+}
 
 /** Worth keeping: a blank canvas nobody touched would only clutter the list. */
 const hasContent = (m: ScenarioModel) => m.factors.length > 0 || (m.notes?.length ?? 0) > 0;
