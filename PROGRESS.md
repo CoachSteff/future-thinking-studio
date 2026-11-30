@@ -194,3 +194,11 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Gaps found, not yet fixed: docs/model-rules.md line 148 says "a negative arrow"; the lexicon's
   `polarity` entry has no `avoid` field in any language.
 - Next: close those two gaps, then a full wording sweep (see HANDOVER.md).
+
+## 2026-11-30 17:40 — Sidebar toggle by the logo, collapsible side panel
+- The sidebar toggle sits beside the logo (as on coachsteff.live); folded to the rail, the logo turns into the
+  expand button under the pointer. BETA moved beside STUDIO so the name stays on one line.
+- The Map step's side panel folds to a narrow strip like the hosted assistant's, naming what is selected;
+  remembered in the browser, and the assistant's change_settings has panel_collapsed.
+- Hosted: "My account" opens the profile page on coachsteff.live (/account/settings, per language).
+- Verified: 117 tests, tsc, build, checked in the browser at 1440x900; hosted 75 tests and tsc.

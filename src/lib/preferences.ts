@@ -56,6 +56,9 @@ interface PreferencesState {
   setTextSize: (textSize: TextSize) => void
   sidebarCollapsed: boolean
   setSidebarCollapsed: (sidebarCollapsed: boolean) => void
+  /** The Map step's side panel folded to a narrow strip (wide screens only). */
+  inspectorCollapsed: boolean
+  setInspectorCollapsed: (inspectorCollapsed: boolean) => void
 }
 
 /** Personal display preferences, kept in this browser. */
@@ -76,6 +79,8 @@ export const usePreferences = create<PreferencesState>()(
       setTextSize: (textSize) => set((s) => (applyDisplay({ ...s, textSize }), { textSize })),
       sidebarCollapsed: false,
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+      inspectorCollapsed: false,
+      setInspectorCollapsed: (inspectorCollapsed) => set({ inspectorCollapsed }),
     }),
     { name: 'fts-preferences', onRehydrateStorage: () => (state) => state && applyDisplay(state) },
   ),

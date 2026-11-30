@@ -71,6 +71,7 @@ const COVERAGE: Record<string, Record<string, string>> = {
     setCardShadows: 'change_settings',
     setTextSize: 'change_settings',
     setSidebarCollapsed: 'change_settings',
+    setInspectorCollapsed: 'change_settings',
   },
   library: {
     save: 'internal: the open model saves itself',

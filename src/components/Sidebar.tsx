@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { PanelLeft, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import logo from '../../public/favicon.svg';
 import { getEdition, type RecentModel } from '../edition';
@@ -40,7 +40,8 @@ const openLocal = (id: string) => {
 /**
  * New model, Projects, the steps on the open model, the recent models and Settings.
  * Below md the labels fold away and only the icons remain; the recent list then hides. On wider screens the
- * toggle at the bottom does the same, remembered in the browser, so the canvas gets the width.
+ * toggle beside the logo does the same, remembered in the browser, so the canvas gets the width. Folded, the logo
+ * itself is the way back: it turns into the toggle under the pointer, as on coachsteff.live.
  */
 export function Sidebar() {
   const { t } = useT();
@@ -88,17 +89,43 @@ export function Sidebar() {
       aria-label={t('shell.nav.label')}
       className={`flex w-[var(--sidebar-width-compact)] shrink-0 flex-col border-r border-line bg-canvas-alt ${collapsed ? '' : 'md:w-[var(--sidebar-width)]'}`}
     >
-      <div className={`flex h-[var(--topbar-height)] items-center gap-2.5 px-3.5 ${collapsed ? '' : 'md:px-4'}`}>
-        <img src={logo} alt="" className="size-7 shrink-0" />
-        <div className={`${block} leading-tight`}>
-          <div className="flex items-center gap-1.5 font-serif text-[0.9375rem] font-semibold tracking-tight">
-            {t('shell.brand.top')}
-            <span className="rounded-[4px] border border-brand/40 px-1 py-px font-sans text-[0.5625rem] font-bold tracking-[0.08em] text-brand">
-              BETA
-            </span>
-          </div>
-          <div className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-fg-faint">{t('shell.brand.bottom')}</div>
-        </div>
+      <div className={`flex h-[var(--topbar-height)] items-center gap-2.5 px-3.5 ${collapsed ? '' : 'md:pl-4 md:pr-2.5'}`}>
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            aria-expanded={false}
+            title={t('shell.sidebar.expand')}
+            aria-label={t('shell.sidebar.expand')}
+            className="group flex size-7 shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-card/60 hover:text-fg"
+          >
+            <img src={logo} alt="" className="size-7 md:group-hover:hidden md:group-focus-visible:hidden" />
+            <PanelLeft className="hidden size-[1.125rem] md:group-hover:block md:group-focus-visible:block" aria-hidden />
+          </button>
+        ) : (
+          <>
+            <img src={logo} alt="" className="size-7 shrink-0" />
+            <div className={`${block} min-w-0 flex-1 leading-tight`}>
+              <div className="truncate whitespace-nowrap font-serif text-[0.9375rem] font-semibold tracking-tight">{t('shell.brand.top')}</div>
+              <div className="flex items-center gap-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-fg-faint">
+                {t('shell.brand.bottom')}
+                <span className="rounded-[4px] border border-brand/40 px-1 py-px font-sans text-[0.5625rem] font-bold leading-none tracking-[0.08em] text-brand">
+                  BETA
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-expanded
+              title={t('shell.sidebar.collapse')}
+              aria-label={t('shell.sidebar.collapse')}
+              className="hidden size-8 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-card/60 hover:text-fg md:flex"
+            >
+              <PanelLeft className="size-[1.125rem]" aria-hidden />
+            </button>
+          </>
+        )}
       </div>
       <ul className="m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 overflow-y-auto p-2">
         <li>
@@ -161,18 +188,6 @@ export function Sidebar() {
               );
             })}
             {renderStep(STEPS.find((s) => s.id === 'settings')!)}
-            <li className="hidden md:block">
-              <button
-                type="button"
-                onClick={() => setCollapsed(!collapsed)}
-                aria-expanded={!collapsed}
-                title={t(collapsed ? 'shell.sidebar.expand' : 'shell.sidebar.collapse')}
-                className={item(false)}
-              >
-                {collapsed ? <PanelLeftOpen className="size-4 shrink-0" aria-hidden /> : <PanelLeftClose className="size-4 shrink-0" aria-hidden />}
-                <span className={label}>{t('shell.sidebar.collapse')}</span>
-              </button>
-            </li>
           </ul>
         </li>
       </ul>

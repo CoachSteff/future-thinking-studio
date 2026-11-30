@@ -1,4 +1,4 @@
-import { CircleHelp, Lightbulb, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { CircleHelp, Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
@@ -21,7 +21,8 @@ const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px
 /**
  * The side panel of the Map step: edit the selected factor, arrow or loop, or frame the model. Every change is one
  * undo step. Whatever is clicked or focused in the panel is explained at its bottom (elements name their topic in
- * `data-help`, a key under `help.` in the catalogue).
+ * `data-help`, a key under `help.` in the catalogue). On wide screens it folds to a narrow strip, like the hosted
+ * assistant's, and stays folded (remembered in the browser) until it is opened again; the strip names what is selected.
  */
 export function Inspector() {
   const { t } = useT();
@@ -44,72 +45,99 @@ export function Inspector() {
     const topic = (e.target as HTMLElement).closest<HTMLElement>('[data-help]')?.dataset.help;
     if (topic) setHelp(topic);
   };
+  const collapsed = usePreferences((s) => s.inspectorCollapsed);
+  const setCollapsed = usePreferences((s) => s.setInspectorCollapsed);
+  const title = factor
+    ? t('inspector.factor.title')
+    : link
+      ? t('inspector.link.title')
+      : loop
+        ? t('inspector.loop.title')
+        : note
+          ? t('inspector.note.title')
+          : t('inspector.panel');
 
   return (
-    <aside
-      data-ui
-      className={[
-        'absolute inset-y-0 right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:flex lg:shadow-none',
-        framing ? 'hidden' : 'flex',
-      ].join(' ')}
-    >
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <h2 className="m-0 flex-1 truncate text-sm font-semibold">
-          {factor
-            ? t('inspector.factor.title')
-            : link
-              ? t('inspector.link.title')
-              : loop
-                ? t('inspector.loop.title')
-                : note
-                  ? t('inspector.note.title')
-                  : t('frame.model.title')}
-        </h2>
-        {(factor || link || note) && (
+    <>
+      {collapsed && (
+        <div data-ui className="hidden w-11 shrink-0 flex-col items-center border-l border-line bg-card py-2 lg:flex">
           <button
             type="button"
-            onClick={() => (factor ? deleteFactor(factor.id) : link ? deleteLink(link.id) : note && deleteNote(note.id))}
-            title={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
-            aria-label={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
-            className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-warn"
+            onClick={() => setCollapsed(false)}
+            title={t('inspector.expand')}
+            aria-label={`${t('inspector.expand')}: ${title}`}
+            className="flex flex-col items-center gap-2 rounded-md px-1.5 py-2 text-fg-soft hover:bg-canvas-alt hover:text-fg"
           >
-            <Trash2 className="size-4" aria-hidden />
+            <SlidersHorizontal className="size-4 text-brand" aria-hidden />
+            <span className="text-xs font-semibold [writing-mode:vertical-rl]">{title}</span>
           </button>
-        )}
-        {!framing && (
+        </div>
+      )}
+      <aside
+        data-ui
+        className={[
+          'absolute inset-y-0 right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
+          framing ? 'hidden' : 'flex',
+          collapsed ? 'lg:hidden' : 'lg:flex',
+        ].join(' ')}
+      >
+        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+          <h2 className="m-0 flex-1 truncate text-sm font-semibold">{framing ? t('frame.model.title') : title}</h2>
+          {(factor || link || note) && (
+            <button
+              type="button"
+              onClick={() => (factor ? deleteFactor(factor.id) : link ? deleteLink(link.id) : note && deleteNote(note.id))}
+              title={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
+              aria-label={t(factor ? 'inspector.factor.delete' : link ? 'inspector.link.delete' : 'inspector.note.delete')}
+              className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-warn"
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </button>
+          )}
+          {!framing && (
+            <button
+              type="button"
+              onClick={() => select(null)}
+              title={t('inspector.close')}
+              aria-label={t('inspector.close')}
+              className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => select(null)}
-            title={t('inspector.close')}
-            aria-label={t('inspector.close')}
-            className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+            onClick={() => setCollapsed(true)}
+            title={t('inspector.collapse')}
+            aria-label={t('inspector.collapse')}
+            className="hidden size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg lg:flex"
           >
-            <X className="size-4" aria-hidden />
+            <PanelRightClose className="size-4" aria-hidden />
           </button>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
-        {factor && <FactorPanel factor={factor} />}
-        {link && <LinkPanel link={link} />}
-        {loop && <LoopPanel loop={loop} loops={loops} />}
-        {note && <NotePanel note={note} />}
-        {framing && <ModelPanel />}
-        {framing && <LoopOverview loops={loops} />}
-      </div>
-      <div className="max-h-[40%] shrink-0 overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3" aria-live="polite">
-        {help ? (
-          <>
-            <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-fg">
-              <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
-              {t(`help.${help}.title` as MessageKey)}
-            </p>
-            <p className="m-0 mt-1 text-xs leading-relaxed text-fg-soft">{t(`help.${help}` as MessageKey)}</p>
-          </>
-        ) : (
-          <p className="m-0 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>
-        )}
-      </div>
-    </aside>
+        </div>
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
+          {factor && <FactorPanel factor={factor} />}
+          {link && <LinkPanel link={link} />}
+          {loop && <LoopPanel loop={loop} loops={loops} />}
+          {note && <NotePanel note={note} />}
+          {framing && <ModelPanel />}
+          {framing && <LoopOverview loops={loops} />}
+        </div>
+        <div className="max-h-[40%] shrink-0 overflow-y-auto border-t border-line bg-canvas-alt/60 px-4 py-3" aria-live="polite">
+          {help ? (
+            <>
+              <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-fg">
+                <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
+                {t(`help.${help}.title` as MessageKey)}
+              </p>
+              <p className="m-0 mt-1 text-xs leading-relaxed text-fg-soft">{t(`help.${help}` as MessageKey)}</p>
+            </>
+          ) : (
+            <p className="m-0 text-xs leading-relaxed text-fg-faint">{t('map.hint')}</p>
+          )}
+        </div>
+      </aside>
+    </>
   );
 }
 

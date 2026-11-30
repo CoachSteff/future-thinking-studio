@@ -897,6 +897,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
         card_shadows: { type: 'boolean' },
         text_size: { type: 'string', enum: ['small', 'default', 'large'] },
         sidebar_collapsed: { type: 'boolean' },
+        panel_collapsed: { type: 'boolean', description: 'The side panel of the Map step folded to a narrow strip.' },
         export_theme: { type: 'string', enum: ['light', 'dark'], description: 'Members whose plan allows it.' },
         export_shadows: { type: 'boolean' },
         export_copyright: { type: 'boolean' },
@@ -912,6 +913,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (args.no_limits !== undefined) p.setNoLimits(!!args.no_limits);
       if (args.text_size !== undefined) p.setTextSize(pick(args.text_size, { small: 'small', default: 'default', large: 'large' } as const, 'text_size'));
       if (args.sidebar_collapsed !== undefined) p.setSidebarCollapsed(!!args.sidebar_collapsed);
+      if (args.panel_collapsed !== undefined) p.setInspectorCollapsed(!!args.panel_collapsed);
       const styling = ['export_theme', 'export_shadows', 'export_copyright'].some((k) => args[k] !== undefined);
       if (styling) {
         if (!exportStylingAllowed()) fail('Export styling comes with a Leverage or Leap plan.');
