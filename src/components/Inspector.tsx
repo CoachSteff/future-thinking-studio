@@ -2,7 +2,7 @@ import { Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import { bindFormula, insertFormulaName } from '../engine/formula';
+import { bindFormula, FUNCTIONS, insertFormulaName } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
@@ -225,6 +225,7 @@ function FormulaField({ factor }: { factor: Factor }) {
     });
   };
   const used = check && 'sources' in check ? [...new Set(check.sources)].map((id) => model.factors.find((f) => f.id === id)?.label ?? id) : [];
+  const builtins = check && 'builtins' in check ? check.builtins.map((w) => `${w} (${t(`formula.word.${w}` as MessageKey)})`) : [];
   return (
     <div data-help="factor.formula" className="flex flex-col gap-1.5 border-t border-line pt-2.5">
       <label className="flex flex-col gap-1">
@@ -261,16 +262,18 @@ function FormulaField({ factor }: { factor: Factor }) {
           </ul>
         </div>
       ) : (
-        <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
+        // A formula of constants and test inputs alone needs no arrows.
+        !(check && 'sources' in check) && <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
       )}
       {check && 'kind' in check && (
         <p role="alert" className="m-0 text-[11px] text-warn">
-          {t(`formula.error.${check.kind}` as MessageKey, { at: check.at + 1, name: check.name ?? '' })}
+          {t(`formula.error.${check.kind}` as MessageKey, { at: check.at + 1, name: check.name ?? '', list: FUNCTIONS.join(', ') })}
         </p>
       )}
       {check && 'sources' in check && (
         <p className="m-0 text-[11px] text-fg-faint">
           {used.length ? `${t('formula.ok', { names: used.join(', ') })} ` : ''}
+          {builtins.length ? `${t('formula.uses', { items: builtins.join(', ') })} ` : ''}
           {t('formula.start')}
         </p>
       )}

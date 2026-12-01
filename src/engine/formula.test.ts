@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { bindFormula, evaluate, insertFormulaName, isFormulaError, parseFormula, renameInFormula } from './formula';
+import { bindFormula, type Clock, evaluate, insertFormulaName, isFormulaError, parseFormula, renameInFormula, resolveConstants } from './formula';
 import { detectLoops } from './loops';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
 
-const calc = (text: string, values: Record<string, number> = {}) => {
+const calc = (text: string, values: Record<string, number> = {}, clock?: Clock) => {
   const p = parseFormula(text);
   if (isFormulaError(p)) throw new Error(`${p.kind} at ${p.at}`);
-  return evaluate(p.ast, (i) => values[p.names[i].toLowerCase()] ?? NaN);
+  const { ast, names } = resolveConstants(p, (name) => name.toLowerCase() in values);
+  return evaluate(ast, (i) => values[names[i].toLowerCase()] ?? NaN, clock);
 };
+/** A clock standing at the start of a step, or inside it when `time` is given. */
+const clock = (stepStart: number, dt = 0.1, time = stepStart, horizon = 24): Clock => ({ time, stepStart, dt, horizon });
 
 describe('formulas', () => {
   it('computes arithmetic with the usual precedence', () => {
@@ -32,6 +35,100 @@ describe('formulas', () => {
     expect(calc('if(Quality < 40, 0.2, 0.05)', { quality: 30 })).toBe(0.2);
     expect(calc('if(Quality < 40, 0.2, 0.05)', { quality: 50 })).toBe(0.05);
     expect(calc('abs(-3) + round(2.6) + sqrt(9) + ln(1) + exp(0)')).toBe(10);
+  });
+
+  it('knows pi and e', () => {
+    expect(calc('round(pi * 1000)')).toBe(3142);
+    expect(calc('round(e * 1000)')).toBe(2718);
+    expect(calc('ln(e)')).toBe(1);
+    expect(calc('PI / 2')).toBeCloseTo(1.570796, 6);
+  });
+
+  it('reads the run’s clock: time, dt and horizon', () => {
+    const c = clock(7, 0.25, 7.125, 36);
+    expect(calc('time * 2', {}, c)).toBe(14.25);
+    expect(calc('horizon / dt', {}, c)).toBe(144);
+    expect(calc('horizon - time', {}, c)).toBe(28.875);
+    // Without a run the clock stands at 0.
+    expect(calc('time + 1')).toBe(1);
+  });
+
+  it('has root, log, floor, ceil and mod', () => {
+    expect(calc('root(27, 3)')).toBeCloseTo(3, 12);
+    expect(calc('root(16, 4)')).toBeCloseTo(2, 12);
+    expect(calc('root(-8, 3)')).toBeCloseTo(-2, 12);
+    expect(calc('root(-4, 2)')).toBe(0);
+    expect(calc('root(5, 0)')).toBe(0);
+    expect(calc('log(1000)')).toBeCloseTo(3, 12);
+    expect(calc('log(0)')).toBe(0);
+    expect(calc('floor(2.7) + floor(-2.1)')).toBe(-1);
+    expect(calc('ceil(2.1) + ceil(-2.7)')).toBe(1);
+    expect(calc('mod(17, 5)')).toBe(2);
+    expect(calc('mod(-1, 12)')).toBe(11);
+    expect(calc('mod(5, 0)')).toBe(0);
+  });
+
+  it('keeps a value between limits with clamp', () => {
+    expect(calc('clamp(120, 0, 100)')).toBe(100);
+    expect(calc('clamp(-5, 0, 100)')).toBe(0);
+    expect(calc('clamp(42, 0, 100)')).toBe(42);
+  });
+
+  it('has and, or and not, which give 1 or 0', () => {
+    expect(calc('and(1, 2, -3)')).toBe(1);
+    expect(calc('and(1, 0)')).toBe(0);
+    expect(calc('or(0, 0)')).toBe(0);
+    expect(calc('or(0, 3)')).toBe(1);
+    expect(calc('not(0) + not(5)')).toBe(1);
+    expect(calc('if(and(Quality > 40, Price < 10), 1, 2)', { quality: 50, price: 8 })).toBe(1);
+    expect(calc('if(and(Quality > 40, Price < 10), 1, 2)', { quality: 50, price: 12 })).toBe(2);
+  });
+
+  it('picks the nth value with choose, counting from 1, and only computes that one', () => {
+    expect(calc('choose(2, 10, 20, 30)')).toBe(20);
+    expect(calc('choose(1.6, 10, 20)')).toBe(20);
+    expect(calc('choose(4, 10, 20, 30)')).toBe(0);
+    expect(calc('choose(0, 10, 20)')).toBe(0);
+    expect(parseFormula('choose(1)')).toMatchObject({ kind: 'arguments', name: 'choose' });
+  });
+
+  it('has step: height from the step nearest to its moment', () => {
+    expect(calc('step(10, 5)', {}, clock(4.9))).toBe(0);
+    expect(calc('step(10, 5)', {}, clock(5))).toBe(10);
+    // Inside the step from 4.9 to 5.0 it waits for the next step, at every stage.
+    expect(calc('step(10, 5)', {}, clock(4.9, 0.1, 5))).toBe(0);
+    expect(calc('step(10, 5)', {}, clock(5, 0.1, 5.05))).toBe(10);
+    // A moment between two steps switches at the nearest one.
+    expect(calc('step(10, 5.04)', {}, clock(5))).toBe(10);
+    expect(calc('step(10, 5.06)', {}, clock(5))).toBe(0);
+  });
+
+  it('has ramp: a climb of slope per time unit between two moments', () => {
+    expect(calc('ramp(2, 3, 8)', {}, clock(2))).toBe(0);
+    expect(calc('ramp(2, 3, 8)', {}, clock(5))).toBe(4);
+    expect(calc('ramp(2, 3, 8)', {}, clock(10))).toBe(10);
+    expect(calc('ramp(2, 3)', {}, clock(10))).toBe(14);
+    // It follows the exact time, also inside a step.
+    expect(calc('ramp(2, 3, 8)', {}, clock(5, 0.1, 5.05))).toBeCloseTo(4.1, 12);
+  });
+
+  it('has pulse: height for a while', () => {
+    expect(calc('pulse(4, 5, 2)', {}, clock(4.9))).toBe(0);
+    expect(calc('pulse(4, 5, 2)', {}, clock(5))).toBe(4);
+    expect(calc('pulse(4, 5, 2)', {}, clock(6.9))).toBe(4);
+    expect(calc('pulse(4, 5, 2)', {}, clock(7))).toBe(0);
+    // Never narrower than one step.
+    expect(calc('pulse(4, 5, 0)', {}, clock(5))).toBe(4);
+    expect(calc('pulse(4, 5, 0)', {}, clock(5.1))).toBe(0);
+  });
+
+  it('reads a bare word as a variable when there is one, and as a constant only otherwise', () => {
+    expect(calc('e * 2', { e: 10 })).toBe(20);
+    expect(calc('time + 1', { time: 41 }, clock(3))).toBe(42);
+    expect(calc('e * 2')).toBeCloseTo(2 * Math.E, 12);
+    // In square brackets a name is always a variable, also when the model has none by that name.
+    const p = parseFormula('[pi] + pi');
+    expect(!isFormulaError(p) && resolveConstants(p, () => false).names).toEqual(['pi']);
   });
 
   it('never returns NaN or infinity: an impossible result is 0', () => {
@@ -128,6 +225,42 @@ describe('formulas in a model', () => {
     const d = runStockFlow(m, { loops }).dominantLoopByStep;
     expect(d[Math.round(3 / 0.1)]).toBe(growth);
     expect(d[Math.round(30 / 0.1)]).toBe(brake);
+  });
+
+  it('lets a variable named like a constant win, with or without brackets, so older models keep their results', () => {
+    const m = M([F('t', 'time', 5, { role: 'external' }), F('x', 'X', 0, { formula: 'time * 2 + [e]' }), F('e', 'e', 1, { role: 'external' })], [L('t', 'x'), L('e', 'x')], 10);
+    expect(bindFormula(m, 'x')).toMatchObject({ sources: ['t', 'e'], builtins: [] });
+    expect(at(runStockFlow(m), 'x', 6)).toBeCloseTo(11, 9);
+    // Without such variables the same words are the clock and e; a bracketed name stays a variable.
+    const bare = M([F('x', 'X', 0, { formula: 'time * 2 + e' })], [], 10);
+    expect(bindFormula(bare, 'x')).toMatchObject({ sources: [], builtins: ['time', 'e'] });
+    expect(at(runStockFlow(bare), 'x', 6)).toBeCloseTo(12 + Math.E, 9);
+    expect(bindFormula(M([F('x', 'X', 0, { formula: '[e] * 2' })], [], 10), 'x')).toMatchObject({ kind: 'unknownName', name: 'e' });
+    // An unlinked variable by that name still asks for its arrow, as before.
+    expect(bindFormula(M([F('e', 'e', 1), F('x', 'X', 0, { formula: 'e * 2' })], [], 10), 'x')).toMatchObject({ kind: 'notLinked', name: 'e' });
+  });
+
+  it('runs the test inputs the same at the default dt and at half of it', () => {
+    const run = (dt: number, formula: string) => {
+      const m = M([F('a', 'Input', 0, { formula }), F('s', 'Total', 0, { kind: 'stock', unit: 'units' })], [L('a', 's', { rate: 100 })], 24);
+      const r = runStockFlow({ ...m, meta: { ...m.meta, dt } });
+      return (t: number) => r.values.s[Math.round(t / dt)];
+    };
+    // By hand, over 24 time units: step 10 * (24 - 5) = 190; ramp 2 * 5² / 2 + 10 * 16 = 185; pulse 4 * 3 = 12.
+    const cases: [string, number][] = [
+      ['step(10, 5)', 190],
+      ['ramp(2, 3, 8)', 185],
+      ['pulse(4, 12, 3)', 12],
+      ['step(10, 5) + ramp(2, 3, 8) + pulse(4, 12, 3)', 387],
+      ['time', 288],
+    ];
+    for (const [formula, total] of cases) {
+      const full = run(0.1, formula);
+      const half = run(0.05, formula);
+      expect(full(24)).toBeCloseTo(total, 6);
+      expect(half(24)).toBeCloseTo(total, 6);
+      for (let t = 1; t <= 24; t++) expect(Math.abs(full(t) - half(t))).toBeLessThanOrEqual(0.01 * Math.max(Math.abs(half(t)), 1e-9));
+    }
   });
 
   it('ignores a formula that does not hold up, and falls back to the arrows', () => {

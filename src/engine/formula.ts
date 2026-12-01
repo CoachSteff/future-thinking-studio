@@ -8,7 +8,9 @@ import type { ScenarioModel } from './types';
  *   max(0, Clients - Capacity)               one-word names need no brackets
  *   if(Quality < 40, 0.2, 0.05)              comparisons give 1 or 0; if(condition, then, else)
  *
- * Operators: + - * / ^ ( ) and < <= > >= = <>. Functions: min, max, abs, exp, ln, sqrt, round, if.
+ * Operators: + - * / ^ ( ) and < <= > >= = <>. Functions: see {@link FUNCTIONS}. Constants: pi, e, and the
+ * run's clock time, dt and horizon. A name in square brackets is always a variable; a bare word is a variable
+ * when the model has one by that name, and only otherwise a constant, so older models keep their results.
  * Decimals use a point; arguments are separated by a comma or a semicolon.
  */
 
@@ -17,7 +19,8 @@ export type Node =
   | { t: 'ref'; i: number }
   | { t: 'neg'; a: Node }
   | { t: 'op'; op: string; a: Node; b: Node }
-  | { t: 'call'; fn: string; args: Node[] };
+  | { t: 'call'; fn: string; args: Node[] }
+  | { t: 'const'; k: Constant };
 
 export type FormulaErrorKind = 'syntax' | 'unknownFunction' | 'arguments' | 'empty' | 'unknownName' | 'notLinked';
 
@@ -35,6 +38,8 @@ export interface ParsedFormula {
   names: string[];
   /** Where each name stands in the text, brackets included, so a name can be replaced. */
   spans: { i: number; from: number; to: number }[];
+  /** Per name: whether it was ever written in square brackets, which makes it a variable for certain. */
+  bracketed: boolean[];
 }
 
 const ARITY: Record<string, [number, number]> = {
@@ -43,10 +48,44 @@ const ARITY: Record<string, [number, number]> = {
   abs: [1, 1],
   exp: [1, 1],
   ln: [1, 1],
+  log: [1, 1],
   sqrt: [1, 1],
+  root: [2, 2],
   round: [1, 1],
+  floor: [1, 1],
+  ceil: [1, 1],
+  mod: [2, 2],
+  clamp: [3, 3],
   if: [3, 3],
+  and: [1, 99],
+  or: [1, 99],
+  not: [1, 1],
+  choose: [2, 99],
+  step: [2, 2],
+  ramp: [2, 3],
+  pulse: [3, 3],
 };
+
+/** Every function a formula can call, in the order the docs and messages list them. */
+export const FUNCTIONS = Object.keys(ARITY);
+
+/** Words a formula reads as a number when no variable has that name: pi, e, and the run's clock. */
+export const CONSTANTS = ['pi', 'e', 'time', 'dt', 'horizon'] as const;
+export type Constant = (typeof CONSTANTS)[number];
+const isConstant = (name: string): name is Constant => (CONSTANTS as readonly string[]).includes(name);
+
+/**
+ * Where the run is when a formula is computed. `time` is the moment being computed, which inside a Runge-Kutta
+ * step can lie between two steps; `stepStart` is the start of that step. Without a clock a formula reads time 0.
+ */
+export interface Clock {
+  time: number;
+  stepStart: number;
+  dt: number;
+  horizon: number;
+}
+
+const NO_CLOCK: Clock = { time: 0, stepStart: 0, dt: 0.1, horizon: 24 };
 
 export const MAX_FORMULA = 500;
 
@@ -62,10 +101,13 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
   let pos = 0;
   const names: string[] = [];
   const spans: ParsedFormula['spans'] = [];
-  const nameIndex = (raw: string) => {
+  const bracketed: boolean[] = [];
+  const nameIndex = (raw: string, inBrackets: boolean) => {
     const name = raw.trim().replace(/\s+/g, ' ');
-    const k = names.findIndex((n) => n.toLowerCase() === name.toLowerCase());
-    return k >= 0 ? k : names.push(name) - 1;
+    let k = names.findIndex((n) => n.toLowerCase() === name.toLowerCase());
+    if (k < 0) k = names.push(name) - 1;
+    bracketed[k] = bracketed[k] || inBrackets;
+    return k;
   };
   const skip = () => {
     while (pos < src.length && /\s/.test(src[pos])) pos++;
@@ -123,7 +165,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       if (end < 0) fail();
       const raw = src.slice(pos + 1, end);
       if (!raw.trim()) fail();
-      const i = nameIndex(raw);
+      const i = nameIndex(raw, true);
       spans.push({ i, from: pos, to: end + 1 });
       pos = end + 1;
       return { t: 'ref', i };
@@ -157,7 +199,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       }
       return { t: 'call', fn, args };
     }
-    const i = nameIndex(word[0]);
+    const i = nameIndex(word[0], false);
     // The name ends where the word ends; reading on may already have skipped spaces after it.
     spans.push({ i, from: start, to: start + word[0].length });
     return { t: 'ref', i };
@@ -169,7 +211,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
     const ast = comparison();
     skip();
     if (pos < src.length) fail();
-    return { ast, names, spans };
+    return { ast, names, spans, bracketed };
   } catch (e) {
     if (e instanceof Fail) return e.detail;
     throw e;
@@ -178,23 +220,42 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
 
 export const isFormulaError = (r: ParsedFormula | FormulaError): r is FormulaError => 'kind' in r;
 
-/** Runs a parsed formula; `ref(i)` gives the value of `names[i]`. Never NaN: an impossible result is 0. */
-export function evaluate(node: Node, ref: (i: number) => number): number {
-  const v = run(node, ref);
+/**
+ * Runs a parsed formula; `ref(i)` gives the value of `names[i]`, `clock` where the run is. Never NaN: an
+ * impossible result is 0.
+ */
+export function evaluate(node: Node, ref: (i: number) => number, clock: Clock = NO_CLOCK): number {
+  const v = run(node, ref, clock);
   return Number.isFinite(v) ? v : 0;
 }
 
-function run(n: Node, ref: (i: number) => number): number {
+/**
+ * Whether a test input has switched on by `at`. Step and pulse jump, and a jump inside a Runge-Kutta step
+ * would count for part of that step only, differently at every dt. So they switch at the start of a step:
+ * the step nearest to `at`, within half a dt. Their effect on a stock is then the same at every dt.
+ */
+const reached = (at: number, c: Clock) => c.stepStart + c.dt / 2 > at + 1e-9;
+
+function run(n: Node, ref: (i: number) => number, c: Clock): number {
+  const r = (x: Node) => run(x, ref, c);
   switch (n.t) {
     case 'num':
       return n.v;
     case 'ref':
       return ref(n.i);
+    case 'const':
+      switch (n.k) {
+        case 'pi': return Math.PI;
+        case 'e': return Math.E;
+        case 'time': return c.time;
+        case 'dt': return c.dt;
+        default: return c.horizon;
+      }
     case 'neg':
-      return -run(n.a, ref);
+      return -r(n.a);
     case 'op': {
-      const a = run(n.a, ref);
-      const b = run(n.b, ref);
+      const a = r(n.a);
+      const b = r(n.b);
       switch (n.op) {
         case '+': return a + b;
         case '-': return a - b;
@@ -210,19 +271,87 @@ function run(n: Node, ref: (i: number) => number): number {
       }
     }
     case 'call': {
-      if (n.fn === 'if') return run(n.args[0], ref) !== 0 ? run(n.args[1], ref) : run(n.args[2], ref);
-      const v = n.args.map((a) => run(a, ref));
+      // Only the branch taken is computed.
+      if (n.fn === 'if') return r(n.args[0]) !== 0 ? r(n.args[1]) : r(n.args[2]);
+      if (n.fn === 'choose') {
+        const k = Math.round(r(n.args[0]));
+        return k >= 1 && k < n.args.length ? r(n.args[k]) : 0;
+      }
+      const v = n.args.map(r);
       switch (n.fn) {
         case 'min': return Math.min(...v);
         case 'max': return Math.max(...v);
         case 'abs': return Math.abs(v[0]);
         case 'exp': return Math.exp(v[0]);
         case 'ln': return v[0] > 0 ? Math.log(v[0]) : 0;
+        case 'log': return v[0] > 0 ? Math.log10(v[0]) : 0;
         case 'sqrt': return v[0] >= 0 ? Math.sqrt(v[0]) : 0;
+        case 'root': return root(v[0], v[1]);
+        case 'floor': return Math.floor(v[0]);
+        case 'ceil': return Math.ceil(v[0]);
+        // As in spreadsheets: the remainder has the sign of the divisor, so mod(-1, 12) is 11.
+        case 'mod': return v[1] === 0 ? 0 : v[0] - v[1] * Math.floor(v[0] / v[1]);
+        case 'clamp': return Math.min(v[2], Math.max(v[1], v[0]));
+        case 'and': return v.every((x) => x !== 0) ? 1 : 0;
+        case 'or': return v.some((x) => x !== 0) ? 1 : 0;
+        case 'not': return v[0] === 0 ? 1 : 0;
+        case 'step': return reached(v[1], c) ? v[0] : 0;
+        // A ramp has no jump, so it follows the exact time: from `from` it climbs by `slope` per time unit.
+        case 'ramp': return c.time > v[1] ? v[0] * (Math.min(c.time, v.length > 2 ? v[2] : Infinity) - v[1]) : 0;
+        // At least one step wide, so a pulse never falls between two steps.
+        case 'pulse': return reached(v[1], c) && !reached(v[1] + Math.max(v[2], c.dt), c) ? v[0] : 0;
         default: return Math.round(v[0]);
       }
     }
   }
+}
+
+/** The nth root; an odd root of a negative number is negative, an even one cannot be computed. */
+function root(x: number, n: number): number {
+  if (n === 0) return NaN;
+  if (x >= 0) return x ** (1 / n);
+  return Number.isInteger(n) && Math.abs(n) % 2 === 1 ? -((-x) ** (1 / n)) : NaN;
+}
+
+/**
+ * The formula with every bare name that is no variable, but spells a constant, read as that constant. Names
+ * are renumbered: `names` lists the variables left, in order. `isVariable` says whether the model has one.
+ */
+export function resolveConstants(parsed: ParsedFormula, isVariable: (name: string) => boolean): { ast: Node; names: string[] } {
+  const map = new Map<number, number | Constant>();
+  const names: string[] = [];
+  parsed.names.forEach((name, i) => {
+    const word = name.toLowerCase();
+    if (!parsed.bracketed[i] && isConstant(word) && !isVariable(name)) map.set(i, word);
+    else map.set(i, names.push(name) - 1);
+  });
+  const walk = (n: Node): Node => {
+    switch (n.t) {
+      case 'ref': {
+        const to = map.get(n.i)!;
+        return typeof to === 'number' ? { t: 'ref', i: to } : { t: 'const', k: to };
+      }
+      case 'neg': return { t: 'neg', a: walk(n.a) };
+      case 'op': return { ...n, a: walk(n.a), b: walk(n.b) };
+      case 'call': return { ...n, args: n.args.map(walk) };
+      default: return n;
+    }
+  };
+  return { ast: walk(parsed.ast), names };
+}
+
+/** The constants and functions a formula uses, in order of first use, for the check under the field. */
+export function builtinsOf(node: Node): string[] {
+  const out: string[] = [];
+  const walk = (n: Node) => {
+    if (n.t === 'const' && !out.includes(n.k)) out.push(n.k);
+    if (n.t === 'call' && !out.includes(n.fn)) out.push(n.fn);
+    if (n.t === 'neg') walk(n.a);
+    if (n.t === 'op') (walk(n.a), walk(n.b));
+    if (n.t === 'call') n.args.forEach(walk);
+  };
+  walk(node);
+  return out;
 }
 
 /** How a formula's names match the variables: by label as on the canvas, ignoring case and extra spaces. */
@@ -232,6 +361,8 @@ export interface BoundFormula {
   ast: Node;
   /** The variable each name in the formula stands for, by the index the tree uses. */
   sources: string[];
+  /** The constants and functions it uses, as {@link builtinsOf} lists them. */
+  builtins: string[];
 }
 
 /**
@@ -244,14 +375,16 @@ export function bindFormula(model: ScenarioModel, factorId: string): BoundFormul
   const parsed = parseFormula(text);
   if (isFormulaError(parsed)) return parsed;
   const causes = new Set(model.links.filter((l) => l.target === factorId).map((l) => l.source));
+  const find = (name: string) => model.factors.find((x) => sameName(x.label, name)) ?? model.factors.find((x) => x.id === name);
+  const { ast, names } = resolveConstants(parsed, (name) => !!find(name));
   const sources: string[] = [];
-  for (const name of parsed.names) {
-    const f = model.factors.find((x) => sameName(x.label, name)) ?? model.factors.find((x) => x.id === name);
+  for (const name of names) {
+    const f = find(name);
     if (!f) return { kind: 'unknownName', at: 0, name };
     if (!causes.has(f.id)) return { kind: 'notLinked', at: 0, name: f.label };
     sources.push(f.id);
   }
-  return { ast: parsed.ast, sources };
+  return { ast, sources, builtins: builtinsOf(ast) };
 }
 
 /** A name as a formula writes it: as it is when it is one word, otherwise in square brackets. */

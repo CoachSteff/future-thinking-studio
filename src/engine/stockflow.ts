@@ -1,4 +1,4 @@
-import { bindFormula, evaluate, type Node } from './formula';
+import { bindFormula, evaluate, type Clock, type Node } from './formula';
 import { scaleOf } from './quantity';
 import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
 
@@ -204,6 +204,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
    * Fills `v` (constants and stocks already set) with the auxiliaries, given the delay states. With `init`, an
    * auxiliary with a formula takes its formula's outcome as its own starting value and reference.
    */
+  const clock: Clock = { time: 0, stepStart: 0, dt, horizon };
   const solveAux = (v: Float64Array, d: Float64Array, init = false) => {
     for (const i of auxOrder) {
       const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
@@ -211,7 +212,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const formula = formulas[i];
       if (formula) {
         // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
-        x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]])) + base[i] - reference[i];
+        x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]]), clock) + base[i] - reference[i];
       } else {
         x = base[i];
         for (const inp of inputs[i]) x += inp.gain * (seen(inp) - reference[inp.src]);
@@ -273,6 +274,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     }
 
     for (let k = 0; k < nS; k++) value[stocks[k]] = s[k];
+    clock.time = clock.stepStart = t;
     solveAux(value, delay);
     times[step] = Number(t.toFixed(4));
     for (let i = 0; i < n; i++) values[factors[i].id][step] = value[i];
@@ -291,14 +293,16 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
           const q = inputs[i][formula.slots[j]];
           return q.slot >= 0 ? delay[q.slot] : value[q.src];
         };
-        const now = evaluate(formula.ast, read);
-        const without = evaluate(formula.ast, (j) => (formula.slots[j] === k ? reference[inp.src] : read(j)));
+        const now = evaluate(formula.ast, read, clock);
+        const without = evaluate(formula.ast, (j) => (formula.slots[j] === k ? reference[inp.src] : read(j)), clock);
         linkSignals[l.id][step] = now - without;
       }
     }
     if (step === steps) break;
 
+    // Formulas read the moment each Runge-Kutta stage stands for.
     derivatives(s, delay, k1s, k1d);
+    clock.time = t + dt / 2;
     for (let k = 0; k < nS; k++) ts[k] = s[k] + 0.5 * dt * k1s[k];
     for (let j = 0; j < nD; j++) td[j] = delay[j] + 0.5 * dt * k1d[j];
     derivatives(ts, td, k2s, k2d);
@@ -307,6 +311,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     derivatives(ts, td, k3s, k3d);
     for (let k = 0; k < nS; k++) ts[k] = s[k] + dt * k3s[k];
     for (let j = 0; j < nD; j++) td[j] = delay[j] + dt * k3d[j];
+    clock.time = t + dt;
     derivatives(ts, td, k4s, k4d);
     for (let k = 0; k < nS; k++) {
       const i = stocks[k];
