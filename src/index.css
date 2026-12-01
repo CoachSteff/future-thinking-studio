@@ -83,6 +83,10 @@
     min-height: 44px;
     min-width: 44px;
   }
+  /* Safari on iPad sets its own min-height on a native select, so it needs a height. */
+  :where(select:not([multiple], [size])) {
+    height: 44px;
+  }
   /* A checkbox or radio is hit through its whole label row. */
   :where(label:has(> input[type="checkbox"], > input[type="radio"])) {
     min-height: 44px;
@@ -110,8 +114,9 @@
   }
 }
 
-/* The on-screen keyboard is up (src/lib/touch.ts): explanations make room for the field being typed in. */
-:root[data-keyboard] [data-help-box] {
+/* The on-screen keyboard is up (src/lib/touch.ts): explanations make room for the field being typed in, and the
+   floating Simulate and zoom buttons step aside so they do not sit on a comment being typed on the map. */
+:root[data-keyboard] :is([data-help-box], [data-run-button], [data-zoom-bar]) {
   display: none;
 }
 

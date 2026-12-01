@@ -27,17 +27,22 @@ export function useKeyboardHeight() {
     const vv = window.visualViewport;
     if (!vv) return;
     const sync = () => {
-      // A pinch-zoomed page also shows less, but that is not a keyboard.
-      const keyboard = vv.scale < 1.01 && window.innerHeight - vv.height > 120;
+      // A pinch-zoomed page also shows less, but that is not a keyboard. Safari briefly reports a shrunk
+      // innerHeight while it scrolls a field into view, so the layout viewport's clientHeight is the measure.
+      const keyboard = vv.scale < 1.01 && document.documentElement.clientHeight - vv.height > 120;
       setHeight(keyboard ? Math.round(vv.height) : undefined);
       // While typing, the help boxes step aside so the field and its feedback keep the room (see index.css).
       if (keyboard) document.documentElement.dataset.keyboard = 'up';
       else delete document.documentElement.dataset.keyboard;
-      if (keyboard) window.scrollTo(0, 0);
+      // Safari also scrolls the page, once the keyboard is up, to bring a low field above it; the app has
+      // already shrunk to the visible height, so the page stays put.
+      if (keyboard && (window.scrollY || window.scrollX)) window.scrollTo(0, 0);
     };
     vv.addEventListener('resize', sync);
+    window.addEventListener('scroll', sync);
     return () => {
       vv.removeEventListener('resize', sync);
+      window.removeEventListener('scroll', sync);
       delete document.documentElement.dataset.keyboard;
     };
   }, []);
@@ -47,8 +52,12 @@ export function useKeyboardHeight() {
     if (!height || !(el instanceof HTMLElement) || !el.matches('input, textarea, [contenteditable="true"]')) return;
     el.scrollIntoView({ block: 'nearest' });
     const group = el.closest<HTMLElement>('[data-help]');
-    const room = group?.parentElement?.closest<HTMLElement>('.overflow-y-auto')?.clientHeight ?? height;
+    const panel = group?.parentElement?.closest<HTMLElement>('.overflow-y-auto');
+    const room = panel?.clientHeight ?? height;
     if (group && group.offsetHeight <= room) group.scrollIntoView({ block: 'nearest' });
+    // Too little room for both (iPad landscape): the field goes to the top of its panel, with as much of its
+    // feedback as fits below it. Only the panel scrolls; the rest of the page stays where it is.
+    else if (group && panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
   }, [height]);
   return height;
 }
