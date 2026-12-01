@@ -1,6 +1,7 @@
-import { ArrowRight, Plus, ShieldAlert, ShieldCheck, ShieldX, Trash2 } from 'lucide-react';
+import { ArrowRight, CircleHelp, Plus, ShieldAlert, ShieldCheck, ShieldX, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HelpBox, helpTarget } from '../components/HelpBox';
+import { SidePanel } from '../components/SidePanel';
 import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
 import { engineFor } from '../engine/engine';
 import type { Robustness } from '../engine/windtunnel';
@@ -190,9 +191,9 @@ export function WindTunnelStep() {
           </section>
         </div>
       </div>
-      <aside className="flex shrink-0 flex-col border-t border-line bg-card lg:w-80 lg:border-l lg:border-t-0">
+      <SidePanel title={t('tunnel.panel')} icon={CircleHelp} className="shrink-0">
         <HelpBox topic={help ?? 'step.stress'} className="border-t-0 lg:flex-1" />
-      </aside>
+      </SidePanel>
     </div>
   );
 }

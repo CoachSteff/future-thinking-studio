@@ -56,7 +56,10 @@ interface PreferencesState {
   setTextSize: (textSize: TextSize) => void
   sidebarCollapsed: boolean
   setSidebarCollapsed: (sidebarCollapsed: boolean) => void
-  /** The Map step's side panel folded to a narrow strip (wide screens only). */
+  /**
+   * Every step's side panel folded (see `SidePanel`): one setting for all tabs, so it stays folded from one to the
+   * next. The name dates from when only the Map's inspector folded; it stays so saved preferences keep working.
+   */
   inspectorCollapsed: boolean
   setInspectorCollapsed: (inspectorCollapsed: boolean) => void
 }

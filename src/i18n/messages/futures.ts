@@ -3,6 +3,8 @@ import { defineMessages } from '../define';
 /** Scenario matrix, strategies and wind tunnelling. Standard foresight terms only. */
 export default defineMessages({
   nl: {
+    'futures.panel': 'Assen',
+    'tunnel.panel': 'Uitleg',
     'inspector.factor.indicator': 'Prestatie-indicator',
     'indicator.none': 'Nee',
     'indicator.higher': 'Hoger is beter',
@@ -49,6 +51,8 @@ export default defineMessages({
     'robust.not-robust': 'Niet robuust',
   },
   en: {
+    'futures.panel': 'Axes',
+    'tunnel.panel': 'Explanation',
     'inspector.factor.indicator': 'Performance indicator',
     'indicator.none': 'No',
     'indicator.higher': 'Higher is better',
@@ -95,6 +99,8 @@ export default defineMessages({
     'robust.not-robust': 'Not robust',
   },
   fr: {
+    'futures.panel': 'Axes',
+    'tunnel.panel': 'Explication',
     'inspector.factor.indicator': 'Indicateur de performance',
     'indicator.none': 'Non',
     'indicator.higher': 'Plus haut est mieux',
