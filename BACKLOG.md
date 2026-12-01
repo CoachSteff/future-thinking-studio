@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 51
+next_id: 52
 last_groomed: 2026-11-30
 ---
 
@@ -71,7 +71,7 @@ last_groomed: 2026-11-30
 ### B-043 Add constants, time and the classic system-dynamics functions to formulas  `P2`
 - Added: 2026-12-01 · source: Steff (::chief, enriched)
 - Done when: the formula language (`src/engine/formula.ts`, still its own parser, no `eval`) reads the constants `pi` and `e`, the run's `time` (current time unit), `dt` and `horizon`; the functions `root(x, n)` (nth root), `log(x)` (base 10), `floor`, `ceil`, `mod(a, b)`, `clamp(x, lo, hi)`, `and`, `or`, `not`, `choose(n, a, b, …)` (the nth value) and the test inputs `step(height, at)`, `ramp(slope, from, to)` and `pulse(height, at, width)`; a variable named like a constant still wins inside square brackets; each has a unit test with a hand-computed value; `docs/model-rules.md` and the user guide list them with one example each in NL, EN and FR; the plain-language check names them; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: "nth function" read as nth root plus `choose` (pick the nth value); confirm with Steff if she meant something else. `step`, `ramp` and `pulse` are what modellers use to test a policy at a moment in time.
+- Notes: "nth function" is nth root plus `choose`, confirmed by Steff 2026-12-01. `step`, `ramp` and `pulse` are what modellers use to test a policy at a moment in time.
 
 ### B-044 Add a lookup (graph) function for non-linear effects  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
@@ -92,16 +92,20 @@ last_groomed: 2026-11-30
 - Done when: a test fails the build if `eval`, `new Function`, `innerHTML` or `dangerouslySetInnerHTML` appears in `src`; a property test feeds the formula parser 10 000 random and hostile strings (very long, deep nesting, `__proto__`, `constructor`, unicode tricks) and it returns a tree or an error within 50 ms each, never throws or hangs; model import and share decoding drop `__proto__`, `constructor` and `prototype` keys (test); every CSV the studio writes prefixes cells starting with `=`, `+`, `-`, `@`, tab or CR with `'` (test); `index.html` ships a Content-Security-Policy that allows only the studio's own scripts and the browser still runs every step without CSP errors in the console; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: the base is good: the parser never executes text, imports go through `normalizeModel` with size caps (agent scan 2026-12-01). B-048 and B-049 each add their own injection cases before they can close.
 
-## Open
-### B-048 Let a variable follow an uploaded data series  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (not yet defined)
-- Checked: 2026-12-01. Shape proposed: a **data variable** whose value over time comes from an uploaded table (CSV first, then XLSX and JSON), interpolated between rows; the same series can also be drawn on the "Behaviour over time" chart as **reference data**, so participants compare their model with reality. Parsing happens in the browser; the file never leaves the device. Questions for Steff: 1. hosted edition only, or both editions? 2. does the data travel in share links (it will not fit the QR code) or only in saved models and files? 3. maximum size (proposal 5 000 rows, 20 columns, 2 MB)? Security cases to add to its criteria: size and row caps before parsing, labels shown as text only, an XLSX parser whose current version has no known prototype-pollution or ReDoS issues (check the advisory database when choosing), uploaded text is data the assistant may read but never instructions it follows.
+### B-048 Let a variable follow an uploaded data series (hosted edition)  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched; scope answered 2026-12-01)
+- Done when: in the hosted edition a member can upload a CSV, XLSX or JSON table (at most 5 000 rows, 20 columns, 2 MB, checked before parsing), pick a time column and a value column, and turn a variable into a **data variable** whose value at each time unit is the straight-line interpolation of the series (flat before the first and after the last row); the same series can be shown as reference data on the "Behaviour over time" chart next to the simulated line; parsing happens in the browser and the file never leaves the device; the series is kept only in models saved to Mijn modellen: share links and exported files carry the model without it, and a data variable without its series says so on its card and runs at its starting value, without errors; the studio offers this through an edition hook so the community edition shows nothing; injection cases: a table with `__proto__` headers, formula-like cells (`=HYPERLINK(...)`), HTML in labels and a 50 MB file are each handled safely (test); text from the file reaches the assistant only marked as data (test of the prompt it builds); the XLSX parser chosen has no open advisory in the GitHub advisory database on the day it is added; labels in NL, EN, FR; studio and hosted `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in the hosted mock.
 
-### B-049 Connect a model to outside data sources (hosted edition)  `P3`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
+### B-049 Read a Google Sheet into a data variable (hosted edition)  `P3`
+- Added: 2026-12-01 · source: Steff (::chief, enriched; Google Sheets first, answered 2026-12-01)
+- Done when: a member pastes the link of a Google Sheet that is shared "anyone with the link can view" and picks a tab and columns from lists; the coachsteff.live server side (not the browser) fetches it, only from `docs.google.com` addresses, read-only, capped at the B-048 limits, and returns a table that fills a data variable exactly as an upload does (B-048); the series is stored as a snapshot with its fetch date, a "Refresh" button fetches again, and the model runs offline from the snapshot; the person never types query text; a link to any other host, a private sheet, or an oversized sheet gives a clear message and no request beyond the allowlist (test); no credentials or tokens appear in the model, the share code or the assistant's context; Leverage and Leap only; browser-checked against a real public sheet.
+- Notes: private sheets need Google sign-in (OAuth) and are a later item. Needs B-048 first; the server part lives with coachsteff.live/SiteBridge, outside this repo.
+
+## Open
+### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
+- Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
-- Checked: 2026-12-01. Depends on B-048: a connector fills a data variable's series, so the engine sees one kind of input. The hosted edition is a static app on coachsteff.live; a connector needs a server side (SiteBridge or a coachsteff.live API) that holds credentials and makes the call, never the browser. Rules to write into its criteria: read-only; the person picks a source, table and columns from lists and never types query text; queries are parameterised; outgoing addresses come from an allowlist (no requests to internal addresses); results are capped in rows and size and stored as a snapshot with its date, so a model runs offline and a share link does not hit the source; secrets never reach the model, the share code or the assistant; per plan (Leverage, Leap). Question for Steff: which first two sources matter to workshop participants (Google Sheets, Excel online, a public statistics API such as Eurostat or Statbel, a SQL database)?
+- Checked: 2026-12-01, later than B-049; same rules as B-049 (server-side, allowlist, read-only, snapshot, pick-lists, no secrets in the model).
 
 ### B-050 Run a model many times and show the spread  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment (follows from B-045)
