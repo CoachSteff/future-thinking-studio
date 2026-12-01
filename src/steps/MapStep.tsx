@@ -1,5 +1,5 @@
 import { MessageSquareText, Plus, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas, type CanvasApi, ToolButton } from '../canvas/Canvas';
 import { CARD_H, CARD_W, loopMarker } from '../canvas/geometry';
 import { Inspector } from '../components/Inspector';
@@ -21,6 +21,17 @@ export function MapStep() {
   const sim = useSimulation();
   useSimulationKeys(sim);
   const simOpen = useRun((r) => r.open);
+  // Below the wide layout the side panel floats over the canvas; it stops above the simulation panel, so the
+  // run controls and the chart stay within reach.
+  const runPanel = useRef<HTMLDivElement>(null);
+  const [runHeight, setRunHeight] = useState(0);
+  useEffect(() => {
+    const el = runPanel.current;
+    if (!simOpen || !el) return setRunHeight(0);
+    const ro = new ResizeObserver(() => setRunHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [simOpen]);
   // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
   const loops = useLoops(s.model);
   const markers = loops.flatMap((l) => loopMarker(s.model, l) ?? []);
@@ -167,7 +178,7 @@ export function MapStep() {
   };
 
   return (
-    <div className="relative flex h-full">
+    <div data-map className="relative flex h-full" style={{ '--run-height': `${runHeight}px` } as React.CSSProperties}>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">
           <Canvas
@@ -209,6 +220,7 @@ export function MapStep() {
 
           <div
             data-ui
+            data-map-tools
             className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
           >
             <button
@@ -250,7 +262,11 @@ export function MapStep() {
           {!simOpen && <SimulateButton sim={sim} />}
           <SimulationCards sim={sim} />
         </div>
-        {simOpen && <SimulationPanel sim={sim} />}
+        {simOpen && (
+          <div ref={runPanel} className="shrink-0">
+            <SimulationPanel sim={sim} />
+          </div>
+        )}
       </div>
       <Inspector />
     </div>

@@ -8,6 +8,7 @@ import { BUILTIN_TEMPLATES } from './templates/starters';
 import { localizeStarter } from './templates/translations';
 import { useLocale, useT } from './i18n';
 import { Topbar } from './components/Topbar';
+import { useKeyboardHeight } from './lib/touch';
 import { MapStep } from './steps/MapStep';
 import { PresentStep } from './steps/PresentStep';
 import { ProjectsStep } from './steps/ProjectsStep';
@@ -26,6 +27,7 @@ export function App() {
   const Screen = screenId ? getEdition().screens?.find((x) => x.id === screenId)?.render : undefined;
   const { t } = useT();
   const [brokenLink, setBrokenLink] = useState(false);
+  const keyboardHeight = useKeyboardHeight();
 
   // A share link carries a model in ?m=, a starter link names a built-in model in ?starter=.
   // Load it once, then drop it from the address so a refresh keeps the participant's own work.
@@ -60,7 +62,7 @@ export function App() {
   const Aside = getEdition().Aside;
   const Step = { projects: ProjectsStep, map: MapStep, futures: ScenariosStep, stress: WindTunnelStep, present: PresentStep, settings: SettingsStep }[step];
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
+    <div className="flex h-dvh overflow-hidden bg-canvas text-fg" style={keyboardHeight ? { height: keyboardHeight } : undefined}>
       {!presenting && <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {!presenting && <Topbar />}

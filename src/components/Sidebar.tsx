@@ -1,14 +1,12 @@
-import { PanelLeft, Plus } from 'lucide-react';
-import { useMemo } from 'react';
+import { Ellipsis, PanelLeft, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../../public/favicon.svg';
 import { getEdition, type RecentModel } from '../edition';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../lib/preferences';
 import { STEPS, type StepDef, stepHint, stepLabel } from '../lib/steps';
-import { useLibrary } from '../store/useLibrary';
+import { deleteModel, recentModels, useLibrary } from '../store/useLibrary';
 import { useStudio } from '../store/useStudio';
-
-const RECENT_LIMIT = 8;
 
 const item = (active: boolean) =>
   [
@@ -22,14 +20,7 @@ const Divider = () => <li role="separator" className="mx-2.5 my-1.5 border-t bor
 function useLocalRecent(): RecentModel[] {
   const models = useLibrary((s) => s.models);
   const { t } = useT();
-  return useMemo(
-    () =>
-      [...models]
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .slice(0, RECENT_LIMIT)
-        .map((m) => ({ id: m.id, title: m.model.meta.title || t('frame.blank.untitled') })),
-    [models, t],
-  );
+  return useMemo(() => recentModels(models, t('frame.blank.untitled')), [models, t]);
 }
 
 const openLocal = (id: string) => {
@@ -145,25 +136,16 @@ export function Sidebar() {
               {t('shell.recent')}
             </div>
             <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-              {recent.map((r) => {
-                const open = r.id === docId;
-                return (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      onClick={() => openRecent(r.id)}
-                      title={r.title}
-                      aria-current={open ? 'true' : undefined}
-                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-1 text-left text-sm text-fg-soft hover:bg-card/60 hover:text-fg"
-                    >
-                      <span className={`min-w-0 flex-1 truncate ${open ? 'font-medium text-fg' : ''}`}>{r.title}</span>
-                      {open && (
-                        <span className="size-2 shrink-0 rounded-full bg-brand" aria-label={t('shell.recent.active')} />
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
+              {recent.map((r) => (
+                <RecentItem
+                  key={r.id}
+                  model={r}
+                  open={r.id === docId}
+                  onOpen={() => openRecent(r.id)}
+                  // An edition with its own projects owns those models; the studio's library cannot delete them.
+                  canDelete={!edition.projects}
+                />
+              ))}
             </ul>
           </li>
         )}
@@ -192,5 +174,101 @@ export function Sidebar() {
         </li>
       </ul>
     </nav>
+  );
+}
+
+/** One recent model: opens on click; right-click or the "…" beside it offers Delete. */
+function RecentItem({ model, open, onOpen, canDelete }: { model: RecentModel; open: boolean; onOpen: () => void; canDelete: boolean }) {
+  const { t } = useT();
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    first.current?.focus();
+    const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setMenu(null);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenu(null);
+      trigger.current?.focus();
+    };
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', esc);
+    };
+  }, [menu]);
+
+  const openMenuAt = (x: number, y: number) => setMenu((m) => (m ? null : { x, y }));
+  const del = () => {
+    setMenu(null);
+    if (window.confirm(t('projects.model.deleteConfirm', { name: model.title }))) deleteModel(model.id);
+  };
+
+  return (
+    <li>
+      <div
+        ref={root}
+        className="group relative flex items-center rounded-md text-fg-soft hover:bg-card/60 hover:text-fg"
+        onContextMenu={
+          canDelete
+            ? (e) => {
+                e.preventDefault();
+                setMenu({ x: e.clientX, y: e.clientY });
+              }
+            : undefined
+        }
+      >
+        <button
+          type="button"
+          onClick={onOpen}
+          title={model.title}
+          aria-current={open ? 'true' : undefined}
+          className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1 text-left text-sm"
+        >
+          <span className={`min-w-0 flex-1 truncate ${open ? 'font-medium text-fg' : ''}`}>{model.title}</span>
+          {open && <span className="size-2 shrink-0 rounded-full bg-brand" aria-label={t('shell.recent.active')} />}
+        </button>
+        {canDelete && (
+          <button
+            ref={trigger}
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={!!menu}
+            aria-label={t('shell.recent.actions', { name: model.title })}
+            title={t('shell.recent.actions', { name: model.title })}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              openMenuAt(r.right, r.bottom + 4);
+            }}
+            className={`mr-1 flex size-6 shrink-0 items-center justify-center rounded text-fg-faint hover:bg-canvas-alt hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${menu ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <Ellipsis className="size-4" aria-hidden />
+          </button>
+        )}
+        {menu && (
+          // Fixed, so the scrolling sidebar does not clip it; it opens under the pointer or below the "…".
+          <div
+            role="menu"
+            style={{ left: menu.x, top: menu.y }}
+            className="fixed z-30 w-max min-w-44 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]"
+          >
+            <button
+              ref={first}
+              type="button"
+              role="menuitem"
+              onClick={del}
+              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt focus-visible:bg-canvas-alt"
+            >
+              <Trash2 className="size-4 text-fg-soft" aria-hidden />
+              {t('projects.model.delete')}
+            </button>
+          </div>
+        )}
+      </div>
+    </li>
   );
 }
