@@ -86,7 +86,9 @@ four connector bullets per card (north, east, south, west), chosen automatically
 
 The canvas works by mouse, trackpad and touch. With a mouse, a drag on empty canvas draws a selection box and
 Space+drag or a two-finger scroll pans. On a touch screen one finger pans, two fingers pinch to zoom and pan together,
-a finger resting a moment on empty canvas starts a selection box, and a double tap adds a variable. On coarse
+a finger resting a moment on empty canvas starts a selection box, and a double tap adds a variable. A variable is renamed
+in place on its card with a double-click or double tap on the name, or F2 or Enter on the selected card; Enter or
+leaving the field saves, Escape cancels, and the new name is carried into every formula that used the old one. On coarse
 pointers every control is at least 44 px and fields use 16 px text, so Safari does not zoom the page.
 
 ## Code layout

@@ -6,6 +6,7 @@ import { readFactor } from '../engine/quantity';
 import { polaritySymbol, TEXT_SCALE, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
+import { isTyping } from '../lib/keys';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
 import type { Group, Selection } from '../store/useStudio';
 import {
@@ -83,6 +84,8 @@ interface Props {
   /** Commentary text boxes: moved or resized live (history on gesture end), text committed on blur. */
   onNotePlace?: (id: string, patch: { position?: Point; width?: number }) => void;
   onNoteText?: (id: string, text: string) => void;
+  /** A variable renamed in place on its card. */
+  onRename?: (id: string, label: string) => void;
 }
 
 /** Where every card of a group started, so a group drag moves them all by the pointer's distance. */
@@ -132,6 +135,7 @@ export function Canvas(props: Props) {
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [editingFactor, setEditingFactor] = useState<string | null>(null);
   const [box, setBox] = useState<{ from: Point; to: Point; touch?: boolean } | null>(null);
   const [guides, setGuides] = useState<SnapGuide[]>([]);
   // Space held down turns a drag on the empty canvas into panning, as in most drawing tools.
@@ -149,6 +153,7 @@ export function Canvas(props: Props) {
   const longPress = useRef<number | undefined>(undefined);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
   const lastTapAdd = useRef(0);
+  const lastCardTap = useRef<{ id: string; t: number; x: number; y: number } | null>(null);
   const pinches = useRef(0);
   const pinchEnd = useRef(0);
   // An arrow is selected on release, and not when a second finger joined (see LoopMarkerGlyph).
@@ -251,6 +256,20 @@ export function Canvas(props: Props) {
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', onBlur);
     };
+  }, []);
+
+  // F2 or Enter on a selected card edits its name.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const p = propsRef.current;
+      if ((e.key !== 'F2' && e.key !== 'Enter') || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (p.mode !== 'edit' || p.group || p.selection?.kind !== 'factor' || isTyping(e)) return;
+      if ((e.target as HTMLElement | null)?.closest?.('button, a, [role="button"]')) return;
+      e.preventDefault();
+      setEditingFactor(p.selection.id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const zoomBy = (factor: number) => {
@@ -379,7 +398,17 @@ export function Canvas(props: Props) {
         p.onGroup?.(factorIds, noteIds);
       } else if (g.kind === 'drag') {
         if (g.moved) p.onGestureEnd?.();
-        else if (!cancelled) p.onSelect({ kind: 'factor', id: g.id });
+        else if (!cancelled) {
+          p.onSelect({ kind: 'factor', id: g.id });
+          // A double tap on a card edits its name, as a double-click does with a mouse.
+          if (e.pointerType !== 'touch') return;
+          const prev = lastCardTap.current;
+          const now = performance.now();
+          if (prev?.id === g.id && now - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 24) {
+            lastCardTap.current = null;
+            setEditingFactor(g.id);
+          } else lastCardTap.current = { id: g.id, t: now, x: e.clientX, y: e.clientY };
+        }
       } else if (g.kind === 'curve') {
         if (g.moved) p.onGestureEnd?.();
         else if (!cancelled) p.onSelect({ kind: 'link', id: g.id });
@@ -482,17 +511,21 @@ export function Canvas(props: Props) {
       e.preventDefault();
       e.stopPropagation();
     };
-    // In iPad portrait the first tap on a comment opens the side panel over it, and Safari sends the second tap
-    // only as click and dblclick, which then land on the panel: open the comment underneath and close the panel.
+    // In iPad portrait the first tap on a comment or card opens the side panel over it, and Safari sends the second
+    // tap only as click and dblclick, which then land on the panel: edit the comment or name underneath.
     const dblclick = (e: MouseEvent) => {
       const p = propsRef.current;
       if (lastPointerType.current !== 'touch' || p.mode !== 'edit' || ref.current?.contains(e.target as Node)) return;
-      const note = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el instanceof HTMLElement && el.dataset.noteId && ref.current?.contains(el));
-      if (!(note instanceof HTMLElement)) return;
+      const hit = document
+        .elementsFromPoint(e.clientX, e.clientY)
+        .find((el) => el instanceof HTMLElement && (el.dataset.noteId || el.dataset.factorId) && ref.current?.contains(el));
+      if (!(hit instanceof HTMLElement)) return;
       e.preventDefault();
       e.stopPropagation();
-      p.onSelect(null);
-      setEditingNote(note.dataset.noteId!);
+      if (hit.dataset.noteId) {
+        p.onSelect(null);
+        setEditingNote(hit.dataset.noteId);
+      } else setEditingFactor(hit.dataset.factorId!);
     };
     window.addEventListener('dblclick', dblclick, true);
     window.addEventListener('click', click, true);
@@ -638,6 +671,13 @@ export function Canvas(props: Props) {
               begin(e, { kind: 'connect', id: f.id, port, from: portPoint(f, port), sx: e.clientX, sy: e.clientY, moved: false })
             }
             onClickRun={() => props.onSelect({ kind: 'factor', id: f.id })}
+            editing={edit && editingFactor === f.id}
+            onStartEditing={() => setEditingFactor(f.id)}
+            onRename={(label) => {
+              setEditingFactor(null);
+              const next = label?.trim();
+              if (next && next !== f.label) props.onRename?.(f.id, next);
+            }}
           />
         ))}
 
@@ -1089,6 +1129,9 @@ function FactorCard({
   onPointerDown,
   onPortDown,
   onClickRun,
+  editing,
+  onStartEditing,
+  onRename,
 }: {
   factor: Factor;
   /** How full the bar or ring is, 0..1 of the variable's scale; the text says when the value is beyond it. */
@@ -1103,7 +1146,12 @@ function FactorCard({
   onPointerDown: (e: React.PointerEvent) => void;
   onPortDown: (e: React.PointerEvent, port: string) => void;
   onClickRun: () => void;
+  editing: boolean;
+  onStartEditing: () => void;
+  /** The edited name, or null when the edit was cancelled. */
+  onRename: (label: string | null) => void;
 }) {
+  const cancelled = useRef(false);
   const RoleIcon = factor.role === 'lever' ? SlidersHorizontal : factor.role === 'external' ? Cloud : null;
   // A stock shows how full it is as a ring; every other variable as a bar.
   const stock = factor.role === 'dynamic' && factor.kind === 'stock';
@@ -1118,10 +1166,34 @@ function FactorCard({
         selected ? 'border-brand ring-2 ring-brand/35' : watched ? 'border-brand/70' : 'border-line hover:border-line-strong',
       ].join(' ')}
       style={{ left: factor.position.x, top: factor.position.y, width: CARD_W, height: CARD_H, background: tintFill(factor.tint) }}
-      onPointerDown={edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
+      onPointerDown={editing ? (e) => e.stopPropagation() : edit ? onPointerDown : (e) => (e.stopPropagation(), onClickRun())}
+      onDoubleClick={edit ? (e) => (e.stopPropagation(), onStartEditing()) : undefined}
     >
       <div className="relative flex items-start gap-1.5 px-3 pt-2.5">
-        <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
+        {editing ? (
+          <input
+            autoFocus
+            defaultValue={factor.label}
+            aria-label={factor.label}
+            // The touch rule's 44 px minimum would push the field over the bar; the field is already where the finger is.
+            style={{ minHeight: 0 }}
+            className="-mx-1 -my-0.5 min-w-0 flex-1 rounded-[4px] bg-canvas px-1 py-0.5 text-[13.5px] font-semibold leading-[1.2] text-fg outline-none ring-1 ring-brand select-text"
+            onFocus={(e) => {
+              cancelled.current = false;
+              e.currentTarget.select();
+            }}
+            onBlur={(e) => onRename(cancelled.current ? null : e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+              else if (e.key === 'Escape') {
+                cancelled.current = true;
+                e.currentTarget.blur();
+              }
+            }}
+          />
+        ) : (
+          <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
+        )}
         {RoleIcon && (
           <RoleIcon className={`mt-0.5 size-3.5 shrink-0 ${factor.role === 'lever' ? 'text-brand' : 'text-fg-faint'}`} aria-hidden />
         )}
