@@ -241,3 +241,10 @@ Chronological spine of the project. Append a block at every milestone; never rew
   with behaviour tests; AI adoption's learning formula and consultancy's loops reworked (Steff's calls). The ten
   hosted archetypes retuned in the hosted repo.
 - Verified: 166 tests, tsc, build; hosted 77 tests against the local studio.
+
+## 2026-12-01 — Sprint 261130-witty-ripple: touch, sidebar delete, chat per model, QR fit
+- Done: B-021 delete from the sidebar's recent list; B-022 each model keeps its own assistant chat (hosted); B-023 chart full screen;
+  B-024 user guide on v0.8.0 (deployed); B-025/B-026 packed share links, every starter fits its QR code in NL, EN, FR
+  (old links still open); B-007 Safari check (Mac all pass, iPhone findings in B-032); B-020 iPad touch fixes tested in
+  real iPad Safari through Device Hub (Xcode 27 replaced Simulator.app), one landscape keyboard question open.
+- Verified: 175 tests, tsc, build on main; hosted 86 tests. Pushed; not released, not deployed (docs excepted).
