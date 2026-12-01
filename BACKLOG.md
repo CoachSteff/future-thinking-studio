@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 43
+next_id: 51
 last_groomed: 2026-11-30
 ---
 
@@ -68,7 +68,46 @@ last_groomed: 2026-11-30
 - Done when: a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; clicking a variable inserts it as in B-041, names show as pills as in B-039; the plain-language check and errors update as you type; buttons for the operators and functions the formula language supports insert them at the cursor; Escape or a close button returns to the panel with the formula saved; keyboard and touch work; labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on desktop and iPad.
 - Notes: depends on B-039 and B-041 for pills and bracket insertion.
 
+### B-043 Add constants, time and the classic system-dynamics functions to formulas  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: the formula language (`src/engine/formula.ts`, still its own parser, no `eval`) reads the constants `pi` and `e`, the run's `time` (current time unit), `dt` and `horizon`; the functions `root(x, n)` (nth root), `log(x)` (base 10), `floor`, `ceil`, `mod(a, b)`, `clamp(x, lo, hi)`, `and`, `or`, `not`, `choose(n, a, b, …)` (the nth value) and the test inputs `step(height, at)`, `ramp(slope, from, to)` and `pulse(height, at, width)`; a variable named like a constant still wins inside square brackets; each has a unit test with a hand-computed value; `docs/model-rules.md` and the user guide list them with one example each in NL, EN and FR; the plain-language check names them; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: "nth function" read as nth root plus `choose` (pick the nth value); confirm with Steff if she meant something else. `step`, `ramp` and `pulse` are what modellers use to test a policy at a moment in time.
+
+### B-044 Add a lookup (graph) function for non-linear effects  `P3`
+- Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
+- Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the table (graphical) function is how system dynamics expresses saturation and thresholds; it fits the studio's teaching aim better than nested `if`s.
+
+### B-045 Add seeded random numbers that give the same run for the same link  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: formulas read `random(min, max)` (uniform) and `normal(mean, sd)`; each draw is made once per time unit and held through the RK4 sub-steps (`src/engine/stockflow.ts`), so halving `dt` does not change the run's character; the draws come from a seeded generator whose seed is stored in the model, so a reload, an exported file and a share link replay exactly the same run (unit test: two runs of one model are identical, a new seed differs); a "New draw" control next to the run picks a new seed and is one undo step; share-code size for every starter unchanged (`qr.test.ts` passes); labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
+
+### B-046 Add weighing and decision functions to formulas  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: formulas read `weigh(w1, x1, w2, x2, …)` (weighted average, weights need not sum to 1, all zero weights give the check's error), `score(x, worst, best)` (rescales a criterion to 0–100, reversed when worst > best) and `threshold(x, limit)` (1 at or above, else 0), so a variable can hold a decision rule built from criteria, weights and `if`/`and`/`or` (B-043); one starter or guide example shows a weighed decision driving a policy variable; unit tests with hand-computed values; the guide explains them in NL, EN and FR; `npm test` passes.
+
+### B-047 Harden formulas, imports and the assistant against injection  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: a test fails the build if `eval`, `new Function`, `innerHTML` or `dangerouslySetInnerHTML` appears in `src`; a property test feeds the formula parser 10 000 random and hostile strings (very long, deep nesting, `__proto__`, `constructor`, unicode tricks) and it returns a tree or an error within 50 ms each, never throws or hangs; model import and share decoding drop `__proto__`, `constructor` and `prototype` keys (test); every CSV the studio writes prefixes cells starting with `=`, `+`, `-`, `@`, tab or CR with `'` (test); `index.html` ships a Content-Security-Policy that allows only the studio's own scripts and the browser still runs every step without CSP errors in the console; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the base is good: the parser never executes text, imports go through `normalizeModel` with size caps (agent scan 2026-12-01). B-048 and B-049 each add their own injection cases before they can close.
+
 ## Open
+### B-048 Let a variable follow an uploaded data series  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: (not yet defined)
+- Checked: 2026-12-01. Shape proposed: a **data variable** whose value over time comes from an uploaded table (CSV first, then XLSX and JSON), interpolated between rows; the same series can also be drawn on the "Behaviour over time" chart as **reference data**, so participants compare their model with reality. Parsing happens in the browser; the file never leaves the device. Questions for Steff: 1. hosted edition only, or both editions? 2. does the data travel in share links (it will not fit the QR code) or only in saved models and files? 3. maximum size (proposal 5 000 rows, 20 columns, 2 MB)? Security cases to add to its criteria: size and row caps before parsing, labels shown as text only, an XLSX parser whose current version has no known prototype-pollution or ReDoS issues (check the advisory database when choosing), uploaded text is data the assistant may read but never instructions it follows.
+
+### B-049 Connect a model to outside data sources (hosted edition)  `P3`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: (not yet defined)
+- Checked: 2026-12-01. Depends on B-048: a connector fills a data variable's series, so the engine sees one kind of input. The hosted edition is a static app on coachsteff.live; a connector needs a server side (SiteBridge or a coachsteff.live API) that holds credentials and makes the call, never the browser. Rules to write into its criteria: read-only; the person picks a source, table and columns from lists and never types query text; queries are parameterised; outgoing addresses come from an allowlist (no requests to internal addresses); results are capped in rows and size and stored as a snapshot with its date, so a model runs offline and a share link does not hit the source; secrets never reach the model, the share code or the assistant; per plan (Leverage, Leap). Question for Steff: which first two sources matter to workshop participants (Google Sheets, Excel online, a public statistics API such as Eurostat or Statbel, a SQL database)?
+
+### B-050 Run a model many times and show the spread  `P3`
+- Added: 2026-12-01 · source: ::chief enrichment (follows from B-045)
+- Done when: (not yet defined)
+- Checked: 2026-12-01. With random inputs one run says little; modellers run it 100 times and show a band (for example 10th to 90th percentile) on the chart. Needs B-045 first; decide whether it belongs in the workshop flow or behind ƒx.
+
 ### B-036 Let a variable be a subsystem  `P3`
 - Added: 2026-12-01 · source: Steff
 - Done when: (not yet defined)
