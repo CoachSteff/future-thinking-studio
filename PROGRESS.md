@@ -278,3 +278,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: B-035, B-039, B-043, B-052, B-053 (see the sprint above). Hosted pins v0.11.0; guide lists the new formula functions.
 - Verified: 233 tests, tsc, build.
 - 2026-12-01 (same sprint): B-057 hosted members get the sidebar's pin, rename, move and delete menu, backed by Mijn modellen; hosted deployed live.
+
+## 2026-12-01 — v0.11.1: the simulator chart follows the selection
+- Done: B-058 selecting a variable highlights its line and clicking a line selects the variable; B-059 the time line shows a drag cursor.
+- Verified: 233 tests, tsc, build; CDP check of selection, click-to-select and dragging the time line.
