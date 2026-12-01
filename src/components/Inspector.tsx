@@ -2,7 +2,7 @@ import { Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import { bindFormula, formulaName } from '../engine/formula';
+import { bindFormula, insertFormulaName } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
@@ -216,15 +216,12 @@ function FormulaField({ factor }: { factor: Factor }) {
   };
   const insert = (f: Factor) => {
     const el = box.current;
-    const name = formulaName(f.label);
-    const a = el?.selectionStart ?? text.length;
-    const b = el?.selectionEnd ?? text.length;
-    const next = text.slice(0, a) + name + text.slice(b);
+    const { text: next, cursor } = insertFormulaName(text, el?.selectionStart ?? text.length, el?.selectionEnd ?? text.length, f.label);
     setText(next);
     save(next);
     requestAnimationFrame(() => {
       el?.focus();
-      el?.setSelectionRange(a + name.length, a + name.length);
+      el?.setSelectionRange(cursor, cursor);
     });
   };
   const used = check && 'sources' in check ? [...new Set(check.sources)].map((id) => model.factors.find((f) => f.id === id)?.label ?? id) : [];
@@ -255,7 +252,7 @@ function FormulaField({ factor }: { factor: Factor }) {
               onClick={() => insert(f)}
               className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-fg-soft hover:border-line-strong hover:text-fg"
             >
-              {formulaName(f.label)}
+              [{f.label}]
             </button>
           ))}
         </div>
