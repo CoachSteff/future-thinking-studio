@@ -216,6 +216,7 @@ export function MapStep() {
               if (!text) s.deleteNote(id);
               else if (text !== s.model.notes?.find((n) => n.id === id)?.text) s.updateNote(id, { text });
             }}
+            onRename={(id, label) => s.updateFactor(id, { label })}
           />
 
           <div
