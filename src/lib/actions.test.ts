@@ -77,6 +77,8 @@ const COVERAGE: Record<string, Record<string, string>> = {
     save: 'internal: the open model saves itself',
     remove: 'organise_saved_models',
     moveTo: 'organise_saved_models',
+    setPinned: 'organise_saved_models',
+    setTitle: 'organise_saved_models',
     createFolder: 'organise_saved_models',
     renameFolder: 'organise_saved_models',
     deleteFolder: 'organise_saved_models',

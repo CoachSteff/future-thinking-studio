@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { getEdition, type RecentModel } from '../edition';
 import { normalizeModel } from '../engine/model';
 import type { ScenarioModel } from '../engine/types';
+import { renamed } from '../lib/rename';
 import { editionStorage, newId, untitled, useStudio } from './useStudio';
 
 export interface SavedModel {
@@ -10,6 +11,8 @@ export interface SavedModel {
   folderId: string | null;
   updatedAt: number;
   model: ScenarioModel;
+  /** Shown under Pinned in the sidebar instead of Recent. */
+  pinned?: boolean;
 }
 
 export interface LibraryFolder {
@@ -23,6 +26,9 @@ interface LibraryState {
   save: (id: string, model: ScenarioModel) => void;
   remove: (id: string) => void;
   moveTo: (id: string, folderId: string | null) => void;
+  setPinned: (id: string, pinned: boolean) => void;
+  /** Renames a saved model without moving it up in Recent. */
+  setTitle: (id: string, title: string) => void;
   createFolder: (name: string) => string;
   renameFolder: (id: string, name: string) => void;
   /** Its models stay, without a folder. */
@@ -38,11 +44,16 @@ export const useLibrary = create<LibraryState>()(
       save: (id, model) =>
         set((s) => {
           const existing = s.models.find((m) => m.id === id);
-          const entry = { id, folderId: existing?.folderId ?? null, updatedAt: Date.now(), model };
+          const entry = { id, folderId: existing?.folderId ?? null, updatedAt: Date.now(), model, pinned: existing?.pinned };
           return { models: [entry, ...s.models.filter((m) => m.id !== id)] };
         }),
       remove: (id) => set((s) => ({ models: s.models.filter((m) => m.id !== id) })),
       moveTo: (id, folderId) => set((s) => ({ models: s.models.map((m) => (m.id === id ? { ...m, folderId } : m)) })),
+      setPinned: (id, pinned) => set((s) => ({ models: s.models.map((m) => (m.id === id ? { ...m, pinned } : m)) })),
+      setTitle: (id, title) =>
+        set((s) => ({
+          models: s.models.map((m) => (m.id === id ? { ...m, model: { ...m.model, meta: { ...m.model.meta, title } } } : m)),
+        })),
       createFolder: (name) => {
         const id = newId('d');
         set((s) => ({ folders: [...s.folders, { id, name }] }));
@@ -72,12 +83,41 @@ export const useLibrary = create<LibraryState>()(
   ),
 );
 
-/** The sidebar's Recent list: the newest models first, at most eight. */
+const toRecent = (m: SavedModel, untitledTitle: string): RecentModel => ({
+  id: m.id,
+  title: m.model.meta.title || untitledTitle,
+  folderId: m.folderId,
+  pinned: !!m.pinned,
+});
+
+/** The sidebar's Recent list: the newest models that are not pinned, at most eight. */
 export const recentModels = (models: SavedModel[], untitledTitle: string, limit = 8): RecentModel[] =>
-  [...models]
+  models
+    .filter((m) => !m.pinned)
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, limit)
-    .map((m) => ({ id: m.id, title: m.model.meta.title || untitledTitle }));
+    .map((m) => toRecent(m, untitledTitle));
+
+/** The sidebar's Pinned list, newest first and without a limit: pinning is a choice. */
+export const pinnedModels = (models: SavedModel[], untitledTitle: string): RecentModel[] =>
+  models
+    .filter((m) => m.pinned)
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .map((m) => toRecent(m, untitledTitle));
+
+/**
+ * Renames a saved model, from the sidebar menu. The open model is renamed in the studio too, or its next autosave
+ * would bring the old name back. Returns false when the entry leaves the name as it was (empty or unchanged).
+ */
+export function renameModel(id: string, entry: string): boolean {
+  const saved = useLibrary.getState().models.find((m) => m.id === id);
+  const next = saved && renamed(entry, saved.model.meta.title);
+  if (!next) return false;
+  useLibrary.getState().setTitle(id, next);
+  const studio = useStudio.getState();
+  if (studio.docId === id) studio.patchModel({ meta: { ...studio.model.meta, title: next } });
+  return true;
+}
 
 /**
  * Takes a model out of the library, from Projects or from the sidebar. The open model gives way to a blank canvas

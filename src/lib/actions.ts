@@ -21,7 +21,7 @@ import { LOCALES, type Locale, useLocale } from '../i18n/locale';
 import { STEPS, type StepId } from './steps';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
-import { useLibrary } from '../store/useLibrary';
+import { renameModel, useLibrary } from '../store/useLibrary';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { downloadPng, downloadSvg } from './exportImage';
@@ -944,7 +944,12 @@ const LIBRARY_ACTIONS: StudioAction[] = [
     run: () =>
       [...useLibrary.getState().models]
         .sort((a, b) => b.updatedAt - a.updatedAt)
-        .map((m) => ({ id: m.id, title: m.model.meta.title, folder: useLibrary.getState().folders.find((f) => f.id === m.folderId)?.name ?? null })),
+        .map((m) => ({
+          id: m.id,
+          title: m.model.meta.title,
+          folder: useLibrary.getState().folders.find((f) => f.id === m.folderId)?.name ?? null,
+          pinned: !!m.pinned,
+        })),
   },
   {
     name: 'open_saved_model',
@@ -960,7 +965,8 @@ const LIBRARY_ACTIONS: StudioAction[] = [
   },
   {
     name: 'organise_saved_models',
-    description: 'Organises saved models: create, rename or delete a folder, move a model into a folder (null for none), or delete a saved model.',
+    description:
+      'Organises saved models: create, rename or delete a folder, move a model into a folder (null for none), pin a model above Recent in the sidebar or unpin it, rename a saved model, or delete a saved model.',
     parameters: {
       type: 'object',
       properties: {
@@ -968,6 +974,8 @@ const LIBRARY_ACTIONS: StudioAction[] = [
         rename_folder: { type: 'object', properties: { folder: { type: 'string' }, name: { type: 'string' } } },
         delete_folder: { type: 'string', description: 'Its models stay, without a folder.' },
         move: { type: 'object', properties: { model: { type: 'string' }, folder: { type: 'string', nullable: true } } },
+        pin: { type: 'object', properties: { model: { type: 'string' }, pinned: { type: 'boolean' } } },
+        rename_model: { type: 'object', properties: { model: { type: 'string' }, name: { type: 'string' } } },
         delete_model: { type: 'string' },
       },
     },
@@ -984,6 +992,14 @@ const LIBRARY_ACTIONS: StudioAction[] = [
       if (args.move) {
         const mv = args.move as Record<string, unknown>;
         lib.moveTo(saved(mv.model).id, mv.folder == null ? null : folder(mv.folder).id);
+      }
+      if (args.pin) {
+        const p = args.pin as Record<string, unknown>;
+        lib.setPinned(saved(p.model).id, p.pinned !== false);
+      }
+      if (args.rename_model) {
+        const rm = args.rename_model as Record<string, unknown>;
+        renameModel(saved(rm.model).id, String(rm.name ?? ''));
       }
       if (args.delete_model) {
         const m = saved(args.delete_model);
