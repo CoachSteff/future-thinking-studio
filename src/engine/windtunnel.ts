@@ -17,12 +17,28 @@ export interface TunnelCell {
   delta: number;
   /** The aligned indicator average over time, sampled for a small chart. */
   series: number[];
+  /** Each performance indicator's own value over time, in its unit, sampled at `TunnelResult.times`. */
+  values: Record<string, number[]>;
 }
 
 export interface TunnelResult {
   cells: TunnelCell[];
   robustness: Record<string, Robustness>;
   indicatorIds: string[];
+  /** The moments the series and values are sampled at. */
+  times: number[];
+}
+
+/** The lowest and highest value one indicator reaches in any cell, so its small charts can share one y-scale. */
+export function indicatorRanges(cells: TunnelCell[], ids: string[]): Record<string, [number, number]> {
+  const ranges: Record<string, [number, number]> = {};
+  for (const id of ids) {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const c of cells) for (const v of c.values[id] ?? []) (min = Math.min(min, v)), (max = Math.max(max, v));
+    if (min <= max) ranges[id] = [min, max];
+  }
+  return ranges;
 }
 
 /** Changes smaller than this count as neutral; twice this is a strong change. */
@@ -58,10 +74,11 @@ export function scenarioOverrides(model: ScenarioModel, q: Quadrant): Record<str
 /** The performance indicators: variables marked "higher is better" or "lower is better". */
 export const indicatorIds = (model: ScenarioModel) => model.factors.filter((f) => f.desirability === 1 || f.desirability === -1).map((f) => f.id);
 
-function alignedSeries(model: ScenarioModel, result: SimulationResult, ids: string[], samples = 40): number[] {
-  const n = result.times.length;
-  return Array.from({ length: samples + 1 }, (_, i) => {
-    const step = Math.round((i / samples) * (n - 1));
+const SAMPLES = 40;
+const sampleSteps = (n: number) => Array.from({ length: SAMPLES + 1 }, (_, i) => Math.round((i / SAMPLES) * (n - 1)));
+
+function alignedSeries(model: ScenarioModel, result: SimulationResult, ids: string[]): number[] {
+  return sampleSteps(result.times.length).map((step) => {
     const vals = ids.map((id) => {
       const f = model.factors.find((x) => x.id === id)!;
       const v = result.values[id][step] / scaleOf(f);
@@ -80,15 +97,19 @@ export function windTunnel(model: ScenarioModel, run = runStockFlow): TunnelResu
   const ids = indicatorIds(model);
   if (!model.scenarioMatrix || ids.length === 0) return null;
   const cells: TunnelCell[] = [];
+  let times: number[] = [];
   for (const strategy of model.scenarios) {
     for (const q of QUADRANTS) {
       const result = run(model, { overrides: { ...strategy.overrides, ...scenarioOverrides(model, q) } });
       const series = alignedSeries(model, result, ids);
       const delta = series[series.length - 1] - series[0];
-      cells.push({ quadrant: q, strategyId: strategy.id, rating: rate(delta), delta, series });
+      const steps = sampleSteps(result.times.length);
+      times = steps.map((i) => result.times[i]);
+      const values = Object.fromEntries(ids.map((id) => [id, steps.map((i) => result.values[id][i])]));
+      cells.push({ quadrant: q, strategyId: strategy.id, rating: rate(delta), delta, series, values });
     }
   }
   const verdicts: Record<string, Robustness> = {};
   for (const s of model.scenarios) verdicts[s.id] = robustness(cells.filter((c) => c.strategyId === s.id).map((c) => c.rating));
-  return { cells, robustness: verdicts, indicatorIds: ids };
+  return { cells, robustness: verdicts, indicatorIds: ids, times };
 }
