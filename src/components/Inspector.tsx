@@ -242,19 +242,23 @@ function FormulaField({ factor }: { factor: Factor }) {
         />
       </label>
       {causes.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1 text-[11px] text-fg-faint">
+        <div className="flex flex-col gap-1 text-[11px] text-fg-faint">
           <span>{t('formula.causes')}</span>
-          {causes.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => insert(f)}
-              className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-fg-soft hover:border-line-strong hover:text-fg"
-            >
-              [{f.label}]
-            </button>
-          ))}
+          {/* One cause per row, at most 12rem tall, then it scrolls. */}
+          <ul data-formula-causes className="m-0 flex max-h-48 list-none flex-col overflow-y-auto overscroll-contain rounded border border-line p-0">
+            {causes.map((f) => (
+              <li key={f.id} className="border-b border-line last:border-b-0">
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => insert(f)}
+                  className="block w-full truncate px-1.5 py-1 text-left font-mono text-[11px] text-fg-soft hover:bg-canvas-alt hover:text-fg"
+                >
+                  [{f.label}]
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : (
         <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
