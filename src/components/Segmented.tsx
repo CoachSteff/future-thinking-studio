@@ -30,7 +30,8 @@ export function SegmentedOption({
       title={title}
       onClick={onClick}
       className={[
-        'flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-[11px] font-semibold leading-[14px] tracking-[0.04em] transition-colors',
+        // On touch the 44 px target is wider than the label, so it is centred, and it takes the top bar's 12 px text.
+        'flex items-center justify-center gap-1.5 rounded-[5px] px-1.5 py-1 text-[11px] font-semibold leading-[14px] tracking-[0.04em] transition-colors pointer-coarse:text-xs',
         pressed ? 'bg-card text-fg shadow-sm' : 'text-fg-faint hover:text-fg',
       ].join(' ')}
     >
