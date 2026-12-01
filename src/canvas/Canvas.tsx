@@ -148,6 +148,11 @@ export function Canvas(props: Props) {
   const pinch = useRef<{ d: number; mx: number; my: number; v: { x: number; y: number; k: number } } | null>(null);
   const longPress = useRef<number | undefined>(undefined);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
+  const lastTapAdd = useRef(0);
+  const pinches = useRef(0);
+  const pinchEnd = useRef(0);
+  // An arrow is selected on release, and not when a second finger joined (see LoopMarkerGlyph).
+  const linkDown = useRef<{ id: number; x: number; y: number; pinches: number } | null>(null);
   const lastPointerType = useRef('');
   // Bullets stick to their previous choice; while an arrow is reshaped or a card is dragged they are frozen
   // exactly, so nothing jumps or flickers under the pointer.
@@ -345,6 +350,7 @@ export function Canvas(props: Props) {
         const now = performance.now();
         if (prev && now - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 24) {
           lastTap.current = null;
+          lastTapAdd.current = now;
           const w = toWorld(e.clientX, e.clientY);
           p.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
         } else lastTap.current = { t: now, x: e.clientX, y: e.clientY };
@@ -445,6 +451,7 @@ export function Canvas(props: Props) {
     if (at) onPointerUp({ type: 'pointercancel', pointerId: at.id, pointerType: 'touch', clientX: at.x, clientY: at.y });
     const [a, b] = [...touches.current.values()];
     const r = ref.current!.getBoundingClientRect();
+    pinches.current++;
     pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, v: vpRef.current };
   };
 
@@ -464,8 +471,31 @@ export function Canvas(props: Props) {
     };
     const up = (e: PointerEvent) => {
       if (!touches.current.delete(e.pointerId)) return;
-      if (touches.current.size < 2) pinch.current = null;
+      if (touches.current.size < 2 && pinch.current) {
+        pinch.current = null;
+        pinchEnd.current = performance.now();
+      }
     };
+    // Safari ends a two-finger gesture with a click between the fingers; it must not press whatever lies there.
+    const click = (e: MouseEvent) => {
+      if (performance.now() - pinchEnd.current > 500) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    // In iPad portrait the first tap on a comment opens the side panel over it, and Safari sends the second tap
+    // only as click and dblclick, which then land on the panel: open the comment underneath and close the panel.
+    const dblclick = (e: MouseEvent) => {
+      const p = propsRef.current;
+      if (lastPointerType.current !== 'touch' || p.mode !== 'edit' || ref.current?.contains(e.target as Node)) return;
+      const note = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el instanceof HTMLElement && el.dataset.noteId && ref.current?.contains(el));
+      if (!(note instanceof HTMLElement)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      p.onSelect(null);
+      setEditingNote(note.dataset.noteId!);
+    };
+    window.addEventListener('dblclick', dblclick, true);
+    window.addEventListener('click', click, true);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
@@ -473,6 +503,8 @@ export function Canvas(props: Props) {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
+      window.removeEventListener('click', click, true);
+      window.removeEventListener('dblclick', dblclick, true);
       window.clearTimeout(longPress.current);
     };
   }, []);
@@ -537,7 +569,9 @@ export function Canvas(props: Props) {
       }}
       onDoubleClick={(e) => {
         // Touch has its own double tap (see onPointerUp), so a synthesised dblclick does not add a second card.
-        if (!edit || lastPointerType.current === 'touch' || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
+        // Safari on iPad sends a quick second tap only as click and dblclick, so then the dblclick adds it.
+        const touchAdded = lastPointerType.current === 'touch' && performance.now() - lastTapAdd.current < 1000;
+        if (!edit || touchAdded || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
         const w = toWorld(e.clientX, e.clientY);
         props.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
       }}
@@ -564,7 +598,12 @@ export function Canvas(props: Props) {
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
                   e.stopPropagation();
-                  props.onSelect({ kind: 'link', id: l.id });
+                  linkDown.current = { id: e.pointerId, x: e.clientX, y: e.clientY, pinches: pinches.current };
+                }}
+                onPointerUp={(e) => {
+                  const d = linkDown.current;
+                  linkDown.current = null;
+                  if (d?.id === e.pointerId && d.pinches === pinches.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TOUCH_SLOP) props.onSelect({ kind: 'link', id: l.id });
                 }}
               />
             </g>
@@ -642,6 +681,7 @@ export function Canvas(props: Props) {
               active={props.activeMarker === m.key}
               dimmed={props.activeMarker !== undefined && props.activeMarker !== m.key}
               onClick={props.onMarkerClick ? () => props.onMarkerClick?.(m.key) : undefined}
+              pinches={pinches}
             />
           ))}
           {/* The arrow being worked on (selected or reshaped) is drawn last, above the other arrows. */}
@@ -777,6 +817,7 @@ export function Canvas(props: Props) {
 
       <div
         data-ui
+        data-zoom-bar
         className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
         onPointerDown={(e) => e.stopPropagation()}
       >
@@ -920,12 +961,16 @@ function LoopMarkerGlyph({
   active,
   dimmed,
   onClick,
+  pinches,
 }: {
   marker: LoopMarker;
   active: boolean;
   dimmed: boolean;
   onClick?: () => void;
+  pinches: React.RefObject<number>;
 }) {
+  // Opens on release, and not when a second finger joined: opening the panel at once would put it under that finger.
+  const down = useRef<{ id: number; x: number; y: number; pinches: number } | null>(null);
   const color = LOOP_COLOR[marker.type];
   const r = active ? 15 : 12.5;
   // An arc of 300 degrees ending top-right, with its arrowhead pointing along the turn.
@@ -942,7 +987,12 @@ function LoopMarkerGlyph({
       onPointerDown={(e) => {
         if (!onClick) return;
         e.stopPropagation();
-        onClick();
+        down.current = { id: e.pointerId, x: e.clientX, y: e.clientY, pinches: pinches.current };
+      }}
+      onPointerUp={(e) => {
+        const d = down.current;
+        down.current = null;
+        if (onClick && d?.id === e.pointerId && d.pinches === pinches.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TOUCH_SLOP) onClick();
       }}
     >
       <circle r={r + 5} fill="var(--color-surface)" fillOpacity={0.92} />
