@@ -6,31 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-041 Insert a clicked variable into the formula in square brackets  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: clicking a variable button under the formula field inserts `[Name]` at the cursor (replacing a selection) for every name, one-word names included, and the button shows the same bracketed text; the cursor lands right after `]`; `renameInFormula` output is unchanged (existing formula tests pass untouched); unit tests: the insert helper's text and cursor position, and `[Price]` evaluates exactly like `Price`; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-01
-- Sprint: 261201-focal-torrent · worker: 261201-wise-rainbow · attempt: 1
-### B-040 List the available variables in a vertical scrollable list  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: below the formula field the insertable variables (the causes, as today) show one per line in a list with a stated fixed maximum height of at most 12rem that scrolls when longer: with 20 causes the list scrolls and the panel grows by no more than that maximum (measured with getBoundingClientRect); each row is a button reached by Tab and activated by Enter; the no-causes message is unchanged; the list scrolls by touch in iPad emulation with touch events (CDP harness in notes/b020); screenshot on desktop with 20 causes; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-01
-- Sprint: 261201-focal-torrent · worker: 261201-copper-surge · attempt: 1
-### B-037 Edit the model's name directly in the title above the canvas  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: on the map step, clicking, tapping or Enter on the focused title in the top bar (`Topbar.tsx`, `meta.title`) turns it into a text field; Enter or blur saves to `meta.title`, Escape cancels, an empty entry keeps the previous name; with an empty title the step label shows and is editable too; the top bar's height does not change while editing (measured); other steps and edition screens keep a plain title; the new name shows in the sidebar's recent list and in Projects; the field has an accessible name in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser on desktop and in iPad emulation with touch events.
-- Started: 2026-12-01
-- Sprint: 261201-focal-torrent · worker: 261201-azure-rose · attempt: 1
-### B-038 Edit a variable's name directly on its card  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: double-clicking a variable card's name on the canvas (double-tap on touch, F2 or Enter on a selected card) edits it in place; Enter or blur saves through the same `updateFactor` label patch as the side panel, so formulas using the old name are renamed; Escape cancels; an empty name keeps the old one; a single click still selects and press-and-drag on the name still moves the card (checked with real mouse events in the browser and touch events in iPad emulation); unit test that an in-card rename updates a formula; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-01
-- Sprint: 261201-focal-torrent · worker: 261201-bold-field · attempt: 1
-### B-034 Size and centre the language and theme labels in the iPad top bar  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, portrait and landscape) the labels of the language switch (`LanguageSwitch.tsx`) and theme switch (`ThemeSwitch.tsx`) use the same font size as the other top-bar buttons, and each label's centre lies within 1 px of its button's centre horizontally and vertically (measured with getBoundingClientRect); the 44 px touch targets stay; desktop Chrome and Safari unchanged; screenshot before and after.
-- Started: 2026-12-01
-- Sprint: 261201-focal-torrent · worker: 261201-sunny-grove · attempt: 1
 ## Ready
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`
 - Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
@@ -112,6 +87,16 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-041 Insert a clicked variable into the formula in square brackets  `P2`
+- Done: 2026-12-01 · evidence: `[Name]` inserted for every name, cursor after `]`, 4 new formula tests incl. `[Price]`=`Price`; Tab+Enter in browser inserts bracketed name; 185 tests, tsc, build pass · commit ad00b30, merged b3946a4
+### B-040 List the available variables in a vertical scrollable list  `P2`
+- Done: 2026-12-01 · evidence: list max-height 192px (12rem), 20 causes scroll (scrollH 509 vs 190), rows Tab/Enter, no-causes text unchanged, touch scroll 0 to 153 px with panel still; screenshot notes/b040/desktop-20-causes.png · commit 49b8981
+### B-037 Edit the model's name directly in the title above the canvas  `P2`
+- Done: 2026-12-01 · evidence: click/tap edits, Enter saves, Escape cancels, empty keeps name, top bar 52 px while editing, aria-label in NL/EN/FR; checked by mouse and iPad touch emulation (notes/sprint-261201-review) · commit b4dfbf0
+### B-038 Edit a variable's name directly on its card  `P2`
+- Done: 2026-12-01 · evidence: click selects, double-click/double-tap edits in card, rename updates `[Renamed cause] * ...` formula, Escape cancels, drag still moves card (mouse and touch); unit tests in rename.test.ts, useStudio.test.ts · commit 0466aeb
+### B-034 Size and centre the language and theme labels in the iPad top bar  `P2`
+- Done: 2026-12-01 · evidence: real iPad Safari (Device Hub, iPad Air 11) portrait and landscape: labels 12 px like Share, centre offset from -8.7 px to under 0.5 px, buttons 44x44, desktop Chrome and Safari JSON identical; notes/b034/RESULTS.md · commit e680de3
 ### B-020 Make the studio work on tablets such as the iPad  `P2`
 - Added: 2026-11-30 · source: Steff
 - Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.

@@ -254,3 +254,9 @@ Chronological spine of the project. Append a block at every milestone; never rew
   keyboard-aware layout), tested in real iPad Safari; B-021 delete from the sidebar; B-023 chart full screen;
   B-026 packed share links (old links still open, new ones need v0.9.0). docs/design.md describes both.
 - Verified: 175 tests, tsc, build. Hosted pins v0.9.0 with B-022 (chat per model).
+
+## 2026-12-01 — Sprint 261201-focal-torrent: small editing fixes
+- Done: B-041 clicked variables go into the formula as `[Name]`; B-040 the causes list is one per line and scrolls past 12rem;
+  B-037 rename the model in place from the top-bar title; B-038 rename a variable in place on its card (double-click,
+  double-tap, F2, Enter); B-034 iPad top-bar switch labels at 12 px and centred (real iPad Safari).
+- Verified: 185 tests, tsc, build on main; renames and list checked by mouse and iPad touch emulation. Not pushed, not released.
