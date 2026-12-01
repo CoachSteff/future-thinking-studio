@@ -260,3 +260,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
   B-037 rename the model in place from the top-bar title; B-038 rename a variable in place on its card (double-click,
   double-tap, F2, Enter); B-034 iPad top-bar switch labels at 12 px and centred (real iPad Safari).
 - Verified: 185 tests, tsc, build on main; renames and list checked by mouse and iPad touch emulation. Not pushed, not released.
+
+## 2026-12-01 — v0.10.0: rename in place, a tidier formula field
+- Done: B-037 rename the model from the top-bar title; B-038 rename a variable on its card; B-041 clicked variables go
+  into the formula as `[Name]`; B-040 the causes list scrolls one per line; B-034 iPad top-bar labels sized and centred.
+- Verified: 185 tests, tsc, build.
