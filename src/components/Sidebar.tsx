@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Ellipsis, FolderInput, PanelLeft, Pencil, Pin, PinOff, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Ellipsis, Folder, PanelLeft, Pin, PinOff, Plus, TextCursorInput, Trash2 } from 'lucide-react';
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import logo from '../../public/favicon.svg';
 import { getEdition, type ModelActions, type RecentModel } from '../edition';
@@ -197,9 +197,20 @@ export function Sidebar() {
   );
 }
 
+// Roomy rows on a rounded card, as in the reference; the focused row carries the studio's own focus ring.
 const menuItem =
-  'flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt focus-visible:bg-canvas-alt focus-visible:outline-none';
-const menuBox = 'z-30 w-max min-w-44 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]';
+  'flex w-full items-center gap-3 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-2 text-left text-sm text-fg hover:bg-canvas-alt focus-visible:bg-canvas-alt';
+const menuBox = 'z-30 w-max min-w-52 rounded-[var(--radius-lg)] border border-line bg-card p-1.5 shadow-[var(--shadow-lg)]';
+
+/** A folder with a small round arrow badge: "Move to project". */
+const FolderMove = () => (
+  <span className="relative size-4 shrink-0 text-fg-soft" aria-hidden>
+    <Folder className="size-4" />
+    <span className="absolute -bottom-1 -right-1 flex size-2.5 items-center justify-center rounded-full bg-fg-soft ring-2 ring-card">
+      <ArrowRight className="size-2 text-card" strokeWidth={3} />
+    </span>
+  </span>
+);
 const LONG_PRESS_MS = 500;
 
 /** Moves focus between a menu's own items with the arrow keys, Home and End. */
@@ -430,7 +441,7 @@ function RecentItem({ model, open, onOpen, actions }: { model: RecentModel; open
               })}
               className={menuItem}
             >
-              <Pencil className="size-4 text-fg-soft" aria-hidden />
+              <TextCursorInput className="size-4 text-fg-soft" aria-hidden />
               {t('shell.menu.rename')}
             </button>
             <div className="relative">
@@ -449,13 +460,13 @@ function RecentItem({ model, open, onOpen, actions }: { model: RecentModel; open
                 }}
                 className={`${menuItem} ${sub ? 'bg-canvas-alt' : ''}`}
               >
-                <FolderInput className="size-4 text-fg-soft" aria-hidden />
+                <FolderMove />
                 <span className="flex-1">{t('shell.menu.move')}</span>
                 <ChevronRight className="size-4 text-fg-faint" aria-hidden />
               </button>
               {sub && <FolderMenu boxRef={subBox} model={model} actions={actions} onKeyDown={onSubKey} onDone={() => close(false)} />}
             </div>
-            <div role="separator" className="mx-1 my-1 border-t border-line" />
+            <div role="separator" className="mx-1.5 my-1.5 border-t border-line" />
             <button type="button" role="menuitem" onPointerEnter={() => setSub(false)} onClick={del} className={`${menuItem} text-warn`}>
               <Trash2 className="size-4" aria-hidden />
               {t('shell.menu.delete')}
