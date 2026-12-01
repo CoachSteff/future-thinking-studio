@@ -1,5 +1,5 @@
 import { Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { bindFormula, FUNCTIONS, insertFormulaName } from '../engine/formula';
@@ -12,7 +12,8 @@ import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { polaritySymbol, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
-import { tintFill, tintLine, TINTS } from '../lib/tints';
+import { pillStyle, tintFill, tintLine, TINTS } from '../lib/tints';
+import { factorForName, formulaNameSpans } from '../lib/formulaPills';
 import { useStudio } from '../store/useStudio';
 import { useCoarsePointer } from '../lib/touch';
 import { Choice } from './Choice';
@@ -224,23 +225,75 @@ function FormulaField({ factor }: { factor: Factor }) {
       el?.setSelectionRange(cursor, cursor);
     });
   };
+  const pills = useRef<HTMLDivElement>(null);
+  // Keep the pill layer on the same lines as the text: same scroll position, and the same width when the field
+  // shows a scrollbar (the layer gets its own, hidden, so its text wraps at the same place).
+  const follow = () => {
+    const el = box.current;
+    const layer = pills.current;
+    if (!el || !layer) return;
+    // Touch screens give fields a larger font (index.css), so the layer copies the field's, whatever it is.
+    const { fontSize, lineHeight, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(el);
+    layer.style.fontSize = fontSize;
+    layer.style.lineHeight = lineHeight;
+    const scrollbar = el.offsetWidth - el.clientWidth - parseFloat(borderLeftWidth) - parseFloat(borderRightWidth);
+    layer.style.paddingRight = `${parseFloat(paddingRight) + scrollbar}px`;
+    layer.scrollTop = el.scrollTop;
+    layer.scrollLeft = el.scrollLeft;
+  };
+  useLayoutEffect(follow);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(follow);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const pieces: React.ReactNode[] = [];
+  let last = 0;
+  for (const span of formulaNameSpans(text)) {
+    const f = factorForName(model.factors, span.name);
+    if (!f) continue;
+    pieces.push(text.slice(last, span.from));
+    pieces.push(
+      <span key={span.from} data-pill={f.id} className="box-decoration-clone rounded-[3px]" style={pillStyle(f.tint)}>
+        {text.slice(span.from, span.to)}
+      </span>,
+    );
+    last = span.to;
+  }
+  // A final line break only shows in the field when something follows it.
+  pieces.push(`${text.slice(last)}\u200b`);
   const used = check && 'sources' in check ? [...new Set(check.sources)].map((id) => model.factors.find((f) => f.id === id)?.label ?? id) : [];
   const builtins = check && 'builtins' in check ? check.builtins.map((w) => `${w} (${t(`formula.word.${w}` as MessageKey)})`) : [];
   return (
     <div data-help="factor.formula" className="flex flex-col gap-1.5 border-t border-line pt-2.5">
       <label className="flex flex-col gap-1">
         <span className="text-[11px] font-semibold text-fg-soft">{t('inspector.factor.formula')}</span>
-        <textarea
-          ref={box}
-          rows={2}
-          value={text}
-          spellCheck={false}
-          placeholder={t('inspector.factor.formula.placeholder')}
-          className={`${field} resize-y font-mono text-[13px]`}
-          onChange={(e) => setText(e.currentTarget.value)}
-          onBlur={() => save(text)}
-          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), e.currentTarget.blur())}
-        />
+        {/* The pills are drawn on a layer behind the field, with the same font, padding and wrapping, its text
+            invisible; the field itself stays a plain textarea on a clear background, so typing works as usual. */}
+        <div className="relative rounded-[var(--radius-md)] bg-canvas">
+          <div
+            ref={pills}
+            aria-hidden="true"
+            data-formula-pills
+            className={`${field} pointer-events-none absolute inset-0 overflow-auto whitespace-pre-wrap break-words border-transparent bg-transparent font-mono text-[13px] text-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+          >
+            {pieces}
+          </div>
+          <textarea
+            ref={box}
+            rows={2}
+            value={text}
+            spellCheck={false}
+            placeholder={t('inspector.factor.formula.placeholder')}
+            className={`${field} relative block resize-y bg-transparent font-mono text-[13px]`}
+            onChange={(e) => setText(e.currentTarget.value)}
+            onScroll={follow}
+            onBlur={() => save(text)}
+            onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), e.currentTarget.blur())}
+          />
+        </div>
       </label>
       {causes.length > 0 ? (
         <div className="flex flex-col gap-1 text-[11px] text-fg-faint">
@@ -253,9 +306,11 @@ function FormulaField({ factor }: { factor: Factor }) {
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => insert(f)}
-                  className="block w-full truncate px-1.5 py-1 text-left font-mono text-[11px] text-fg-soft hover:bg-canvas-alt hover:text-fg"
+                  className="block w-full truncate px-1.5 py-1 text-left font-mono text-[11px] text-fg hover:bg-canvas-alt"
                 >
-                  [{f.label}]
+                  <span data-pill={f.id} className="box-decoration-clone rounded-[3px]" style={pillStyle(f.tint)}>
+                    [{f.label}]
+                  </span>
                 </button>
               </li>
             ))}
