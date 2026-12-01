@@ -6,11 +6,13 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-
-## Ready
 ### B-057 Give hosted members the sidebar's pin, rename, move and delete menu  `P2`
 - Added: 2026-12-01 · source: sprint 261201-sunny-wolf (B-035 review)
-- Done when: the hosted edition passes `projects.actions` (`ModelActions` in the studio's `src/edition.ts`) backed by Mijn modellen, so members see the same "…" menu as the community edition; pin is stored per member and survives a reload and a second device; rename, move and delete change Mijn modellen on the server; hosted `npm test`, `npx tsc -b`, `npm run build` pass; checked in the hosted mock (`npm run dev:mock`).
+- Done when: the hosted edition passes `projects.actions` (`ModelActions` in the studio's `src/edition.ts`) backed by Mijn modellen, so members see the same "…" menu as the community edition; pin is stored per member and survives a reload and a second device; rename, move and delete change Mijn modellen on the server; hosted `npm test`, `npx tsc -b`, `npm run build` pass; checked in the hosted mock (`npm run dev:mock`). Sharpened (sprint 261201-sunny-wolf): pins live in the member's preferences next to `folders`/`modelFolders` (`src/account/folders.ts`), so no server change; pins for deleted models are forgotten and stay within the 14 KB preference cap (unit test); rename saves the new title through `putModel` and Mijn modellen and the sidebar both show it; delete goes through the same path as Mijn modellen's delete; unit tests for pin, rename, move and delete through the actions object.
+- Started: 2026-12-01 · repo: future-thinking-studio-hosted, branch sprint/b057-model-menu
+- Sprint: 261201-sunny-wolf · worker: 261201-frosty-fox · attempt: 1
+
+## Ready
 
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`
 - Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
