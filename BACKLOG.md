@@ -6,6 +6,21 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-020 Make the studio work on tablets such as the iPad  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
+- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
+- Started: 2026-11-30
+- Notes: code merged to main (989ccc9): two-finger pinch, rest-then-drag box-select, double tap adds, 44 px targets under (pointer: coarse), "Your model" button below 1024 px, keyboard-aware layout, touch hint in NL/EN/FR; desktop pixel-identical; zero sub-44 px targets in both orientations. Criteria 1 and 2 fail on the letter: the iOS Simulator app is missing from Xcode on this Mac, so only portrait was seen in real Safari; landscape and every gesture ran in Chrome iPad emulation with real touch events. Evidence in `notes/b020-ipad.md` (local, in the b020 worktree).
+- Notes: 2026-12-01, Xcode 27 replaced Simulator.app with Device Hub (already installed), so the Simulator criteria can be met; Steff asked for special care on pinch and two-finger gestures.
+- Sprint: 261130-witty-ripple · worker: 261130-awake-carbon · attempt: 2
+
+### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
+- Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
+- Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-01
+- Sprint: 261130-witty-ripple · worker: 261201-new-sapphire · attempt: 1 · branch sprint/b026-qr-fit (includes B-025's test)
+
 ### B-025 Keep every starter's share link within the QR limit  `P3`
 - Added: 2026-11-30 · source: session 261130-vital-summit
 - Done when: a test encodes every starter's share link, in NL, EN and FR, with the same function and error-correction level the share dialog uses (`src/lib/qr.ts`), and fails when any of the 18 does not fit; the limit comes from the QR library, not a hard-coded number; the test is shown to fail once against a deliberately over-long link (reported, not committed); all 18 pass; `npm test` passes and the test prints the remaining margin per starter.
@@ -21,10 +36,6 @@ last_groomed: 2026-11-30
 - Sprint: 261130-witty-ripple · worker: 261201-young-wren · attempt: 1
 
 ## Ready
-### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
-- Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
-- Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
-
 ### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: on a touch screen, at the zoom a starter opens at, an arrow can be started from a target at least 44 screen px wide, and dragging a card is no harder than before (checked in iPad emulation with touch events).
@@ -43,15 +54,6 @@ last_groomed: 2026-11-30
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
 
 ## Blocked
-### B-020 Make the studio work on tablets such as the iPad  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
-- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
-- Started: 2026-11-30
-- Notes: code merged to main (989ccc9): two-finger pinch, rest-then-drag box-select, double tap adds, 44 px targets under (pointer: coarse), "Your model" button below 1024 px, keyboard-aware layout, touch hint in NL/EN/FR; desktop pixel-identical; zero sub-44 px targets in both orientations. Criteria 1 and 2 fail on the letter: the iOS Simulator app is missing from Xcode on this Mac, so only portrait was seen in real Safari; landscape and every gesture ran in Chrome iPad emulation with real touch events. Evidence in `notes/b020-ipad.md` (local, in the b020 worktree).
-- Waiting on: Steff, try the studio on a real iPad in portrait and landscape (or say if the Simulator app may be installed) with the checklist in the notes.
-- Checked: 2026-12-01
-
 ## Done
 ### B-024 Bring the user guide up to studio v0.8.0  `P2`
 - Added: 2026-11-30 · source: session 261130-vital-summit (model review)
