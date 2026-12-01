@@ -102,6 +102,10 @@ type Gesture =
   | { kind: 'noteWidth'; id: string; sx: number; sy: number; ow: number; moved: boolean };
 
 const ZOOM_MIN = 0.3;
+/** Touch: how long a finger rests on empty canvas before a drag draws a selection box instead of panning. */
+const LONG_PRESS_MS = 450;
+/** Touch: how far, in screen pixels, a resting finger may wobble and still count as a long press or a tap. */
+const TOUCH_SLOP = 10;
 /** How close, in screen pixels, a dragged card's centre must come to another card's centre line to snap onto it. */
 const SNAP_PX = 7;
 const ZOOM_MAX = 2.5;
@@ -128,7 +132,7 @@ export function Canvas(props: Props) {
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
-  const [box, setBox] = useState<{ from: Point; to: Point } | null>(null);
+  const [box, setBox] = useState<{ from: Point; to: Point; touch?: boolean } | null>(null);
   const [guides, setGuides] = useState<SnapGuide[]>([]);
   // Space held down turns a drag on the empty canvas into panning, as in most drawing tools.
   const spaceHeld = useRef(false);
@@ -137,6 +141,14 @@ export function Canvas(props: Props) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const gesture = useRef<Gesture | null>(null);
+  // The pointer that drives the gesture; a second finger never moves or ends it.
+  const gesturePointer = useRef<{ id: number; x: number; y: number } | null>(null);
+  // Fingers on the canvas, for the two-finger pinch.
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d: number; mx: number; my: number; v: { x: number; y: number; k: number } } | null>(null);
+  const longPress = useRef<number | undefined>(undefined);
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
+  const lastPointerType = useRef('');
   // Bullets stick to their previous choice; while an arrow is reshaped or a card is dragged they are frozen
   // exactly, so nothing jumps or flickers under the pointer.
   const lastPorts = useRef<Map<string, LinkPorts>>(new Map());
@@ -256,17 +268,19 @@ export function Canvas(props: Props) {
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
       const g = gesture.current;
-      if (!g) return;
+      if (!g || e.pointerId !== gesturePointer.current?.id) return;
+      gesturePointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
       const dx = e.clientX - g.sx;
       const dy = e.clientY - g.sy;
       if (!g.moved) {
-        if (Math.hypot(dx, dy) < 3) return;
+        // A finger wobbles: a tap on empty canvas should stay a tap.
+        if (Math.hypot(dx, dy) < (g.kind === 'pan' && e.pointerType === 'touch' ? TOUCH_SLOP : 3)) return;
         g.moved = true;
         if (g.kind === 'drag' || g.kind === 'curve' || g.kind === 'note' || g.kind === 'noteWidth') propsRef.current.onGestureStart?.();
       }
       const p = propsRef.current;
       if (g.kind === 'pan') setVp({ ...vpRef.current, x: g.vx + dx, y: g.vy + dy });
-      else if (g.kind === 'box') setBox({ from: g.from, to: toWorld(e.clientX, e.clientY) });
+      else if (g.kind === 'box') setBox((b) => ({ from: g.from, to: toWorld(e.clientX, e.clientY), touch: b?.touch }));
       else if ((g.kind === 'drag' || g.kind === 'note') && g.origins) {
         const k = vpRef.current.k;
         // The card under the pointer snaps; the rest of the group keeps its distance to it.
@@ -307,7 +321,10 @@ export function Canvas(props: Props) {
   );
 
   const onPointerUp = useCallback(
-    (e: PointerEvent) => {
+    (e: Pick<PointerEvent, 'type' | 'pointerId' | 'pointerType' | 'clientX' | 'clientY'>) => {
+      if (e.pointerId !== gesturePointer.current?.id) return;
+      gesturePointer.current = null;
+      window.clearTimeout(longPress.current);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
@@ -320,7 +337,17 @@ export function Canvas(props: Props) {
       if (!g) return;
       const p = propsRef.current;
       if (g.kind === 'pan') {
-        if (!g.moved) p.onSelect(null);
+        if (g.moved || cancelled) return;
+        p.onSelect(null);
+        // A double tap on empty canvas adds a variable, as a double-click does with a mouse.
+        if (e.pointerType !== 'touch' || p.mode !== 'edit') return;
+        const prev = lastTap.current;
+        const now = performance.now();
+        if (prev && now - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 24) {
+          lastTap.current = null;
+          const w = toWorld(e.clientX, e.clientY);
+          p.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
+        } else lastTap.current = { t: now, x: e.clientX, y: e.clientY };
       } else if (g.kind === 'box') {
         setBox(null);
         if (!g.moved || cancelled) {
@@ -346,13 +373,13 @@ export function Canvas(props: Props) {
         p.onGroup?.(factorIds, noteIds);
       } else if (g.kind === 'drag') {
         if (g.moved) p.onGestureEnd?.();
-        else p.onSelect({ kind: 'factor', id: g.id });
+        else if (!cancelled) p.onSelect({ kind: 'factor', id: g.id });
       } else if (g.kind === 'curve') {
         if (g.moved) p.onGestureEnd?.();
-        else p.onSelect({ kind: 'link', id: g.id });
+        else if (!cancelled) p.onSelect({ kind: 'link', id: g.id });
       } else if (g.kind === 'note' || g.kind === 'noteWidth') {
         if (g.moved) p.onGestureEnd?.();
-        else p.onSelect({ kind: 'note', id: g.id });
+        else if (!cancelled) p.onSelect({ kind: 'note', id: g.id });
       } else {
         setGhost(null);
         const drop = g.moved && !cancelled ? dropAt(e.clientX, e.clientY) : null;
@@ -373,6 +400,7 @@ export function Canvas(props: Props) {
     if (e.button !== 0 && !(g.kind === 'pan' && e.button === 1)) return;
     e.stopPropagation();
     gesture.current = g;
+    gesturePointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
     const all = portsRef.current;
     if (g.kind === 'curve') {
       const lp = all.get(g.id);
@@ -385,6 +413,69 @@ export function Canvas(props: Props) {
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
   };
+
+  // A finger resting on empty canvas: after a moment, the drag draws a selection box instead of panning.
+  const armLongPress = (e: React.PointerEvent) => {
+    const sx = e.clientX;
+    const sy = e.clientY;
+    window.clearTimeout(longPress.current);
+    longPress.current = window.setTimeout(() => {
+      const g = gesture.current;
+      const at = gesturePointer.current;
+      if (g?.kind !== 'pan' || !at || Math.hypot(at.x - sx, at.y - sy) > TOUCH_SLOP) return;
+      setVp({ ...vpRef.current, x: g.vx, y: g.vy });
+      const from = toWorld(sx, sy);
+      gesture.current = { kind: 'box', sx, sy, from, moved: false };
+      setBox({ from, to: from, touch: true });
+    }, LONG_PRESS_MS);
+  };
+
+  // Two fingers pinch to zoom and move together to pan, wherever they land; a gesture the first finger
+  // started is ended as if the browser had taken it over.
+  const onTouchDown = (e: React.PointerEvent) => {
+    lastPointerType.current = e.pointerType;
+    if (e.pointerType !== 'touch') return;
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size !== 2) {
+      if (touches.current.size > 2) e.stopPropagation();
+      return;
+    }
+    e.stopPropagation();
+    const at = gesturePointer.current;
+    if (at) onPointerUp({ type: 'pointercancel', pointerId: at.id, pointerType: 'touch', clientX: at.x, clientY: at.y });
+    const [a, b] = [...touches.current.values()];
+    const r = ref.current!.getBoundingClientRect();
+    pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, v: vpRef.current };
+  };
+
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (!touches.current.has(e.pointerId)) return;
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pc = pinch.current;
+      const el = ref.current;
+      if (!pc || !el || touches.current.size < 2) return;
+      const [a, b] = [...touches.current.values()];
+      const r = el.getBoundingClientRect();
+      const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (pc.v.k * Math.hypot(a.x - b.x, a.y - b.y)) / pc.d));
+      const mx = (a.x + b.x) / 2 - r.left;
+      const my = (a.y + b.y) / 2 - r.top;
+      setVp({ k, x: mx - ((pc.mx - pc.v.x) / pc.v.k) * k, y: my - ((pc.my - pc.v.y) / pc.v.k) * k });
+    };
+    const up = (e: PointerEvent) => {
+      if (!touches.current.delete(e.pointerId)) return;
+      if (touches.current.size < 2) pinch.current = null;
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      window.clearTimeout(longPress.current);
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -427,20 +518,26 @@ export function Canvas(props: Props) {
   return (
     <div
       ref={ref}
-      className="relative h-full w-full touch-none select-none overflow-hidden bg-canvas"
+      className="relative h-full w-full touch-none select-none overflow-hidden bg-canvas [-webkit-touch-callout:none]"
       style={{
         backgroundImage: 'radial-gradient(var(--color-border) 1px, transparent 1.2px)',
         backgroundSize: `${grid}px ${grid}px`,
         backgroundPosition: `${vp.x}px ${vp.y}px`,
       }}
-      onPointerDown={(e) =>
+      onPointerDownCapture={onTouchDown}
+      onPointerDown={(e) => {
         // In edit mode a mouse drag on empty canvas draws a selection box; a finger, the middle button or Space pans.
-        edit && e.button === 0 && e.pointerType !== 'touch' && !spaceHeld.current
-          ? begin(e, { kind: 'box', sx: e.clientX, sy: e.clientY, from: toWorld(e.clientX, e.clientY), moved: false })
-          : begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false })
-      }
+        // A finger that rests a moment before dragging draws the box too.
+        if (edit && e.button === 0 && e.pointerType !== 'touch' && !spaceHeld.current)
+          begin(e, { kind: 'box', sx: e.clientX, sy: e.clientY, from: toWorld(e.clientX, e.clientY), moved: false });
+        else {
+          begin(e, { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false });
+          if (edit && e.pointerType === 'touch' && gesture.current?.kind === 'pan') armLongPress(e);
+        }
+      }}
       onDoubleClick={(e) => {
-        if (!edit || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
+        // Touch has its own double tap (see onPointerUp), so a synthesised dblclick does not add a second card.
+        if (!edit || lastPointerType.current === 'touch' || (e.target as HTMLElement).closest('[data-factor-id],[data-link-id],[data-note-id],[data-ui]')) return;
         const w = toWorld(e.clientX, e.clientY);
         props.onAddAt?.({ x: Math.round(w.x - CARD_W / 2), y: Math.round(w.y - CARD_H / 2) });
       }}
@@ -646,6 +743,13 @@ export function Canvas(props: Props) {
           )}
         </svg>
 
+        {box?.touch && (
+          <div
+            className="pointer-events-none absolute size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand bg-brand/15"
+            style={{ left: box.from.x, top: box.from.y }}
+            aria-hidden
+          />
+        )}
         {box && (
           <div
             className="pointer-events-none absolute rounded-[3px] border border-brand bg-brand/10"
@@ -759,6 +863,8 @@ function NoteBox({
       {edit && !editing && (
         <span
           title={resizeTitle}
+          data-touch-show={selected || undefined}
+          data-note-resize
           className="absolute -right-1.5 top-1/2 h-6 w-3 -translate-y-1/2 cursor-ew-resize opacity-0 group-hover:opacity-100"
           onPointerDown={onResizeDown}
         >

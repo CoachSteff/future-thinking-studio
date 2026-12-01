@@ -74,3 +74,56 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Touch screens (iPad): every control is at least 44 by 44 px, the size a fingertip needs. Unlayered, so it
+   wins over the utility heights; min-height and min-width leave the mouse layout untouched. */
+@media (pointer: coarse) {
+  :where(button, a[href], select, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="tab"], [role="option"], [role="radio"], [role="switch"]),
+  :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* A checkbox or radio is hit through its whole label row. */
+  :where(label:has(> input[type="checkbox"], > input[type="radio"])) {
+    min-height: 44px;
+    align-items: center;
+  }
+  /* Safari zooms the whole page into a field whose text is smaller than 16 px. */
+  :where(input, textarea, select) {
+    font-size: max(1rem, 16px);
+  }
+  /* Canvas bullets: a wider invisible hit area round the dot, and the free ones always show, as there is no hover. */
+  [data-port] {
+    width: 28px;
+    height: 28px;
+  }
+  [data-note-resize] {
+    width: 24px;
+    height: 40px;
+    right: -12px;
+  }
+}
+@media (hover: none) {
+  [data-port],
+  [data-touch-show] {
+    opacity: 1;
+  }
+}
+
+/* The on-screen keyboard is up (src/lib/touch.ts): explanations make room for the field being typed in. */
+:root[data-keyboard] [data-help-box] {
+  display: none;
+}
+
+/* Below the wide layout the side panel floats over the right of the map: the Simulate button centres in what
+   stays visible instead of hiding under it, above the zoom buttons, which leave it no room beside them there. */
+@media (width < 64rem) {
+  [data-map]:has(> aside:not(.hidden)) [data-run-button] {
+    padding-right: calc(19rem + 0.75rem);
+    bottom: 4.5rem;
+  }
+  [data-map]:has(> aside:not(.hidden)) [data-map-tools] {
+    max-width: calc(100% - 19rem - 1.5rem);
+    flex-wrap: wrap;
+  }
+}
