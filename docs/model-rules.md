@@ -152,15 +152,60 @@ if(Quality < 40, 0.2, 0.05)
   what a formula depends on. Draw the arrow first.
 - **Arithmetic**: `+ - * / ^` and brackets. **Comparisons**: `< <= > >= = <>`, which give 1 (true) or 0
   (false).
-- **Functions**: `min`, `max`, `abs`, `exp`, `ln`, `sqrt`, `round`, and `if(condition, then, else)`.
+- **Functions** and **constants**: see the table below. Their names are the same in every language.
+- **A variable wins over a constant.** A name in square brackets is always a variable. A bare word such as
+  `time` or `e` is the variable of that name when the model has one, and the constant only when it has none,
+  so a model with a variable called *time* keeps its results.
 - Decimals use a point; arguments are separated by a comma or a semicolon.
-- A result that cannot be computed (dividing by zero, the root of a negative number) counts as 0.
+- A result that cannot be computed (dividing by zero, the square root of a negative number) counts as 0.
 - An arrow into a variable with a formula passes on its cause as usual, delay included, but its percentage
   no longer counts: the formula decides.
 - With a formula, the variable's **starting value is the formula's outcome** at the start, whatever the
   starting value field says.
 - Renaming a variable updates every formula that uses it. A formula that cannot be read is ignored, and the
   variable falls back to the percentages on its arrows; the side panel says what is wrong.
+
+### Functions and constants
+
+Each with one example and what it means in English, Dutch and French; the check under the formula field uses
+the same words.
+
+| Name | Example | EN | NL | FR |
+|---|---|---|---|---|
+| `pi` | `2 * pi * [Radius]` | 3.14159… | 3,14159… | 3,14159… |
+| `e` | `e ^ (-0.1 * time)` | 2.71828… | 2,71828… | 2,71828… |
+| `time` | `[Price] * (1 + 0.02 * time)` | the current time unit of the run | de huidige tijdseenheid van de simulatie | l'unité de temps en cours de la simulation |
+| `dt` | `[Stock] / dt` | the calculation step | de rekenstap | le pas de calcul |
+| `horizon` | `time / horizon` | the length of the run | de lengte van de simulatie | la durée de la simulation |
+| `min(a, b, …)` | `min([Demand], [Capacity])` | the smallest | de kleinste | le plus petit |
+| `max(a, b, …)` | `max(0, [Clients] - 100)` | the largest | de grootste | le plus grand |
+| `abs(x)` | `abs([Gap])` | without its sign | zonder minteken | sans son signe |
+| `exp(x)` | `exp(-0.5)` = 0.607 | e to the power x | e tot de macht x | e à la puissance x |
+| `ln(x)` | `ln([Users])` | natural logarithm | natuurlijke logaritme | logarithme naturel |
+| `log(x)` | `log(1000)` = 3 | logarithm base 10 | logaritme met grondtal 10 | logarithme en base 10 |
+| `sqrt(x)` | `sqrt(9)` = 3 | square root | vierkantswortel | racine carrée |
+| `root(x, n)` | `root(27, 3)` = 3 | nth root | n-de machtswortel | racine n-ième |
+| `round(x)` | `round(2.6)` = 3 | rounded | afgerond | arrondi |
+| `floor(x)` | `floor(2.7)` = 2 | rounded down | naar beneden afgerond | arrondi vers le bas |
+| `ceil(x)` | `ceil(2.1)` = 3 | rounded up | naar boven afgerond | arrondi vers le haut |
+| `mod(a, b)` | `mod(time, 12)` | remainder after dividing (sign of `b`) | rest na deling (teken van `b`) | reste de la division (signe de `b`) |
+| `clamp(x, lo, hi)` | `clamp([Morale], 0, 100)` | kept between two limits | tussen twee grenzen gehouden | maintenu entre deux bornes |
+| `if(c, then, else)` | `if([Quality] < 40, 0.2, 0.05)` | one of two values | een van twee waarden | une valeur parmi deux |
+| `and(a, b, …)` | `and([Budget] > 0, [Staff] > 5)` | 1 when all are true | 1 als alles waar is | 1 si tout est vrai |
+| `or(a, b, …)` | `or([Crisis], [Audit])` | 1 when at least one is true | 1 als minstens één waar is | 1 si au moins un est vrai |
+| `not(x)` | `not([Lockdown])` | 1 when x is 0, else 0 | 1 als x 0 is, anders 0 | 1 si x vaut 0, sinon 0 |
+| `choose(n, a, b, …)` | `choose(2, 10, 20, 30)` = 20 | the nth value, counting from 1 (0 when there is none) | de n-de waarde, vanaf 1 (0 als die er niet is) | la n-ième valeur, à partir de 1 (0 s'il n'y en a pas) |
+| `step(height, at)` | `step(10, 5)` | 0, then `height` from time `at` | 0, dan `height` vanaf tijd `at` | 0, puis `height` à partir du temps `at` |
+| `ramp(slope, from, to)` | `ramp(2, 3, 8)` | climbs by `slope` per time unit from `from` until `to` (`to` may be left out) | stijgt `slope` per tijdseenheid van `from` tot `to` (`to` mag weg) | monte de `slope` par unité de temps de `from` à `to` (`to` est facultatif) |
+| `pulse(height, at, width)` | `pulse(4, 12, 3)` | `height` from `at` for `width` time units, else 0 | `height` vanaf `at` gedurende `width` tijdseenheden, anders 0 | `height` à partir de `at` pendant `width` unités de temps, sinon 0 |
+
+`and`, `or`, `not` and `if` read 0 as false and any other number as true. `choose` rounds `n` to a whole
+number. `step`, `ramp` and `pulse` are **test inputs**: they let a policy or a shock start at a moment, so a
+modeller can see how the system answers. `step` and `pulse` switch at the calculation step nearest to their
+moment (within half a `dt`) and hold for whole steps, so a stock they feed ends the same at every `dt` when
+their moments fall on a step: a pulse of height 4 for 3 time units adds 12. `ramp` and `time` follow the exact
+time. A variable whose formula uses only constants and test inputs needs no arrow into it.
+
 
 A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary
 *Churn* = `[Active clients] * 0.05`, draw *Churn* → *Active clients* as an opposite (− or o) arrow, and set its
