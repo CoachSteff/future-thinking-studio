@@ -1,45 +1,18 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 26
+next_id: 29
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-020 Make the studio work on tablets such as the iPad  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
-- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
-- Started: 2026-11-30
-- Sprint: 261130-witty-ripple · worker: 261130-awake-carbon · attempt: 1
-
-### B-021 Delete a model from the sidebar's recent list  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: each model in the sidebar's recent list offers Delete on right-click (context menu) and from a "…" button that appears on hover and on keyboard focus, opens with Enter or Space and closes with Escape; Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on Projects or an empty model with no console error; the menu does not appear when the edition supplies its own projects list (`edition.projects`); the menu's labels exist in NL, EN and FR (the i18n key test passes); a unit test removes the open model through the same function the menu calls and checks the library and the recent list no longer hold it; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
-- Notes: Projects already deletes via `remove()` in `src/components/LocalProjects.tsx`; the sidebar list is `useLocalRecent()` in `src/components/Sidebar.tsx`. An edition with its own projects lists its own, so the menu should only show where the studio's library owns the model.
-- Started: 2026-11-30
-- Sprint: 261130-witty-ripple · worker: 261130-silver-crow · attempt: 1
-
-### B-022 Keep each model's assistant conversation with that model  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: in the hosted mock (`npm run dev:mock`, against the local studio), chat on model A, open model B (empty chat), back to A shows A's conversation, also after a reload; a brand-new model starts empty; deleting a model (Projects, and the sidebar once B-021 lands) removes its conversation from storage; storage holds one entry per model id, capped (oldest messages trimmed past a stated limit) so it cannot grow without bound; a hosted unit test covers switch, reload and delete; the conversation stays in the browser and is never written into the model file or a share link; hosted tests, `tsc` and build pass; studio tests pass if the studio needed a hook (e.g. a model-deleted event).
-- Notes: the assistant is the edition's right-hand panel (`src/edition.ts`, around line 26), so the conversation may live in the host app; first find where it is stored, then key it by model id.
-- Started: 2026-11-30
-- Sprint: 261130-witty-ripple · worker: 261130-quick-fox · attempt: 1 · repo: future-thinking-studio-hosted, branch sprint/b022-chat
-
-### B-023 Show the "Behaviour over time" chart full screen  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: the chart has a full-screen button with an accessible name and tooltip in NL, EN and FR; full screen shows the same series, colours, legend and time axis filling the viewport, with hover values still working; it is a modal dialog (focus moves into it, Tab stays inside, focus returns to the button on close); Esc and a close button return to the step with selection, time position and scroll unchanged; checked in the browser in light and dark, EN and NL, with a screenshot of each theme in `notes/b023/` (local); `npm test`, `npx tsc -b` and `npm run build` pass.
-- Notes: the chart is `src/components/Timeline.tsx`.
-- Started: 2026-11-30
-- Sprint: 261130-witty-ripple · worker: 261130-silent-cobalt · attempt: 1
-
 ### B-025 Keep every starter's share link within the QR limit  `P3`
 - Added: 2026-11-30 · source: session 261130-vital-summit
 - Done when: a test encodes every starter's share link, in NL, EN and FR, with the same function and error-correction level the share dialog uses (`src/lib/qr.ts`), and fails when any of the 18 does not fit; the limit comes from the QR library, not a hard-coded number; the test is shown to fail once against a deliberately over-long link (reported, not committed); all 18 pass; `npm test` passes and the test prints the remaining margin per starter.
 - Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
 - Started: 2026-11-30
 - Sprint: 261130-witty-ripple · worker: 261130-fair-jasmine · attempt: 1
+- Notes: 2026-12-01, the test (43f5527, branch sprint/b025-qr-limit, not merged) works and fails on six real links: NL and FR of agency (-84, -289), AI adoption (-40, -271), consultancy (-129, -275) characters over the 2953 the library allows at level L. Merges with B-026.
 
 ### B-007 Check the studio in Safari on the Mac and on a phone  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
@@ -55,6 +28,17 @@ last_groomed: 2026-11-30
 - Sprint: 261130-witty-ripple · worker: 261201-proud-stone · repo: future-thinking-studio-docs · attempt: 1
 
 ## Ready
+### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
+- Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
+- Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
+
+### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
+- Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
+- Done when: on a touch screen, at the zoom a starter opens at, an arrow can be started from a target at least 44 screen px wide, and dragging a card is no harder than before (checked in iPad emulation with touch events).
+
+### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
+- Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
+- Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
@@ -62,8 +46,37 @@ last_groomed: 2026-11-30
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
 
 ## Blocked
+### B-020 Make the studio work on tablets such as the iPad  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
+- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
+- Started: 2026-11-30
+- Notes: code merged to main (989ccc9): two-finger pinch, rest-then-drag box-select, double tap adds, 44 px targets under (pointer: coarse), "Your model" button below 1024 px, keyboard-aware layout, touch hint in NL/EN/FR; desktop pixel-identical; zero sub-44 px targets in both orientations. Criteria 1 and 2 fail on the letter: the iOS Simulator app is missing from Xcode on this Mac, so only portrait was seen in real Safari; landscape and every gesture ran in Chrome iPad emulation with real touch events. Evidence in `notes/b020-ipad.md` (local, in the b020 worktree).
+- Waiting on: Steff, try the studio on a real iPad in portrait and landscape (or say if the Simulator app may be installed) with the checklist in the notes.
+- Checked: 2026-12-01
 
 ## Done
+### B-021 Delete a model from the sidebar's recent list  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: each model in the sidebar's recent list offers Delete on right-click (context menu) and from a "…" button that appears on hover and on keyboard focus, opens with Enter or Space and closes with Escape; Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on Projects or an empty model with no console error; the menu does not appear when the edition supplies its own projects list (`edition.projects`); the menu's labels exist in NL, EN and FR (the i18n key test passes); a unit test removes the open model through the same function the menu calls and checks the library and the recent list no longer hold it; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
+- Notes: Projects already deletes via `remove()` in `src/components/LocalProjects.tsx`; the sidebar list is `useLocalRecent()` in `src/components/Sidebar.tsx`. An edition with its own projects lists its own, so the menu should only show where the studio's library owns the model.
+- Started: 2026-11-30
+- Closed: 2026-12-01 · evidence: Recent items offer Delete on right-click and from a "…" button on hover, keyboard focus and, on touch screens, always (b2c2f73); Enter opens the menu, Escape closes it and returns focus; the confirm text is `projects.model.deleteConfirm`, read back in EN and NL; deleting the open model leaves an empty untitled model, no console error; no menu when `edition.projects` is set (code); new key `shell.recent.actions` in NL, EN, FR; `useLibrary.test.ts` deletes through `deleteModel`, which Projects now shares. Space not exercised (the browser tool swallows it; native button). Commits f5b2f65, b2c2f73; main 168 tests, tsc, build pass after the merge.
+
+### B-022 Keep each model's assistant conversation with that model  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the hosted mock (`npm run dev:mock`, against the local studio), chat on model A, open model B (empty chat), back to A shows A's conversation, also after a reload; a brand-new model starts empty; deleting a model (Projects, and the sidebar once B-021 lands) removes its conversation from storage; storage holds one entry per model id, capped (oldest messages trimmed past a stated limit) so it cannot grow without bound; a hosted unit test covers switch, reload and delete; the conversation stays in the browser and is never written into the model file or a share link; hosted tests, `tsc` and build pass; studio tests pass if the studio needed a hook (e.g. a model-deleted event).
+- Notes: the assistant is the edition's right-hand panel (`src/edition.ts`, around line 26), so the conversation may live in the host app; first find where it is stored, then key it by model id.
+- Started: 2026-11-30
+- Closed: 2026-12-01 · evidence: hosted `src/components/chatMemory.ts`, one localStorage key per model id (`fts-hosted-chat:<id>`), newest 60 messages kept, moved along on a model's first save, pruned when a model leaves the library, all wiped on sign-out; never in the model, a file or a share link. Browser-checked in the mock as a Leap member (A, B, back to A, reload, delete B). 9 unit cases; hosted 86 tests and tsc pass. Commit 5fbc436, merged to hosted main c52a7ae (not pushed, ships with the next hosted deploy).
+
+### B-023 Show the "Behaviour over time" chart full screen  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: the chart has a full-screen button with an accessible name and tooltip in NL, EN and FR; full screen shows the same series, colours, legend and time axis filling the viewport, with hover values still working; it is a modal dialog (focus moves into it, Tab stays inside, focus returns to the button on close); Esc and a close button return to the step with selection, time position and scroll unchanged; checked in the browser in light and dark, EN and NL, with a screenshot of each theme in `notes/b023/` (local); `npm test`, `npx tsc -b` and `npm run build` pass.
+- Notes: the chart is `src/components/Timeline.tsx`.
+- Started: 2026-11-30
+- Closed: 2026-12-01 · evidence: a full-screen button beside the chart title ("Grafiek op volledig scherm / Show the chart full screen / Afficher le graphique en plein écran") opens `ChartDialog`, the same Timeline filling the viewport with hover and time scrubbing; focus moves in, Tab stays inside, focus returns to the button; Esc and Close leave the selected loop, time and three scrolled panels unchanged; screenshots light EN and dark NL in `notes/b023/` (local). Commit 7361ac0; main 168 tests, tsc, build pass after the merge.
+
 ### B-018 Make the help panel follow whatever is selected  `P2`
 - Added: 2026-11-29 · source: Steff
 - Done when: the right-hand help section always shows help for the active item, explaining what it does and why it matters: the selected variable, link, loop, stock, flow, scenario, strategy or indicator, and the step itself when nothing is selected; every step (Projects, Frame, Map, Run, Loops, Scenarios, Wind tunnel, Present) has such an entry; a test fails when a selectable item type has no help text in NL, EN or FR; checked in the browser by clicking through each step.
