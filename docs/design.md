@@ -20,7 +20,8 @@ variable (growth, decline, equilibrium, overshoot and collapse, decline and reco
 the result. The gap between expectation and outcome is where the learning happens.
 
 **Local first.** No accounts, no server. Models live in the browser, in readable `.scenario.json` files, or
-in a share link that carries the whole model, compressed.
+in a share link that carries the whole model, packed (defaults left out, positions rounded) and compressed, so
+every starter fits a QR code in every language. Links from older versions keep opening.
 
 ## The simulation model
 
@@ -82,6 +83,11 @@ reinforcing loops are orange, balancing loops purple.
 
 Causal links are always curved, never straight, and can be reshaped by dragging their middle. They dock on
 four connector bullets per card (north, east, south, west), chosen automatically or by hand.
+
+The canvas works by mouse, trackpad and touch. With a mouse, a drag on empty canvas draws a selection box and
+Space+drag or a two-finger scroll pans. On a touch screen one finger pans, two fingers pinch to zoom and pan together,
+a finger resting a moment on empty canvas starts a selection box, and a double tap adds a variable. On coarse
+pointers every control is at least 44 px and fields use 16 px text, so Safari does not zoom the page.
 
 ## Code layout
 

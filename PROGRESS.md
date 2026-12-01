@@ -248,3 +248,9 @@ Chronological spine of the project. Append a block at every milestone; never rew
   (old links still open); B-007 Safari check (Mac all pass, iPhone findings in B-032); B-020 iPad touch fixes tested in
   real iPad Safari through Device Hub (Xcode 27 replaced Simulator.app), one landscape keyboard question open.
 - Verified: 175 tests, tsc, build on main; hosted 86 tests. Pushed; not released, not deployed (docs excepted).
+
+## 2026-12-01 — v0.9.0: iPad by touch, share links that fit every QR code
+- Done: B-020 the studio works on an iPad by touch (pinch, two-finger pan, rest-then-drag select, 44 px targets,
+  keyboard-aware layout), tested in real iPad Safari; B-021 delete from the sidebar; B-023 chart full screen;
+  B-026 packed share links (old links still open, new ones need v0.9.0). docs/design.md describes both.
+- Verified: 175 tests, tsc, build. Hosted pins v0.9.0 with B-022 (chat per model).
