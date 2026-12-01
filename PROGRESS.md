@@ -277,3 +277,4 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-01 — v0.11.0: model menu, richer formulas, large scenario charts
 - Done: B-035, B-039, B-043, B-052, B-053 (see the sprint above). Hosted pins v0.11.0; guide lists the new formula functions.
 - Verified: 233 tests, tsc, build.
+- 2026-12-01 (same sprint): B-057 hosted members get the sidebar's pin, rename, move and delete menu, backed by Mijn modellen; hosted deployed live.

@@ -6,11 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-057 Give hosted members the sidebar's pin, rename, move and delete menu  `P2`
-- Added: 2026-12-01 · source: sprint 261201-sunny-wolf (B-035 review)
-- Done when: the hosted edition passes `projects.actions` (`ModelActions` in the studio's `src/edition.ts`) backed by Mijn modellen, so members see the same "…" menu as the community edition; pin is stored per member and survives a reload and a second device; rename, move and delete change Mijn modellen on the server; hosted `npm test`, `npx tsc -b`, `npm run build` pass; checked in the hosted mock (`npm run dev:mock`). Sharpened (sprint 261201-sunny-wolf): pins live in the member's preferences next to `folders`/`modelFolders` (`src/account/folders.ts`), so no server change; pins for deleted models are forgotten and stay within the 14 KB preference cap (unit test); rename saves the new title through `putModel` and Mijn modellen and the sidebar both show it; delete goes through the same path as Mijn modellen's delete; unit tests for pin, rename, move and delete through the actions object.
-- Started: 2026-12-01 · repo: future-thinking-studio-hosted, branch sprint/b057-model-menu
-- Sprint: 261201-sunny-wolf · worker: 261201-frosty-fox · attempt: 1
 
 ## Ready
 
@@ -98,6 +93,8 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-057 Give hosted members the sidebar's pin, rename, move and delete menu  `P2`
+- Done: 2026-12-01 · evidence: hosted edition passes `projects.actions` backed by Mijn modellen; pins in member preferences (survive reload, forgotten on delete, within the preference cap, unit tests); rename via putModel, move and delete via Mijn modellen's paths (unit tests); checked in the hosted mock in NL and EN (screenshots in session 261201-sunny-wolf data/b057); hosted 94 tests, tsc, build; deployed live · hosted commit 2dfb9d2, merge 841050e
 ### B-035 Pin, move and delete models from the sidebar, with a Pinned section  `P1`
 - Done: 2026-12-01 · evidence: pin, rename, move to project and delete from the sidebar's "…" menu, Pinned section above Recent, right-click, keyboard, long-press on touch, matches Steff's reference (notes/b035 in the worktree); EN and NL browser-checked; 233 tests, tsc, build on main · commits 6ee1141, 53a02d3, merge on main
 ### B-039 Show variable names in formulas as pills in the card's colour  `P2`
