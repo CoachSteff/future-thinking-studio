@@ -1,12 +1,17 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 52
+next_id: 57
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-035 Pin, move and delete models from the sidebar, with a Pinned section  `P1`
+- Added: 2026-12-01 · source: Steff (screenshot of a "…" menu: Pin, Rename, Move to project, Delete); raised to P1 2026-12-01 ("snel werk")
+- Done when: the "…" button beside each model in the sidebar (from B-021) opens a menu with Pin, Rename, Move to project (a submenu of the library's folders, `useLibrary` `folders` / `moveTo`) and Delete, separated by a divider, with icons as in the screenshot and no "Mark as unread"; Pin moves the model into a new **Pinned** section above **Recent** (hidden while empty), kept across reloads, and the item then reads Unpin, which returns it to Recent; Rename edits the name inline, Enter saves, Escape cancels, and Projects shows the new name; Move to project files the model in the chosen folder, visible under Projects; the same menu opens on right-click and works by keyboard (arrows, Enter, Escape) and on touch; hidden when `edition.projects` is set unless the edition supplies the same actions; labels in NL, EN and FR (i18n key test passes); unit tests for pin, rename and move through the functions the menu calls; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
+- Notes: the hosted edition has its own projects list (Mijn modellen) with rename, delete and folders; bump the hosted repo so members get the same menu.
+
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`
 - Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
 - Done when: on main, in real iPhone Safari (Device Hub, portrait, 402 px wide): during a running simulation a selected variable's Increase and Decrease can be tapped and change its level; the element on top of "Fit to screen" is that button; focusing the formula, name and number fields does not zoom the page; card drag, arrow drawing and the formula pass by real touch with the on-screen keyboard; screenshots per check.
@@ -29,9 +34,6 @@ last_groomed: 2026-11-30
 ### B-033 Keep the formula's feedback visible above the iPad keyboard in landscape  `P3`
 - Added: 2026-12-01 · source: Steff, split from B-020
 - Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, landscape) with the on-screen keyboard up, the ƒx field, its header and its whole feedback line(s) are visible at once (today 77 of 216 px of feedback show in the 266 pt left); portrait unchanged; screenshot of both.
-### B-035 Add an actions menu next to each model name in the sidebar  `P2`
-- Added: 2026-12-01 · source: Steff (screenshot of a "…" menu: Pin, Rename, Move to project, Delete)
-- Done when: the "…" button beside each model in the sidebar's recent list (from B-021) opens a menu with Pin, Rename, Move to project (a submenu of the library's folders, `useLibrary` `folders` / `moveTo`) and Delete, separated by a divider, with icons as in the screenshot and no "Mark as unread"; Pin keeps a model at the top of the recent list across reloads and the item reads Unpin when pinned; Rename edits the name inline, Enter saves, Escape cancels, and Projects shows the new name; Move to project files the model in the chosen folder, visible under Projects; the same menu opens on right-click and works by keyboard (arrows, Enter, Escape) and on touch; hidden when `edition.projects` is set; labels in NL, EN and FR (i18n key test passes); unit tests for pin, rename and move through the functions the menu calls; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
 ### B-039 Show variable names in formulas as pills in the card's colour  `P2`
 - Added: 2026-12-01 · source: Steff
 - Done when: inside the formula editor every variable name the formula uses is drawn as a pill whose background is that variable card's fill (`tintFill` from `src/lib/tints.ts`, the neutral fill for tint `none`), and the buttons in the list of available variables use the same pill colours; text stays readable (contrast at least 4.5:1) in light and dark theme; typing, the cursor, selection, undo and paste behave as in a plain text field; unknown names get no pill; screenshot light and dark.
@@ -67,7 +69,29 @@ last_groomed: 2026-11-30
 - Done when: a member pastes the link of a Google Sheet that is shared "anyone with the link can view" and picks a tab and columns from lists; the coachsteff.live server side (not the browser) fetches it, only from `docs.google.com` addresses, read-only, capped at the B-048 limits, and returns a table that fills a data variable exactly as an upload does (B-048); the series is stored as a snapshot with its fetch date, a "Refresh" button fetches again, and the model runs offline from the snapshot; the person never types query text; a link to any other host, a private sheet, or an oversized sheet gives a clear message and no request beyond the allowlist (test); no credentials or tokens appear in the model, the share code or the assistant's context; Leverage and Leap only; browser-checked against a real public sheet.
 - Notes: private sheets need Google sign-in (OAuth) and are a later item. Needs B-048 first; the server part lives with coachsteff.live/SiteBridge, outside this repo.
 
+### B-052 Open a scenario's simulation large in the wind tunnel and scenario matrix  `P2`
+- Added: 2026-12-01 · source: Steff (screenshot of the wind tunnel: the small charts all look alike)
+- Done when: clicking or tapping a cell's small chart in the wind tunnel (`WindTunnelStep.tsx`) or a quadrant's chart in the scenario matrix (`ScenariosStep.tsx`) opens it large, in the same full-screen chart as B-023, with time on the x-axis, values on the y-axis, one line per performance indicator and a legend; from a wind-tunnel cell a switch shows all strategies for that scenario in one chart; the small charts of one indicator share one y-scale across the table, so differences between strategies are visible at a glance (today they look alike); keyboard (Enter opens, Escape closes) and touch work; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; screenshot before and after of the wind tunnel in the screenshot's model.
+
+### B-053 Let the side panel collapse on every tab  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: the side panel of Scenarios, Wind tunnel and every other tab that has one collapses and reopens with the same control and the same remembered setting as the map's inspector (`inspectorCollapsed` in `src/lib/preferences.ts`); the content takes the freed width; keyboard and touch work; checked on desktop and iPad landscape in EN and NL; `npm test`, `npx tsc -b`, `npm run build` pass.
+
+### B-054 Add a collapsible explanation panel to the presentation  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
+
 ## Open
+### B-055 Download a presentation  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: (not yet defined)
+- Checked: 2026-12-01. Proposal: a PDF with one landscape page per presentation step (the diagram as far as built, the step's title and explanation), drawn from the same light-colour rendering as the PNG export, plus the copyright line. Question for Steff: is PDF enough, or do you also want an editable PowerPoint (PPTX)?
+
+### B-056 Add a Dashboards tab to build interactive dashboards on a model  `P3`
+- Added: 2026-12-01 · source: Steff
+- Done when: (not yet defined)
+- Checked: 2026-12-01. Questions for Steff: 1. who builds and who uses a dashboard: the trainer for participants, or each participant for themselves? 2. which building blocks: sliders for policy variables, line charts, big numbers (KPI), the scenario matrix, text? 3. is a dashboard shared through a link (read-only, interactive) or shown in the studio only? 4. both editions or hosted only?
+
 ### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
 - Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
