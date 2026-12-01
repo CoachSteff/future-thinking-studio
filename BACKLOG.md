@@ -1,32 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 32
+next_id: 33
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
-- Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
-- Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-01
-- Sprint: 261130-witty-ripple · worker: 261201-new-sapphire · attempt: 1 · branch sprint/b026-qr-fit (includes B-025's test)
-
-### B-025 Keep every starter's share link within the QR limit  `P3`
-- Added: 2026-11-30 · source: session 261130-vital-summit
-- Done when: a test encodes every starter's share link, in NL, EN and FR, with the same function and error-correction level the share dialog uses (`src/lib/qr.ts`), and fails when any of the 18 does not fit; the limit comes from the QR library, not a hard-coded number; the test is shown to fail once against a deliberately over-long link (reported, not committed); all 18 pass; `npm test` passes and the test prints the remaining margin per starter.
-- Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
-- Started: 2026-11-30
-- Sprint: 261130-witty-ripple · worker: 261130-fair-jasmine · attempt: 1
-- Notes: 2026-12-01, the test (43f5527, branch sprint/b025-qr-limit, not merged) works and fails on six real links: NL and FR of agency (-84, -289), AI adoption (-40, -271), consultancy (-129, -275) characters over the 2953 the library allows at level L. Merges with B-026.
-
-### B-007 Check the studio in Safari on the Mac and on a phone  `P2`
-- Added: 2026-11-29 · source: handover (unverified in two handovers)
-- Done when: in Safari on the Mac (current macOS) and in Safari in the iOS Simulator on an iPhone (portrait), each of these is written pass/fail in `notes/b007-safari.md`: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab (Mac only), open ƒx and type a formula; a screenshot per check in `notes/b007/` (local); anything that fails is listed there as a proposed backlog item. Firefox is out (Steff, 2026-12-01).
-- Started: 2026-12-01
-- Sprint: 261130-witty-ripple · worker: 261201-young-wren · attempt: 1
-
 ## Ready
+### B-032 Make the studio usable on an iPhone in portrait  `P2`
+- Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
+- Done when: on main, in real iPhone Safari (Device Hub, portrait, 402 px wide): during a running simulation a selected variable's Increase and Decrease can be tapped and change its level; the element on top of "Fit to screen" is that button; focusing the formula, name and number fields does not zoom the page; card drag, arrow drawing and the formula pass by real touch with the on-screen keyboard; screenshots per check.
+- Notes: B-020's coarse-pointer rules (16 px fields, 44 px targets, panel placement) may already fix some of this; recheck first.
 ### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: on a touch screen, at the zoom a starter opens at, an arrow can be started from a target at least 44 screen px wide, and dragging a card is no harder than before (checked in iPad emulation with touch events).
@@ -65,6 +49,26 @@ last_groomed: 2026-11-30
 - Checked: 2026-12-01
 
 ## Done
+### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
+- Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
+- Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-01
+- Closed: 2026-12-01 · evidence: `share.ts` writes a packed format 1 (positional tuples, defaults as 0, positions rounded) and still reads the old object format; no starter text shortened. All 18 links fit with at least 155 characters to spare (tightest: AI adoption FR 2798 of 2953). A v0.8.0 link fixture decodes to v0.8.0's own model; all 18 starters round-trip; QR rendered in the browser for AI adoption FR and consultancy NL. 175 tests, tsc, build pass on main after the merge. Commit 0932f6e. Note: a new-format link opens only in a studio that has this change (ships with the next release).
+
+### B-025 Keep every starter's share link within the QR limit  `P3`
+- Added: 2026-11-30 · source: session 261130-vital-summit
+- Done when: a test encodes every starter's share link, in NL, EN and FR, with the same function and error-correction level the share dialog uses (`src/lib/qr.ts`), and fails when any of the 18 does not fit; the limit comes from the QR library, not a hard-coded number; the test is shown to fail once against a deliberately over-long link (reported, not committed); all 18 pass; `npm test` passes and the test prints the remaining margin per starter.
+- Notes: the consultancy starter is at 2854 of about 2891 characters in EN after the v0.8.0 rework; any longer text breaks its QR code.
+- Started: 2026-11-30
+- Notes: 2026-12-01, the test (43f5527, branch sprint/b025-qr-limit, not merged) works and fails on six real links: NL and FR of agency (-84, -289), AI adoption (-40, -271), consultancy (-129, -275) characters over the 2953 the library allows at level L. Merges with B-026.
+- Closed: 2026-12-01 · evidence: `src/lib/qr.test.ts` encodes all 18 starter links with `qrMatrix(text, 'L')`, takes the limit from qrcode-generator, prints the margin per starter and language, and now also requires 100 characters of margin; it failed on six real NL/FR links before B-026 (output in the B-025 notes above) and passes after. Commit 43f5527, merged with B-026.
+
+### B-007 Check the studio in Safari on the Mac and on a phone  `P2`
+- Added: 2026-11-29 · source: handover (unverified in two handovers)
+- Done when: in Safari on the Mac (current macOS) and in Safari in the iOS Simulator on an iPhone (portrait), each of these is written pass/fail in `notes/b007-safari.md`: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab (Mac only), open ƒx and type a formula; a screenshot per check in `notes/b007/` (local); anything that fails is listed there as a proposed backlog item. Firefox is out (Steff, 2026-12-01).
+- Started: 2026-12-01
+- Closed: 2026-12-01 · evidence: `notes/b007-safari.md` (local, b007 worktree) records pass/fail per check with screenshots in `notes/b007/`. Mac Safari 27.3 on macOS 27.3: all six checks pass, including ⌘C/⌘V into a second tab. iPhone 18 Pro, iOS 27.0, Safari: opening a starter passes; dragging a card, drawing an arrow and the formula pass partly (the harness could not send a real release or the keyboard); the pulse fails because the inspector covers Increase/Decrease. The run tested v0.8.0, before B-020's touch fixes; the iPhone findings are B-032.
+
 ### B-024 Bring the user guide up to studio v0.8.0  `P2`
 - Added: 2026-11-30 · source: session 261130-vital-summit (model review)
 - Done when: the user guide (future-thinking-studio-docs) in every language it has says the studio recognises ten archetypes, named exactly as in the studio lexicon (`docs/lexicon.json`); it explains that a delayed arrow starts empty and that tied loops show as one period; every starter description or quoted behaviour matches v0.8.0 (consultancy has the moat and copycat loops), checked against `src/starters` and `docs/model-rules.md`; `grep -ri` for "four archetypes" and its NL/FR equivalents finds nothing; `npm run build` passes; deployed live with `npm run deploy -- --live` (Steff's go, 2026-12-01) and the changed pages checked on futurethinkingstudio.coachsteff.live/docs/.
