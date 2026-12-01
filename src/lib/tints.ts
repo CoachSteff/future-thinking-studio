@@ -46,3 +46,18 @@ export const tintWash = (t: FactorTint | undefined, strength = 0.33) => {
   const fill = tintFill(t);
   return fill ? `color-mix(in srgb, ${fill} ${Math.round(strength * 100)}%, var(--color-surface))` : undefined;
 };
+
+/** The neutral card's fill, as on the canvas: the plain card surface (light, dark), the same as `--color-surface`. */
+export const NEUTRAL_FILL = { light: '#FFFFFF', dark: '#474747' };
+
+/**
+ * A variable name drawn as a pill in the card's colour, in the formula field and its list of causes. The colour is
+ * a shadow around the text rather than padding, so a pill never moves the letters it sits behind. A neutral card's
+ * pill gets a hairline so it still shows on the page colour.
+ */
+export const pillStyle = (t: FactorTint | undefined) => {
+  const fill = tintFill(t);
+  return fill
+    ? { background: fill, boxShadow: `0 0 0 2px ${fill}` }
+    : { background: 'var(--color-surface)', boxShadow: '0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-border-strong)' };
+};
