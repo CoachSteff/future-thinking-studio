@@ -1,4 +1,4 @@
-import { Lightbulb, PanelRightClose, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { Lightbulb, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
@@ -19,6 +19,7 @@ import { Choice } from './Choice';
 import { selectionTopic } from '../lib/help';
 import { HelpBox, helpTarget } from './HelpBox';
 import { ModelPanel } from './ModelPanel';
+import { CollapsedPanel, PanelCollapseButton } from './SidePanel';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
@@ -55,7 +56,6 @@ export function Inspector() {
   // What the help box explains: the field last clicked in the panel, else what is selected, else the step.
   const topic = help ?? selectionTopic(model, selection, loops) ?? 'step.map';
   const collapsed = usePreferences((s) => s.inspectorCollapsed);
-  const setCollapsed = usePreferences((s) => s.setInspectorCollapsed);
   const title = factor
     ? t('inspector.factor.title')
     : link
@@ -79,20 +79,7 @@ export function Inspector() {
           {t('frame.model.title')}
         </button>
       )}
-      {collapsed && (
-        <div data-ui className="hidden w-11 shrink-0 flex-col items-center border-l border-line bg-card py-2 lg:flex">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            title={t('inspector.expand')}
-            aria-label={`${t('inspector.expand')}: ${title}`}
-            className="flex flex-col items-center gap-2 rounded-md px-1.5 py-2 text-fg-soft hover:bg-canvas-alt hover:text-fg"
-          >
-            <SlidersHorizontal className="size-4 text-brand" aria-hidden />
-            <span className="text-xs font-semibold [writing-mode:vertical-rl]">{title}</span>
-          </button>
-        </div>
-      )}
+      {collapsed && <CollapsedPanel title={title} className="hidden" />}
       <aside
         data-ui
         className={[
@@ -125,15 +112,7 @@ export function Inspector() {
               <X className="size-4" aria-hidden />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setCollapsed(true)}
-            title={t('inspector.collapse')}
-            aria-label={t('inspector.collapse')}
-            className="hidden size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg lg:flex"
-          >
-            <PanelRightClose className="size-4" aria-hidden />
-          </button>
+          <PanelCollapseButton className="hidden lg:flex" />
         </div>
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
           {factor && <FactorPanel factor={factor} />}

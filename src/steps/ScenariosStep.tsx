@@ -1,6 +1,7 @@
 import { ArrowRight, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HelpBox, helpTarget } from '../components/HelpBox';
+import { SidePanel } from '../components/SidePanel';
 import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
 import { engineFor } from '../engine/engine';
 import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
@@ -117,7 +118,7 @@ export function ScenariosStep() {
         </div>
       </div>
 
-      <aside className="flex flex-col border-t border-line bg-card lg:w-80 lg:border-l lg:border-t-0">
+      <SidePanel title={t('futures.panel')}>
         <div className="flex flex-col gap-5 p-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           <AxisEditor title={t('futures.axis.x')} axis={m.x} exo={exo} onChange={(x) => setMatrix({ ...m, x })} />
           <AxisEditor title={t('futures.axis.y')} axis={m.y} exo={exo} onChange={(y) => setMatrix({ ...m, y })} />
@@ -131,7 +132,7 @@ export function ScenariosStep() {
           </button>
         </div>
         <HelpBox topic={help ?? 'step.futures'} className="shrink-0 lg:max-h-[40%]" />
-      </aside>
+      </SidePanel>
     </div>
   );
 }
