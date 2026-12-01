@@ -1,7 +1,9 @@
 import { ArrowRight, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HelpBox, helpTarget } from '../components/HelpBox';
-import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
+import { ratingColor, ratingSymbol } from '../components/Sparkline';
+import { TunnelCellCharts, TunnelChartDialog } from '../components/TunnelChart';
+import { indicatorRanges } from '../engine/windtunnel';
 import { engineFor } from '../engine/engine';
 import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
@@ -23,6 +25,8 @@ export function ScenariosStep() {
   const exo = model.factors.filter((f) => f.role === 'external');
   const m = model.scenarioMatrix;
   const tunnel = useMemo(() => engineFor(model).windtunnel(model), [model]);
+  const ranges = useMemo(() => (tunnel ? indicatorRanges(tunnel.cells, tunnel.indicatorIds) : {}), [tunnel]);
+  const [large, setLarge] = useState<Quadrant | null>(null);
   // The help box explains the axis or scenario last clicked or focused, else the step.
   const [help, setHelp] = useState<string | null>(null);
   const pickHelp = (e: React.SyntheticEvent) => setHelp(helpTarget(e) ?? null);
@@ -93,9 +97,19 @@ export function ScenariosStep() {
                     }
                     className="w-full resize-none border-0 bg-transparent p-0 text-sm text-fg-soft outline-none placeholder:text-fg-faint"
                   />
-                  {cell && strategy && (
+                  {cell && strategy && tunnel && (
                     <div className="mt-auto flex items-center gap-3 border-t border-line pt-2">
-                      <Sparkline series={cell.series} color={ratingColor(cell.rating)} className="h-7 flex-1" />
+                      <div className="min-w-0 flex-1">
+                        <TunnelCellCharts
+                          model={model}
+                          cell={cell}
+                          ids={tunnel.indicatorIds}
+                          ranges={ranges}
+                          strategy={strategy.name}
+                          scenario={m.scenarios[q].name || `Q${i + 1}`}
+                          onOpen={() => setLarge(q)}
+                        />
+                      </div>
                       <span className="text-right">
                         <span className="block text-sm font-bold tabular" style={{ color: ratingColor(cell.rating) }}>
                           {ratingSymbol(cell.rating)}
@@ -114,6 +128,16 @@ export function ScenariosStep() {
               <span className="font-semibold">{m.x.highLabel}</span>
             </div>
           </div>
+          {large && tunnel && strategy && (
+            <TunnelChartDialog
+              model={model}
+              tunnel={tunnel}
+              quadrant={large}
+              strategyId={strategy.id}
+              scenario={m.scenarios[large].name || `Q${QUADRANTS.indexOf(large) + 1}`}
+              onClose={() => setLarge(null)}
+            />
+          )}
         </div>
       </div>
 

@@ -1,10 +1,11 @@
 import { ArrowRight, Plus, ShieldAlert, ShieldCheck, ShieldX, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HelpBox, helpTarget } from '../components/HelpBox';
-import { ratingColor, ratingSymbol, Sparkline } from '../components/Sparkline';
+import { ratingColor, ratingSymbol } from '../components/Sparkline';
+import { TunnelCellCharts, TunnelChartDialog } from '../components/TunnelChart';
 import { engineFor } from '../engine/engine';
-import type { Robustness } from '../engine/windtunnel';
-import { type Factor, QUADRANTS, type Scenario } from '../engine/types';
+import { indicatorRanges, type Robustness } from '../engine/windtunnel';
+import { type Factor, type Quadrant, QUADRANTS, type Scenario } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { scaleOf } from '../engine/quantity';
 import { useReading } from '../lib/reading';
@@ -27,6 +28,8 @@ export function WindTunnelStep() {
   const patchModel = useStudio((s) => s.patchModel);
   const setStep = useStudio((s) => s.setStep);
   const tunnel = useMemo(() => engineFor(model).windtunnel(model), [model]);
+  const ranges = useMemo(() => (tunnel ? indicatorRanges(tunnel.cells, tunnel.indicatorIds) : {}), [tunnel]);
+  const [large, setLarge] = useState<{ quadrant: Quadrant; strategyId: string } | null>(null);
   const m = model.scenarioMatrix;
   const levers = model.factors.filter((f) => f.role === 'lever');
   // The help box explains the strategy, scenario or indicators last clicked or focused, else the step.
@@ -157,7 +160,17 @@ export function WindTunnelStep() {
                             </span>
                             <span className="min-w-0 flex-1 text-xs text-fg-soft">{t(`rating.${cell.rating}` as MessageKey)}</span>
                           </div>
-                          <Sparkline series={cell.series} color={color} className="mt-1 h-6 w-full" />
+                          <div className="mt-1">
+                            <TunnelCellCharts
+                              model={model}
+                              cell={cell}
+                              ids={tunnel.indicatorIds}
+                              ranges={ranges}
+                              strategy={s.name}
+                              scenario={m.scenarios[q].name || `Q${i + 1}`}
+                              onOpen={() => setLarge({ quadrant: q, strategyId: s.id })}
+                            />
+                          </div>
                         </td>
                       );
                     })}
@@ -186,8 +199,19 @@ export function WindTunnelStep() {
 
           <section data-help="factor.indicator" className="flex flex-col gap-1 text-xs text-fg-faint">
             <p className="m-0">{t('tunnel.indicators', { list: indicatorNames })}</p>
+            <p className="m-0">{t('tunnel.chart.hint')}</p>
             <p className="m-0">{t('tunnel.method')}</p>
           </section>
+          {large && (
+            <TunnelChartDialog
+              model={model}
+              tunnel={tunnel}
+              quadrant={large.quadrant}
+              strategyId={large.strategyId}
+              scenario={m.scenarios[large.quadrant].name || `Q${QUADRANTS.indexOf(large.quadrant) + 1}`}
+              onClose={() => setLarge(null)}
+            />
+          )}
         </div>
       </div>
       <aside className="flex shrink-0 flex-col border-t border-line bg-card lg:w-80 lg:border-l lg:border-t-0">
