@@ -262,7 +262,8 @@ function FormulaField({ factor }: { factor: Factor }) {
           </ul>
         </div>
       ) : (
-        <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
+        // A formula of constants and test inputs alone needs no arrows.
+        !(check && 'sources' in check) && <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
       )}
       {check && 'kind' in check && (
         <p role="alert" className="m-0 text-[11px] text-warn">
