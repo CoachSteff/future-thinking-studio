@@ -68,6 +68,22 @@ export interface StarterFolder {
 export interface RecentModel {
   id: string;
   title: string;
+  folderId?: string | null;
+  pinned?: boolean;
+}
+
+/** What the "…" menu beside a model in the sidebar can do: pin, rename, move to a folder and delete. */
+export interface ModelActions {
+  /** A React hook: the pinned models, shown above Recent. */
+  usePinned: () => RecentModel[];
+  /** A React hook: the folders a model can move to. */
+  useFolders: () => { id: string; name: string }[];
+  setPinned: (id: string, pinned: boolean) => void;
+  /** Returns false when the name stays as it was. */
+  rename: (id: string, entry: string) => boolean;
+  moveTo: (id: string, folderId: string | null) => void;
+  /** Called after the person confirmed. */
+  remove: (id: string) => void;
 }
 
 export interface EditionProjects {
@@ -75,6 +91,8 @@ export interface EditionProjects {
   /** A React hook: the most recent models first. */
   useRecent: () => RecentModel[];
   open: (id: string) => void;
+  /** Without these the sidebar shows its models without the "…" menu: the studio cannot act on the edition's own. */
+  actions?: ModelActions;
 }
 
 export interface SettingsSectionDef {
