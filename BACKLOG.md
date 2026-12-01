@@ -41,16 +41,20 @@ last_groomed: 2026-11-30
 - Started: 2026-11-30
 - Sprint: 261130-witty-ripple · worker: 261130-fair-jasmine · attempt: 1
 
-## Ready
-### B-007 Check the studio in Safari, Firefox and on a touch device  `P2`
+### B-007 Check the studio in Safari on the Mac and on a phone  `P2`
 - Added: 2026-11-29 · source: handover (unverified in two handovers)
-- Done when: on Safari, Firefox and an iPad or phone, these work and are written down per browser: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab, open ƒx and type a formula; anything that fails becomes its own backlog item.
+- Done when: in Safari on the Mac (current macOS) and in Safari in the iOS Simulator on an iPhone (portrait), each of these is written pass/fail in `notes/b007-safari.md`: open a starter, drag a card, draw an arrow, run the simulation with a pulse, ⌘C/⌘V a card within the tab and into a second tab (Mac only), open ƒx and type a formula; a screenshot per check in `notes/b007/` (local); anything that fails is listed there as a proposed backlog item. Firefox is out (Steff, 2026-12-01).
+- Started: 2026-12-01
+- Sprint: 261130-witty-ripple · worker: 261201-young-wren · attempt: 1
 
 ### B-024 Bring the user guide up to studio v0.8.0  `P2`
 - Added: 2026-11-30 · source: session 261130-vital-summit (model review)
-- Done when: the user guide (future-thinking-studio-docs) in every language says the studio recognises ten archetypes and names them as the lexicon does; it explains that a delayed arrow starts empty and that tied loops show as one period (R1+R2); every starter description or quoted behaviour matches v0.8.0 (consultancy now has the moat and copycat loops); `grep -ri "four archetypes"` and its NL/FR equivalents find nothing; the guide builds and is deployed after Steff's go.
+- Done when: the user guide (future-thinking-studio-docs) in every language it has says the studio recognises ten archetypes, named exactly as in the studio lexicon (`docs/lexicon.json`); it explains that a delayed arrow starts empty and that tied loops show as one period; every starter description or quoted behaviour matches v0.8.0 (consultancy has the moat and copycat loops), checked against `src/starters` and `docs/model-rules.md`; `grep -ri` for "four archetypes" and its NL/FR equivalents finds nothing; `npm run build` passes; deployed live with `npm run deploy -- --live` (Steff's go, 2026-12-01) and the changed pages checked on futurethinkingstudio.coachsteff.live/docs/.
 - Notes: found in `en/guide/05-feedback-loops.md`; source of truth is `docs/model-rules.md` in the studio.
+- Started: 2026-12-01
+- Sprint: 261130-witty-ripple · worker: 261201-proud-stone · repo: future-thinking-studio-docs · attempt: 1
 
+## Ready
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
