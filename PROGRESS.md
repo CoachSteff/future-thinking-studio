@@ -265,3 +265,15 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: B-037 rename the model from the top-bar title; B-038 rename a variable on its card; B-041 clicked variables go
   into the formula as `[Name]`; B-040 the causes list scrolls one per line; B-034 iPad top-bar labels sized and centred.
 - Verified: 185 tests, tsc, build.
+
+## 2026-12-01 — Sprint 261201-sunny-wolf: sidebar menu, formula language, large scenario charts
+- Done: B-035 "…" menu beside each model (pin, rename, move to project, delete) with a Pinned section; B-039 formula names as
+  pills in the card's colour; B-043 constants (pi, e), the run clock (time, dt, horizon) and the classic functions
+  (root, log, floor, ceil, mod, clamp, and/or/not, choose, step, ramp, pulse); B-052 wind-tunnel and matrix charts open
+  large on a shared scale; B-053 Scenarios and Wind tunnel panels fold like the map inspector.
+- Verified: 233 tests, tsc, build on main; wind tunnel and panel checks rerun by CDP on the merged build.
+- Next: B-057 the same model menu for hosted members.
+
+## 2026-12-01 — v0.11.0: model menu, richer formulas, large scenario charts
+- Done: B-035, B-039, B-043, B-052, B-053 (see the sprint above). Hosted pins v0.11.0; guide lists the new formula functions.
+- Verified: 233 tests, tsc, build.

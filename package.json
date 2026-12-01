@@ -1,6 +1,6 @@
 {
   "name": "future-thinking-studio",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "An educational studio for systems thinking and scenario thinking: map how things connect, see what happens next, test strategies across futures.",

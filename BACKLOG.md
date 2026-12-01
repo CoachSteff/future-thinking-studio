@@ -1,45 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 57
+next_id: 58
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-035 Pin, move and delete models from the sidebar, with a Pinned section  `P1`
-- Added: 2026-12-01 · source: Steff (screenshot of a "…" menu: Pin, Rename, Move to project, Delete); raised to P1 2026-12-01 ("snel werk")
-- Done when: the "…" button beside each model in the sidebar (from B-021) opens a menu with Pin, Rename, Move to project (a submenu of the library's folders, `useLibrary` `folders` / `moveTo`) and Delete, separated by a divider, with icons as in the screenshot and no "Mark as unread"; Pin moves the model into a new **Pinned** section above **Recent** (hidden while empty), kept across reloads, and the item then reads Unpin, which returns it to Recent; Rename edits the name inline, Enter saves, Escape cancels, and Projects shows the new name; Move to project files the model in the chosen folder, visible under Projects; the same menu opens on right-click and works by keyboard (arrows, Enter, Escape) and on touch; hidden when `edition.projects` is set unless the edition supplies the same actions; labels in NL, EN and FR (i18n key test passes); unit tests for pin, rename and move through the functions the menu calls; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL. Sharpened (sprint 261201-sunny-wolf): Delete uses the same confirmation as B-021's delete; on touch a long-press on a model opens the menu; pinned state survives a reload (unit test through the library store's storage) and a pinned model that is deleted leaves no empty Pinned heading.
-- Notes: the hosted edition has its own projects list (Mijn modellen) with rename, delete and folders; bump the hosted repo so members get the same menu.
-- Started: 2026-12-01 · branch: sprint/b035-sidebar-menu
-- Sprint: 261201-sunny-wolf · worker: 261201-silver-creek · attempt: 1
-
-### B-039 Show variable names in formulas as pills in the card's colour  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: inside the formula editor every variable name the formula uses is drawn as a pill whose background is that variable card's fill (`tintFill` from `src/lib/tints.ts`, the neutral fill for tint `none`), and the buttons in the list of available variables use the same pill colours; text stays readable (contrast at least 4.5:1) in light and dark theme; typing, the cursor, selection, undo and paste behave as in a plain text field; unknown names get no pill; screenshot light and dark. Sharpened (sprint 261201-sunny-wolf): pills stay aligned with the typed text when the formula wraps over three or more lines and when the field scrolls (screenshot of a long formula scrolled); a unit test computes the contrast of pill text on every tint fill in light and dark and asserts at least 4.5:1; the pill layer is not read by screen readers twice (aria-hidden) and the textarea keeps its label.
-- Notes: the editor is a plain `<textarea>` in `FormulaField` (`src/components/Inspector.tsx`), which cannot colour parts of its text; needs a highlight layer behind it or a small code-editor field.
-- Started: 2026-12-01 · branch: sprint/b039-formula-pills
-- Sprint: 261201-sunny-wolf · worker: 261201-ivory-ridge · attempt: 1
-
-### B-043 Add constants, time and the classic system-dynamics functions to formulas  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: the formula language (`src/engine/formula.ts`, still its own parser, no `eval`) reads the constants `pi` and `e`, the run's `time` (current time unit), `dt` and `horizon`; the functions `root(x, n)` (nth root), `log(x)` (base 10), `floor`, `ceil`, `mod(a, b)`, `clamp(x, lo, hi)`, `and`, `or`, `not`, `choose(n, a, b, …)` (the nth value) and the test inputs `step(height, at)`, `ramp(slope, from, to)` and `pulse(height, at, width)`; a variable named like a constant still wins inside square brackets; each has a unit test with a hand-computed value; `docs/model-rules.md` and the user guide list them with one example each in NL, EN and FR; the plain-language check names them; `npm test`, `npx tsc -b`, `npm run build` pass. Sharpened (sprint 261201-sunny-wolf): every starter's behaviour tests pass unchanged, so existing models whose variables are called `time`, `e` or similar keep their results; `step`, `ramp` and `pulse` give the same run at the default `dt` and at half that `dt` within 1 % (unit test).
-- Notes: "nth function" is nth root plus `choose`, confirmed by Steff 2026-12-01. `step`, `ramp` and `pulse` are what modellers use to test a policy at a moment in time.
-- Started: 2026-12-01 · branch: sprint/b043-formula-functions
-- Sprint: 261201-sunny-wolf · worker: 261201-slim-shark · attempt: 1
-
-### B-052 Open a scenario's simulation large in the wind tunnel and scenario matrix  `P2`
-- Added: 2026-12-01 · source: Steff (screenshot of the wind tunnel: the small charts all look alike)
-- Done when: clicking or tapping a cell's small chart in the wind tunnel (`WindTunnelStep.tsx`) or a quadrant's chart in the scenario matrix (`ScenariosStep.tsx`) opens it large, in the same full-screen chart as B-023, with time on the x-axis, values on the y-axis, one line per performance indicator and a legend; from a wind-tunnel cell a switch shows all strategies for that scenario in one chart; the small charts of one indicator share one y-scale across the table, so differences between strategies are visible at a glance (today they look alike); keyboard (Enter opens, Escape closes) and touch work; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; screenshot before and after of the wind tunnel in the screenshot's model. Sharpened (sprint 261201-sunny-wolf): the screenshot's model is not in the repo, so use a starter whose wind tunnel has at least two strategies and two scenarios; each small chart is a button with an accessible name (indicator, strategy, scenario); a unit test covers the shared y-scale (min and max over all cells of one indicator).
-- Started: 2026-12-01 · branch: sprint/b052-large-charts
-- Sprint: 261201-sunny-wolf · worker: 261201-onyx-ruby · attempt: 1
-
-### B-053 Let the side panel collapse on every tab  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: the side panel of Scenarios, Wind tunnel and every other tab that has one collapses and reopens with the same control and the same remembered setting as the map's inspector (`inspectorCollapsed` in `src/lib/preferences.ts`); the content takes the freed width; keyboard and touch work; checked on desktop and iPad landscape in EN and NL; `npm test`, `npx tsc -b`, `npm run build` pass. Sharpened (sprint 261201-sunny-wolf): the collapse toggle stays reachable (at least 44 px on touch) when collapsed, in iPad portrait too; a reload keeps the collapsed state on every tab; a unit test or component test covers the shared preference.
-- Started: 2026-12-01 · branch: sprint/b053-panel-collapse
-- Sprint: 261201-sunny-wolf · worker: 261201-first-coyote · attempt: 1
 
 ## Ready
+### B-057 Give hosted members the sidebar's pin, rename, move and delete menu  `P2`
+- Added: 2026-12-01 · source: sprint 261201-sunny-wolf (B-035 review)
+- Done when: the hosted edition passes `projects.actions` (`ModelActions` in the studio's `src/edition.ts`) backed by Mijn modellen, so members see the same "…" menu as the community edition; pin is stored per member and survives a reload and a second device; rename, move and delete change Mijn modellen on the server; hosted `npm test`, `npx tsc -b`, `npm run build` pass; checked in the hosted mock (`npm run dev:mock`).
 
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`
 - Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
@@ -125,6 +96,16 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-035 Pin, move and delete models from the sidebar, with a Pinned section  `P1`
+- Done: 2026-12-01 · evidence: pin, rename, move to project and delete from the sidebar's "…" menu, Pinned section above Recent, right-click, keyboard, long-press on touch, matches Steff's reference (notes/b035 in the worktree); EN and NL browser-checked; 233 tests, tsc, build on main · commits 6ee1141, 53a02d3, merge on main
+### B-039 Show variable names in formulas as pills in the card's colour  `P2`
+- Done: 2026-12-01 · evidence: formula names drawn as pills in the card's tint, causes list in the same colours, contrast unit test over every tint in light and dark, aligned when wrapped and scrolled (screenshots light/dark), undo and paste checked · commit f03c598
+### B-043 Add constants, time and the classic system-dynamics functions to formulas  `P2`
+- Done: 2026-12-01 · evidence: pi, e, time, dt, horizon and root, log, floor, ceil, mod, clamp, and, or, not, choose, step, ramp, pulse with hand-computed unit tests; starters' behaviour tests unchanged; half-dt within 1 %; docs/model-rules.md and the user guide (NL/EN/FR) list them · commits cd245ee, 6e5acb4; docs 1ced8ac
+### B-052 Open a scenario's simulation large in the wind tunnel and scenario matrix  `P2`
+- Done: 2026-12-01 · evidence: wind-tunnel cells and matrix quadrants open in the full-screen chart, This strategy / All strategies switch, shared y-scale per indicator (unit test), Enter/Escape/touch, NL/EN/FR; rechecked on merged main by the worker's CDP script · commit e94d652
+### B-053 Let the side panel collapse on every tab  `P2`
+- Done: 2026-12-01 · evidence: Scenarios and Wind tunnel panels fold like the map inspector with one shared preference, kept across reload, 44 px toggle on touch, desktop and iPad landscape/portrait in EN and NL; rechecked on merged main · commit bcb8c15
 ### B-041 Insert a clicked variable into the formula in square brackets  `P2`
 - Done: 2026-12-01 · evidence: `[Name]` inserted for every name, cursor after `]`, 4 new formula tests incl. `[Price]`=`Price`; Tab+Enter in browser inserts bracketed name; 185 tests, tsc, build pass · commit ad00b30, merged b3946a4
 ### B-040 List the available variables in a vertical scrollable list  `P2`
