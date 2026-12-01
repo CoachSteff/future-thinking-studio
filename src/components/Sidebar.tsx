@@ -244,7 +244,7 @@ function RecentItem({ model, open, onOpen, canDelete }: { model: RecentModel; op
               const r = e.currentTarget.getBoundingClientRect();
               openMenuAt(r.right, r.bottom + 4);
             }}
-            className={`mr-1 flex size-6 shrink-0 items-center justify-center rounded text-fg-faint hover:bg-canvas-alt hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 ${menu ? 'opacity-100' : 'opacity-0'}`}
+            className={`mr-1 flex size-6 shrink-0 items-center justify-center rounded text-fg-faint hover:bg-canvas-alt hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${menu ? 'opacity-100' : 'opacity-0'}`}
           >
             <Ellipsis className="size-4" aria-hidden />
           </button>
