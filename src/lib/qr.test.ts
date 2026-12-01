@@ -10,6 +10,8 @@ import { encodeModel, shareUrl } from './share';
 const HOSTED = new URL('https://coachsteff.github.io/future-thinking-studio/');
 // The level QrDialog uses for a full model link.
 const LEVEL = 'L';
+// Room left in every link, so that a small edit to a starter still fits.
+const MARGIN = 100;
 
 const fits = (text: string) => qrMatrix(text, LEVEL) !== null;
 
@@ -51,5 +53,6 @@ describe('Starter share links in a QR code', () => {
     console.table(rows);
     expect(rows).toHaveLength(BUILTIN_TEMPLATES.length * LOCALES.length);
     expect(misfits, 'share links too long for a QR code').toEqual([]);
+    expect(rows.filter((r) => r.margin < MARGIN), `share links with less than ${MARGIN} characters to spare`).toEqual([]);
   }, 60_000);
 });
