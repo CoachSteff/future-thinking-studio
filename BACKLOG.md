@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 58
+next_id: 60
 last_groomed: 2026-11-30
 ---
 
@@ -93,6 +93,10 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-058 Highlight a selected variable's line in the simulator, and select a variable from its line  `P2`
+- Done: 2026-12-01 · evidence: selecting a variable on the map draws its line on top (3.5 px) and fades the others to 30 % (and adds it to the chart if it was not pinned); clicking a line (12 px hit zone) or its label selects that variable on the map and opens its panel; mouse hover previews the same highlight; CDP check notes/smoke-sunny-wolf/b058 (results.json, screenshots); 233 tests, tsc, build · source: Steff 2026-12-01
+### B-059 Show a resize cursor on the simulator's time line  `P2`
+- Done: 2026-12-01 · evidence: a 14 px invisible grip on the vertical time line shows the `col-resize` cursor (two bars with arrows) and a "Drag to move back or forward in time" tooltip in NL/EN/FR; the cursor stays while dragging and time moves (20 to 13.6 in the check); notes/smoke-sunny-wolf/b058/results.json · source: Steff 2026-12-01
 ### B-057 Give hosted members the sidebar's pin, rename, move and delete menu  `P2`
 - Done: 2026-12-01 · evidence: hosted edition passes `projects.actions` backed by Mijn modellen; pins in member preferences (survive reload, forgotten on delete, within the preference cap, unit tests); rename via putModel, move and delete via Mijn modellen's paths (unit tests); checked in the hosted mock in NL and EN (screenshots in session 261201-sunny-wolf data/b057); hosted 94 tests, tsc, build; deployed live · hosted commit 2dfb9d2, merge 841050e
 ### B-035 Pin, move and delete models from the sidebar, with a Pinned section  `P1`

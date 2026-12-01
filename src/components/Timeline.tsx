@@ -36,6 +36,8 @@ export function Timeline({
   bandsLabel,
   onBand,
   onScrub,
+  selectedId,
+  onSelectLine,
   fill = false,
 }: {
   /** Fill the parent's height as well as its width, for the full-screen view. */
@@ -50,6 +52,10 @@ export function Timeline({
   ghost?: Array<[number, number]>;
   range?: ChartRange;
   onScrub?: (time: number) => void;
+  /** The variable selected on the map: its line is drawn on top and the others step back. */
+  selectedId?: string;
+  /** Clicking a line or its label selects that variable. */
+  onSelectLine?: (id: string) => void;
 }) {
   const { t } = useT();
   const reading = useReading();
@@ -77,7 +83,9 @@ export function Timeline({
   const H = plotH + (bands ? BAND_H + 6 : 0);
   const innerH = plotH - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
-  const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId);
+  const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId || f.id === selectedId);
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const focusId = hoverId ?? selectedId;
   // Automatic: every line spans its own range over the run. Otherwise each line is a share of its variable's
   // scale, so variables in different units still share one axis.
   const own = (raw: number[]) => {
@@ -102,8 +110,9 @@ export function Timeline({
       : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), ghost);
   const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
   const mid = (lo + hi) / 2;
-  // The watched line is drawn last, on top.
-  shown.sort((a, b) => (a.id === watchId ? 1 : 0) - (b.id === watchId ? 1 : 0));
+  // The watched line is drawn on top, and the selected or hovered one above that.
+  const rank = (id: string) => (id === focusId ? 2 : id === watchId ? 1 : 0);
+  shown.sort((a, b) => rank(a.id) - rank(b.id));
   const last = Math.min(stepIndex, result.times.length - 1);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((u) => Math.round(u * horizon));
 
@@ -140,8 +149,11 @@ export function Timeline({
         className="block touch-none"
         onPointerDown={(e) => {
           scrub(e.clientX);
+          const fromGrip = (e.target as Element).hasAttribute?.('data-playhead');
+          if (fromGrip) document.body.style.cursor = 'col-resize';
           const move = (ev: PointerEvent) => scrub(ev.clientX);
           const end = () => {
+            if (fromGrip) document.body.style.cursor = '';
             window.removeEventListener('pointermove', move);
             window.removeEventListener('pointerup', end);
             window.removeEventListener('pointercancel', end);
@@ -190,9 +202,23 @@ export function Timeline({
           shown.map((f) => {
             const series = values[f.id];
             if (!series) return null;
-            const watched = f.id === watchId;
+            const focused = f.id === focusId;
+            const watched = f.id === watchId || focused;
+            // While a line is selected or hovered, the others step back.
+            const dimmed = focusId !== undefined && !focused && shown.some((x) => x.id === focusId);
             // A coloured variable keeps its colour; a neutral one is the accent when watched, quiet otherwise.
             const color = tintLine(f.tint) ?? (watched ? 'var(--color-signature)' : 'var(--color-ink-faint)');
+            const pick = onSelectLine
+              ? {
+                  style: { cursor: 'pointer' },
+                  onPointerEnter: (e: React.PointerEvent) => e.pointerType === 'mouse' && setHoverId(f.id),
+                  onPointerLeave: () => setHoverId((h) => (h === f.id ? null : h)),
+                  onPointerDown: (e: React.PointerEvent) => {
+                    e.stopPropagation();
+                    onSelectLine(f.id);
+                  },
+                }
+              : {};
             const stride = Math.max(1, Math.floor(last / 240));
             const pts: string[] = [];
             for (let i = 0; i <= last; i += stride) pts.push(`${sx(result.times[i]).toFixed(1)},${sy(series[i]).toFixed(1)}`);
@@ -200,16 +226,20 @@ export function Timeline({
             const tipX = sx(result.times[last]);
             const tipY = sy(series[last]);
             return (
-              <g key={f.id}>
+              <g key={f.id} opacity={dimmed ? 0.3 : 1} data-line={f.id} data-focused={focused || undefined}>
                 <polyline
                   points={pts.join(' ')}
                   fill="none"
                   style={{ stroke: color }}
-                  strokeWidth={watched ? 3 : 1.8}
+                  strokeWidth={focused ? 3.5 : watched ? 3 : 1.8}
                   strokeLinejoin="round"
                 />
                 <circle cx={tipX} cy={tipY} r={watched ? 3.5 : 2.5} style={{ fill: color }} />
+                {onSelectLine && (
+                  <polyline points={pts.join(' ')} fill="none" stroke="transparent" strokeWidth={12} pointerEvents="stroke" {...pick} />
+                )}
                 <text
+                  {...pick}
                   x={tipX + 6}
                   y={labelY.get(f.id) ?? tipY + 3.5}
                   fontSize={10.5}
@@ -267,6 +297,20 @@ export function Timeline({
           strokeOpacity={0.6}
           strokeWidth={1}
         />
+        {onScrub && (
+          // A wider, invisible grip on the time line: the resize cursor says it can be dragged back and forth.
+          <rect
+            data-playhead
+            x={sx(result.times[last] ?? 0) - 7}
+            y={PAD.top}
+            width={14}
+            height={innerH}
+            fill="transparent"
+            style={{ cursor: 'col-resize' }}
+          >
+            <title>{t('run.chart.scrub')}</title>
+          </rect>
+        )}
       </svg>
     </div>
   );

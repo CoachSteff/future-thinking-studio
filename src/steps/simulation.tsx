@@ -168,6 +168,8 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
     bandsLabel: t('loops.dominance.title'),
     onBand: (key: string) => select({ kind: 'loop', id: key }),
     onScrub: (time: number) => (run.setPlaying(false), run.setTime(time)),
+    selectedId: selected?.id,
+    onSelectLine: (id: string) => select({ kind: 'factor', id }),
   };
 
   return (
