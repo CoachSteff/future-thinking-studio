@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 29
+next_id: 30
 last_groomed: 2026-11-30
 ---
 
@@ -20,13 +20,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-01
 - Sprint: 261130-witty-ripple · worker: 261201-young-wren · attempt: 1
 
-### B-024 Bring the user guide up to studio v0.8.0  `P2`
-- Added: 2026-11-30 · source: session 261130-vital-summit (model review)
-- Done when: the user guide (future-thinking-studio-docs) in every language it has says the studio recognises ten archetypes, named exactly as in the studio lexicon (`docs/lexicon.json`); it explains that a delayed arrow starts empty and that tied loops show as one period; every starter description or quoted behaviour matches v0.8.0 (consultancy has the moat and copycat loops), checked against `src/starters` and `docs/model-rules.md`; `grep -ri` for "four archetypes" and its NL/FR equivalents finds nothing; `npm run build` passes; deployed live with `npm run deploy -- --live` (Steff's go, 2026-12-01) and the changed pages checked on futurethinkingstudio.coachsteff.live/docs/.
-- Notes: found in `en/guide/05-feedback-loops.md`; source of truth is `docs/model-rules.md` in the studio.
-- Started: 2026-12-01
-- Sprint: 261130-witty-ripple · worker: 261201-proud-stone · repo: future-thinking-studio-docs · attempt: 1
-
 ## Ready
 ### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
 - Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
@@ -39,6 +32,10 @@ last_groomed: 2026-11-30
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
+### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
+- Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
+- Done when: every screenshot in the user guide that shows a starter run, the simulate chart or the loop panel is retaken on v0.8.0 (or later) at the same size and theme; no image shows a value the text contradicts; the guide builds; deployed only on Steff's go.
+
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
@@ -56,6 +53,13 @@ last_groomed: 2026-11-30
 - Checked: 2026-12-01
 
 ## Done
+### B-024 Bring the user guide up to studio v0.8.0  `P2`
+- Added: 2026-11-30 · source: session 261130-vital-summit (model review)
+- Done when: the user guide (future-thinking-studio-docs) in every language it has says the studio recognises ten archetypes, named exactly as in the studio lexicon (`docs/lexicon.json`); it explains that a delayed arrow starts empty and that tied loops show as one period; every starter description or quoted behaviour matches v0.8.0 (consultancy has the moat and copycat loops), checked against `src/starters` and `docs/model-rules.md`; `grep -ri` for "four archetypes" and its NL/FR equivalents finds nothing; `npm run build` passes; deployed live with `npm run deploy -- --live` (Steff's go, 2026-12-01) and the changed pages checked on futurethinkingstudio.coachsteff.live/docs/.
+- Notes: found in `en/guide/05-feedback-loops.md`; source of truth is `docs/model-rules.md` in the studio.
+- Started: 2026-12-01
+- Closed: 2026-12-01 · evidence: the guide exists in English only; 05-feedback-loops names the ten classic archetypes with a table, the glossary lists all ten in EN/NL/FR by lexicon term; 03-models says a delayed link starts empty, 04-simulate explains merged periods and R1+R2; starter stories rechecked by running the v0.8.0 engine (consultancy's moat and copycats, AI adoption's new curve, hover and loop examples); grep for four/vier/quatre archetypes finds nothing; build and 160 links pass; deployed live, and the live 05, 04 and 03 pages show the new text (checked with curl by the sprint lead). Commit 7b61899 in future-thinking-studio-docs, not pushed. Screenshots still show v0.7.5 runs: B-029.
+
 ### B-021 Delete a model from the sidebar's recent list  `P2`
 - Added: 2026-11-30 · source: Steff
 - Done when: each model in the sidebar's recent list offers Delete on right-click (context menu) and from a "…" button that appears on hover and on keyboard focus, opens with Enter or Space and closes with Escape; Delete asks for confirmation with the same text as on Projects (`projects.model.deleteConfirm`), then removes the model from the library and the list; deleting the open model leaves the studio on Projects or an empty model with no console error; the menu does not appear when the edition supplies its own projects list (`edition.projects`); the menu's labels exist in NL, EN and FR (the i18n key test passes); a unit test removes the open model through the same function the menu calls and checks the library and the recent list no longer hold it; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
