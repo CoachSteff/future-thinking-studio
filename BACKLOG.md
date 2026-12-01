@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 36
+next_id: 43
 last_groomed: 2026-11-30
 ---
 
@@ -42,7 +42,38 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff (screenshot of a "…" menu: Pin, Rename, Move to project, Delete)
 - Done when: the "…" button beside each model in the sidebar's recent list (from B-021) opens a menu with Pin, Rename, Move to project (a submenu of the library's folders, `useLibrary` `folders` / `moveTo`) and Delete, separated by a divider, with icons as in the screenshot and no "Mark as unread"; Pin keeps a model at the top of the recent list across reloads and the item reads Unpin when pinned; Rename edits the name inline, Enter saves, Escape cancels, and Projects shows the new name; Move to project files the model in the chosen folder, visible under Projects; the same menu opens on right-click and works by keyboard (arrows, Enter, Escape) and on touch; hidden when `edition.projects` is set; labels in NL, EN and FR (i18n key test passes); unit tests for pin, rename and move through the functions the menu calls; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
 
+### B-037 Edit the model's name directly in the title above the canvas  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: on the map step, clicking (or tapping, or Enter on focus) the title in the top bar (`Topbar.tsx`, `meta.title`) turns it into a text field; Enter or blur saves to `meta.title`, Escape cancels, an empty name falls back to the previous one; the new name shows in the sidebar's recent list and in Projects; the field has an accessible name in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on desktop and iPad.
+
+### B-038 Edit a variable's name directly on its card  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: double-clicking (double-tap on touch, F2 or Enter on a selected card) a variable card's name on the canvas edits it in place; Enter or blur saves through the same `updateFactor` label patch as the side panel, so formulas using the old name are renamed; Escape cancels; an empty name keeps the old one; dragging and selecting the card still work; unit test that an in-card rename updates a formula; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on desktop and iPad.
+
+### B-039 Show variable names in formulas as pills in the card's colour  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: inside the formula editor every variable name the formula uses is drawn as a pill whose background is that variable card's fill (`tintFill` from `src/lib/tints.ts`, the neutral fill for tint `none`), and the buttons in the list of available variables use the same pill colours; text stays readable (contrast at least 4.5:1) in light and dark theme; typing, the cursor, selection, undo and paste behave as in a plain text field; unknown names get no pill; screenshot light and dark.
+- Notes: the editor is a plain `<textarea>` in `FormulaField` (`src/components/Inspector.tsx`), which cannot colour parts of its text; needs a highlight layer behind it or a small code-editor field.
+
+### B-040 List the available variables in a vertical scrollable list  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: below the formula field the available variables show one per line in a list with a fixed maximum height that scrolls when longer (a model with 20 causes scrolls, the panel does not grow past it); each row is a button reachable by keyboard; works with touch scrolling on the iPad; screenshot.
+
+### B-041 Insert a clicked variable into the formula in square brackets  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: clicking a variable in the list inserts `[Name]` at the cursor (replacing a selection) for every name, also one-word names, which `formulaName` writes bare today; the cursor lands after the closing bracket; the formula still evaluates the same (parser accepts bracketed one-word names); unit test for the inserted text and its evaluation; `npm test` passes.
+
+### B-042 Open the formula editor in its own large window  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; clicking a variable inserts it as in B-041, names show as pills as in B-039; the plain-language check and errors update as you type; buttons for the operators and functions the formula language supports insert them at the cursor; Escape or a close button returns to the panel with the formula saved; keyboard and touch work; labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on desktop and iPad.
+- Notes: depends on B-039 and B-041 for pills and bracket insertion.
+
 ## Open
+### B-036 Let a variable be a subsystem  `P3`
+- Added: 2026-12-01 · source: Steff
+- Done when: (not yet defined)
+- Checked: 2026-12-01, new; open questions: does a subsystem open as its own map inside the variable, how its inside drives the variable's value in the simulation, and how it is shared and exported.
+
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
 - Done when: (not yet defined) — decide per item to do or drop: refuse arrows into exogenous and policy variables; Canvas ref writes during render; an accessibility pass; a fallback for `light-dark()`; Biome; component tests.
