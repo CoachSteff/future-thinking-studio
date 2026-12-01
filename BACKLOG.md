@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 34
+next_id: 36
 last_groomed: 2026-11-30
 ---
 
@@ -33,6 +33,14 @@ last_groomed: 2026-11-30
 ### B-033 Keep the formula's feedback visible above the iPad keyboard in landscape  `P3`
 - Added: 2026-12-01 · source: Steff, split from B-020
 - Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, landscape) with the on-screen keyboard up, the ƒx field, its header and its whole feedback line(s) are visible at once (today 77 of 216 px of feedback show in the 266 pt left); portrait unchanged; screenshot of both.
+
+### B-034 Size and centre the language and theme labels in the iPad top bar  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, portrait and landscape) the labels of the language switch (`LanguageSwitch.tsx`) and theme switch (`ThemeSwitch.tsx`) use the same font size as the other top-bar buttons, and each label's centre lies within 1 px of its button's centre horizontally and vertically (measured with getBoundingClientRect); the 44 px touch targets stay; desktop Chrome and Safari unchanged; screenshot before and after.
+
+### B-035 Add an actions menu next to each model name in the sidebar  `P2`
+- Added: 2026-12-01 · source: Steff (screenshot of a "…" menu: Pin, Rename, Move to project, Delete)
+- Done when: the "…" button beside each model in the sidebar's recent list (from B-021) opens a menu with Pin, Rename, Move to project (a submenu of the library's folders, `useLibrary` `folders` / `moveTo`) and Delete, separated by a divider, with icons as in the screenshot and no "Mark as unread"; Pin keeps a model at the top of the recent list across reloads and the item reads Unpin when pinned; Rename edits the name inline, Enter saves, Escape cancels, and Projects shows the new name; Move to project files the model in the chosen folder, visible under Projects; the same menu opens on right-click and works by keyboard (arrows, Enter, Escape) and on touch; hidden when `edition.projects` is set; labels in NL, EN and FR (i18n key test passes); unit tests for pin, rename and move through the functions the menu calls; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
 
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
