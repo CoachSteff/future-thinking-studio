@@ -146,7 +146,8 @@ if(Quality < 40, 0.2, 0.05)
 ```
 
 - **Names** are written as on the canvas, in square brackets when they have more than one word. Case does
-  not matter.
+  not matter. Brackets also work around a one-word name: `[Price]` reads exactly like `Price`, and clicking a
+  variable under the formula field always inserts it in brackets.
 - A formula may only use variables that have an **arrow into** its variable, so the diagram always shows
   what a formula depends on. Draw the arrow first.
 - **Arithmetic**: `+ - * / ^` and brackets. **Comparisons**: `< <= > >= = <>`, which give 1 (true) or 0

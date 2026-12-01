@@ -258,6 +258,15 @@ export function bindFormula(model: ScenarioModel, factorId: string): BoundFormul
 export const formulaName = (label: string) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(label) ? label : `[${label}]`);
 
 /**
+ * `text` with a name put in place of the selection `from`..`to`, always in square brackets so a click inserts
+ * the same form for every name, and where the cursor goes: right after the closing bracket.
+ */
+export function insertFormulaName(text: string, from: number, to: number, label: string) {
+  const name = `[${label}]`;
+  return { text: text.slice(0, from) + name + text.slice(to), cursor: from + name.length };
+}
+
+/**
  * The same formula with names replaced: `rename` gets each name as written and returns the new label, or null
  * to leave it. A formula that cannot be read is returned as it is.
  */

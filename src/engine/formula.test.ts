@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindFormula, evaluate, isFormulaError, parseFormula, renameInFormula } from './formula';
+import { bindFormula, evaluate, insertFormulaName, isFormulaError, parseFormula, renameInFormula } from './formula';
 import { detectLoops } from './loops';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
@@ -133,5 +133,27 @@ describe('formulas in a model', () => {
   it('ignores a formula that does not hold up, and falls back to the arrows', () => {
     const m = M([F('p', 'Push', 70, { role: 'external' }), F('x', 'X', 50, { formula: 'Push +' })], [L('p', 'x')], 10);
     expect(at(runStockFlow(m), 'x', 0)).toBeCloseTo(50, 6);
+  });
+});
+
+describe('inserting a name', () => {
+  it('always writes the name in square brackets, one-word names included', () => {
+    expect(insertFormulaName('', 0, 0, 'Price')).toEqual({ text: '[Price]', cursor: 7 });
+    expect(insertFormulaName('', 0, 0, 'Active clients')).toEqual({ text: '[Active clients]', cursor: 16 });
+  });
+
+  it('inserts at the cursor and puts the cursor right after the bracket', () => {
+    const r = insertFormulaName('2 *  + 1', 4, 4, 'Price');
+    expect(r).toEqual({ text: '2 * [Price] + 1', cursor: 11 });
+    expect(r.text[r.cursor - 1]).toBe(']');
+  });
+
+  it('replaces a selection', () => {
+    expect(insertFormulaName('2 * Cost + 1', 4, 8, 'Price')).toEqual({ text: '2 * [Price] + 1', cursor: 11 });
+  });
+
+  it('reads [Price] exactly like Price', () => {
+    expect(calc('[Price] * 2', { price: 21 })).toBe(calc('Price * 2', { price: 21 }));
+    expect(calc('[Price] * 2', { price: 21 })).toBe(42);
   });
 });
