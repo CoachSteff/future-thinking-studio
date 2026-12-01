@@ -1,20 +1,11 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 30
+next_id: 32
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-020 Make the studio work on tablets such as the iPad  `P2`
-- Added: 2026-11-30 · source: Steff
-- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
-- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
-- Started: 2026-11-30
-- Notes: code merged to main (989ccc9): two-finger pinch, rest-then-drag box-select, double tap adds, 44 px targets under (pointer: coarse), "Your model" button below 1024 px, keyboard-aware layout, touch hint in NL/EN/FR; desktop pixel-identical; zero sub-44 px targets in both orientations. Criteria 1 and 2 fail on the letter: the iOS Simulator app is missing from Xcode on this Mac, so only portrait was seen in real Safari; landscape and every gesture ran in Chrome iPad emulation with real touch events. Evidence in `notes/b020-ipad.md` (local, in the b020 worktree).
-- Notes: 2026-12-01, Xcode 27 replaced Simulator.app with Device Hub (already installed), so the Simulator criteria can be met; Steff asked for special care on pinch and two-finger gestures.
-- Sprint: 261130-witty-ripple · worker: 261130-awake-carbon · attempt: 2
-
 ### B-026 Make every starter's share link fit its QR code in NL and FR  `P1`
 - Added: 2026-12-01 · source: B-025 test (sprint 261130-witty-ripple)
 - Done when: B-025's test (`src/lib/qr.test.ts` on sprint/b025-qr-limit) passes for all 18 links with at least 100 characters of margin each; done first by leaving defaults and derivable fields out of the share payload (`src/lib/share.ts`), and only if that is not enough by shortening starter texts; a saved share link from v0.8.0 still opens; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -47,6 +38,14 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
 - Done when: every screenshot in the user guide that shows a starter run, the simulate chart or the loop panel is retaken on v0.8.0 (or later) at the same size and theme; no image shows a value the text contradicts; the guide builds; deployed only on Steff's go.
 
+### B-030 Keep Safari's edge swipe on the iPad from leaving the current step  `P3`
+- Added: 2026-12-01 · source: B-020 attempt 2
+- Done when: in iPad Safari, a swipe from the left or right screen edge, on the sidebar or the canvas, leaves the open step and model as they were, or a deliberate choice is written down that steps stay in browser history; checked in Device Hub.
+
+### B-031 Make a tap on an arrow select it every time in iPad landscape  `P3`
+- Added: 2026-12-01 · source: B-020 attempt 2 (1 of 30 gesture checks missed)
+- Done when: the landscape gesture run in real iPad Safari selects an arrow by tap in 10 of 10 tries.
+
 ## Open
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
@@ -54,6 +53,17 @@ last_groomed: 2026-11-30
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
 
 ## Blocked
+### B-020 Make the studio work on tablets such as the iPad  `P2`
+- Added: 2026-11-30 · source: Steff
+- Done when: in the iOS Simulator (iPad Air 11-inch, Safari) against the dev server, portrait (820×1180) and landscape (1180×820): every step (Projects, Models with framing, map, run and loops, Scenarios, Wind tunnel, Presentation) and every Settings section fit the screen with no clipped, overlapping or unreachable control, shown by one screenshot per step per orientation in `notes/b020/` (local); by touch alone you can open a starter, select and drag a card, draw an arrow, box-select, pan, pinch-zoom, open every menu and popover, run the simulation with a pulse, and open ƒx and type a formula with the on-screen keyboard covering nothing needed, each written as pass/fail in `notes/b020-ipad.md`; the touch gestures for pan versus box-select are named in the map hint in NL, EN and FR; a script run in the page at both orientations under `(pointer: coarse)` finds zero visible buttons, links, inputs or menu items smaller than 44×44 px (output in the notes); desktop at 1440×900 still behaves as before (mouse box-select, Space+drag pan); `npm test` and `npm run build` pass. Anything left unfixed is listed in the notes as a proposed backlog item.
+- Notes: overlaps B-007's touch-device check; B-007 stays for Safari and Firefox on the desktop and phones. Touch panning already uses one finger on empty canvas (B-003), which may clash with box-select by touch.
+- Started: 2026-11-30
+- Notes: code merged to main (989ccc9): two-finger pinch, rest-then-drag box-select, double tap adds, 44 px targets under (pointer: coarse), "Your model" button below 1024 px, keyboard-aware layout, touch hint in NL/EN/FR; desktop pixel-identical; zero sub-44 px targets in both orientations. Criteria 1 and 2 fail on the letter: the iOS Simulator app is missing from Xcode on this Mac, so only portrait was seen in real Safari; landscape and every gesture ran in Chrome iPad emulation with real touch events. Evidence in `notes/b020-ipad.md` (local, in the b020 worktree).
+- Notes: 2026-12-01, Xcode 27 replaced Simulator.app with Device Hub (already installed), so the Simulator criteria can be met; Steff asked for special care on pinch and two-finger gestures.
+- Notes: 2026-12-01 attempt 2 (d8b13d3, merged 63cb9a3, 168 tests, tsc, build): tested in real iPad Safari (Device Hub; real two-finger touches through an Xcode UI-test runner, method in project memory and `notes/b020-ipad.md`). Fixed: double tap, pinch starting on a marker or arrow, stray click after a pinch, keyboard detection and page jump, 34 px select. Pinch and two-finger pan pass every check, no page zoom; portrait 30/30, landscape 28/30. Every line passes except: in landscape the on-screen keyboard leaves 266 pt, so the formula's feedback is only partly visible (77 of 216 px); one arrow tap missed once in landscape (B-031); Safari's edge swipe goes back a step (B-030).
+- Waiting on: Steff, accept that in iPad landscape the formula feedback is partly under the keyboard, or ask for a fix.
+- Checked: 2026-12-01
+
 ## Done
 ### B-024 Bring the user guide up to studio v0.8.0  `P2`
 - Added: 2026-11-30 · source: session 261130-vital-summit (model review)
