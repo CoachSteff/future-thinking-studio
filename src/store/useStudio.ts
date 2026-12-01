@@ -83,7 +83,8 @@ const stepFromHash = (): StepId | null => {
 
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const HISTORY_LIMIT = 100;
-const untitled = () => blankModel(translate(useLocale.getState().locale, 'frame.blank.untitled'));
+/** A blank model titled in the interface language. */
+export const untitled = () => blankModel(translate(useLocale.getState().locale, 'frame.blank.untitled'));
 
 interface StudioState {
   step: StepId;

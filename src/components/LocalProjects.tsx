@@ -1,8 +1,8 @@
 import { Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '../i18n';
-import { type LibraryFolder, type SavedModel, useLibrary } from '../store/useLibrary';
-import { blankModel, useStudio } from '../store/useStudio';
+import { deleteModel, type LibraryFolder, type SavedModel, useLibrary } from '../store/useLibrary';
+import { useStudio } from '../store/useStudio';
 import { MiniMap } from './MiniMap';
 
 const input = 'min-w-0 flex-1 rounded-md border border-line bg-canvas px-2.5 py-1.5 text-sm';
@@ -153,7 +153,6 @@ function ModelCard({ saved }: { saved: SavedModel }) {
   const { t } = useT();
   const folders = useLibrary((s) => s.folders);
   const moveTo = useLibrary((s) => s.moveTo);
-  const remove = useLibrary((s) => s.remove);
   const docId = useStudio((s) => s.docId);
   const open = docId === saved.id;
   const title = saved.model.meta.title || t('frame.blank.untitled');
@@ -164,10 +163,7 @@ function ModelCard({ saved }: { saved: SavedModel }) {
     studio.setStep('map');
   };
   const del = () => {
-    if (!window.confirm(t('projects.model.deleteConfirm', { name: title }))) return;
-    // The open model would save itself again on the next edit; a blank canvas takes its place first.
-    if (open) useStudio.getState().loadModel(blankModel(t('frame.blank.untitled')));
-    remove(saved.id);
+    if (window.confirm(t('projects.model.deleteConfirm', { name: title }))) deleteModel(saved.id);
   };
 
   return (
