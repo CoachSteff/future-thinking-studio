@@ -81,17 +81,16 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff
 - Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
 
+### B-055 Download a presentation as a PDF  `P2`
+- Added: 2026-12-01 · source: Steff (PDF confirmed 2026-12-01)
+- Done when: a "Download as PDF" action on the Presentation tab saves a PDF with one landscape A4 page per presentation step, in order: the diagram as far as it is built at that step, drawn in the same light colours as the PNG export, the step's title and explanation, the model title and page number, and the copyright line; the last page is the complete diagram; text in the PDF is real text (selectable, searchable), not an image; works for a starter with a walkthrough and one without (loop by loop); generated in the browser, no server; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; the PDF of one starter opened and checked page by page.
+
+### B-056 Add a Dashboards tab where a participant builds a dashboard on a model  `P3`
+- Added: 2026-12-01 · source: Steff (each participant for themselves; building blocks left to the agent; no sharing yet, answered 2026-12-01)
+- Done when: a new Dashboards tab lets a participant compose their own interactive dashboard (a "flight simulator" for the model) from these blocks: **slider** for a policy variable, **line chart** of one or more variables over time, **number** (a variable's end value and its change from the start, coloured favourable or unfavourable when it is a performance indicator), **scenario picker** (run under one of the scenario matrix's quadrants), **strategy picker** (apply a wind-tunnel strategy) and **text**; blocks are added from a menu, removed, reordered by drag and keyboard, and set to one of three widths in a grid; moving a slider reruns the simulation and every chart and number updates at once; a **Reset** button restores the model's starting values without changing the model; the dashboard is saved with the model (library, Mijn modellen and exported file) and left out of share links for now; an empty dashboard offers a ready-made start (the policy variables as sliders, the performance indicators as chart and numbers); works by keyboard and touch, desktop and iPad; labels in NL, EN and FR; the assistant can add and remove blocks (`studioActions` coverage test passes); `npm test`, `npx tsc -b`, `npm run build` pass; share-code size of every starter unchanged (`qr.test.ts`).
+- Notes: sharing a dashboard by link comes later (Steff: not yet).
+
 ## Open
-### B-055 Download a presentation  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: (not yet defined)
-- Checked: 2026-12-01. Proposal: a PDF with one landscape page per presentation step (the diagram as far as built, the step's title and explanation), drawn from the same light-colour rendering as the PNG export, plus the copyright line. Question for Steff: is PDF enough, or do you also want an editable PowerPoint (PPTX)?
-
-### B-056 Add a Dashboards tab to build interactive dashboards on a model  `P3`
-- Added: 2026-12-01 · source: Steff
-- Done when: (not yet defined)
-- Checked: 2026-12-01. Questions for Steff: 1. who builds and who uses a dashboard: the trainer for participants, or each participant for themselves? 2. which building blocks: sliders for policy variables, line charts, big numbers (KPI), the scenario matrix, text? 3. is a dashboard shared through a link (read-only, interactive) or shown in the studio only? 4. both editions or hosted only?
-
 ### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
 - Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
