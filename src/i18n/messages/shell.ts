@@ -16,6 +16,8 @@ export default defineMessages({
     'shell.share.hint': 'Opslaan, exporteren, openen en delen',
     'shell.link.broken': 'Deze link kon niet geopend worden. Misschien is hij niet volledig gekopieerd. Je werkt verder met het model dat al open stond.',
     'shell.link.close': 'Sluiten',
+    'shell.title.rename': 'Naam van het model',
+    'shell.title.rename.hint': 'Klik om de naam te wijzigen',
   },
   en: {
     'shell.brand.top': 'Future Thinking',
@@ -32,6 +34,8 @@ export default defineMessages({
     'shell.share.hint': 'Save, export, open and share',
     'shell.link.broken': 'This link could not be opened. It may not have been copied in full. You carry on with the model that was already open.',
     'shell.link.close': 'Close',
+    'shell.title.rename': 'Model name',
+    'shell.title.rename.hint': 'Click to rename',
   },
   fr: {
     'shell.brand.top': 'Future Thinking',
@@ -48,5 +52,7 @@ export default defineMessages({
     'shell.share.hint': 'Enregistrer, exporter, ouvrir et partager',
     'shell.link.broken': 'Ce lien n’a pas pu être ouvert. Il n’a peut-être pas été copié en entier. Vous continuez avec le modèle déjà ouvert.',
     'shell.link.close': 'Fermer',
+    'shell.title.rename': 'Nom du modèle',
+    'shell.title.rename.hint': 'Cliquez pour renommer',
   },
 });
