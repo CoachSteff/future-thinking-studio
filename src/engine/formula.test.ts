@@ -203,6 +203,18 @@ describe('formulas', () => {
       expect(calc(rule, { risk: 30, benefit: 80, budget: 0, urgent: 0 })).toBe(0);
     });
 
+    it('computes the user guide\'s worked decision rule', () => {
+      const readiness = 'weigh(2, score([Cost per user], 200, 50), 3, score(Adoption, 0, 100), 1, score(Incidents, 10, 0))';
+      // score 60, 70, 80: (120 + 210 + 80) / 6 = 68.33
+      expect(calc(readiness, { 'cost per user': 110, adoption: 70, incidents: 2 })).toBeCloseTo(68.33, 2);
+      // Adoption 50: (120 + 150 + 80) / 6 = 58.33
+      expect(calc(readiness, { 'cost per user': 110, adoption: 50, incidents: 2 })).toBeCloseTo(58.33, 2);
+      const rollout = 'if(and(threshold([Readiness score], 65), or([Budget left] > 0, [Board approval])), 20000, 0)';
+      expect(calc(rollout, { 'readiness score': 68.33, 'budget left': 5000, 'board approval': 0 })).toBe(20000);
+      expect(calc(rollout, { 'readiness score': 58.33, 'budget left': 5000, 'board approval': 0 })).toBe(0);
+      expect(calc(rollout, { 'readiness score': 68.33, 'budget left': 0, 'board approval': 1 })).toBe(20000);
+    });
+
     it('names what is wrong with weights and bounds written as numbers, and where', () => {
       expect(parseFormula('weigh(0.5, 80, 0.3)')).toMatchObject({ kind: 'weighPairs', name: 'weigh', at: 0 });
       expect(parseFormula('weigh(0.5, 80, -0.3, 60)')).toMatchObject({ kind: 'negativeWeight', name: 'weigh', at: 15 });
