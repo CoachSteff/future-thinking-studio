@@ -1,4 +1,4 @@
-import { normalizeModel } from '../engine/model';
+import { normalizeModel, parseJson } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 
 /** Marks clipboard text as cards from the studio, so other copied text is left alone on paste. */
@@ -29,7 +29,7 @@ export function cardsToText(model: ScenarioModel, factorIds: string[], noteIds: 
 export function cardsFromText(text: string): Cards | null {
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
+    raw = parseJson(text);
   } catch {
     return null;
   }
