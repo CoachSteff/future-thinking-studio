@@ -89,7 +89,10 @@ export function Topbar() {
       <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:gap-2">
         <ModelMenu />
         <LanguageSwitch />
-        <ThemeSwitch />
+        {/* A phone in portrait has no room for it here; Settings keeps it. */}
+        <div className="contents max-[30rem]:hidden">
+          <ThemeSwitch />
+        </div>
         {TopbarExtra && <TopbarExtra />}
       </div>
     </header>

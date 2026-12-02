@@ -121,8 +121,9 @@
 }
 
 /* Below the wide layout the side panel floats over the right of the map: the Simulate button centres in what
-   stays visible instead of hiding under it, above the zoom buttons, which leave it no room beside them there. */
-@media (width < 64rem) {
+   stays visible instead of hiding under it, above the zoom buttons, which leave it no room beside them there.
+   On a phone the panel covers the whole map (Inspector.tsx), so they simply stay behind it. */
+@media (40rem <= width < 64rem) {
   [data-map]:has(> aside:not(.hidden)) [data-run-button] {
     padding-right: calc(19rem + 0.75rem);
     bottom: 4.5rem;
