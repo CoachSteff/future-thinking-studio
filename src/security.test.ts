@@ -4,6 +4,8 @@ import { normalizeModel } from './engine/model';
 import { cardsFromText } from './lib/clipboard';
 import { decodeModel, encodeModel, readModelFile } from './lib/share';
 import { BUILTIN_TEMPLATES } from './templates/starters';
+import indexHtml from '../index.html?raw';
+import { CSP } from '../vite.config';
 
 /**
  * Hostile input: the studio reads formulas, model files, share links and clipboard text from anyone. None of it
@@ -26,6 +28,26 @@ describe('Source code', () => {
       text.split('\n').flatMap((line, i) => (SINKS.some((s) => s.test(line)) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
     );
     expect(found).toEqual([]);
+  });
+});
+
+describe('Content-Security-Policy', () => {
+  const directive = (name: string) => CSP.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `));
+
+  it('runs only the studio\'s own scripts', () => {
+    expect(directive('script-src')).toBe("script-src 'self'");
+    expect(CSP).not.toMatch(/unsafe-eval|unsafe-inline|unsafe-hashes|\*|https?:/);
+    expect(directive('object-src')).toBe("object-src 'none'");
+  });
+
+  it('leaves no inline script in index.html for the policy to refuse', () => {
+    const scripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const [, attrs, body] of scripts) {
+      expect(attrs).toMatch(/\bsrc=/);
+      expect(body.trim()).toBe('');
+    }
+    expect(indexHtml).not.toMatch(/\son[a-z]+\s*=/i);
   });
 });
 
