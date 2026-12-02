@@ -6,7 +6,7 @@ import { LOCALES } from '../i18n/locale';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
 import v080 from './fixtures/share-v0.8.0.json?raw';
-import starterCodes from './fixtures/starter-codes-v0.11.1.json?raw';
+import starterCodes from './fixtures/starter-codes.json?raw';
 import { decodeModel, encodeModel } from './share';
 
 // Made by the share code at git tag v0.8.0: a French starter with every optional field a user can add on top.
