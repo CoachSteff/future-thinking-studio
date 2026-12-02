@@ -6,15 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Future Thinking Studio</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <script>
-      // Apply the stored theme and language before first paint, so there is no flash.
-      try {
-        const t = JSON.parse(localStorage.getItem('fts-theme') || '{}').state?.theme
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
-        const l = JSON.parse(localStorage.getItem('fts-locale') || '{}').state?.locale
-        if (l === 'en' || l === 'fr') document.documentElement.lang = l
-      } catch {}
-    </script>
+    <script src="./theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

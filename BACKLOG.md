@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 60
+next_id: 61
 last_groomed: 2026-11-30
 ---
 
@@ -29,14 +29,11 @@ last_groomed: 2026-11-30
 - Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
 - Started: 2026-12-02
 - Sprint: 261202-lean-silver · worker: 261202-lean-jade · attempt: 1
-### B-047 Harden formulas, imports and the assistant against injection  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) a test fails if `eval(`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or `dangerouslySetInnerHTML` appears in `src`; (2) a property test with a seeded in-repo generator (no new package) feeds the formula parser 10 000 random and hostile strings (100 kB long, 10 000-deep nesting, `__proto__`, `constructor`, zero-width and right-to-left characters) and each returns a tree or an error within 50 ms, never throws or hangs; (3) model import and share decoding drop `__proto__`, `constructor` and `prototype` keys at every depth and the result has no polluted `Object.prototype` (test); (4) the built `index.html` carries a Content-Security-Policy allowing only the studio's own scripts (no `unsafe-eval`, no inline script), and in `vite preview` every step, the PNG/SVG export, the QR dialog and the chart dialog run with zero CSP violations in the console (CDP check, results in notes/b047/); the hosted edition's build still passes against this branch; (5) CSV: the studio writes no CSV today (grep), so CSV-out escaping is not applicable and CSV input is B-048's; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the base is good: the parser never executes text, imports go through `normalizeModel` with size caps (agent scan 2026-12-01). B-048 and B-049 each add their own injection cases before they can close.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-lean-canyon · attempt: 1
-
 ## Ready
+### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
+- Added: 2026-12-02 · source: B-047 worker 261202-lean-canyon
+- Done when: the hosted index.html loads the theme from `./theme.js` instead of an inline script and the hosted build carries a CSP that allows only its own scripts and the coachsteff.live API it calls (no `unsafe-eval`, no inline script); in the hosted mock every step, Mijn modellen and the assistant run with zero CSP violations in the console (CDP check); hosted `npm test`, `npx tsc -b`, `npm run build` pass; deployed only on Steff's go.
+- Notes: the assistant/a2ui code was not reviewed for injection in B-047; include it here.
 
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
@@ -99,6 +96,8 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-047 Harden formulas, imports and the assistant against injection  `P2`
+- Done: 2026-12-02 · evidence: (1) src/security.test.ts bans eval(/new Function/innerHTML/outerHTML/insertAdjacentHTML/document.write/dangerouslySetInnerHTML, lead's innerHTML probe made it fail; (2) seeded fuzzer 10 000 hostile strings under 50 ms each, found and fixed `constructor(1)` parsing as a function (Object.hasOwn on ARITY); (3) normalizeModel and a key-dropping JSON reviver on share decode, import, paste and templates, no prototype pollution (tests); (4) build CSP meta (script-src 'self', no unsafe-eval or inline; theme script moved to public/theme.js), lead reran the CDP check on merged main via vite preview: 13 checks incl. all steps, SVG/PNG export, QR, chart dialogs, share link, 0 violations, 0 console errors, eval and injected inline script blocked; hosted HEAD builds and 94 tests pass against b047 (worker, temp copy); (5) no CSV written in src (n/a); 269 tests, tsc, build on main · commits 4bb7142, 8e1f32f, merge 14f63d4
 ### B-046 Add weighing and decision functions to formulas  `P2`
 - Done: 2026-12-02 · evidence: weigh/score/threshold in ARITY with NL/EN/FR glosses; lead's probe weigh(1,10,3,50)=40, score(25,0,100)=25, reversed 75, clamped 100, threshold 1/0, errors weighPairs/negativeWeight/zeroWeights/sameBounds named; 8 new unit tests; guide 03-models.md table rows and Decisions section (example 62 checks), docs build passes; model-rules.md; 240 tests, tsc, build on main; qr.test unchanged · commits 31817e9, 9432ceb, merge d95c614; docs f05604d, merge 377f5d2 (not deployed)
 ### B-058 Highlight a selected variable's line in the simulator, and select a variable from its line  `P2`

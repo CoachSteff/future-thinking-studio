@@ -1,4 +1,4 @@
-import { normalizeModel } from '../engine/model';
+import { normalizeModel, parseJson } from '../engine/model';
 import type { ScenarioModel } from '../engine/types';
 
 /**
@@ -1944,7 +1944,7 @@ export function loadCustomTemplates(): ScenarioModel[] {
   try {
     const raw = localStorage.getItem(CUSTOM_TEMPLATES_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = parseJson(raw);
     return Array.isArray(parsed) ? parsed.flatMap((m) => normalizeModel(m) ?? []) : [];
   } catch {
     return [];
