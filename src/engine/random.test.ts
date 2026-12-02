@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Clock, evaluate, FUNCTIONS, isFormulaError, parseFormula, resolveConstants, usesRandom } from './formula';
-import { normalizeModel } from './model';
+import { normalizeModel, parseJson } from './model';
 import { draw, mulberry32, newSeed } from './random';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
@@ -123,6 +123,8 @@ describe('a model with random draws', () => {
   it('keeps its seed through the model file, and drops a seed that is not one', () => {
     const file = JSON.parse(JSON.stringify(M(0.1, 123456)));
     expect(normalizeModel(file)!.meta.seed).toBe(123456);
+    // Read as a file is read, through the reviver that drops unsafe keys.
+    expect(normalizeModel(parseJson(JSON.stringify(M(0.1, 123456))))!.meta.seed).toBe(123456);
     for (const bad of [-1, 1.5, 2 ** 32, 'x']) expect(normalizeModel({ ...file, meta: { ...file.meta, seed: bad } })!.meta).not.toHaveProperty('seed');
     expect(normalizeModel(JSON.parse(JSON.stringify(M())))!.meta).not.toHaveProperty('seed');
   });
