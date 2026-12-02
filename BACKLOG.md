@@ -29,11 +29,6 @@ last_groomed: 2026-11-30
 - Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
 - Started: 2026-12-02
 - Sprint: 261202-lean-silver · worker: 261202-lean-jade · attempt: 1
-### B-046 Add weighing and decision functions to formulas  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) formulas read `weigh(w1, x1, w2, x2, …)` (weighted average; weights need not sum to 1; an odd argument count, a negative weight or all-zero weights give a named error in the check), `score(x, worst, best)` (rescales to 0–100, clamped, reversed when worst > best; worst = best is an error) and `threshold(x, limit)` (1 at or above, else 0), each in ARITY with `formula.word.*` glosses in NL/EN/FR; (2) unit tests with hand-computed values, including the edge and error cases; (3) the user guide (docs repo, NL/EN/FR) explains them with one worked decision rule built from criteria, weights and `if`/`and`/`or` driving a policy variable; docs build passes; starters unchanged (`qr.test.ts` passes); (4) `npm test`, `npx tsc -b`, `npm run build` pass. Docs committed locally, not deployed.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-warm-lion · attempt: 1
 ### B-047 Harden formulas, imports and the assistant against injection  `P2`
 - Added: 2026-12-01 · source: Steff (::chief, enriched)
 - Done when: (1) a test fails if `eval(`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or `dangerouslySetInnerHTML` appears in `src`; (2) a property test with a seeded in-repo generator (no new package) feeds the formula parser 10 000 random and hostile strings (100 kB long, 10 000-deep nesting, `__proto__`, `constructor`, zero-width and right-to-left characters) and each returns a tree or an error within 50 ms, never throws or hangs; (3) model import and share decoding drop `__proto__`, `constructor` and `prototype` keys at every depth and the result has no polluted `Object.prototype` (test); (4) the built `index.html` carries a Content-Security-Policy allowing only the studio's own scripts (no `unsafe-eval`, no inline script), and in `vite preview` every step, the PNG/SVG export, the QR dialog and the chart dialog run with zero CSP violations in the console (CDP check, results in notes/b047/); the hosted edition's build still passes against this branch; (5) CSV: the studio writes no CSV today (grep), so CSV-out escaping is not applicable and CSV input is B-048's; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -104,6 +99,8 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-046 Add weighing and decision functions to formulas  `P2`
+- Done: 2026-12-02 · evidence: weigh/score/threshold in ARITY with NL/EN/FR glosses; lead's probe weigh(1,10,3,50)=40, score(25,0,100)=25, reversed 75, clamped 100, threshold 1/0, errors weighPairs/negativeWeight/zeroWeights/sameBounds named; 8 new unit tests; guide 03-models.md table rows and Decisions section (example 62 checks), docs build passes; model-rules.md; 240 tests, tsc, build on main; qr.test unchanged · commits 31817e9, 9432ceb, merge d95c614; docs f05604d, merge 377f5d2 (not deployed)
 ### B-058 Highlight a selected variable's line in the simulator, and select a variable from its line  `P2`
 - Done: 2026-12-01 · evidence: selecting a variable on the map draws its line on top (3.5 px) and fades the others to 30 % (and adds it to the chart if it was not pinned); clicking a line (12 px hit zone) or its label selects that variable on the map and opens its panel; mouse hover previews the same highlight; CDP check notes/smoke-sunny-wolf/b058 (results.json, screenshots); 233 tests, tsc, build · source: Steff 2026-12-01
 ### B-059 Show a resize cursor on the simulator's time line  `P2`
