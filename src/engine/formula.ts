@@ -22,7 +22,18 @@ export type Node =
   | { t: 'call'; fn: string; args: Node[] }
   | { t: 'const'; k: Constant };
 
-export type FormulaErrorKind = 'syntax' | 'unknownFunction' | 'arguments' | 'empty' | 'unknownName' | 'notLinked';
+export type FormulaErrorKind =
+  | 'syntax'
+  | 'unknownFunction'
+  | 'arguments'
+  | 'empty'
+  | 'unknownName'
+  | 'notLinked'
+  // Decision functions: weights and score bounds written as plain numbers are checked as you type.
+  | 'weighPairs'
+  | 'negativeWeight'
+  | 'zeroWeights'
+  | 'sameBounds';
 
 export interface FormulaError {
   kind: FormulaErrorKind;
@@ -64,6 +75,10 @@ const ARITY: Record<string, [number, number]> = {
   step: [2, 2],
   ramp: [2, 3],
   pulse: [3, 3],
+  // Decision functions: weigh criteria, rescale them to 0–100, and turn a score into a yes or no.
+  weigh: [2, 98],
+  score: [3, 3],
+  threshold: [2, 2],
 };
 
 /** Every function a formula can call, in the order the docs and messages list them. */
@@ -188,14 +203,23 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       }
       take('(');
       const args: Node[] = [];
+      const argStarts: number[] = [];
       if (!peek(')')) {
-        do args.push(comparison());
-        while (take(',') || take(';'));
+        do {
+          skip();
+          argStarts.push(pos);
+          args.push(comparison());
+        } while (take(',') || take(';'));
       }
       if (!take(')')) fail();
       if (args.length < arity[0] || args.length > arity[1]) {
         pos = start;
         fail('arguments', fn);
+      }
+      const problem = decisionProblem(fn, args);
+      if (problem) {
+        pos = problem.arg === undefined ? start : argStarts[problem.arg];
+        fail(problem.kind, fn);
       }
       return { t: 'call', fn, args };
     }
@@ -216,6 +240,28 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
     if (e instanceof Fail) return e.detail;
     throw e;
   }
+}
+
+/** The value of an argument written as a plain number, such as `0.3` or `-2`; undefined when it depends on anything. */
+const plainNumber = (n: Node): number | undefined => (n.t === 'num' ? n.v : n.t === 'neg' && n.a.t === 'num' ? -n.a.v : undefined);
+
+/**
+ * What is wrong with a decision function's weights or bounds, when they are plain numbers, and at which argument.
+ * Weights and bounds that depend on variables cannot be checked before the run; see `run` for how it treats them.
+ */
+function decisionProblem(fn: string, args: Node[]): { kind: FormulaErrorKind; arg?: number } | null {
+  if (fn === 'weigh') {
+    if (args.length % 2) return { kind: 'weighPairs' };
+    const weights = args.filter((_, k) => k % 2 === 0).map(plainNumber);
+    const negative = weights.findIndex((w) => w !== undefined && w < 0);
+    if (negative >= 0) return { kind: 'negativeWeight', arg: negative * 2 };
+    if (weights.every((w) => w === 0)) return { kind: 'zeroWeights' };
+  }
+  if (fn === 'score') {
+    const [worst, best] = [plainNumber(args[1]), plainNumber(args[2])];
+    if (worst !== undefined && worst === best) return { kind: 'sameBounds', arg: 1 };
+  }
+  return null;
 }
 
 export const isFormulaError = (r: ParsedFormula | FormulaError): r is FormulaError => 'kind' in r;
@@ -300,10 +346,29 @@ function run(n: Node, ref: (i: number) => number, c: Clock): number {
         case 'ramp': return c.time > v[1] ? v[0] * (Math.min(c.time, v.length > 2 ? v[2] : Infinity) - v[1]) : 0;
         // At least one step wide, so a pulse never falls between two steps.
         case 'pulse': return reached(v[1], c) && !reached(v[1] + Math.max(v[2], c.dt), c) ? v[0] : 0;
+        case 'weigh': return weigh(v);
+        // Where x lies between worst (0) and best (100), held inside 0–100; worst above best scores in reverse.
+        case 'score': return v[1] === v[2] ? 0 : Math.min(100, Math.max(0, ((v[0] - v[1]) / (v[2] - v[1])) * 100));
+        case 'threshold': return v[0] >= v[1] ? 1 : 0;
         default: return Math.round(v[0]);
       }
     }
   }
+}
+
+/**
+ * The weighted average of (weight, value) pairs. Weights need not add up to 1. A weight that turns negative during
+ * the run counts as 0, and when no weight is left the result is 0.
+ */
+function weigh(v: number[]): number {
+  let total = 0;
+  let sum = 0;
+  for (let k = 0; k + 1 < v.length; k += 2) {
+    const w = Math.max(0, v[k]);
+    total += w;
+    sum += w * v[k + 1];
+  }
+  return total > 0 ? sum / total : 0;
 }
 
 /** The nth root; an odd root of a negative number is negative, an even one cannot be computed. */
