@@ -6,18 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-042 Open the formula editor in its own large window  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: (1) a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; (2) clicking or Enter on a variable inserts it as in B-041, names show as pills as in B-039, reusing FormulaField rather than a second editor; (3) the plain-language check and errors update as you type; (4) buttons insert the operators and every function in `FUNCTIONS` (src/engine/formula.ts) at the cursor, and a unit test fails if a function has no button or no label, so later functions appear by themselves; (5) focus is trapped in the dialog and returns to the opening button; Escape or close keeps the formula saved; (6) works by keyboard and touch (iPad emulation with touch events); labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; screenshots in notes/b042/ on desktop and iPad.
-- Notes: depends on B-039 and B-041 for pills and bracket insertion.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-aware-sparrow · attempt: 1
-### B-045 Add seeded random numbers that give the same run for the same link  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) formulas read `random(min, max)` (uniform) and `normal(mean, sd)`, listed in ARITY with `formula.word.*` glosses in NL/EN/FR; (2) each draw is made once per time unit and held through the RK4 sub-steps (`src/engine/stockflow.ts`), so a run at half `dt` keeps the same draws (unit test); (3) draws come from a small seeded generator written in the repo (no new package) whose seed is stored in the model, so a reload, an exported file and a share link replay the identical run (unit test: two runs equal, a new seed differs, share round-trip equal); (4) a model without `random`/`normal` stores no seed, so every starter's share code is byte-identical to main's (test) and `qr.test.ts` passes; (5) a model with a variable named `random` or `normal` still runs as before (test); (6) a "New draw" control next to the run picks a new seed and is one undo step, browser-checked; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-lean-jade · attempt: 1
 ## Ready
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -90,6 +78,10 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-045 Add seeded random numbers that give the same run for the same link  `P2`
+- Done: 2026-12-02 · evidence: random/normal in ARITY with NL/EN/FR glosses; in-repo seeded generator keyed by seed, variable, call and whole time unit, held through RK4 stages and identical at half dt (random.test.ts, 15 tests); seed in model meta, survives file, parseJson and share round-trip; starter codes byte-identical to main 3457543 (fixture test); variables named random/normal still read as variables; lead's CDP check on merged main: New draw sets a seed, changes the chart, one undo restores seed and chart; 292 tests, tsc, build · commits d2f43e2, d60ab95, b7a6d96, merge 92ca88e
+### B-042 Open the formula editor in its own large window  `P2`
+- Done: 2026-12-02 · evidence: lead reran the worker's CDP check on merged main: open button named, large dialog with editor and searchable variable column, Enter/click inserts `[Name]` as pills, live check and errors, buttons for every operator and every FUNCTIONS entry (unit test, now incl. weigh/score/threshold/random/normal), focus trapped and returned, Escape and close save, iPad portrait and landscape by touch (44 px buttons); 0 CSP violations under vite preview; NL/EN/FR; 292 tests, tsc, build · commit eb674ec, merge 58225a0
 ### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
 - Done: 2026-12-02 · evidence: lead reran measure.mjs on merged main (notes/lead-lean-silver/b027): all 6 starters at 820x1180 and 1180x820, 376 of 376 arrow targets 46x46 screen px and on top at their centre; centre drags 10/10 per orientation; drag area mean about 0.70, min 0.648; desktop fine-pointer hit areas 16.5 px as before (worker: byte-identical screenshots on an unchanged starter); touch area is a hidden [data-port-hit] sized by --zoom, CSP-safe; cards spread in agency, feast-famine, ai-adoption, shop and windtunnel to free tight gaps; 269 tests (qr and starter behaviour included), tsc, build · attempt 2 · commits 0f042c1, cf9776f, merge 692ce84
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`

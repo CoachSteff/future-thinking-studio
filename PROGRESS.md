@@ -282,3 +282,12 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-01 — v0.11.1: the simulator chart follows the selection
 - Done: B-058 selecting a variable highlights its line and clicking a line selects the variable; B-059 the time line shows a drag cursor.
 - Verified: 233 tests, tsc, build; CDP check of selection, click-to-select and dragging the time line.
+
+## 2026-12-02 — Sprint 261202-lean-silver: richer, safer formulas and touch fixes
+- Done: B-042 the formula editor opens in its own large window with a searchable variable list and buttons for every
+  operator and function; B-045 seeded `random` and `normal` with a "New draw" control (same link, same run); B-046
+  `weigh`, `score` and `threshold` for decision rules, with a worked example in the guide; B-047 injection hardening
+  (no-markup test, parser fuzzing, prototype keys dropped on import and share) and a strict CSP in the build;
+  B-032 usable on an iPhone in portrait; B-027 44 px arrow targets on touch, cards spread in five starters.
+- Verified: 292 tests, tsc, build on main; each item's browser check rerun by the lead on the merged build.
+- Next: release (Steff's go), B-060 hosted CSP, B-061 phone Scenarios step.
