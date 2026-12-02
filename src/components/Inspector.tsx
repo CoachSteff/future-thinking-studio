@@ -1,5 +1,5 @@
-import { Lightbulb, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Lightbulb, Maximize2, SlidersHorizontal, Timer, Trash2, Wand2, X } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { bindFormula, FUNCTIONS, insertFormulaName } from '../engine/formula';
@@ -21,6 +21,8 @@ import { selectionTopic } from '../lib/help';
 import { HelpBox, helpTarget } from './HelpBox';
 import { ModelPanel } from './ModelPanel';
 import { CollapsedPanel, PanelCollapseButton } from './SidePanel';
+import { ChartDialog } from './ChartDialog';
+import { FormulaPalette, insertSnippet } from './FormulaPalette';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
@@ -178,14 +180,25 @@ function NumberField(props: { label: string; value: number | undefined; placehol
   );
 }
 
-/** An auxiliary's formula, with its causes to insert and a plain-language check as you type. */
-function FormulaField({ factor }: { factor: Factor }) {
+/** Compares names the way a person searches: without case or accents. */
+const folded = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * An auxiliary's formula, with its causes to insert and a plain-language check as you type. `large` is the same
+ * editor in its own window: every variable in a searchable column beside it, and buttons for operators and functions.
+ */
+function FormulaField({ factor, large = false }: { factor: Factor; large?: boolean }) {
   const { t } = useT();
   const model = useStudio((s) => s.model);
   const update = useStudio((s) => s.updateFactor);
   const [text, setText] = useState(factor.formula ?? '');
-  useEffect(() => setText(factor.formula ?? ''), [factor.id, factor.formula]);
+  // Follow the saved formula, but keep the text as typed when it only differs by the spaces saving trims off.
+  useEffect(() => setText((now) => ((now.trim() || undefined) === factor.formula ? now : factor.formula ?? '')), [factor.id, factor.formula]);
   const box = useRef<HTMLTextAreaElement>(null);
+  const fieldId = useId();
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const [query, setQuery] = useState('');
   const causes = model.factors.filter((f) => model.links.some((l) => l.source === f.id && l.target === factor.id));
   const check = text.trim()
     ? bindFormula({ ...model, factors: model.factors.map((f) => (f.id === factor.id ? { ...f, formula: text } : f)) }, factor.id)
@@ -194,16 +207,34 @@ function FormulaField({ factor }: { factor: Factor }) {
     const formula = next.trim() || undefined;
     if (formula !== factor.formula) update(factor.id, { formula });
   };
-  const insert = (f: Factor) => {
+  // The window can close while the field still has focus (Escape, the close button), and a field that goes away
+  // never blurs, so the window saves what it holds when it closes.
+  const latest = useRef(text);
+  latest.current = text;
+  useEffect(() => {
+    if (!large) return;
+    requestAnimationFrame(() => {
+      const el = box.current;
+      el?.focus({ preventScroll: true });
+      el?.setSelectionRange(el.value.length, el.value.length);
+    });
+    return () => {
+      const formula = latest.current.trim() || undefined;
+      const now = useStudio.getState().model.factors.find((f) => f.id === factor.id);
+      if (now && formula !== now.formula) useStudio.getState().updateFactor(factor.id, { formula });
+    };
+  }, [large, factor.id]);
+  const edit = (change: (text: string, from: number, to: number) => { text: string; cursor: number }) => {
     const el = box.current;
-    const { text: next, cursor } = insertFormulaName(text, el?.selectionStart ?? text.length, el?.selectionEnd ?? text.length, f.label);
+    const { text: next, cursor } = change(text, el?.selectionStart ?? text.length, el?.selectionEnd ?? text.length);
     setText(next);
-    save(next);
+    if (!large) save(next);
     requestAnimationFrame(() => {
       el?.focus();
       el?.setSelectionRange(cursor, cursor);
     });
   };
+  const insert = (f: Factor) => edit((text, from, to) => insertFormulaName(text, from, to, f.label));
   const pills = useRef<HTMLDivElement>(null);
   // Keep the pill layer on the same lines as the text: same scroll position, and the same width when the field
   // shows a scrollbar (the layer gets its own, hidden, so its text wraps at the same place).
@@ -242,63 +273,80 @@ function FormulaField({ factor }: { factor: Factor }) {
     last = span.to;
   }
   // A final line break only shows in the field when something follows it.
-  pieces.push(`${text.slice(last)}\u200b`);
+  pieces.push(`${text.slice(last)}​`);
   const used = check && 'sources' in check ? [...new Set(check.sources)].map((id) => model.factors.find((f) => f.id === id)?.label ?? id) : [];
   const builtins = check && 'builtins' in check ? check.builtins.map((w) => `${w} (${t(`formula.word.${w}` as MessageKey)})`) : [];
-  return (
-    <div data-help="factor.formula" className="flex flex-col gap-1.5 border-t border-line pt-2.5">
-      <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-semibold text-fg-soft">{t('inspector.factor.formula')}</span>
-        {/* The pills are drawn on a layer behind the field, with the same font, padding and wrapping, its text
-            invisible; the field itself stays a plain textarea on a clear background, so typing works as usual. */}
-        <div className="relative rounded-[var(--radius-md)] bg-canvas">
-          <div
-            ref={pills}
-            aria-hidden="true"
-            data-formula-pills
-            className={`${field} pointer-events-none absolute inset-0 overflow-auto whitespace-pre-wrap break-words border-transparent bg-transparent font-mono text-[13px] text-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+  const size = large ? 'text-[15px]' : 'text-[13px]';
+  const variable = (f: Factor, first = false) => (
+    <li key={f.id} className="border-b border-line last:border-b-0">
+      <button
+        type="button"
+        data-first={first || undefined}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => insert(f)}
+        className={`block w-full truncate text-left font-mono text-fg hover:bg-canvas-alt ${large ? 'min-h-8 px-2 py-1.5 text-[13px]' : 'px-1.5 py-1 text-[11px]'}`}
+      >
+        <span data-pill={f.id} className="box-decoration-clone rounded-[3px]" style={pillStyle(f.tint)}>
+          [{f.label}]
+        </span>
+      </button>
+    </li>
+  );
+  const editor = (
+    <>
+      <div className="flex items-center gap-1">
+        <label htmlFor={fieldId} className="flex-1 text-[11px] font-semibold text-fg-soft">
+          {t('inspector.factor.formula')}
+        </label>
+        {!large && (
+          <button
+            ref={opener}
+            type="button"
+            data-formula-open
+            onClick={() => setOpen(true)}
+            title={t('formula.editor.open')}
+            aria-label={t('formula.editor.open')}
+            className="flex size-6 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
           >
-            {pieces}
-          </div>
-          <textarea
-            ref={box}
-            rows={2}
-            value={text}
-            spellCheck={false}
-            placeholder={t('inspector.factor.formula.placeholder')}
-            className={`${field} relative block resize-y bg-transparent font-mono text-[13px]`}
-            onChange={(e) => setText(e.currentTarget.value)}
-            onScroll={follow}
-            onBlur={() => save(text)}
-            onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), e.currentTarget.blur())}
-          />
+            <Maximize2 className="size-3.5" aria-hidden />
+          </button>
+        )}
+      </div>
+      {/* The pills are drawn on a layer behind the field, with the same font, padding and wrapping, its text
+          invisible; the field itself stays a plain textarea on a clear background, so typing works as usual. */}
+      <div className="relative rounded-[var(--radius-md)] bg-canvas">
+        <div
+          ref={pills}
+          aria-hidden="true"
+          data-formula-pills
+          className={`${field} pointer-events-none absolute inset-0 overflow-auto whitespace-pre-wrap break-words border-transparent bg-transparent font-mono ${size} text-transparent [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+        >
+          {pieces}
         </div>
-      </label>
-      {causes.length > 0 ? (
-        <div className="flex flex-col gap-1 text-[11px] text-fg-faint">
-          <span>{t('formula.causes')}</span>
-          {/* One cause per row, at most 12rem tall, then it scrolls. */}
-          <ul data-formula-causes className="m-0 flex max-h-48 list-none flex-col overflow-y-auto overscroll-contain rounded border border-line p-0">
-            {causes.map((f) => (
-              <li key={f.id} className="border-b border-line last:border-b-0">
-                <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => insert(f)}
-                  className="block w-full truncate px-1.5 py-1 text-left font-mono text-[11px] text-fg hover:bg-canvas-alt"
-                >
-                  <span data-pill={f.id} className="box-decoration-clone rounded-[3px]" style={pillStyle(f.tint)}>
-                    [{f.label}]
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        // A formula of constants and test inputs alone needs no arrows.
-        !(check && 'sources' in check) && <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
-      )}
+        <textarea
+          ref={box}
+          id={fieldId}
+          rows={large ? 6 : 2}
+          value={text}
+          spellCheck={false}
+          placeholder={t('inspector.factor.formula.placeholder')}
+          className={`${field} relative block resize-y bg-transparent font-mono ${size}`}
+          onChange={(e) => setText(e.currentTarget.value)}
+          onScroll={follow}
+          onBlur={() => save(text)}
+          // Enter finishes the formula. In its window that saves and keeps the cursor, so focus stays inside.
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.shiftKey) return;
+            e.preventDefault();
+            if (large) save(text);
+            else e.currentTarget.blur();
+          }}
+        />
+      </div>
+    </>
+  );
+  const verdict = (
+    <>
       {check && 'kind' in check && (
         <p role="alert" className="m-0 text-[11px] text-warn">
           {t(`formula.error.${check.kind}` as MessageKey, { at: check.at + 1, name: check.name ?? '', list: FUNCTIONS.join(', ') })}
@@ -310,6 +358,96 @@ function FormulaField({ factor }: { factor: Factor }) {
           {builtins.length ? `${t('formula.uses', { items: builtins.join(', ') })} ` : ''}
           {t('formula.start')}
         </p>
+      )}
+    </>
+  );
+
+  if (large) {
+    const others = model.factors.filter((f) => f.id !== factor.id && !causes.includes(f));
+    const q = folded(query.trim());
+    const hits = (list: Factor[]) => (q ? list.filter((f) => folded(f.label).includes(q)) : list);
+    const shownCauses = hits(causes);
+    const shownOthers = hits(others);
+    const first = shownCauses[0] ?? shownOthers[0];
+    return (
+      <div
+        data-help="factor.formula"
+        data-formula-editor
+        className="grid h-full min-h-0 gap-4 overflow-y-auto md:grid-cols-[minmax(0,1fr)_minmax(14rem,20rem)] md:overflow-visible"
+      >
+        <div className="flex min-h-0 flex-col gap-2 md:overflow-y-auto">
+          {editor}
+          <div aria-live="polite" className="flex flex-col gap-1">
+            {verdict}
+          </div>
+          <FormulaPalette onInsert={(snippet) => edit((text, from, to) => insertSnippet(text, from, to, snippet))} />
+        </div>
+        <div className="flex min-h-0 flex-col gap-1.5 text-[11px] text-fg-faint">
+          <label className="flex flex-col gap-1">
+            <span className="font-semibold text-fg-soft">{t('formula.variables')}</span>
+            <input
+              type="search"
+              value={query}
+              placeholder={t('formula.search')}
+              aria-label={t('formula.search')}
+              aria-describedby={`${fieldId}-hint`}
+              className={field}
+              onChange={(e) => setQuery(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (first) insert(first);
+              }}
+            />
+          </label>
+          <span id={`${fieldId}-hint`}>{t('formula.search.hint')}</span>
+          <div data-formula-variables className="flex min-h-40 flex-1 flex-col overflow-y-auto overscroll-contain rounded border border-line">
+            {shownCauses.length > 0 && (
+              <ul className="m-0 list-none p-0" aria-label={t('formula.causes')}>
+                {shownCauses.map((f) => variable(f, f === first))}
+              </ul>
+            )}
+            {shownOthers.length > 0 && (
+              <>
+                <p className="m-0 border-y border-line bg-canvas-alt/50 px-2 py-1">{t('formula.others')}</p>
+                <ul className="m-0 list-none p-0" aria-label={t('formula.others')}>
+                  {shownOthers.map((f) => variable(f, f === first))}
+                </ul>
+              </>
+            )}
+            {!first && <p className="m-0 px-2 py-1.5">{t('formula.search.none')}</p>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-help="factor.formula" className="flex flex-col gap-1.5 border-t border-line pt-2.5">
+      {editor}
+      {causes.length > 0 ? (
+        <div className="flex flex-col gap-1 text-[11px] text-fg-faint">
+          <span>{t('formula.causes')}</span>
+          {/* One cause per row, at most 12rem tall, then it scrolls. */}
+          <ul data-formula-causes className="m-0 flex max-h-48 list-none flex-col overflow-y-auto overscroll-contain rounded border border-line p-0">
+            {causes.map((f) => variable(f))}
+          </ul>
+        </div>
+      ) : (
+        // A formula of constants and test inputs alone needs no arrows.
+        !(check && 'sources' in check) && <p className="m-0 text-[11px] text-fg-faint">{t('formula.noCauses')}</p>
+      )}
+      {verdict}
+      {open && (
+        <ChartDialog
+          title={t('formula.editor.title', { name: factor.label })}
+          onClose={() => {
+            setOpen(false);
+            requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+          }}
+        >
+          <FormulaField factor={factor} large />
+        </ChartDialog>
       )}
     </div>
   );
