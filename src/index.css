@@ -107,7 +107,7 @@
     height: 28px;
   }
   /* At a starter's opening zoom 28 px shrinks to about 15 on screen. The touch area grows back to 46 screen px
-     (--zoom is set on the canvas), but outward: it reaches only 14 px into the card, so the card still drags. */
+     (--zoom is set on the canvas), but outward: it reaches only 12 px into the card, so the card still drags. */
   [data-port] > span:not([data-port-hit]) {
     pointer-events: none;
   }
@@ -120,16 +120,16 @@
     height: max(28px, 46px / var(--zoom, 1));
   }
   [data-port-hit][data-side="top"] {
-    transform: translate(-50%, calc(14px - 100%));
+    transform: translate(-50%, calc(12px - 100%));
   }
   [data-port-hit][data-side="bottom"] {
-    transform: translate(-50%, -14px);
+    transform: translate(-50%, -12px);
   }
   [data-port-hit][data-side="left"] {
-    transform: translate(calc(14px - 100%), -50%);
+    transform: translate(calc(12px - 100%), -50%);
   }
   [data-port-hit][data-side="right"] {
-    transform: translate(-14px, -50%);
+    transform: translate(-12px, -50%);
   }
   [data-note-resize] {
     width: 24px;
