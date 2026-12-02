@@ -198,6 +198,9 @@ the same words.
 | `step(height, at)` | `step(10, 5)` | 0, then `height` from time `at` | 0, dan `height` vanaf tijd `at` | 0, puis `height` à partir du temps `at` |
 | `ramp(slope, from, to)` | `ramp(2, 3, 8)` | climbs by `slope` per time unit from `from` until `to` (`to` may be left out) | stijgt `slope` per tijdseenheid van `from` tot `to` (`to` mag weg) | monte de `slope` par unité de temps de `from` à `to` (`to` est facultatif) |
 | `pulse(height, at, width)` | `pulse(4, 12, 3)` | `height` from `at` for `width` time units, else 0 | `height` vanaf `at` gedurende `width` tijdseenheden, anders 0 | `height` à partir de `at` pendant `width` unités de temps, sinon 0 |
+| `weigh(w1, x1, w2, x2, …)` | `weigh(0.5, 80, 0.3, 60, 0.2, 20)` = 62 | weighted average of each value `x` by its weight `w` | gewogen gemiddelde van elke waarde `x` met haar gewicht `w` | moyenne pondérée de chaque valeur `x` par son poids `w` |
+| `score(x, worst, best)` | `score([Cost], 1000, 0)` | rescaled to 0–100: 0 at `worst`, 100 at `best`, held between them | herschaald naar 0–100: 0 bij `worst`, 100 bij `best`, daartussen gehouden | ramené à 0–100 : 0 à `worst`, 100 à `best`, maintenu entre les deux |
+| `threshold(x, limit)` | `threshold([Score], 65)` | 1 when `x` is at or above `limit`, else 0 | 1 als `x` op of boven `limit` ligt, anders 0 | 1 si `x` atteint ou dépasse `limit`, sinon 0 |
 
 `and`, `or`, `not` and `if` read 0 as false and any other number as true. `choose` rounds `n` to a whole
 number. `step`, `ramp` and `pulse` are **test inputs**: they let a policy or a shock start at a moment, so a
@@ -205,6 +208,21 @@ modeller can see how the system answers. `step` and `pulse` switch at the calcul
 moment (within half a `dt`) and hold for whole steps, so a stock they feed ends the same at every `dt` when
 their moments fall on a step: a pulse of height 4 for 3 time units adds 12. `ramp` and `time` follow the exact
 time. A variable whose formula uses only constants and test inputs needs no arrow into it.
+
+`weigh`, `score` and `threshold` are **decision functions**: they turn several criteria into one choice.
+`score` puts criteria with different units on the same 0–100 scale; when lower is better, write the worst
+value first (`score([Cost], 1000, 0)`). `weigh` takes pairs of a weight and a value; the weights need not add
+up to 1, a weight of 0 leaves its criterion out. `threshold` turns a score into a yes (1) or no (0), so it can
+drive `if`, `and` and `or`:
+
+```
+if(and(threshold(weigh(2, score([Risk], 100, 0), 3, score([Benefit], 0, 100)), 65), [Budget] > 0), 25, 0)
+```
+
+Weights and bounds written as numbers are checked as you type: an odd number of arguments to `weigh`, a
+negative weight, all weights 0, or a `score` whose worst and best are equal is an error the side panel names.
+Weights and bounds that come from variables are checked during the run: a negative weight counts as 0, no
+weight left gives 0, and equal bounds give 0.
 
 
 A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary

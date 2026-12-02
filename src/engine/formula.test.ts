@@ -154,6 +154,70 @@ describe('formulas', () => {
     expect(renameInFormula('broken +', to('broken', 'X'))).toBe('broken +');
   });
 
+  describe('decision functions', () => {
+    it('weigh gives the weighted average of (weight, value) pairs; weights need not add up to 1', () => {
+      // (0.5*80 + 0.3*60 + 0.2*20) / 1 = 40 + 18 + 4 = 62
+      expect(calc('weigh(0.5, 80, 0.3, 60, 0.2, 20)')).toBeCloseTo(62, 12);
+      // (3*90 + 1*50) / 4 = 320 / 4 = 80
+      expect(calc('weigh(3, Cost, 1, Speed)', { cost: 90, speed: 50 })).toBe(80);
+      // A zero weight leaves its criterion out: (2*30 + 0*100) / 2 = 30
+      expect(calc('weigh(2, 30, 0, 100)')).toBe(30);
+      expect(calc('weigh(1, 42)')).toBe(42);
+    });
+
+    it('weigh with weights from variables: a negative weight counts as 0, no weight left gives 0', () => {
+      // (0*80 + 1*20) / 1 = 20
+      expect(calc('weigh(W, 80, 1, 20)', { w: -2 })).toBe(20);
+      expect(calc('weigh(W, 80, V, 20)', { w: 0, v: -1 })).toBe(0);
+    });
+
+    it('score rescales to 0–100 between worst and best, clamped, reversed when worst is above best', () => {
+      // (30 - 10) / (60 - 10) * 100 = 40
+      expect(calc('score(30, 10, 60)')).toBe(40);
+      expect(calc('score(5, 10, 60)')).toBe(0);
+      expect(calc('score(75, 10, 60)')).toBe(100);
+      // Lower is better: a cost of 400 between worst 1000 and best 0 scores (400 - 1000) / (0 - 1000) * 100 = 60
+      expect(calc('score(Cost, 1000, 0)', { cost: 400 })).toBe(60);
+      expect(calc('score(1200, 1000, 0)')).toBe(0);
+      expect(calc('score(-5, 1000, 0)')).toBe(100);
+      // Bounds from variables that meet during the run: 0
+      expect(calc('score(5, Lo, Hi)', { lo: 3, hi: 3 })).toBe(0);
+    });
+
+    it('threshold is 1 at or above the limit, else 0', () => {
+      expect(calc('threshold(60, 60)')).toBe(1);
+      expect(calc('threshold(60.5, 60)')).toBe(1);
+      expect(calc('threshold(59.9, 60)')).toBe(0);
+      expect(calc('threshold(-1, -2)')).toBe(1);
+    });
+
+    it('drives a policy from weighed criteria with if, and, or', () => {
+      // Risk 30 (lower is better): score(30, 100, 0) = 70. Benefit 80: score(80, 0, 100) = 80.
+      // weigh(2, 70, 3, 80) = (140 + 240) / 5 = 76, at or above 65, and Budget 1 > 0: invest 25.
+      const rule = 'if(and(threshold(weigh(2, score(Risk, 100, 0), 3, score(Benefit, 0, 100)), 65), or(Budget > 0, Urgent)), 25, 0)';
+      expect(calc(rule, { risk: 30, benefit: 80, budget: 1, urgent: 0 })).toBe(25);
+      // Risk 60 gives 40: (80 + 240) / 5 = 64, below 65.
+      expect(calc(rule, { risk: 60, benefit: 80, budget: 1, urgent: 0 })).toBe(0);
+      // No budget but urgent: still yes.
+      expect(calc(rule, { risk: 30, benefit: 80, budget: 0, urgent: 1 })).toBe(25);
+      expect(calc(rule, { risk: 30, benefit: 80, budget: 0, urgent: 0 })).toBe(0);
+    });
+
+    it('names what is wrong with weights and bounds written as numbers, and where', () => {
+      expect(parseFormula('weigh(0.5, 80, 0.3)')).toMatchObject({ kind: 'weighPairs', name: 'weigh', at: 0 });
+      expect(parseFormula('weigh(0.5, 80, -0.3, 60)')).toMatchObject({ kind: 'negativeWeight', name: 'weigh', at: 15 });
+      expect(parseFormula('weigh(0, 80, 0, 60)')).toMatchObject({ kind: 'zeroWeights', name: 'weigh', at: 0 });
+      expect(parseFormula('score(X, 50, 50)')).toMatchObject({ kind: 'sameBounds', name: 'score', at: 9 });
+      expect(parseFormula('score(X, -5, -5)')).toMatchObject({ kind: 'sameBounds' });
+      expect(parseFormula('weigh()')).toMatchObject({ kind: 'arguments', name: 'weigh' });
+      expect(parseFormula('score(1, 2)')).toMatchObject({ kind: 'arguments', name: 'score' });
+      expect(parseFormula('threshold(1)')).toMatchObject({ kind: 'arguments', name: 'threshold' });
+      // Weights or bounds from variables are checked during the run instead.
+      expect(isFormulaError(parseFormula('weigh(W, 80, 0, 60)'))).toBe(false);
+      expect(isFormulaError(parseFormula('score(X, Lo, 50)'))).toBe(false);
+    });
+  });
+
   it('cannot run code: text that is not arithmetic is refused', () => {
     expect(isFormulaError(parseFormula('alert(1)'))).toBe(true);
     expect(isFormulaError(parseFormula('constructor.constructor("x")()'))).toBe(true);
