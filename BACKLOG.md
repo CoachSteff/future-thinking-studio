@@ -1,17 +1,11 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 61
+next_id: 62
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-032 Make the studio usable on an iPhone in portrait  `P2`
-- Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
-- Done when: on a branch merged to main, in real iPhone Safari (iOS sim via safaridriver, portrait, 402 pt wide): (1) during a running simulation a selected variable's Increase and Decrease can be tapped and change its level; (2) `document.elementFromPoint` at the centre of "Fit to screen" returns that button; (3) focusing the formula, name and number fields leaves `visualViewport.scale` at 1; (4) card drag, arrow drawing and typing a formula work by real touch with the on-screen keyboard; (5) on every step `documentElement.scrollWidth <= clientWidth` (no sideways page scroll) and no control sits under the home indicator or notch (safe-area insets respected); (6) desktop 1440x900 screenshot of map and simulate unchanged; screenshots and a results.json per check in notes/b032/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-020's coarse-pointer rules (16 px fields, 44 px targets, panel placement) may already fix some of this; recheck first.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-early-tulip · attempt: 1
 ### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: (1) a script in notes/b027/ opens every starter at its opening zoom in iPad touch emulation (820x1180 and 1180x820) and, for every card, measures the arrow-start target as at least 44 screen px wide and high and that `elementFromPoint` at its centre is the target; (2) touch-dragging a card from its centre moves the card in 10 of 10 tries per orientation (no arrow started by mistake); (3) with a fine pointer at 1440x900 the bullet's look and hit area are unchanged (before/after screenshots); results.json and screenshots in notes/b027/; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -30,12 +24,16 @@ last_groomed: 2026-11-30
 - Started: 2026-12-02
 - Sprint: 261202-lean-silver · worker: 261202-lean-jade · attempt: 1
 ## Ready
+### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
+- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
+- Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
 ### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
 - Added: 2026-12-02 · source: B-047 worker 261202-lean-canyon
 - Done when: the hosted index.html loads the theme from `./theme.js` instead of an inline script and the hosted build carries a CSP that allows only its own scripts and the coachsteff.live API it calls (no `unsafe-eval`, no inline script); in the hosted mock every step, Mijn modellen and the assistant run with zero CSP violations in the console (CDP check); hosted `npm test`, `npx tsc -b`, `npm run build` pass; deployed only on Steff's go.
 - Notes: the assistant/a2ui code was not reviewed for injection in B-047; include it here.
 
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
+- Notes: since B-032 the panel is full width on a phone and covers the whole map; a bottom sheet here should cover phones too (2026-12-02).
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
@@ -96,6 +94,8 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-032 Make the studio usable on an iPhone in portrait  `P2`
+- Done: 2026-12-02 · evidence: real iPhone 18 Pro sim Safari 402x714, real touches and keyboard taps (XCUITest): (1) Increase/Decrease change Marketing push during a run; (2) elementFromPoint at Fit is Fit, tap zooms 54 to 38 %; (3) scale stays 1 on name, number, formula fields; (4) drag, arrow, typed formula work; (5) 13 states, scrollWidth = clientWidth 402, nothing under safe areas; (6) desktop 1440x900 map and simulate pixel-identical to base; lead reviewed the diff and screenshots (run with variable selected, Fit/Simulate) and reran 269 tests, tsc, build on merged main · notes/b032 in worktree · commit d097c0a, merge d0a1c10
 ### B-047 Harden formulas, imports and the assistant against injection  `P2`
 - Done: 2026-12-02 · evidence: (1) src/security.test.ts bans eval(/new Function/innerHTML/outerHTML/insertAdjacentHTML/document.write/dangerouslySetInnerHTML, lead's innerHTML probe made it fail; (2) seeded fuzzer 10 000 hostile strings under 50 ms each, found and fixed `constructor(1)` parsing as a function (Object.hasOwn on ARITY); (3) normalizeModel and a key-dropping JSON reviver on share decode, import, paste and templates, no prototype pollution (tests); (4) build CSP meta (script-src 'self', no unsafe-eval or inline; theme script moved to public/theme.js), lead reran the CDP check on merged main via vite preview: 13 checks incl. all steps, SVG/PNG export, QR, chart dialogs, share link, 0 violations, 0 console errors, eval and injected inline script blocked; hosted HEAD builds and 94 tests pass against b047 (worker, temp copy); (5) no CSV written in src (n/a); 269 tests, tsc, build on main · commits 4bb7142, 8e1f32f, merge 14f63d4
 ### B-046 Add weighing and decision functions to formulas  `P2`
