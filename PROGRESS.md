@@ -291,3 +291,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
   B-032 usable on an iPhone in portrait; B-027 44 px arrow targets on touch, cards spread in five starters.
 - Verified: 292 tests, tsc, build on main; each item's browser check rerun by the lead on the merged build.
 - Next: release (Steff's go), B-060 hosted CSP, B-061 phone Scenarios step.
+
+## 2026-12-02 — v0.12.0: formula window, random and decision functions, CSP, iPhone
+- Done: B-042, B-045, B-046, B-047, B-032, B-027 (see the sprint above). The build now ships a strict Content-Security-Policy.
+- Verified: 292 tests, tsc, build.
