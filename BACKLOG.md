@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
-- Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
-- Done when: (1) a script in notes/b027/ opens every starter at its opening zoom in iPad touch emulation (820x1180 and 1180x820) and, for every card, measures the arrow-start target as at least 44 screen px wide and high and that `elementFromPoint` at its centre is the target; (2) touch-dragging a card from its centre moves the card in 10 of 10 tries per orientation (no arrow started by mistake); (3) with a fine pointer at 1440x900 the bullet's look and hit area are unchanged (before/after screenshots); results.json and screenshots in notes/b027/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-02
-- Sprint: 261202-lean-silver · worker: 261202-fit-lily · attempt: 2
-- Notes: attempt 1 (0f042c1) failed criterion 1, 350 of 376 targets on top at their centre; misses are tight gaps between cards in four starters. Attempt 2 spreads those cards.
 ### B-042 Open the formula editor in its own large window  `P2`
 - Added: 2026-12-01 · source: Steff
 - Done when: (1) a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; (2) clicking or Enter on a variable inserts it as in B-041, names show as pills as in B-039, reusing FormulaField rather than a second editor; (3) the plain-language check and errors update as you type; (4) buttons insert the operators and every function in `FUNCTIONS` (src/engine/formula.ts) at the cursor, and a unit test fails if a function has no button or no label, so later functions appear by themselves; (5) focus is trapped in the dialog and returns to the opening button; Escape or close keeps the formula saved; (6) works by keyboard and touch (iPad emulation with touch events); labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; screenshots in notes/b042/ on desktop and iPad.
@@ -38,6 +32,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
+- Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
 - Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
 - Done when: every screenshot in the user guide that shows a starter run, the simulate chart or the loop panel is retaken on v0.8.0 (or later) at the same size and theme; no image shows a value the text contradicts; the guide builds; deployed only on Steff's go.
 ### B-030 Keep Safari's edge swipe on the iPad from leaving the current step  `P3`
@@ -95,6 +90,8 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
+- Done: 2026-12-02 · evidence: lead reran measure.mjs on merged main (notes/lead-lean-silver/b027): all 6 starters at 820x1180 and 1180x820, 376 of 376 arrow targets 46x46 screen px and on top at their centre; centre drags 10/10 per orientation; drag area mean about 0.70, min 0.648; desktop fine-pointer hit areas 16.5 px as before (worker: byte-identical screenshots on an unchanged starter); touch area is a hidden [data-port-hit] sized by --zoom, CSP-safe; cards spread in agency, feast-famine, ai-adoption, shop and windtunnel to free tight gaps; 269 tests (qr and starter behaviour included), tsc, build · attempt 2 · commits 0f042c1, cf9776f, merge 692ce84
 ### B-032 Make the studio usable on an iPhone in portrait  `P2`
 - Done: 2026-12-02 · evidence: real iPhone 18 Pro sim Safari 402x714, real touches and keyboard taps (XCUITest): (1) Increase/Decrease change Marketing push during a run; (2) elementFromPoint at Fit is Fit, tap zooms 54 to 38 %; (3) scale stays 1 on name, number, formula fields; (4) drag, arrow, typed formula work; (5) 13 states, scrollWidth = clientWidth 402, nothing under safe areas; (6) desktop 1440x900 map and simulate pixel-identical to base; lead reviewed the diff and screenshots (run with variable selected, Fit/Simulate) and reran 269 tests, tsc, build on merged main · notes/b032 in worktree · commit d097c0a, merge d0a1c10
 ### B-047 Harden formulas, imports and the assistant against injection  `P2`
