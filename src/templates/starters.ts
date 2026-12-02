@@ -79,7 +79,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 2.4,
         position: {
           x: 370,
-          y: 315
+          y: 295
         },
         pinnedToChart: true,
         note: "Client-perceived craft and responsiveness. Erodes slowly when workload stays high.",
@@ -430,7 +430,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 1.4,
         position: {
           x: 110,
-          y: 175
+          y: 265
         },
         pinnedToChart: false,
         note: "Unbooked hours available for outreach and proposals.",
@@ -495,7 +495,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 2,
         position: {
           x: 390,
-          y: -80
+          y: -120
         },
         pinnedToChart: false,
         note: "Calendar hours reserved for selling, however busy you are. A policy variable.",
@@ -507,7 +507,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 4,
         inertia: 2,
         position: {
-          x: 900,
+          x: 950,
           y: 185
         },
         pinnedToChart: false,
@@ -1049,7 +1049,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 2,
         position: {
           x: 640,
-          y: 640
+          y: 680
         },
         pinnedToChart: false,
         id: "learning",
@@ -1386,7 +1386,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 2,
         position: {
           x: 660,
-          y: 330
+          y: 355
         },
         pinnedToChart: false,
         note: "How much buffer you order beyond what the shelves need right now. A policy variable.",
@@ -1581,7 +1581,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 31,
         inertia: 2,
         position: {
-          x: 300,
+          x: 350,
           y: 40
         },
         pinnedToChart: false,
@@ -1598,7 +1598,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2,
         position: {
-          x: 820,
+          x: 970,
           y: 40
         },
         pinnedToChart: false,
@@ -1613,7 +1613,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2.2,
         position: {
-          x: 560,
+          x: 660,
           y: 40
         },
         pinnedToChart: true,
@@ -1628,8 +1628,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2,
         position: {
-          x: 300,
-          y: 240
+          x: 350,
+          y: 250
         },
         pinnedToChart: true,
         note: "Distinct frameworks, toolkits and a trusted niche. Reinvestment grows it; copycats drain it.",
@@ -1642,8 +1642,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 1.5,
         inertia: 2,
         position: {
-          x: 560,
-          y: 240
+          x: 660,
+          y: 250
         },
         pinnedToChart: false,
         id: "imitation",
@@ -1659,8 +1659,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 50,
         inertia: 2.4,
         position: {
-          x: 820,
-          y: 220
+          x: 970,
+          y: 250
         },
         pinnedToChart: true,
         note: "Recurring stability and profit across shifting market conditions.",
@@ -1672,8 +1672,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         initial: 1.75,
         inertia: 2,
         position: {
-          x: 560,
-          y: 440
+          x: 660,
+          y: 460
         },
         pinnedToChart: false,
         id: "reinvestment",
@@ -1690,7 +1690,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         inertia: 2,
         position: {
           x: 40,
-          y: 440
+          y: 460
         },
         pinnedToChart: false,
         note: "Investment in packaged workshops, toolkits and repeatable offers. A policy variable.",

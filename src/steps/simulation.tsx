@@ -123,7 +123,8 @@ export function SimulateButton({ sim }: { sim: Simulation }) {
   const { t } = useT();
   return (
     // The strip spans the canvas only to centre the button; the rest of it lets taps through to the zoom buttons.
-    <div data-ui data-run-button className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3" onPointerDown={(e) => e.stopPropagation()}>
+    // On a phone the centre lies over the zoom buttons, so it keeps to the right.
+    <div data-ui data-run-button className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3 max-sm:justify-end" onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className={`${primary} pointer-events-auto shadow-[var(--shadow-md)]`} onClick={sim.toggle} disabled={sim.model.factors.length === 0}>
         <Play className="size-3.5" aria-hidden />
         {t('sim.open')}
