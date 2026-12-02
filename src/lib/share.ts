@@ -1,4 +1,4 @@
-import { normalizeModel } from '../engine/model';
+import { normalizeModel, parseJson } from '../engine/model';
 import { type CriticalUncertainty, QUADRANTS, type ScenarioModel } from '../engine/types';
 
 /** Share links carry the whole model in the address, compressed. Nothing is sent to a server. */
@@ -138,7 +138,7 @@ export async function encodeModel(model: ScenarioModel): Promise<string> {
 export async function decodeModel(code: string): Promise<ScenarioModel | null> {
   try {
     const json = new TextDecoder().decode(await pipe(fromBase64Url(code), new DecompressionStream('deflate-raw'), MAX_MODEL_BYTES));
-    const raw: unknown = JSON.parse(json);
+    const raw = parseJson(json);
     if (Array.isArray(raw)) return raw[0] === PACKED ? normalizeModel(unpack(raw)) : null;
     return normalizeModel(raw);
   } catch {
@@ -171,7 +171,7 @@ export function downloadModel(model: ScenarioModel) {
 export async function readModelFile(file: File): Promise<ScenarioModel | null> {
   if (file.size > MAX_MODEL_BYTES * 5) return null;
   try {
-    return normalizeModel(JSON.parse(await file.text()));
+    return normalizeModel(parseJson(await file.text()));
   } catch {
     return null;
   }

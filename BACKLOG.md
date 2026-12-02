@@ -1,22 +1,39 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 60
+next_id: 62
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-
-## Ready
-
-### B-032 Make the studio usable on an iPhone in portrait  `P2`
-- Added: 2026-12-01 · source: B-007 worker 261201-young-wren (tested v0.8.0, before B-020)
-- Done when: on a branch merged to main, in real iPhone Safari (iOS sim via safaridriver, portrait, 402 pt wide): (1) during a running simulation a selected variable's Increase and Decrease can be tapped and change its level; (2) `document.elementFromPoint` at the centre of "Fit to screen" returns that button; (3) focusing the formula, name and number fields leaves `visualViewport.scale` at 1; (4) card drag, arrow drawing and typing a formula work by real touch with the on-screen keyboard; (5) on every step `documentElement.scrollWidth <= clientWidth` (no sideways page scroll) and no control sits under the home indicator or notch (safe-area insets respected); (6) desktop 1440x900 screenshot of map and simulate unchanged; screenshots and a results.json per check in notes/b032/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-020's coarse-pointer rules (16 px fields, 44 px targets, panel placement) may already fix some of this; recheck first.
 ### B-027 Give arrow bullets a 44 px touch target at a starter's opening zoom  `P2`
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: (1) a script in notes/b027/ opens every starter at its opening zoom in iPad touch emulation (820x1180 and 1180x820) and, for every card, measures the arrow-start target as at least 44 screen px wide and high and that `elementFromPoint` at its centre is the target; (2) touch-dragging a card from its centre moves the card in 10 of 10 tries per orientation (no arrow started by mistake); (3) with a fine pointer at 1440x900 the bullet's look and hit area are unchanged (before/after screenshots); results.json and screenshots in notes/b027/; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-02
+- Sprint: 261202-lean-silver · worker: 261202-fit-lily · attempt: 1
+### B-042 Open the formula editor in its own large window  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: (1) a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; (2) clicking or Enter on a variable inserts it as in B-041, names show as pills as in B-039, reusing FormulaField rather than a second editor; (3) the plain-language check and errors update as you type; (4) buttons insert the operators and every function in `FUNCTIONS` (src/engine/formula.ts) at the cursor, and a unit test fails if a function has no button or no label, so later functions appear by themselves; (5) focus is trapped in the dialog and returns to the opening button; Escape or close keeps the formula saved; (6) works by keyboard and touch (iPad emulation with touch events); labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; screenshots in notes/b042/ on desktop and iPad.
+- Notes: depends on B-039 and B-041 for pills and bracket insertion.
+- Started: 2026-12-02
+- Sprint: 261202-lean-silver · worker: 261202-aware-sparrow · attempt: 1
+### B-045 Add seeded random numbers that give the same run for the same link  `P2`
+- Added: 2026-12-01 · source: Steff (::chief, enriched)
+- Done when: (1) formulas read `random(min, max)` (uniform) and `normal(mean, sd)`, listed in ARITY with `formula.word.*` glosses in NL/EN/FR; (2) each draw is made once per time unit and held through the RK4 sub-steps (`src/engine/stockflow.ts`), so a run at half `dt` keeps the same draws (unit test); (3) draws come from a small seeded generator written in the repo (no new package) whose seed is stored in the model, so a reload, an exported file and a share link replay the identical run (unit test: two runs equal, a new seed differs, share round-trip equal); (4) a model without `random`/`normal` stores no seed, so every starter's share code is byte-identical to main's (test) and `qr.test.ts` passes; (5) a model with a variable named `random` or `normal` still runs as before (test); (6) a "New draw" control next to the run picks a new seed and is one undo step, browser-checked; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
+- Started: 2026-12-02
+- Sprint: 261202-lean-silver · worker: 261202-lean-jade · attempt: 1
+## Ready
+### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
+- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
+- Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
+### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
+- Added: 2026-12-02 · source: B-047 worker 261202-lean-canyon
+- Done when: the hosted index.html loads the theme from `./theme.js` instead of an inline script and the hosted build carries a CSP that allows only its own scripts and the coachsteff.live API it calls (no `unsafe-eval`, no inline script); in the hosted mock every step, Mijn modellen and the assistant run with zero CSP violations in the console (CDP check); hosted `npm test`, `npx tsc -b`, `npm run build` pass; deployed only on Steff's go.
+- Notes: the assistant/a2ui code was not reviewed for injection in B-047; include it here.
+
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
+- Notes: since B-032 the panel is full width on a phone and covers the whole map; a bottom sheet here should cover phones too (2026-12-02).
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
@@ -32,25 +49,10 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff, split from B-020
 - Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, landscape) with the on-screen keyboard up, the ƒx field, its header and its whole feedback line(s) are visible at once (today 77 of 216 px of feedback show in the 266 pt left); portrait unchanged; screenshot of both.
 
-### B-042 Open the formula editor in its own large window  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: (1) a button with an accessible name beside the formula field opens a large dialog (like the chart's full-screen view, B-023) with the formula editor on one side and all variables in a searchable column on the other; (2) clicking or Enter on a variable inserts it as in B-041, names show as pills as in B-039, reusing FormulaField rather than a second editor; (3) the plain-language check and errors update as you type; (4) buttons insert the operators and every function in `FUNCTIONS` (src/engine/formula.ts) at the cursor, and a unit test fails if a function has no button or no label, so later functions appear by themselves; (5) focus is trapped in the dialog and returns to the opening button; Escape or close keeps the formula saved; (6) works by keyboard and touch (iPad emulation with touch events); labels in NL, EN and FR (i18n key test passes); `npm test`, `npx tsc -b`, `npm run build` pass; screenshots in notes/b042/ on desktop and iPad.
-- Notes: depends on B-039 and B-041 for pills and bracket insertion.
 ### B-044 Add a lookup (graph) function for non-linear effects  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
 - Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: the table (graphical) function is how system dynamics expresses saturation and thresholds; it fits the studio's teaching aim better than nested `if`s.
-### B-045 Add seeded random numbers that give the same run for the same link  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) formulas read `random(min, max)` (uniform) and `normal(mean, sd)`, listed in ARITY with `formula.word.*` glosses in NL/EN/FR; (2) each draw is made once per time unit and held through the RK4 sub-steps (`src/engine/stockflow.ts`), so a run at half `dt` keeps the same draws (unit test); (3) draws come from a small seeded generator written in the repo (no new package) whose seed is stored in the model, so a reload, an exported file and a share link replay the identical run (unit test: two runs equal, a new seed differs, share round-trip equal); (4) a model without `random`/`normal` stores no seed, so every starter's share code is byte-identical to main's (test) and `qr.test.ts` passes; (5) a model with a variable named `random` or `normal` still runs as before (test); (6) a "New draw" control next to the run picks a new seed and is one undo step, browser-checked; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: unseeded `Math.random` would make every share link and every projector demo show a different chart; per-sub-step draws would make the noise depend on `dt`.
-### B-046 Add weighing and decision functions to formulas  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) formulas read `weigh(w1, x1, w2, x2, …)` (weighted average; weights need not sum to 1; an odd argument count, a negative weight or all-zero weights give a named error in the check), `score(x, worst, best)` (rescales to 0–100, clamped, reversed when worst > best; worst = best is an error) and `threshold(x, limit)` (1 at or above, else 0), each in ARITY with `formula.word.*` glosses in NL/EN/FR; (2) unit tests with hand-computed values, including the edge and error cases; (3) the user guide (docs repo, NL/EN/FR) explains them with one worked decision rule built from criteria, weights and `if`/`and`/`or` driving a policy variable; docs build passes; starters unchanged (`qr.test.ts` passes); (4) `npm test`, `npx tsc -b`, `npm run build` pass. Docs committed locally, not deployed.
-### B-047 Harden formulas, imports and the assistant against injection  `P2`
-- Added: 2026-12-01 · source: Steff (::chief, enriched)
-- Done when: (1) a test fails if `eval(`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or `dangerouslySetInnerHTML` appears in `src`; (2) a property test with a seeded in-repo generator (no new package) feeds the formula parser 10 000 random and hostile strings (100 kB long, 10 000-deep nesting, `__proto__`, `constructor`, zero-width and right-to-left characters) and each returns a tree or an error within 50 ms, never throws or hangs; (3) model import and share decoding drop `__proto__`, `constructor` and `prototype` keys at every depth and the result has no polluted `Object.prototype` (test); (4) the built `index.html` carries a Content-Security-Policy allowing only the studio's own scripts (no `unsafe-eval`, no inline script), and in `vite preview` every step, the PNG/SVG export, the QR dialog and the chart dialog run with zero CSP violations in the console (CDP check, results in notes/b047/); the hosted edition's build still passes against this branch; (5) CSV: the studio writes no CSV today (grep), so CSV-out escaping is not applicable and CSV input is B-048's; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the base is good: the parser never executes text, imports go through `normalizeModel` with size caps (agent scan 2026-12-01). B-048 and B-049 each add their own injection cases before they can close.
 ### B-048 Let a variable follow an uploaded data series (hosted edition)  `P2`
 - Added: 2026-12-01 · source: Steff (::chief, enriched; scope answered 2026-12-01)
 - Done when: in the hosted edition a member can upload a CSV, XLSX or JSON table (at most 5 000 rows, 20 columns, 2 MB, checked before parsing), pick a time column and a value column, and turn a variable into a **data variable** whose value at each time unit is the straight-line interpolation of the series (flat before the first and after the last row); the same series can be shown as reference data on the "Behaviour over time" chart next to the simulated line; parsing happens in the browser and the file never leaves the device; the series is kept only in models saved to Mijn modellen: share links and exported files carry the model without it, and a data variable without its series says so on its card and runs at its starting value, without errors; the studio offers this through an edition hook so the community edition shows nothing; injection cases: a table with `__proto__` headers, formula-like cells (`=HYPERLINK(...)`), HTML in labels and a 50 MB file are each handled safely (test); text from the file reaches the assistant only marked as data (test of the prompt it builds); the XLSX parser chosen has no open advisory in the GitHub advisory database on the day it is added; labels in NL, EN, FR; studio and hosted `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in the hosted mock.
@@ -92,6 +94,12 @@ last_groomed: 2026-11-30
 
 ## Blocked
 ## Done
+### B-032 Make the studio usable on an iPhone in portrait  `P2`
+- Done: 2026-12-02 · evidence: real iPhone 18 Pro sim Safari 402x714, real touches and keyboard taps (XCUITest): (1) Increase/Decrease change Marketing push during a run; (2) elementFromPoint at Fit is Fit, tap zooms 54 to 38 %; (3) scale stays 1 on name, number, formula fields; (4) drag, arrow, typed formula work; (5) 13 states, scrollWidth = clientWidth 402, nothing under safe areas; (6) desktop 1440x900 map and simulate pixel-identical to base; lead reviewed the diff and screenshots (run with variable selected, Fit/Simulate) and reran 269 tests, tsc, build on merged main · notes/b032 in worktree · commit d097c0a, merge d0a1c10
+### B-047 Harden formulas, imports and the assistant against injection  `P2`
+- Done: 2026-12-02 · evidence: (1) src/security.test.ts bans eval(/new Function/innerHTML/outerHTML/insertAdjacentHTML/document.write/dangerouslySetInnerHTML, lead's innerHTML probe made it fail; (2) seeded fuzzer 10 000 hostile strings under 50 ms each, found and fixed `constructor(1)` parsing as a function (Object.hasOwn on ARITY); (3) normalizeModel and a key-dropping JSON reviver on share decode, import, paste and templates, no prototype pollution (tests); (4) build CSP meta (script-src 'self', no unsafe-eval or inline; theme script moved to public/theme.js), lead reran the CDP check on merged main via vite preview: 13 checks incl. all steps, SVG/PNG export, QR, chart dialogs, share link, 0 violations, 0 console errors, eval and injected inline script blocked; hosted HEAD builds and 94 tests pass against b047 (worker, temp copy); (5) no CSV written in src (n/a); 269 tests, tsc, build on main · commits 4bb7142, 8e1f32f, merge 14f63d4
+### B-046 Add weighing and decision functions to formulas  `P2`
+- Done: 2026-12-02 · evidence: weigh/score/threshold in ARITY with NL/EN/FR glosses; lead's probe weigh(1,10,3,50)=40, score(25,0,100)=25, reversed 75, clamped 100, threshold 1/0, errors weighPairs/negativeWeight/zeroWeights/sameBounds named; 8 new unit tests; guide 03-models.md table rows and Decisions section (example 62 checks), docs build passes; model-rules.md; 240 tests, tsc, build on main; qr.test unchanged · commits 31817e9, 9432ceb, merge d95c614; docs f05604d, merge 377f5d2 (not deployed)
 ### B-058 Highlight a selected variable's line in the simulator, and select a variable from its line  `P2`
 - Done: 2026-12-01 · evidence: selecting a variable on the map draws its line on top (3.5 px) and fades the others to 30 % (and adds it to the chart if it was not pinned); clicking a line (12 px hit zone) or its label selects that variable on the map and opens its panel; mouse hover previews the same highlight; CDP check notes/smoke-sunny-wolf/b058 (results.json, screenshots); 233 tests, tsc, build · source: Steff 2026-12-01
 ### B-059 Show a resize cursor on the simulator's time line  `P2`
