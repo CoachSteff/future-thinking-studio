@@ -76,7 +76,7 @@ export function Inspector() {
           type="button"
           data-ui
           onClick={() => setFramingOpen(true)}
-          className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1 text-xs font-semibold text-fg shadow-[var(--shadow-sm)] hover:bg-canvas-alt lg:hidden"
+          className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1 text-xs font-semibold text-fg shadow-[var(--shadow-sm)] hover:bg-canvas-alt max-sm:top-[4.25rem] lg:hidden"
         >
           <SlidersHorizontal className="size-3.5 text-brand" aria-hidden />
           {t('frame.model.title')}
@@ -86,7 +86,7 @@ export function Inspector() {
       <aside
         data-ui
         className={[
-          'absolute inset-y-0 bottom-[var(--run-height,0px)] right-0 z-10 w-[19rem] max-w-full flex-col border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
+          'absolute inset-y-0 bottom-[var(--run-height,0px)] right-0 z-10 w-[19rem] max-w-full flex-col max-sm:w-full border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
           framing && !framingOpen ? 'hidden' : 'flex',
           collapsed ? 'lg:hidden' : 'lg:flex',
         ].join(' ')}
@@ -125,7 +125,7 @@ export function Inspector() {
           {framing && <ModelPanel />}
           {framing && <LoopOverview loops={loops} />}
         </div>
-        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className="max-h-[40%] shrink-0" />
+        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className="max-h-[40%] shrink-0 max-sm:max-h-[25%]" />
     </aside>
     </>
   );
