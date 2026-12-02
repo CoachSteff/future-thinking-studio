@@ -181,7 +181,8 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
     pos += word[0].length;
     if (peek('(')) {
       const fn = word[0].toLowerCase();
-      const arity = ARITY[fn];
+      // Own keys only: `constructor` or `__proto__` must not find Object.prototype's.
+      const arity = Object.hasOwn(ARITY, fn) ? ARITY[fn] : undefined;
       if (!arity) {
         pos = start;
         return fail('unknownFunction', word[0]);
