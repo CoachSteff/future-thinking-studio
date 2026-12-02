@@ -1,3 +1,4 @@
+import { DEFAULT_SEED, draw } from './random';
 import type { ScenarioModel } from './types';
 
 /**
@@ -19,7 +20,8 @@ export type Node =
   | { t: 'ref'; i: number }
   | { t: 'neg'; a: Node }
   | { t: 'op'; op: string; a: Node; b: Node }
-  | { t: 'call'; fn: string; args: Node[] }
+  /** `site` numbers the random draws in a formula, so each call draws its own numbers. */
+  | { t: 'call'; fn: string; args: Node[]; site?: number }
   | { t: 'const'; k: Constant };
 
 export type FormulaErrorKind = 'syntax' | 'unknownFunction' | 'arguments' | 'empty' | 'unknownName' | 'notLinked';
@@ -64,7 +66,13 @@ const ARITY: Record<string, [number, number]> = {
   step: [2, 2],
   ramp: [2, 3],
   pulse: [3, 3],
+  // Seeded random draws, held for a whole time unit: see ./random.
+  random: [2, 2],
+  normal: [2, 2],
 };
+
+/** The functions that draw random numbers; a model that uses one gets a "New draw" control. */
+export const RANDOM_FUNCTIONS = ['random', 'normal'];
 
 /** Every function a formula can call, in the order the docs and messages list them. */
 export const FUNCTIONS = Object.keys(ARITY);
@@ -83,6 +91,9 @@ export interface Clock {
   stepStart: number;
   dt: number;
   horizon: number;
+  /** The model's seed for random draws, and the variable being computed (see `streamOf`). */
+  seed?: number;
+  stream?: number;
 }
 
 const NO_CLOCK: Clock = { time: 0, stepStart: 0, dt: 0.1, horizon: 24 };
@@ -100,6 +111,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
   const src = text.slice(0, MAX_FORMULA);
   let pos = 0;
   const names: string[] = [];
+  let sites = 0;
   const spans: ParsedFormula['spans'] = [];
   const bracketed: boolean[] = [];
   const nameIndex = (raw: string, inBrackets: boolean) => {
@@ -197,7 +209,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
         pos = start;
         fail('arguments', fn);
       }
-      return { t: 'call', fn, args };
+      return RANDOM_FUNCTIONS.includes(fn) ? { t: 'call', fn, args, site: sites++ } : { t: 'call', fn, args };
     }
     const i = nameIndex(word[0], false);
     // The name ends where the word ends; reading on may already have skipped spaces after it.
@@ -235,6 +247,13 @@ export function evaluate(node: Node, ref: (i: number) => number, clock: Clock = 
  * the step nearest to `at`, within half a dt. Their effect on a stock is then the same at every dt.
  */
 const reached = (at: number, c: Clock) => c.stepStart + c.dt / 2 > at + 1e-9;
+
+/**
+ * The generator for a random call: one draw per whole time unit, counted from the step nearest to it as step and
+ * pulse do, so Runge-Kutta stages and a smaller dt see the same numbers.
+ */
+const generator = (n: Node & { t: 'call' }, c: Clock) =>
+  draw(c.seed ?? DEFAULT_SEED, c.stream ?? 0, n.site ?? 0, Math.floor(c.stepStart + c.dt / 2 + 1e-9));
 
 function run(n: Node, ref: (i: number) => number, c: Clock): number {
   const r = (x: Node) => run(x, ref, c);
@@ -300,6 +319,13 @@ function run(n: Node, ref: (i: number) => number, c: Clock): number {
         case 'ramp': return c.time > v[1] ? v[0] * (Math.min(c.time, v.length > 2 ? v[2] : Infinity) - v[1]) : 0;
         // At least one step wide, so a pulse never falls between two steps.
         case 'pulse': return reached(v[1], c) && !reached(v[1] + Math.max(v[2], c.dt), c) ? v[0] : 0;
+        case 'random': return v[0] + (v[1] - v[0]) * generator(n, c)();
+        case 'normal': {
+          // Box-Muller; 1 - u keeps the logarithm away from 0.
+          const next = generator(n, c);
+          const u = 1 - next();
+          return v[0] + v[1] * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * next());
+        }
         default: return Math.round(v[0]);
       }
     }
@@ -352,6 +378,14 @@ export function builtinsOf(node: Node): string[] {
   };
   walk(node);
   return out;
+}
+
+/** Whether any formula in the model draws random numbers, so that a new seed changes its run. */
+export function usesRandom(model: ScenarioModel): boolean {
+  return model.factors.some((f) => {
+    const parsed = f.formula?.trim() ? parseFormula(f.formula) : null;
+    return !!parsed && !isFormulaError(parsed) && builtinsOf(parsed.ast).some((b) => RANDOM_FUNCTIONS.includes(b));
+  });
 }
 
 /** How a formula's names match the variables: by label as on the canvas, ignoring case and extra spaces. */

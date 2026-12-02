@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeModel } from '../engine/model';
+import { runStockFlow } from '../engine/stockflow';
 import type { ScenarioModel } from '../engine/types';
 import { LOCALES } from '../i18n/locale';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { localizeStarter } from '../templates/translations';
 import v080 from './fixtures/share-v0.8.0.json?raw';
+import starterCodes from './fixtures/starter-codes-v0.11.1.json?raw';
 import { decodeModel, encodeModel } from './share';
 
 // Made by the share code at git tag v0.8.0: a French starter with every optional field a user can add on top.
@@ -53,5 +55,34 @@ describe('Share codes', () => {
       if (m) expect(normalizeModel(m)).toEqual(m);
     }
     expect(await decodeModel(await deflate(JSON.stringify([2, {}])))).toBeNull();
+  });
+});
+
+describe('Share codes and random draws', () => {
+  it('leave every starter’s code as it was before random draws existed', async () => {
+    const before = JSON.parse(starterCodes) as Record<string, string>;
+    const now: Record<string, string> = {};
+    for (const base of BUILTIN_TEMPLATES) {
+      for (const locale of LOCALES) {
+        const code = await encodeModel(normalizeModel(localizeStarter(base, locale))!);
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)));
+        now[`${base.meta.id}/${locale}`] = Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+      }
+    }
+    expect(now).toEqual(before);
+  });
+
+  it('carry the seed, so the link replays the identical run', async () => {
+    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    const target = base.factors.find((f) => f.role === 'dynamic' && f.kind !== 'stock')!;
+    const model: ScenarioModel = {
+      ...base,
+      meta: { ...base.meta, seed: 987654321 },
+      factors: base.factors.map((f) => (f.id === target.id ? { ...f, unit: 'x', formula: 'normal(50, 10)' } : f)),
+    };
+    const opened = (await decodeModel(await encodeModel(model)))!;
+    expect(opened.meta.seed).toBe(987654321);
+    expect(runStockFlow(opened).values).toEqual(runStockFlow(model).values);
+    expect(runStockFlow({ ...opened, meta: { ...opened.meta, seed: 1 } }).values).not.toEqual(runStockFlow(model).values);
   });
 });

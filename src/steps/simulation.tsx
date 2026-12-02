@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronDown, CircleCheck, Dices, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChartDialog } from '../components/ChartDialog';
@@ -6,6 +6,8 @@ import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
+import { usesRandom } from '../engine/formula';
+import { newSeed } from '../engine/random';
 import { classifyShape, type Shape, SHAPES, shapeCurve } from '../engine/shape';
 import type { Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
@@ -157,6 +159,8 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const [fullScreen, setFullScreen] = useState(false);
+  const patchModel = useStudio((s) => s.patchModel);
+  const random = useMemo(() => usesRandom(model), [model.factors]);
   const chart = {
     model,
     result: sim.result,
@@ -241,6 +245,17 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         <button type="button" className={secondary} onClick={() => run.setSpeed(run.speed === 1 ? 2 : 1)} title={t('run.speed')}>
           <span className="tabular">{run.speed}×</span>
         </button>
+        {random && (
+          <button
+            type="button"
+            className={secondary}
+            onClick={() => patchModel({ meta: { ...model.meta, seed: newSeed() } })}
+            title={t('run.newDrawHint')}
+          >
+            <Dices className="size-3.5" aria-hidden />
+            {t('run.newDraw')}
+          </button>
+        )}
         <button type="button" className={secondary} onClick={run.reset} title={t('run.reset')} aria-label={t('run.reset')}>
           <RotateCcw className="size-3.5" aria-hidden />
         </button>

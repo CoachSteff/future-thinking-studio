@@ -248,6 +248,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
       engine: 'stock-flow',
       ...optional('question'),
       ...optional('boundary'),
+      ...(Number.isInteger(meta.seed) && (meta.seed as number) >= 0 && (meta.seed as number) < 2 ** 32 ? { seed: meta.seed as number } : {}),
     },
     factors,
     links,
