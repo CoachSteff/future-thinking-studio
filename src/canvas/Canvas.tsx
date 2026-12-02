@@ -611,7 +611,8 @@ export function Canvas(props: Props) {
     >
       <div
         className="absolute left-0 top-0 origin-top-left"
-        style={{ transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.k})` }}
+        // --zoom lets a bullet's touch area keep its size on screen at any zoom (src/index.css).
+        style={{ transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.k})`, '--zoom': vp.k } as React.CSSProperties}
       >
         {/* Below the cards: only the wide, invisible hit lines of the arrows, so a click on an arrow selects it. */}
         <svg className="pointer-events-none absolute overflow-visible" style={{ left: 0, top: 0 }} width={1} height={1} aria-hidden>
@@ -1248,6 +1249,8 @@ function FactorCard({
                 edit ? 'hover:scale-150 hover:border-brand hover:bg-brand' : '',
               ].join(' ')}
             />
+            {/* Touch only: an invisible area of 46 screen px that reaches out past the card's edge. */}
+            {edit && <span data-port-hit data-side={p.side} aria-hidden />}
           </span>
         );
       })}
