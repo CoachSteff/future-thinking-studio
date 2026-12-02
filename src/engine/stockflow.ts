@@ -1,5 +1,6 @@
 import { bindFormula, evaluate, type Clock, type Node } from './formula';
 import { scaleOf } from './quantity';
+import { streamOf } from './random';
 import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
 
 /**
@@ -204,13 +205,15 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
    * Fills `v` (constants and stocks already set) with the auxiliaries, given the delay states. With `init`, an
    * auxiliary with a formula takes its formula's outcome as its own starting value and reference.
    */
-  const clock: Clock = { time: 0, stepStart: 0, dt, horizon };
+  const clock: Clock = { time: 0, stepStart: 0, dt, horizon, seed: model.meta.seed };
+  const streams = factors.map((f) => streamOf(f.id));
   const solveAux = (v: Float64Array, d: Float64Array, init = false) => {
     for (const i of auxOrder) {
       const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       let x: number;
       const formula = formulas[i];
       if (formula) {
+        clock.stream = streams[i];
         // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
         x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]]), clock) + base[i] - reference[i];
       } else {
@@ -293,6 +296,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
           const q = inputs[i][formula.slots[j]];
           return q.slot >= 0 ? delay[q.slot] : value[q.src];
         };
+        clock.stream = streams[i];
         const now = evaluate(formula.ast, read, clock);
         const without = evaluate(formula.ast, (j) => (formula.slots[j] === k ? reference[inp.src] : read(j)), clock);
         linkSignals[l.id][step] = now - without;

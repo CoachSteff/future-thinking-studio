@@ -148,6 +148,8 @@ export interface ScenarioModel {
     question?: string;
     /** Framing: what lies inside the system boundary, and what is left outside. */
     boundary?: string;
+    /** Seed for `random` and `normal` in formulas, set by "New draw"; a model without one draws with seed 0. */
+    seed?: number;
   };
   factors: Factor[];
   links: CausalLink[];
