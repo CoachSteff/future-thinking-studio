@@ -23,6 +23,27 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const BIG = 1e12;
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= BIG;
 
+/** Keys that reach an object's prototype when assigned. Outside input never carries them, at any depth. */
+export const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+/** Far deeper than any model; anything below is dropped, so hostile nesting cannot exhaust the stack. */
+const MAX_DEPTH = 32;
+
+/** A copy of outside input without {@link UNSAFE_KEYS}, at every depth. */
+function withoutUnsafeKeys(v: unknown, depth = 0): unknown {
+  if (typeof v !== 'object' || v === null) return v;
+  if (depth > MAX_DEPTH) return undefined;
+  if (Array.isArray(v)) return v.map((x) => withoutUnsafeKeys(x, depth + 1));
+  const out: Loose = {};
+  for (const k of Object.keys(v)) if (!UNSAFE_KEYS.has(k)) out[k] = withoutUnsafeKeys((v as Loose)[k], depth + 1);
+  return out;
+}
+
+/** JSON from outside, read without {@link UNSAFE_KEYS} at any depth. */
+export const parseJson = (text: string): unknown => JSON.parse(text, (k, v) => (UNSAFE_KEYS.has(k) ? undefined : v));
+
+/** An id from outside, or the fallback when it is missing or could reach a prototype once used as a key. */
+const id = (v: unknown, fallback: string) => (typeof v === 'string' && v && !UNSAFE_KEYS.has(v) ? v : fallback);
+
 /** The longest horizon the interface allows; a share link cannot ask the solver for more. */
 export const MAX_HORIZON = 120;
 const LETTERS = 2000;
@@ -102,7 +123,8 @@ export function tidyReferences(model: ScenarioModel): ScenarioModel {
  * Missing fields get defaults, unknown fields are dropped and links to variables that do not exist are dropped.
  * Never trust outside input.
  */
-export function normalizeModel(raw: unknown): ScenarioModel | null {
+export function normalizeModel(input: unknown): ScenarioModel | null {
+  const raw = withoutUnsafeKeys(input);
   if (!isObj(raw) || !Array.isArray(raw.factors) || !Array.isArray(raw.links)) return null;
   const meta = isObj(raw.meta) ? raw.meta : {};
   const seenFactors = new Set<string>();
@@ -114,7 +136,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
   };
 
   const factors: Factor[] = raw.factors.flatMap((f, i): Factor[] => {
-    if (!isObj(f) || typeof f.id !== 'string' || !f.id || seenFactors.has(f.id)) return [];
+    if (!isObj(f) || typeof f.id !== 'string' || !f.id || UNSAFE_KEYS.has(f.id) || seenFactors.has(f.id)) return [];
     seenFactors.add(f.id);
     const pos = isObj(f.position) ? f.position : {};
     const role = f.role === 'lever' || f.role === 'external' ? f.role : 'dynamic';
@@ -155,13 +177,13 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     const pair = `${l.source}\u0000${l.target}`;
     if (seenLinks.has(pair)) return [];
     seenLinks.add(pair);
-    let id = str(l.id, `l${i + 1}`) || `l${i + 1}`;
-    if (seenLinkIds.has(id)) id = `${id}-${i + 1}`;
-    seenLinkIds.add(id);
+    let linkId = id(l.id, `l${i + 1}`);
+    if (seenLinkIds.has(linkId)) linkId = `${linkId}-${i + 1}`;
+    seenLinkIds.add(linkId);
     const strength = l.strength === 'gentle' || l.strength === 'strong' ? l.strength : 'normal';
     const delay = l.delay === 'short' || l.delay === 'long' ? l.delay : 'instant';
     const link: CausalLink = {
-      id,
+      id: linkId,
       source: l.source,
       target: l.target,
       polarity: l.polarity === -1 ? -1 : 1,
@@ -183,7 +205,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     const pos = isObj(n.position) ? n.position : {};
     return [
       {
-        id: str(n.id, `n${i + 1}`),
+        id: id(n.id, `n${i + 1}`),
         text: str(n.text, '').slice(0, 4000),
         position: { x: num(pos.x, 0), y: num(pos.y, 0) },
         width: Math.min(640, Math.max(120, num(n.width, 220))),
@@ -204,7 +226,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
       : {};
     return [
       {
-        id: str(s.id, `s${i + 1}`) || `s${i + 1}`,
+        id: id(s.id, `s${i + 1}`),
         name: text(s.name, `Strategy ${i + 1}`, 120),
         ...(typeof s.description === 'string' ? { description: s.description.slice(0, LETTERS) } : {}),
         colorIndex: Math.max(0, Math.round(num(s.colorIndex, i))),
@@ -217,7 +239,7 @@ export function normalizeModel(raw: unknown): ScenarioModel | null {
     if (!isObj(w)) return [];
     return [
       {
-        id: str(w.id, `w${i + 1}`),
+        id: id(w.id, `w${i + 1}`),
         title: text(w.title, '', 200),
         note: text(w.note, ''),
         visibleFactorIds: Array.isArray(w.visibleFactorIds) ? w.visibleFactorIds.filter((id): id is string => typeof id === 'string') : [],
