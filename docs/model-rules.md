@@ -93,11 +93,13 @@ opposite arrow).
 with a unit pours in its own value: at 10 %, 70 clients a month add 7 clients every time unit, for as long as
 it stays at 70. A cause that is an index pours in its distance from the middle, like it pushes a level: at
 50 it pours nothing, so a stock fed by causes at rest stays at rest; at 70 it adds 2 every time unit, and at
-30 it drains 2. One exception: a stock that a limit arrow leaves is a resource that gets used up (see Limit
+30 it drains 2. An index with "no ceiling" ticked has no middle, so it pours in its distance from its own
+starting value instead, the way a level reads it: at its start it pours nothing, above it fills, below it
+drains (B-079). One exception: a stock that a limit arrow leaves is a resource that gets used up (see Limit
 arrows). Into it an index cause pours only while it sits above the middle; below the middle it pours nothing,
 so the stock never drains back by itself.
 
-> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50); into a stock that a limit arrow leaves, max(0, cause − 50)
+> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50), or from its starting value when it has no ceiling; into a stock that a limit arrow leaves, max(0, cause − 50)
 
 The simple strengths stand for these percentages:
 

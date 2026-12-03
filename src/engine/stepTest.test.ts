@@ -12,6 +12,8 @@ import { REFERENCE_CASES, type ReferenceCase } from './referenceModes';
  * the case documents one), which is what a participant gets by typing -10.
  */
 const REPRODUCED = {
+  // 13/15 after B-079 (2026-12-03): accidental adversaries is drawn with success and ambition as stocks, ambition and
+  // the fixes without a ceiling, and each fix helping its own party weakly and hurting the other strongly.
   // 12/15 after B-076 (2026-12-03): eroding goals is drawn with performance as a stock and a lasting pressure on it
   // (the step raises that pressure), fixes that fail with the symptom and the unintended consequence as stocks.
   // 10/15 after B-078 (2026-12-03): overshoot and collapse is drawn with the population as a stock and the // that
@@ -20,8 +22,8 @@ const REPRODUCED = {
   // 9/15 after B-073 (2026-12-03): escalation is drawn with stocks and a wish to be ahead (the step raises A's), and
   // acceleration is cut where a carrier is held. 8/15 after B-075 (2026-12-03): limits to growth is drawn with its limit arrow, and exponential growth is measured
   // only until it is held at 100. 6/15 after B-063 + B-064; 0/15 before.
-  default: ['exponential-growth', 'goal-seeking', 'overshoot-and-collapse', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'eroding-goals', 'escalation', 'success-to-the-successful', 'fixes-that-fail', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
-  signed: ['exponential-growth', 'goal-seeking', 'overshoot-and-collapse', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'eroding-goals', 'escalation', 'success-to-the-successful', 'fixes-that-fail', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
+  default: ['exponential-growth', 'goal-seeking', 'overshoot-and-collapse', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'eroding-goals', 'escalation', 'success-to-the-successful', 'fixes-that-fail', 'growth-and-underinvestment', 'accidental-adversaries', 'balancing-loop-with-delay'] as string[],
+  signed: ['exponential-growth', 'goal-seeking', 'overshoot-and-collapse', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'eroding-goals', 'escalation', 'success-to-the-successful', 'fixes-that-fail', 'growth-and-underinvestment', 'accidental-adversaries', 'balancing-loop-with-delay'] as string[],
 };
 
 const stepFrom = (c: ReferenceCase, delta: number) => {
