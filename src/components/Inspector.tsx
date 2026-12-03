@@ -650,19 +650,6 @@ function LinkPanel({ link }: { link: CausalLink }) {
               })}
         </p>
       </div>
-      <Choice<1 | -1>
-        label={t('inspector.link.direction')}
-        value={link.polarity}
-        onChange={(polarity) => update(link.id, { polarity })}
-        help="link.polarity"
-        options={[
-          { value: 1, label: <>{polaritySymbol(1, notation)} {t('link.same')}</>, help: 'link.same' },
-          { value: -1, label: <>{polaritySymbol(-1, notation)} {t('link.opposite')}</>, help: 'link.opposite' },
-        ]}
-      />
-      <p className="-mt-3 m-0 text-xs text-fg-faint">
-        {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
-      </p>
       <Choice<'push' | 'limit'>
         label={t('inspector.link.effect')}
         value={link.limit ? 'limit' : 'push'}
@@ -674,17 +661,35 @@ function LinkPanel({ link }: { link: CausalLink }) {
         ]}
       />
       <p className="-mt-3 m-0 text-xs text-fg-faint">{link.limit ? t('link.limit.hint') : t('link.push.hint')}</p>
-      <Choice<LinkStrength>
-        label={t('inspector.link.strength')}
-        value={link.strength}
-        onChange={(strength) => update(link.id, { strength })}
-        help="link.strength"
-        options={[
-          { value: 'gentle', label: t('link.weak') },
-          { value: 'normal', label: t('link.moderate') },
-          { value: 'strong', label: t('link.strong') },
-        ]}
-      />
+      {/* A limit's direction and strength play no part, so they are not offered; the stored values are kept for when it pushes again. */}
+      {!link.limit && (
+        <>
+          <Choice<1 | -1>
+            label={t('inspector.link.direction')}
+            value={link.polarity}
+            onChange={(polarity) => update(link.id, { polarity })}
+            help="link.polarity"
+            options={[
+              { value: 1, label: <>{polaritySymbol(1, notation)} {t('link.same')}</>, help: 'link.same' },
+              { value: -1, label: <>{polaritySymbol(-1, notation)} {t('link.opposite')}</>, help: 'link.opposite' },
+            ]}
+          />
+          <p className="-mt-3 m-0 text-xs text-fg-faint">
+            {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
+          </p>
+          <Choice<LinkStrength>
+            label={t('inspector.link.strength')}
+            value={link.strength}
+            onChange={(strength) => update(link.id, { strength })}
+            help="link.strength"
+            options={[
+              { value: 'gentle', label: t('link.weak') },
+              { value: 'normal', label: t('link.moderate') },
+              { value: 'strong', label: t('link.strong') },
+            ]}
+          />
+        </>
+      )}
       <Choice<LinkDelay>
         label={t('inspector.link.delay')}
         value={link.delay}
@@ -707,7 +712,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
               <NumberField
                 label={t('inspector.link.rate')}
                 value={link.rate}
-                disabled={byFormula}
+                disabled={byFormula || link.limit}
                 placeholder={t('fx.default', { n: fmt.number(simpleRate) })}
                 onCommit={(rate) => update(link.id, { rate })}
               />

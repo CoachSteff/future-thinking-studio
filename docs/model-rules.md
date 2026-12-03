@@ -131,8 +131,8 @@ For an index that is 1 − cause / 100: at 0 the effect grows freely, at 50 it g
 stops growing. This is the logistic brake of S-shaped growth (Sterman, *Business Dynamics*, ch. 9): a
 reinforcing loop with a limit arrow on it grows ever faster at first, then ever more slowly, and levels off
 below the top, an S-curve. The limit only brakes growth: a decline passes untouched, so a limit on its own
-never makes the effect fall. Several limits into one effect multiply. The direction (+ or −) plays no part
-in what a limit does; in loops a limit always counts as opposite, because it always brakes, so a loop through
+never makes the effect fall. Several limits into one effect multiply. The direction (+ or −) and the strength play
+no part in what a limit does; in loops a limit always counts as opposite, because it always brakes, so a loop through
 it is balancing. In such a balancing loop without a stock, the effect of the limit is the level that
 accumulates (see Feedback loops). A limit whose cause has no maximum (a unit without a set maximum) leaves
 full room; behind ƒx a formula reads the cause by name, so there the formula decides.
@@ -140,9 +140,11 @@ full room; behind ƒx a formula reads the cause by name, so there the formula de
 Growth with a limit overshoots only when something else pushes it past the plateau: a limit behind a long
 delay is felt late, so the effect runs further before it stops, and only a limit that **erodes**, through
 another arrow that pushes the effect down while the limit holds growth back, turns the S-curve into overshoot
-and collapse. In a diagram without stocks nothing is used up for good: the conformance matrix
-(docs/conformance.md) shows limits to growth with a limit arrow as an S-curve, and tragedy of the commons still
-without its collapse until the shared resource is drawn as a stock.
+and collapse. A resource that can run out belongs in a stock: in a diagram without stocks nothing is used up.
+Even then an index stock refills as soon as its cause falls below the middle, so a commons drawn this way
+recovers once its users have collapsed, and boom follows bust. The conformance matrix (docs/conformance.md)
+shows limits to growth with a limit arrow as an S-curve, and tragedy of the commons still without a lasting
+collapse.
 
 ## Limits
 
