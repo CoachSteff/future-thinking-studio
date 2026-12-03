@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-055 Download a presentation as a PDF  `P2`
-- Added: 2026-12-01 · source: Steff (PDF confirmed 2026-12-01)
-- Done when: a "Download as PDF" action on the Presentation tab saves a PDF with one landscape A4 page per presentation step, in order: the diagram as far as it is built at that step, drawn in the same light colours as the PNG export, the step's title and explanation, the model title and page number, and the copyright line; the last page is the complete diagram; text in the PDF is real text (selectable, searchable), not an image; works for a starter with a walkthrough and one without (loop by loop); generated in the browser, no server; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; the PDF of one starter opened and checked page by page.
-- Done when (sharpened 2026-12-03): `pdftotext` on one starter's PDF prints every step title and the model title; no network request while exporting (CDP); PDF code lazy-loaded, main entry chunk grows < 5 kB; new deps verified on npm with no open GitHub advisory.
-- Started: 2026-12-03
-- Sprint: 261203-deft-beaver · worker: 261203-refined-clay · attempt: 1
 ### B-044 Add a lookup (graph) function for non-linear effects  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
 - Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -82,6 +76,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-055 Download a presentation as a PDF  `P2`
+- Done: 2026-12-03 · evidence: "Download as PDF" on the Presentation tab (src/lib/exportPdf.ts, jsPDF 4.2.1 + svg2pdf.js 2.9.0, lazy chunk 481 kB; entry chunk +0.25 kB); lead ran `pdf-tool extract` on the agency PDF: model title and all 4 step titles as text; page images checked (notes/b055/build/pages); `npm audit` 0 vulnerabilities; after merging with B-054 both the Steps panel and the PDF button show (CDP screenshot notes/b081/merged-present.png); `npm test` 452/452, `tsc -b`, build pass · commit 80588e9, merge 7fbc874
+- Notes: built-in PDF font is Windows-1252 only (− becomes –, ⊣ drawn as lines).
 ### B-054 Add a collapsible explanation panel to the presentation  `P2`
 - Done: 2026-12-03 · evidence: Steps panel (PresentPanel.tsx) shows title, note or loop explanation, all steps with aria-current="step", click jumps; reuses B-053 SidePanel collapse; folded strip in full screen; keys/next keep it in sync; NL/EN/FR keys; CDP screenshots walkthrough and loop-by-loop in notes/b054/ checked by lead; `npm test` 450/450, `tsc -b`, build pass on branch and after merge · commit a97373d, merge 2f48fba
 - Notes: the security.test.ts 50 ms budget times out under heavy machine load (parallel workers); passes when load drops.
