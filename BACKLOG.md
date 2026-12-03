@@ -6,6 +6,20 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
+- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 1
+
+### B-074 Keep formula start values out of a loop of formula variables  `P3`
+- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
+- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brave-heath · attempt: 1
+
 ### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
 - Done when: (1) Work on top of branch `engine-fixes`. (2) A link can be set to "limit" on the simple face (Inspector, by mouse, keyboard and touch), with a meaning independent of S/O: the target's growth is multiplied by (1 - x/K) as the cause approaches its maximum; documented in docs/model-rules.md and a stockflow.ts comment. (3) B-062 gets a limit variant of limits to growth and tragedy of the commons (style (b) with the limit arrow): limits to growth gives an S-curve (inflection, then plateau, no decline) and tragedy rises then collapses; overshoot and collapse appears only when the limit itself erodes or sits behind a //; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses. (4) Loop detection and archetype detection still recognise the loops (tests). (5) A limit link survives share code, model file and library round trips (tests); every starter's share code is unchanged (fixture test). (6) The assistant can set a link to limit (actions parity test). (7) Help text in NL, EN, FR. (8) `npm test` (apart from starter tests still failing on `engine-fixes`, listed), `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
@@ -24,16 +38,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
-
-### B-074 Keep formula start values out of a loop of formula variables  `P3`
-- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
-- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
-
-### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
-- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
 
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
