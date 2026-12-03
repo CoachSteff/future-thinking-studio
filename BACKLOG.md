@@ -28,13 +28,6 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 attempt 1 (ea65a83): no engine rule can work: with one shared relative-position variable read by S and O arrows of equal gain, actA+actB stays 110 under any linear rule (pinned in escalation.test.ts). Lead decision: redefine the case as activities that build up (stocks) plus each party's wish to be ahead (Senge/Kim; Sterman arms race), keep the rel-diagram as `linearOnly` (reported, not scored); measure acceleration until held at the limit.
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 2
 
-### B-074 Keep formula start values out of a loop of formula variables  `P3`
-- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
-- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brave-heath · attempt: 1
-
 ## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
@@ -43,7 +36,7 @@ last_groomed: 2026-11-30
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
-- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers were updated on docs branch b070 (B-070), not yet merged.
+- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers were updated on docs branch b070 (B-070), not yet merged. After B-074 the AI numbers in docs b070 en/guide/02-projects.md:79-81 change again: adoption about 52 by month 12, safety about 30, coaching first about 73.
 
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -124,6 +117,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-074 Keep formula start values out of a loop of formula variables  `P3`
+- Done: 2026-12-03 · evidence: (1) init repeats the formula pass to a fixed point (INIT_PASSES 1000, tol 1e-12); test: 3-formula loop with stored 70/10/90 starts at 20/25/20 and stays flat; (2) AI starter retuned (pressure 130 - usage*0.9 - adoption*0.6, mandates pressure*0.9 + policy*0.7, a8 1.2, stored starts set to formula outcomes), walkthrough ai-4 'about two and a half years' NL/EN/FR, starter-codes fixture regenerated (3 ai entries), qr.test passes, no assertion loosened; (3) conformance byte-identical; (4) lead re-run on merged main 423/423, tsc, build · worker 261203-brave-heath · commits 4a8de42, 9499a5a, 48df418
+
 ### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
 - Done: 2026-12-03 · evidence: (1) tragedy-of-the-commons-limit (b) 8/8 incl. sweeps: total 50 -> 100 (m12) -> 0 (m24), stays 0; (2) 6 KNOWN_FAILING entries removed, (b) 77 -> 83/123, no other cell moved; B-064 tests pass plus a new depletable test; (3) starters untouched; (4) rule: a stock that a limit arrow leaves is depletable (index cause pours max(0, v-50)), in stockflow.ts comments, model-rules.md and help.link.limit NL/EN/FR; archetype test for variants that add a variable compares loop counts per type and still asserts the archetype; (5) lead re-run on merged main 422/422, tsc, build, conformance current · worker 261203-neat-plain · commit b37185f
 
