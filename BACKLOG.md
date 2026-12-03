@@ -20,15 +20,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-03
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brave-heath · attempt: 1
 
-### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
-- Done when: (1) Work on top of branch `engine-fixes`. (2) A link can be set to "limit" on the simple face (Inspector, by mouse, keyboard and touch), with a meaning independent of S/O: the target's growth is multiplied by (1 - x/K) as the cause approaches its maximum; documented in docs/model-rules.md and a stockflow.ts comment. (3) B-062 gets a limit variant of limits to growth and tragedy of the commons (style (b) with the limit arrow): limits to growth gives an S-curve (inflection, then plateau, no decline) and tragedy rises then collapses; overshoot and collapse appears only when the limit itself erodes or sits behind a //; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses. (4) Loop detection and archetype detection still recognise the loops (tests). (5) A limit link survives share code, model file and library round trips (tests); every starter's share code is unchanged (fixture test). (6) The assistant can set a link to limit (actions parity test). (7) Help text in NL, EN, FR. (8) `npm test` (apart from starter tests still failing on `engine-fixes`, listed), `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
-- Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
-- Started: 2026-12-03
-- Notes: 2026-12-03 lead review of 8516dec: limit = growth × (1 − x/K), decline untouched, counts as opposite; limits to growth (b) with limit 9/9; criteria 1, 2, 4-8 pass. Sent back: tragedy with limit fails 2/8 in a stock-free diagram, so add a stock-drawn commons variant; hide Polarity for a limit link in the Inspector.
-- Notes: 2026-12-03 attempt 2 (4d13457): Polarity and Strength hidden for a limit, help says to mark a depletable resource as a stock. Tragedy collapse does not hold in a stock-free or index-stock diagram; split to B-077 with the search results (lead decision), so criterion 3 here covers limits to growth (9/9) and the documented overshoot rule.
-- Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
-
 ## Ready
 ### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
 - Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
@@ -133,6 +124,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
+- Done: 2026-12-03 · evidence: (1) on engine-fixes, then main merged in (72fc8a8); (2) Inspector Effect Pushes/Limits, Polarity and Strength hidden for a limit, bar head on the map, rule growth × (1 − x/K) documented in model-rules.md and stockflow.ts, mouse/keyboard/touch checked; (3) limits-to-growth-limit (b) 9/9 incl. sweeps; tragedy collapse split to B-077 (lead decision, search recorded); (4) loops and archetypes recognised (tests); (5) share code, file and library round trips, starter codes unchanged; (6) assistant `effect: limit`; (7) NL/EN/FR; (8) lead re-run on merged main 421/421, tsc, build, conformance current: (b) 77/123 · worker 261203-still-poplar · commits 8516dec, 4d13457, 72fc8a8
+
 ### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
 - Done: 2026-12-03 · evidence: (1) stock fed by index causes at 50 stays flat, also through //, unit tests; (2) cause 60/70/40 give flow +1/+2/-1; (3) index-stock goal seeking ends at 80.02 (was 100); (4) unit causes keep absolute rule (10 clients/month adds 10); (5) matrix unchanged (no style (a) case has a stock); (6) starter tests fixed by B-070; (7) merged main c1fc1b2: 405/405, tsc, build; help text NL/EN/FR · worker 261203-golden-marsh · commits 390bdd8, 0ec8244
 
