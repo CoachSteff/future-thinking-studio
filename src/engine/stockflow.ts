@@ -30,6 +30,8 @@ export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 2, lon
  * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one.
  */
 export const LOOP_CLOSURE_DELAY = 1;
+/** At most this many passes to settle the starting values of a loop of formulas. */
+const INIT_PASSES = 1000;
 
 export interface StockFlowOptions {
   overrides?: Record<string, ScenarioOverride>;
@@ -326,10 +328,18 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     for (let j = 0; j < nD; j++) dd[j] = (v[delayed[j].src] - d[j]) / delayed[j].tau;
   };
 
-  // Starting values of formulas, twice so that delayed arrows out of a formula start from its outcome too.
-  for (let pass = 0; pass < 2; pass++) {
+  // Starting values of formulas, repeated until they agree with each other (B-074): a delayed arrow out of a
+  // formula starts from its outcome, and a loop of formulas, closed by a loop-closure delay that starts full,
+  // starts where every formula equals its outcome on its causes, not from the start values stored on its cards.
+  // A loop that never settles (a swing that does not damp) stops after a fixed number of passes.
+  const previous = new Float64Array(n);
+  for (let pass = 0; pass < INIT_PASSES; pass++) {
+    previous.set(value);
     solveAux(value, delay, true);
     for (let j = 0; j < nD; j++) delay[j] = empty(j);
+    let moved = 0;
+    for (let i = 0; i < n; i++) moved = Math.max(moved, Math.abs(value[i] - previous[i]) / Math.max(1, Math.abs(value[i])));
+    if (pass > 0 && moved < 1e-12) break;
   }
 
   const s = Float64Array.from(stocks, (i) => start[i]);

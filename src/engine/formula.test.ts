@@ -343,6 +343,28 @@ describe('formulas in a model', () => {
     const m = M([F('p', 'Push', 70, { role: 'external' }), F('x', 'X', 50, { formula: 'Push +' })], [L('p', 'x')], 10);
     expect(at(runStockFlow(m), 'x', 0)).toBeCloseTo(50, 6);
   });
+
+  it('starts a loop of formulas where every formula equals its outcome on its causes, not from the stored starts (B-074)', () => {
+    // A = 0.5 C + E, B = A + 5, C = 0.8 B, with E = 10: the only consistent state is A 20, B 25, C 20.
+    const m = M(
+      [
+        F('e', 'E', 10, { role: 'external' }),
+        F('a', 'A', 70, { formula: '[C] * 0.5 + E' }),
+        F('b', 'B', 10, { formula: 'A + 5' }),
+        F('c', 'C', 90, { formula: 'B * 0.8' }),
+      ],
+      [L('e', 'a'), L('c', 'a'), L('a', 'b'), L('b', 'c')],
+      12,
+    );
+    const r = runStockFlow(m);
+    const v = (id: string) => at(r, id, 0);
+    expect(v('a')).toBeCloseTo(0.5 * v('c') + 10, 9);
+    expect(v('b')).toBeCloseTo(v('a') + 5, 9);
+    expect(v('c')).toBeCloseTo(0.8 * v('b'), 9);
+    expect([v('a'), v('b'), v('c')].map((x) => Number(x.toFixed(6)))).toEqual([20, 25, 20]);
+    // Nothing pushes it, so it stays there.
+    for (const id of ['a', 'b', 'c']) expect(at(r, id, 12)).toBeCloseTo(v(id), 9);
+  });
 });
 
 describe('inserting a name', () => {
