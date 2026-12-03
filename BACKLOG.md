@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 75
+next_id: 77
 last_groomed: 2026-11-30
 ---
 
@@ -15,6 +15,16 @@ last_groomed: 2026-11-30
 - Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
 
 ## Ready
+### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
+- Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
+- Notes: needs B-065 merged first (limit arrow and its variants).
+
+### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review
+- Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
+
 ### B-074 Keep formula start values out of a loop of formula variables  `P3`
 - Added: 2026-12-03 · source: B-070 worker 261203-early-bear
 - Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
