@@ -177,6 +177,15 @@ describe('the assistant can do what a person can do', () => {
     expect(useRun.getState().nudges).toHaveLength(1);
   });
 
+  it('records a prediction with any of the nine shapes, and refuses an unknown one', async () => {
+    const f = st().model.factors[0];
+    for (const shape of ['rise', 'fall-rise', 'exponential-rise', 'exponential-fall', 's-curve', 'oscillation']) {
+      expect(await runAction('predict', { variable: f.label, shape })).toMatchObject({ ok: true });
+      expect(useRun.getState().prediction).toEqual({ factorId: f.id, shape });
+    }
+    expect((await runAction('predict', { variable: f.label, shape: 'spiral' })).ok).toBe(false);
+  });
+
   it('names a loop, sets framing, and reads the model back in the studio\'s terms', async () => {
     expect(await runAction('name_loop', { loop: 'R1', name: 'Growth engine' })).toMatchObject({ ok: true });
     expect(await runAction('set_framing', { question: 'Why does growth stall?', horizon: 48, time_unit: 'Months' })).toMatchObject({ ok: true });

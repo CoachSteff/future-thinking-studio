@@ -8,7 +8,7 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { usesRandom } from '../engine/formula';
 import { newSeed } from '../engine/random';
-import { classifyShape, type Shape, SHAPES, shapeCurve } from '../engine/shape';
+import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../engine/shape';
 import type { Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../lib/preferences';
@@ -301,9 +301,12 @@ export function SimulationCards({ sim }: { sim: Simulation }) {
 }
 
 function ShapeIcon({ shape }: { shape: Shape }) {
-  const pts = shapeCurve(shape, shape === 'fall' || shape === 'fall-rise' ? 0.7 : shape === 'flat' ? 0.5 : 0.3, 16)
-    .map(([u, v]) => `${2 + u * 28},${2 + (1 - v) * 16}`)
-    .join(' ');
+  const curve = shapeCurve(shape, 0.5, 24);
+  const ys = curve.map(([, v]) => v);
+  const lo = Math.min(...ys);
+  const span = Math.max(...ys) - lo;
+  // Each sketch fills its box, so the curvature (straight, speeding up, levelling off) is visible.
+  const pts = curve.map(([u, v]) => `${2 + u * 28},${span > 0.01 ? 2 + (1 - (v - lo) / span) * 16 : 10}`).join(' ');
   return (
     <svg width={32} height={20} viewBox="0 0 32 20" aria-hidden className="shrink-0">
       <polyline points={pts} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
@@ -343,7 +346,7 @@ function PredictCard({ model, initialWatch, onClose }: { model: ScenarioModel; i
           ))}
         </select>
       </label>
-      <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+      <fieldset className="m-0 grid grid-cols-2 gap-1 border-0 p-0">
         <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">
           {t('run.predict.question', { h: model.meta.horizon, unit: unitKey(model.meta.timeUnit) })}
         </legend>
@@ -352,9 +355,10 @@ function PredictCard({ model, initialWatch, onClose }: { model: ScenarioModel; i
             key={s}
             type="button"
             aria-pressed={shape === s}
+            data-shape={s}
             onClick={() => setShape(s)}
             className={[
-              'flex items-center gap-3 rounded-[var(--radius-md)] border px-2.5 py-1.5 text-left text-sm transition-colors',
+              'flex items-center gap-2 rounded-[var(--radius-md)] border px-2 py-1.5 text-left text-xs leading-tight transition-colors',
               shape === s ? 'border-brand bg-brand-soft text-fg' : 'border-line text-fg-soft hover:border-line-strong hover:text-fg',
             ].join(' ')}
           >
@@ -399,7 +403,8 @@ function CompareCard({
   onAgain: () => void;
 }) {
   const { t } = useT();
-  const match = predicted === actual;
+  const verdict = shapeVerdict(predicted, actual);
+  const match = verdict === 'match';
   return (
     <div data-ui className={card} onPointerDown={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
@@ -409,10 +414,11 @@ function CompareCard({
           <Lightbulb className="size-4 text-[var(--series-2)]" aria-hidden />
         )}
         <h2 className="m-0 font-serif text-lg font-semibold tracking-tight">
-          {match ? t('run.compare.match') : t('run.compare.miss')}
+          {match ? t('run.compare.match') : verdict === 'direction' ? t('run.compare.direction') : t('run.compare.miss')}
         </h2>
       </div>
       <p className="m-0 text-sm text-fg-soft">{t('run.compare.line', { p: t(shapeKey(predicted)), a: t(shapeKey(actual)) })}</p>
+      {verdict === 'direction' && <p className="m-0 text-sm text-fg-soft">{t('run.compare.direction.hint')}</p>}
       <p className="m-0 text-sm font-semibold">{t('run.compare.question')}</p>
       <div className="flex items-center justify-between gap-2">
         <button type="button" className={secondary} onClick={onAgain}>
