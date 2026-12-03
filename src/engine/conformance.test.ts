@@ -20,6 +20,10 @@ const KNOWN_FAILING = new Set<string>([
   // other can never outweigh the help. Even a strong harm arrow with the fix driven by ambition alone passes only at
   // normal strength. It needs ambition that can outrun success (a unit or no ceiling) and a harm arrow stronger than
   // the help, as in the expert version (rate 150 against 50).
+  // B-079: with per-arrow strengths (help Weak, harm Strong), success and ambition as stocks and ambition without a
+  // ceiling, the clamped sweep leaves harm minus help at most equal to the partnership once every index sits at 100
+  // (strong), and too slow to turn inside 60 months (gentle). Of ~90k drawable variants only a rise of 2-3 points
+  // before the collapse passes every run, with no // on the harm: a dip, not the textbook rise (notes/b079).
   'accidental-adversaries b succA.riseThenFall',
   'accidental-adversaries b succB.riseThenFall',
   'accidental-adversaries b sweep.strength',
