@@ -177,6 +177,7 @@ export const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isInd
  * level's or auxiliary's displacement from its own value. A decline passes untouched, so a limit brakes and stops
  * growth but never pushes down; the logistic brake (Sterman, Business Dynamics, ch. 9) that turns a reinforcing
  * loop into an S-curve. Loops count it as opposite (`signOf`). A formula reads the cause by name instead.
+ * A stock that a limit arrow leaves is a resource that gets used up and never drains back by itself (`depletable`, B-077).
  *
  * Delays are first-order: the effect sees a smoothed copy of the cause, starting empty. A loop of auxiliaries without a
  * stock or a delay gets `LOOP_CLOSURE_DELAY` on the link that closes it.
@@ -232,6 +233,15 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
    * drains it.
    */
   const pour = (src: number, seen: number) => (index01[src] ? seen - middle[src] : seen);
+  /**
+   * A stock that a limit arrow leaves is a resource that gets used up (B-077), such as "Resource used up" in the
+   * tragedy of the commons: use above normal draws it down and nothing gives it back unless an arrow says so. Into
+   * such a stock an index cause pours only in its arrow's direction, from where it sits above its middle; below the
+   * middle it pours nothing instead of refilling the resource. Sterman, Business Dynamics, ch. 9: a non-renewable
+   * resource has an outflow driven by use and no inflow; regrowth is an arrow of its own.
+   */
+  const depletable = factors.map((f, i) => kind[i] === 'stock' && links.some((l) => l.limit && l.source === f.id));
+  const pourInto = (i: number, src: number, seen: number) => (depletable[i] && index01[src] ? Math.max(0, seen - middle[src]) : pour(src, seen));
 
   // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant). A delay slot
   // knows the kind of variable it feeds, so it can start empty; a loop-closure slot starts full.
@@ -351,7 +361,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
         for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * push(inp.src, seen(inp)) * span[i];
         flow /= LEVEL_TIME;
       } else {
-        for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * pour(inp.src, seen(inp));
+        for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * pourInto(i, inp.src, seen(inp));
       }
       flow = limitGrowth(i, flow, seen);
       // A stock or level at its limit takes no more in that direction.
@@ -400,7 +410,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     const raw = (i: number, inp: In) => {
       const seen = seenNow(inp);
       if (inp.limit) return 0;
-      if (kind[i] === 'stock') return inp.gain * pour(inp.src, seen);
+      if (kind[i] === 'stock') return inp.gain * pourInto(i, inp.src, seen);
       if (kind[i] === 'level' || follows[i]) return inp.gain * push(inp.src, seen) * span[i];
       return inp.gain * (seen - reference[inp.src]);
     };

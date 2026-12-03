@@ -93,9 +93,11 @@ opposite arrow).
 with a unit pours in its own value: at 10 %, 70 clients a month add 7 clients every time unit, for as long as
 it stays at 70. A cause that is an index pours in its distance from the middle, like it pushes a level: at
 50 it pours nothing, so a stock fed by causes at rest stays at rest; at 70 it adds 2 every time unit, and at
-30 it drains 2.
+30 it drains 2. One exception: a stock that a limit arrow leaves is a resource that gets used up (see Limit
+arrows). Into it an index cause pours only while it sits above the middle; below the middle it pours nothing,
+so the stock never drains back by itself.
 
-> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50)
+> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50); into a stock that a limit arrow leaves, max(0, cause − 50)
 
 The simple strengths stand for these percentages:
 
@@ -141,10 +143,19 @@ Growth with a limit overshoots only when something else pushes it past the plate
 delay is felt late, so the effect runs further before it stops, and only a limit that **erodes**, through
 another arrow that pushes the effect down while the limit holds growth back, turns the S-curve into overshoot
 and collapse. A resource that can run out belongs in a stock: in a diagram without stocks nothing is used up.
-Even then an index stock refills as soon as its cause falls below the middle, so a commons drawn this way
-recovers once its users have collapsed, and boom follows bust. The conformance matrix (docs/conformance.md)
-shows limits to growth with a limit arrow as an S-curve, and tragedy of the commons still without a lasting
-collapse.
+Draw it as what has been used up (*Resource used up*), fed by the activity that uses it, and let it be the
+cause of the limit arrows on that activity: the more is used up, the less room is left.
+
+**A stock that a limit arrow leaves is used up and does not refill by itself.** Into such a stock an index
+cause pours only its distance above the middle; at or below the middle it pours nothing, where into any other
+stock it would drain it. Use of a non-renewable resource only ever adds to what has been used up (Sterman,
+*Business Dynamics*, ch. 9: the resource has an outflow driven by use and no inflow; Hardin, 1968). Without
+this rule a commons recovers as soon as its users have collapsed below the middle, and boom follows bust in
+an endless cycle. Regrowth, where a resource does renew, is an arrow of its own: an opposite arrow from a
+regrowth variable into *Resource used up* still drains it, while regrowth sits above the middle. A cause
+with a unit keeps the plain rule. The conformance matrix (docs/conformance.md) shows limits to growth with
+a limit arrow as an S-curve, and tragedy of the commons with the resource drawn this way as a rise, a
+collapse and a lasting low.
 
 ## Limits
 
