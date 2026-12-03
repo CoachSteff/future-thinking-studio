@@ -12,7 +12,8 @@ last_groomed: 2026-11-30
 - Notes: cause (src/engine/stockflow.ts): every index variable with causes is a `level`, a first-order lag of `LEVEL_TIME` 2 with gain `LEVEL_RATE` 110-160%. Three levels in a loop make a third-order system that oscillates without any delay and stops short of the goal (goal 80 ends at 71). Direction: only stocks and // arrows should carry time in a CLD; a gap-closing balancing loop must close the whole gap (no steady-state error). Choose and document the rule in the `kindOf`/`level` comments. Old saved models and share links may change behaviour (Steff, 2026-12-03: not in production yet). Starter tests may break: record which ones and leave realignment to B-070, but do not loosen them silently.
 - Merge gate: merges to main only after B-071's first prediction round (Steff), so the baseline is measured on the old engine.
 - Started: 2026-12-03
-- Sprint: 261203-steady-ocean · worker: 261203-tidy-dove · attempt: 1
+- Notes: 2026-12-03 lead review of 02d2c62: rule = only stocks and // carry time; one accumulator level per stock-free loop. (b) 35/106 -> 66/106, KNOWN_FAILING 162 -> 128; criteria 1-4, 6, 8 pass. Sent back: 3 regressed o&c/tragedy (b) cells (need stock or B-065) to be recorded, 3 engine unit tests to be updated to the new rule, level help text. 4 starter tests stay red for B-070.
+- Sprint: 261203-steady-ocean · worker: 261203-tidy-dove · attempt: 2
 
 ### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
