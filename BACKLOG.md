@@ -6,6 +6,27 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
+- Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
+- Notes: needs B-065 merged first (limit arrow and its variants).
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-onyx-glade · attempt: 1
+
+### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review
+- Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 1
+
+### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
+- Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
+- Done when: a style (b) tragedy case drawn on the simple face (index variables, a variable marked as stock for the shared resource, limit arrows, no ƒx) makes total activity rise then collapse, gain per activity decline, and passes its strength, delay and dt sweeps; its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses (B-064's rule for stocks stays: a cause at 50 pours nothing); starter tests pass without loosening; the chosen rule is in stockflow.ts comments and docs/model-rules.md; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: B-065 searched ~400 placements: the best gives total 50 -> 98 -> 0 but then a ~40-month boom-bust cycle, because an index cause below 50 pours back into a stock, so a used-up resource refills once its users collapse; gentle arrows or long delays move the cycle and fail the sweeps. Options named: (a) a one-way pour, so a stock fed by usage never refills from a cause below 50 (engine rule); (b) a resource with its own regrowth (needs ƒx and units, as style (c)); (c) a limit allowed to go negative (rejected in B-065: limits to growth dips under strong arrows). Scripts: b065 worktree notes/b065/search.ts, probe.ts, run.sh. Also: with only A pushed, A starves B at once (success to the successful); a tragedy needs a shared push.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-neat-plain · attempt: 1
+
 ### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
 - Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -21,21 +42,6 @@ last_groomed: 2026-11-30
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brave-heath · attempt: 1
 
 ## Ready
-### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
-- Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
-- Done when: a style (b) tragedy case drawn on the simple face (index variables, a variable marked as stock for the shared resource, limit arrows, no ƒx) makes total activity rise then collapse, gain per activity decline, and passes its strength, delay and dt sweeps; its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses (B-064's rule for stocks stays: a cause at 50 pours nothing); starter tests pass without loosening; the chosen rule is in stockflow.ts comments and docs/model-rules.md; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-065 searched ~400 placements: the best gives total 50 -> 98 -> 0 but then a ~40-month boom-bust cycle, because an index cause below 50 pours back into a stock, so a used-up resource refills once its users collapse; gentle arrows or long delays move the cycle and fail the sweeps. Options named: (a) a one-way pour, so a stock fed by usage never refills from a cause below 50 (engine rule); (b) a resource with its own regrowth (needs ƒx and units, as style (c)); (c) a limit allowed to go negative (rejected in B-065: limits to growth dips under strong arrows). Scripts: b065 worktree notes/b065/search.ts, probe.ts, run.sh. Also: with only A pushed, A starves B at once (success to the successful); a tragedy needs a shared push.
-
-### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
-- Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
-- Notes: needs B-065 merged first (limit arrow and its variants).
-
-### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean review
-- Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
-
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
