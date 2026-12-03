@@ -65,7 +65,8 @@ export interface CausalLink {
   label?: string;
   /**
    * Stock-flow engine, set behind ƒx: the exact effect in percent, in place of `strength`. Into a stock, the
-   * share of the cause that flows in (or out, for an opposite link) per time unit; into an auxiliary, how many
+   * share of the cause that flows in (or out, for an opposite link) per time unit, an index cause counted from
+   * its middle (50); into an auxiliary, how many
    * units the effect moves per unit the cause moves.
    */
   rate?: number;
