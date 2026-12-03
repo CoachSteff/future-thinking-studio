@@ -32,7 +32,8 @@ last_groomed: 2026-11-30
 - Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
 - Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 1
+- Notes: 2026-12-03 attempt 1 (ea65a83): no engine rule can work: with one shared relative-position variable read by S and O arrows of equal gain, actA+actB stays 110 under any linear rule (pinned in escalation.test.ts). Lead decision: redefine the case as activities that build up (stocks) plus each party's wish to be ahead (Senge/Kim; Sterman arms race), keep the rel-diagram as `linearOnly` (reported, not scored); measure acceleration until held at the limit.
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 2
 
 ### B-074 Keep formula start values out of a loop of formula variables  `P3`
 - Added: 2026-12-03 · source: B-070 worker 261203-early-bear
