@@ -1,4 +1,4 @@
-import type { ArchetypeType } from './types';
+import type { ArchetypeType, LinkStrength } from './types';
 
 /**
  * The textbook reference modes the studio's simulations are scored against (see `conformance.ts`): the five
@@ -19,10 +19,15 @@ export interface CldVariable {
   role?: 'lever' | 'external';
   /** Marked as a stock on the simple face: an index that accumulates what flows in (B-064). */
   kind?: 'stock';
+  /** "No ceiling" ticked on the simple face: an index that may grow past 100 (its maximum is none). */
+  noCeiling?: true;
 }
 
-/** An arrow of the causal loop diagram: from, to, polarity, a // delay, and 'limit' for a limit arrow (B-065). */
-export type CldLink = [from: string, to: string, polarity: Sign, delay?: 'short' | 'long', kind?: 'limit'];
+/**
+ * An arrow of the causal loop diagram: from, to, polarity, a // delay, 'limit' for a limit arrow (B-065), and the
+ * strength a participant picks for it on the simple face (Weak, Moderate, Strong; default normal, B-079).
+ */
+export type CldLink = [from: string, to: string, polarity: Sign, delay?: 'short' | 'long', kind?: 'limit', strength?: LinkStrength];
 
 /** A goal: a fixed number, or the last value of a variable (the goal as it stands at the end). */
 export type GoalRef = number | { variable: string };

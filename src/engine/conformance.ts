@@ -15,7 +15,7 @@ import type { Factor, LinkStrength, LiveNudge, ScenarioModel, SimulationResult }
  * sensitivity, integration error and extreme conditions. It measures; it changes nothing.
  *
  * Styles: (a) the pure causal loop diagram as a participant draws it, with the studio's defaults: every
- * variable an index starting at 50, every arrow normal, instant unless the diagram marks a delay; (b) the
+ * variable an index starting at 50, every arrow normal unless the diagram gives it its own strength, instant unless the diagram marks a delay; (b) the
  * same plus the case's one documented disturbance, a nudge; (c) the expert version with stocks and formulas.
  * Style (a) is scored as an equilibrium test, not on shape: a diagram at rest pushes nothing, so it must stay where
  * it is until something disturbs it (Sterman, Business Dynamics, ch. 4). Its shape is scored in (b).
@@ -24,7 +24,7 @@ import type { Factor, LinkStrength, LiveNudge, ScenarioModel, SimulationResult }
 export type Style = 'a' | 'b' | 'c';
 export const STYLES: Style[] = ['a', 'b', 'c'];
 export const STYLE_NAMES: Record<Style, string> = {
-  a: 'pure CLD, studio defaults (index variables at 50, normal arrows, instant unless //), scored as an equilibrium test',
+  a: 'pure CLD, studio defaults (index variables at 50, arrows normal unless the diagram sets their strength, instant unless //), scored as an equilibrium test',
   b: '(a) plus one documented disturbance (a nudge)',
   c: 'expert version with stocks and ƒx formulas',
 };
@@ -50,6 +50,14 @@ const SWEEPS: Record<'strength' | 'delay' | 'dt', Variant[]> = {
 const EXPERT_K: Record<LinkStrength, number> = { gentle: 0.7, normal: 1, strong: 1.4 };
 /** Curves at dt 0.05 and 0.25 may differ from dt 0.1 by at most this share of their magnitude. */
 export const DT_TOLERANCE = 0.01;
+
+const STRENGTHS: LinkStrength[] = ['gentle', 'normal', 'strong'];
+/**
+ * An arrow's strength in a strength sweep: gentle moves every arrow one step weaker, strong one step stronger,
+ * clamped at the ends, so arrows drawn with different strengths keep their order (B-079).
+ */
+export const shiftStrength = (drawn: LinkStrength, sweep: LinkStrength): LinkStrength =>
+  STRENGTHS[Math.max(0, Math.min(2, STRENGTHS.indexOf(drawn) + STRENGTHS.indexOf(sweep) - 1))];
 
 const factor = (id: string, label: string, initial: number, extra: Partial<Factor> = {}): Factor => ({
   id, label, role: 'dynamic', tint: 'none', initial, inertia: 2, position: { x: 0, y: 0 }, pinnedToChart: true, ...extra,
@@ -78,9 +86,11 @@ export function buildModel(c: ReferenceCase, style: Style, variant: Variant = BA
       ...(o.rate !== undefined ? { rate: o.rate } : {}),
     }));
   } else {
-    factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}) }));
-    links = c.cld.links.map(([source, target, polarity, delay, kind], i) => ({
-      id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: variant.strength, curvature: 0.12,
+    factors = c.cld.variables.map((x, i) =>
+      factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}), ...(x.noCeiling ? { max: null } : {}) }),
+    );
+    links = c.cld.links.map(([source, target, polarity, delay, kind, strength = 'normal'], i) => ({
+      id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: shiftStrength(strength, variant.strength), curvature: 0.12,
       delay: delay ? (variant.delay ?? delay) : 'instant',
       ...(kind === 'limit' ? { limit: true } : {}),
     }));
@@ -434,6 +444,8 @@ export function renderMarkdown(results: CaseResult[]): string {
     `Style (a) is an equilibrium test, not a shape test: with every variable at the middle of its index the diagram pushes nothing, and a system in equilibrium stays there until something disturbs it (Sterman, Business Dynamics, ch. 4), so each case must stay within ${FLAT_POINTS} points of its start and be recognised as its archetype; its shape is scored in (b).`,
     '',
     'A cell reads `pass` or `FAIL`, then what was measured at the base run (normal strength, delays as drawn, dt 0.1). Shape is measured from the disturbance on in style (b). A curve that does not move fails every shape criterion. Acceleration and "no plateau" are measured only until the variable is held at its limit (the chart\'s limit marker), because a hard ceiling is a limit, not a plateau. The sweeps rerun the case at gentle and strong strength (in style (c) every rate × 0.7 and × 1.4), with every delay short and long, and at dt 0.05 and 0.25. `–`: does not apply.',
+    '',
+    'A diagram may give an arrow its own strength (Weak, Moderate or Strong, as the Inspector offers per arrow); the strength sweep then moves every arrow one step weaker (gentle) or one step stronger (strong), clamped at the ends, so the arrows keep their order.',
     '',
     'Where the textbook structure is non-linear (S-shaped growth, overshoot and collapse, limits to growth, tragedy of the commons), the scored diagram carries it as a participant marks it on the simple face: a limit arrow or a variable marked as stock. The same diagram with ordinary arrows only is reported below as `<case>, linear arrows only`, but not scored: linear arrows cannot make these modes (Sterman, ch. 9).',
     '',
