@@ -86,8 +86,10 @@ export function useSimulation() {
   const signals = live ? Object.fromEntries(model.links.map((l) => [l.id, result.linkSignals[l.id]?.[stepIndex] ?? 0])) : undefined;
   const watch = model.factors.find((f) => f.id === run.prediction?.factorId) ?? defaultWatch(model);
   const watchSeries = watch ? result.values[watch.id] : undefined;
-  const ghost = run.prediction && watchSeries ? shapeCurve(run.prediction.shape, watchSeries[0]) : undefined;
-  const actual = watchSeries ? classifyShape(watchSeries) : 'flat';
+  // Shapes are read on the 0..1 share of the variable's scale (values are in its own units); the chart draws the ghost on that share too.
+  const scale = watch ? scaleOf(watch) : 1;
+  const ghost = run.prediction && watchSeries ? shapeCurve(run.prediction.shape, watchSeries[0] / scale) : undefined;
+  const actual = watchSeries ? classifyShape(watchSeries.map((v) => v / scale)) : 'flat';
   const done = run.time >= horizon - 1e-6;
 
   const toggle = () => {
