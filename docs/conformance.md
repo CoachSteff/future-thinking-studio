@@ -20,7 +20,7 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 95 | 95 | 100% |
-| (b) | 94 | 107 | 88% |
+| (b) | 102 | 107 | 95% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -28,10 +28,10 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 5/5 | 10/10 |
-| (b) | 5/5 | 7/10 |
+| (b) | 5/5 | 9/10 |
 | (c) | 5/5 | 10/10 |
 
-Linear arrows only, reported, not scored, style (b): 0/5 reproduce their reference mode.
+Linear arrows only, reported, not scored, style (b): 0/7 reproduce their reference mode.
 
 ## Per case
 
@@ -44,19 +44,21 @@ Linear arrows only, reported, not scored, style (b): 0/5 reproduce their referen
 | [Oscillation](#oscillation) | 6/6 | 7/7 | 8/8 |
 | [Limits to growth](#limits-to-growth) | 7/7 | 8/8 | 8/8 |
 | [Shifting the burden](#shifting-the-burden) | 7/7 | 7/7 | 8/8 |
-| [Eroding goals](#eroding-goals) | 7/7 | 3/7 | 8/8 |
+| [Eroding goals](#eroding-goals) | 7/7 | 7/7 | 8/8 |
 | [Escalation](#escalation) | 6/6 | 7/7 | 8/8 |
 | [Success to the successful](#success-to-the-successful) | 6/6 | 7/7 | 8/8 |
 | [Tragedy of the commons](#tragedy-of-the-commons) | 7/7 | 7/7 | 7/7 |
-| [Fixes that fail](#fixes-that-fail) | 7/7 | 2/6 | 7/7 |
+| [Fixes that fail](#fixes-that-fail) | 7/7 | 6/6 | 7/7 |
 | [Growth and underinvestment](#growth-and-underinvestment) | 7/7 | 8/8 | 9/9 |
 | [Accidental adversaries](#accidental-adversaries) | 7/7 | 1/6 | 7/7 |
 | [Balancing loop with delay](#balancing-loop-with-delay) | 7/7 | 8/8 | 9/9 |
 | [S-shaped growth, linear arrows only](#s-shaped-growth-linear) | – | 3/7 (reported, not scored) | – |
 | [Overshoot and collapse, linear arrows only](#overshoot-and-collapse-linear) | – | 1/6 (reported, not scored) | – |
 | [Limits to growth, linear arrows only](#limits-to-growth-linear) | – | 5/9 (reported, not scored) | – |
+| [Eroding goals, linear arrows only](#eroding-goals-linear) | – | 4/8 (reported, not scored) | – |
 | [Escalation, linear arrows only](#escalation-linear) | – | 3/8 (reported, not scored) | – |
 | [Tragedy of the commons, linear arrows only](#tragedy-of-the-commons-linear) | – | 4/8 (reported, not scored) | – |
+| [Fixes that fail, linear arrows only](#fixes-that-fail-linear) | – | 3/7 (reported, not scored) | – |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -187,18 +189,18 @@ The symptomatic solution relieves the symptom, which then returns; its side effe
 <a id="eroding-goals"></a>
 ### Eroding goals
 
-When performance falls short, the goal is lowered instead: the goal drifts down and performance never gets back to the original goal. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Eroding goals'; Kim & Anderson, Systems Archetype Basics (1998), 'Drifting Goals'. *Disturbance in (b):* state -20 at time 1. Performance falls behind the goal.
+When performance falls short, the goal is lowered instead: the goal drifts down and performance never gets back to the original goal. *On the simple face:* performance is a stock, and a pressure on performance (an external variable with an opposite arrow into it) keeps dragging it down, so the gap never closes on its own. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Eroding goals'; Kim & Anderson, Systems Archetype Basics (1998), 'Drifting Goals'. *Disturbance in (b):* drag +10 at time 1. Something starts dragging performance down and keeps doing so.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `goal.trend` goal: ends below its start by ≥ 5% | – | pass · -20% | pass · -39% |
-| `goal.monotone` goal: monotone down | – | **FAIL** · 1 turns | pass · 0 turns |
-| `state.endsBelow` state: ends below the start of goal by ≥ 5% | – | pass · 40.0 vs 50.0 | pass · 39.2 vs 80.0 |
+| `goal.trend` goal: ends below its start by ≥ 5% | – | pass · -90% | pass · -39% |
+| `goal.monotone` goal: monotone down | – | pass · 0 turns | pass · 0 turns |
+| `state.endsBelow` state: ends below the start of goal by ≥ 5% | – | pass · 3.5 vs 50.0 | pass · 39.2 vs 80.0 |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises eroding-goals in the diagram | pass · eroding-goals | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: goal.monotone; strong: goal.monotone | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: goal.monotone; long delays: goal.monotone | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: goal.monotone; dt 0.25: goal.monotone | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -261,17 +263,17 @@ Each party grows its use of a shared resource; the gain per activity falls and t
 <a id="fixes-that-fail"></a>
 ### Fixes that fail
 
-The fix relieves the symptom once, then its delayed unintended consequence brings the symptom back, worse than before: one dip, then a return above the start. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Fixes that fail'; Kim & Anderson, Systems Archetype Basics (1998), 'Fixes That Backfire'. *Disturbance in (b):* symptom +20 at time 1. The problem flares up.
+The fix relieves the symptom once, then its delayed unintended consequence brings the symptom back, worse than before: one dip, then a return above the start. *On the simple face:* the problem symptom and the unintended consequence are stocks; the consequence builds up. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Fixes that fail'; Kim & Anderson, Systems Archetype Basics (1998), 'Fixes That Backfire'. *Disturbance in (b):* symptom +20 at time 1. The problem flares up.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.5 of the run, comes back ≥ 105% of the dip | – | **FAIL** · dip 17% at 0.10, back 100% | pass · dip 33% at 0.11, back 1058% |
+| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.5 of the run, comes back ≥ 105% of the dip | – | pass · dip 17% at 0.19, back 249% | pass · dip 33% at 0.11, back 1058% |
 | `symptom.turningPoints` symptom: turning points ≤ 2 | – | pass · 1 | pass · 1 |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises fixes-that-fail in the diagram | pass · fixes-that-fail | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: symptom.dip; strong: symptom.dip | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: symptom.dip; long delays: symptom.dip | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: symptom.dip; dt 0.25: symptom.dip | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -378,6 +380,22 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: performance.inflection; dt 0.25: performance.inflection | – |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.02% | – |
 
+<a id="eroding-goals-linear"></a>
+### Eroding goals, linear arrows only
+
+*Reported, not scored.* With one push on performance and nothing that keeps dragging it down, the gap closes: the pressure loop lowers the goal at once, the delayed corrective action then carries performance past it, the gap turns negative and the goal rises back by about a third of its fall. Measured in B-076: no strength or delay of the sweeps keeps the gap from changing sign. The steady drift needs a lasting pressure on performance (Senge, App. 2; Kim & Anderson). *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Eroding goals'; Kim & Anderson, Systems Archetype Basics (1998), 'Drifting Goals'. *Disturbance in (b):* state -20 at time 1. Performance falls behind the goal.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `goal.trend` goal: ends below its start by ≥ 5% | – | pass · -20% | – |
+| `goal.monotone` goal: monotone down | – | **FAIL** · 1 turns | – |
+| `state.endsBelow` state: ends below the start of goal by ≥ 5% | – | pass · 40.0 vs 50.0 | – |
+| `detected` the studio recognises eroding-goals in the diagram | – | pass · eroding-goals | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: goal.monotone; strong: goal.monotone | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: goal.monotone; long delays: goal.monotone | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: goal.monotone; dt 0.25: goal.monotone | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.00% | – |
+
 <a id="escalation-linear"></a>
 ### Escalation, linear arrows only
 
@@ -410,3 +428,18 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: total.riseThenFall; long delays: total.riseThenFall | – |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: total.riseThenFall; dt 0.25: total.riseThenFall | – |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.04% | – |
+
+<a id="fixes-that-fail-linear"></a>
+### Fixes that fail, linear arrows only
+
+*Reported, not scored.* Without stocks the fix is what accumulates and the consequence follows it; both run into 100, where their equal arrows cancel on the symptom, so it comes back exactly to its flare and never worse (measured in B-076: back 100%). The symptom and the consequence that builds up are stocks in the textbook diagram (Senge, App. 2; Kim & Anderson). *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Fixes that fail'; Kim & Anderson, Systems Archetype Basics (1998), 'Fixes That Backfire'. *Disturbance in (b):* symptom +20 at time 1. The problem flares up.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.5 of the run, comes back ≥ 105% of the dip | – | **FAIL** · dip 17% at 0.10, back 100% | – |
+| `symptom.turningPoints` symptom: turning points ≤ 2 | – | pass · 1 | – |
+| `detected` the studio recognises fixes-that-fail in the diagram | – | pass · fixes-that-fail | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: symptom.dip; strong: symptom.dip | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: symptom.dip; long delays: symptom.dip | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: symptom.dip; dt 0.25: symptom.dip | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.00% | – |
