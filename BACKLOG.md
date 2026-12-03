@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 77
+next_id: 78
 last_groomed: 2026-11-30
 ---
 
@@ -26,9 +26,15 @@ last_groomed: 2026-11-30
 - Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
 - Started: 2026-12-03
 - Notes: 2026-12-03 lead review of 8516dec: limit = growth × (1 − x/K), decline untouched, counts as opposite; limits to growth (b) with limit 9/9; criteria 1, 2, 4-8 pass. Sent back: tragedy with limit fails 2/8 in a stock-free diagram, so add a stock-drawn commons variant; hide Polarity for a limit link in the Inspector.
+- Notes: 2026-12-03 attempt 2 (4d13457): Polarity and Strength hidden for a limit, help says to mark a depletable resource as a stock. Tragedy collapse does not hold in a stock-free or index-stock diagram; split to B-077 with the search results (lead decision), so criterion 3 here covers limits to growth (9/9) and the documented overshoot rule.
 - Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
 
 ## Ready
+### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
+- Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
+- Done when: a style (b) tragedy case drawn on the simple face (index variables, a variable marked as stock for the shared resource, limit arrows, no ƒx) makes total activity rise then collapse, gain per activity decline, and passes its strength, delay and dt sweeps; its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses (B-064's rule for stocks stays: a cause at 50 pours nothing); starter tests pass without loosening; the chosen rule is in stockflow.ts comments and docs/model-rules.md; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: B-065 searched ~400 placements: the best gives total 50 -> 98 -> 0 but then a ~40-month boom-bust cycle, because an index cause below 50 pours back into a stock, so a used-up resource refills once its users collapse; gentle arrows or long delays move the cycle and fail the sweeps. Options named: (a) a one-way pour, so a stock fed by usage never refills from a cause below 50 (engine rule); (b) a resource with its own regrowth (needs ƒx and units, as style (c)); (c) a limit allowed to go negative (rejected in B-065: limits to growth dips under strong arrows). Scripts: b065 worktree notes/b065/search.ts, probe.ts, run.sh. Also: with only A pushed, A starves B at once (success to the successful); a tragedy needs a shared push.
+
 ### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
 - Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
