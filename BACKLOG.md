@@ -13,13 +13,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-03
 - Sprint: 261203-steady-ocean · worker: 261203-sunny-stag · attempt: 1
 
-### B-067 Show in the chart when a variable is stuck at 0 or 100  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
-- Done when: (1) Decision: the hard clamp stays and is marked; soft saturation is rejected for now because it changes every curve before the B-071 baseline; the reason is one comment at the clamp in stockflow.ts. Engine output unchanged (`npm test` green with no engine test touched). (2) A pure helper returns the time spans a series is held at its lower or upper bound (within 0.01 of the bound for >= 2 consecutive samples), with unit tests: J-curve hitting 100 (marked from first touch), a variable's own min/max, a curve passing 99.5 and turning back (not marked). (3) The Simulate chart and the large chart window draw a visible marker from the moment of touching, with a tooltip "held at its limit of 100" (or the variable's own bound) reachable by mouse, keyboard focus and tap. (4) Labels in NL, EN, FR. (5) Screenshot of the B-062 R-loop case (pure CLD, one variable at 60) in light and dark theme under `vite preview`, with zero CSP violations. (6) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: alternative considered: soft saturation instead of a hard clamp. Decide in this item and write the reason down; either way a reinforcing loop must not read as balancing.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean · worker: 261203-slim-eagle · attempt: 1
-
 ### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: (1) `classifyShape` and `shapeCurve` (src/engine/shape.ts) know `exponential-rise`, `exponential-fall`, `s-curve` and `oscillation` next to today's five, with the numeric rule for each written in a comment (for example oscillation = >= 2 turning points each larger than the threshold, so `random()` noise does not count). (2) Unit tests on series generated from each shape's textbook formula (exponential, logistic, damped sine) plus noisy variants, and the existing five-shape tests unchanged and green. (3) Old saved predictions with the five original shapes load and score as before. (4) A prediction of `rise` against an `exponential-rise` or `s-curve` run (and `fall` against `exponential-fall`) is reported as "right direction", not as wrong. (5) The prediction picker shows the nine shapes, each with a small sketch, usable by keyboard and touch; the assistant's `set prediction` action accepts the new shapes (actions parity test passes). (6) Once B-062 is on main: `classifyShape` gives the expected shape on the style (c) series of the 5 basic modes (test). (7) Labels in NL, EN, FR. (8) `npm test`, `npx tsc -b`, `npm run build` pass; picker screenshot under `vite preview`.
@@ -140,6 +133,9 @@ last_groomed: 2026-11-30
 - Waiting on: Steff, one hour to make the first set of predictions before the engine changes land.
 - Checked: 2026-12-03
 ## Done
+### B-067 Show in the chart when a variable is stuck at 0 or 100  `P2`
+- Done: 2026-12-03 · evidence: (1) clamp kept, reason commented at lo/hi in stockflow.ts, no engine test touched; (2) `heldSpans`/`limitsOf` in src/engine/limits.ts, 6 tests incl. pass-99.5-not-marked; chart also uses an opt-in `near` rule (within 1% and still closing) because an index level stops at 99.94, so the strict rule alone never marks the R loop; (3) Timeline dotted ceiling + badge tooltip, CDP-checked by hover, Tab/Escape and tap; (4) `run.chart.held` NL/EN/FR; (5) R-loop screenshots light/dark/touch, 0 CSP violations (b067 worktree notes/b067/); (6) lead re-run: 298/298, tsc clean, build OK · worker 261203-slim-eagle · commit 430ccf7, merge b1938ab
+
 ### B-045 Add seeded random numbers that give the same run for the same link  `P2`
 - Done: 2026-12-02 · evidence: random/normal in ARITY with NL/EN/FR glosses; in-repo seeded generator keyed by seed, variable, call and whole time unit, held through RK4 stages and identical at half dt (random.test.ts, 15 tests); seed in model meta, survives file, parseJson and share round-trip; starter codes byte-identical to main 3457543 (fixture test); variables named random/normal still read as variables; lead's CDP check on merged main: New draw sets a seed, changes the chart, one undo restores seed and chart; 292 tests, tsc, build · commits d2f43e2, d60ab95, b7a6d96, merge 92ca88e
 ### B-042 Open the formula editor in its own large window  `P2`
