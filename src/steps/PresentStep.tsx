@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
+import { PresentPanel } from '../components/PresentPanel';
 import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
 import type { DetectedLoop, ScenarioModel } from '../engine/types';
@@ -129,16 +130,24 @@ export function PresentStep() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1">
-        <Canvas
-          model={model}
-          mode="run"
-          selection={null}
-          onSelect={() => undefined}
-          fitKey={`${model.meta.id}-${presenting}`}
-          maxZoom={presenting ? 1.9 : 1.4}
-          hidden={hidden}
-          markers={markers}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <Canvas
+            model={model}
+            mode="run"
+            selection={null}
+            onSelect={() => undefined}
+            fitKey={`${model.meta.id}-${presenting}`}
+            maxZoom={presenting ? 1.9 : 1.4}
+            hidden={hidden}
+            markers={markers}
+          />
+        </div>
+        <PresentPanel
+          steps={[...reveals, { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }) }]}
+          at={at}
+          presenting={presenting}
+          onJump={setIndex}
         />
       </div>
       <section className="shrink-0 border-t border-line bg-card px-5 py-4 lg:px-8">

@@ -58,3 +58,27 @@ describe('The shared side panel setting', () => {
     expect(panel()).not.toContain('<aside');
   });
 });
+
+describe('A panel with its own fold (the Presentation while presenting full screen)', () => {
+  it('ignores the shared setting and folds or opens on its own', () => {
+    usePreferences.getState().setInspectorCollapsed(true);
+    expect(renderToStaticMarkup(<SidePanel title="Steps" collapsed={false} onCollapsedChange={() => undefined}><p>body</p></SidePanel>)).toContain('<aside');
+    usePreferences.getState().setInspectorCollapsed(false);
+    expect(renderToStaticMarkup(<SidePanel title="Steps" collapsed onCollapsedChange={() => undefined}><p>body</p></SidePanel>)).not.toContain('<aside');
+  });
+
+  it('lists every step of a presentation and marks the current one', async () => {
+    const { PresentPanel } = await import('./PresentPanel');
+    const steps = [
+      { title: 'One', note: 'First note' },
+      { title: 'Two', note: 'Second note' },
+      { title: 'All', note: 'Everything' },
+    ];
+    const html = renderToStaticMarkup(<PresentPanel steps={steps} at={1} presenting={false} onJump={() => undefined} />);
+    expect(html).toContain('Second note');
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="step"[^>]*>.*?Two/);
+    // Presenting full screen, the panel starts folded whatever the shared setting says.
+    expect(renderToStaticMarkup(<PresentPanel steps={steps} at={1} presenting onJump={() => undefined} />)).not.toContain('<aside');
+  });
+});
