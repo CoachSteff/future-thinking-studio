@@ -1,12 +1,17 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 80
+next_id: 81
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-080 Retune the hosted edition's ten archetype models to studio v0.13.0  `P1`
+- Added: 2026-12-03 · source: lead 261203-steady-ocean, release v0.13.0
+- Done when: in ~/Developer/future-thinking-studio-hosted, package.json pins `future-thinking-studio#v0.13.0` and src/archetypes/archetypes.test.ts passes without loosening any assertion (5 fail on v0.13.0: balancing with delay overshoot 4.5 vs < 3, limits to growth plateau 80.1 vs > 81.0, fixes that fail 13.3 vs > 85, tragedy of the commons 3.94 vs > 4, success-to-the-successful alloc held 26.8 vs < 3.6); retune src/archetypes/models.ts using the studio's v0.13.0 rules (docs/model-rules.md: stocks, ⊣ limit links, per-arrow strength) and the conformance (b) diagrams in src/engine/referenceModes.ts as the pattern; text.ts stories still match the curves; `npm test`, `npm run build` pass; browser-checked under `npm run preview`; no deploy.
+- Notes: blocks deploying v0.13.0 live and therefore the guide deploy (the guide now describes v0.13.0; the live studio is v0.12.0). After it: hosted `npm run deploy -- --live`, then set the guide README's studio version line and `npm run deploy -- --live` in ~/Developer/future-thinking-studio-docs (Steff gave her go for both on 2026-12-03).
+
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
 - Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
