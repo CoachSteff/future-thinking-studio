@@ -20,14 +20,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-03
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 1
 
-### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
-- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
-- Started: 2026-12-03
-- Notes: 2026-12-03 attempt 1 (ea65a83): no engine rule can work: with one shared relative-position variable read by S and O arrows of equal gain, actA+actB stays 110 under any linear rule (pinned in escalation.test.ts). Lead decision: redefine the case as activities that build up (stocks) plus each party's wish to be ahead (Senge/Kim; Sterman arms race), keep the rel-diagram as `linearOnly` (reported, not scored); measure acceleration until held at the limit.
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 2
-
 ## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
@@ -117,6 +109,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
+- Done: 2026-12-03 · evidence: (1) escalation (b) redrawn on the simple face (activities as stocks, cross arrows from the other's results, a 'wish to be ahead' lever, disturbance aheadA +10): actA.trend 21/49/50%, actB.trend 14/46/50%, actB.accelerating 2.36/2.61/2.76x at gentle/normal/strong, dt pass; old rel-diagram kept as `escalation-linear` (conserves A+B, escalation.test.ts); measure() cuts acceleration where the first carrier is held (lead-approved); (2) 5 KNOWN_FAILING entries removed, (b) 80 -> 85/106, archetypes 6 -> 7/10, no other cell changed; (3) how to draw escalation in loops.ts NL/EN/FR and model-rules.md; step test 8 -> 9/15; (4) lead re-run on merged main 419/419, tsc, build, conformance current · worker 261203-brisk-wave · commits ea65a83, c0833a8, 9894234
+
 ### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
 - Done: 2026-12-03 · evidence: (1) style (a) scored as equilibrium + detected: 94/94; (2) `untilHeld` measures acceleration/no-plateau until held at the limit: exponential (b) 3/7 -> 7/7; (3) s-shaped growth, limits to growth, overshoot and collapse, tragedy scored on drawable diagrams (limit arrow, depletable stock); plain diagrams kept as `linearOnly`, reported not scored (0/4); s-shaped inflection and overshoot peak timing left failing with values; (4) no threshold changed; (a) 40/131 -> 94/94, (b) 77/123 -> 80/106, (c) 119/119; archetypes reproduced in (b) 6/10, modes 3/5; (5) lead re-run on merged main 417/417, tsc, build, conformance current · worker 261203-onyx-glade · commits 0d299a4, bfaaa69
 
