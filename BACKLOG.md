@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-081 Show the folder cards above your own models on the Projects page  `P2`
-- Added: 2026-12-03 · source: Steff
-- Done when: on the Projects step the folder cards (Starters, and in the hosted edition the archetype folders) render above the own-models panel (`LocalProjects` / the edition's `projects.Panel`), checked in the browser in the community and hosted editions; `npm test`, `tsc` and build pass.
-- Notes: order is set in `src/steps/ProjectsStep.tsx` (`<Own />` comes before the folder grid; the grid's `border-t pt-6` divider moves with it). Inside the own panels folders already come before loose models.
-- Started: 2026-12-03
-- Sprint: 261203-deft-beaver · worker: lead (too small to delegate) · attempt: 1
 ### B-054 Add a collapsible explanation panel to the presentation  `P2`
 - Added: 2026-12-01 · source: Steff
 - Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
@@ -101,6 +95,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-081 Show the folder cards above your own models on the Projects page  `P2`
+- Done: 2026-12-03 · evidence: CDP 1440x900, folder cards at y=84 and "My models" at y=399 in the community dev server and in the hosted mock running v0.13.0 with the patched ProjectsStep (screenshots notes/b081/); `npm test` 448/448, `npx tsc -b`, `npm run build` pass · commit d05d90a
+- Notes: reaches the hosted edition with its next studio pin.
 ### B-080 Retune the hosted edition's ten archetype models to studio v0.13.0  `P1`
 - Added: 2026-12-03 · source: lead 261203-steady-ocean, release v0.13.0
 - Done when: in ~/Developer/future-thinking-studio-hosted, package.json pins `future-thinking-studio#v0.13.0` and src/archetypes/archetypes.test.ts passes without loosening any assertion (5 fail on v0.13.0: balancing with delay overshoot 4.5 vs < 3, limits to growth plateau 80.1 vs > 81.0, fixes that fail 13.3 vs > 85, tragedy of the commons 3.94 vs > 4, success-to-the-successful alloc held 26.8 vs < 3.6); retune src/archetypes/models.ts using the studio's v0.13.0 rules (docs/model-rules.md: stocks, ⊣ limit links, per-arrow strength) and the conformance (b) diagrams in src/engine/referenceModes.ts as the pattern; text.ts stories still match the curves; `npm test`, `npm run build` pass; browser-checked under `npm run preview`; no deploy.
