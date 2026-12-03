@@ -46,6 +46,9 @@ interface PreferencesState {
   /** Simulations let every variable run past its limits. */
   noLimits: boolean
   setNoLimits: (noLimits: boolean) => void
+  /** The chart shows the textbook curve of a recognised archetype (B-069). */
+  expectedCurve: boolean
+  setExpectedCurve: (expectedCurve: boolean) => void
   polarityNotation: PolarityNotation
   setPolarityNotation: (polarityNotation: PolarityNotation) => void
   exportStyle: ExportStyle
@@ -72,6 +75,8 @@ export const usePreferences = create<PreferencesState>()(
       setChartRange: (chartRange) => set({ chartRange }),
       noLimits: false,
       setNoLimits: (noLimits) => set({ noLimits }),
+      expectedCurve: true,
+      setExpectedCurve: (expectedCurve) => set({ expectedCurve }),
       polarityNotation: 'sd',
       setPolarityNotation: (polarityNotation) => set({ polarityNotation }),
       exportStyle: DEFAULT_EXPORT_STYLE,
