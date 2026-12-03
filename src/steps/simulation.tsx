@@ -169,6 +169,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
     watchId: sim.watch?.id,
     ghost: sim.ghost,
     range: chartRange,
+    limits: !noLimits,
     bands,
     bandsLabel: t('loops.dominance.title'),
     onBand: (key: string) => select({ kind: 'loop', id: key }),

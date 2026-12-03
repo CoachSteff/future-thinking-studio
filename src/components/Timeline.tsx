@@ -1,4 +1,6 @@
+import { ArrowDownToLine, ArrowUpToLine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { HELD_NEAR, heldSpans, limitsOf } from '../engine/limits';
 import { scaleOf } from '../engine/quantity';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
@@ -39,7 +41,10 @@ export function Timeline({
   selectedId,
   onSelectLine,
   fill = false,
+  limits = false,
 }: {
+  /** Mark where a variable is held at its lower or upper limit (off when the run ignores limits). */
+  limits?: boolean;
   /** Fill the parent's height as well as its width, for the full-screen view. */
   fill?: boolean;
   bands?: Band[];
@@ -57,8 +62,9 @@ export function Timeline({
   /** Clicking a line or its label selects that variable. */
   onSelectLine?: (id: string) => void;
 }) {
-  const { t } = useT();
+  const { t, fmt } = useT();
   const reading = useReading();
+  const [tip, setTip] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const stopScrub = useRef<(() => void) | null>(null);
   useEffect(() => () => stopScrub.current?.(), []);
@@ -93,13 +99,16 @@ export function Timeline({
     let max = Math.max(...raw);
     if (max - min < 1e-9 * Math.max(1, Math.abs(max))) (min -= 1), (max += 1);
     const pad = (max - min) * 0.06;
-    return raw.map((v) => (v - (min - pad)) / (max - min + 2 * pad));
+    return (v: number) => (v - (min - pad)) / (max - min + 2 * pad);
   };
-  const values: Record<string, number[] | undefined> = Object.fromEntries(
+  const toAxis: Record<string, ((v: number) => number) | undefined> = Object.fromEntries(
     shown.map((f) => {
       const raw = result.values[f.id];
-      return [f.id, raw && (range === 'auto' ? own(raw) : raw.map((v) => v / scaleOf(f)))];
+      return [f.id, raw && (range === 'auto' ? own(raw) : (v: number) => v / scaleOf(f))];
     }),
+  );
+  const values: Record<string, number[] | undefined> = Object.fromEntries(
+    shown.map((f) => [f.id, toAxis[f.id] && result.values[f.id].map(toAxis[f.id]!)]),
   );
   const series = shown.flatMap((f) => values[f.id] ?? []);
   const [lo, hi] =
@@ -134,6 +143,27 @@ export function Timeline({
     for (const tip of tips) labelY.set(tip.id, tip.y);
   }
 
+  // Where a variable sits against its limit, so a line cut off at 100 does not read as a balancing plateau. Only
+  // variables with causes: one that never moves is not held by anything.
+  const caused = new Set(model.links.map((l) => l.target));
+  const held = limits
+    ? shown.flatMap((f) => {
+        const raw = result.values[f.id];
+        if (!raw || !(caused.has(f.id) || f.formula?.trim())) return [];
+        const { lo: min, hi: max } = limitsOf(f);
+        const span = Number.isFinite(max - min) ? max - min : scaleOf(f);
+        return heldSpans(raw, min, max, { near: HELD_NEAR * span })
+          .filter((h) => h.start <= last)
+          .map((h) => ({ ...h, factor: f, key: `${f.id}-${h.start}` }));
+      })
+    : [];
+  useEffect(() => {
+    if (!tip) return;
+    const close = (e: PointerEvent) => !(e.target as Element).closest?.('[data-held]') && setTip(null);
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [tip]);
+
   const scrub = (clientX: number) => {
     const r = ref.current?.getBoundingClientRect();
     if (!r || !onScrub) return;
@@ -142,7 +172,7 @@ export function Timeline({
   };
 
   return (
-    <div ref={ref} className={fill ? 'size-full overflow-hidden' : 'w-full'}>
+    <div ref={ref} className={`relative ${fill ? 'size-full overflow-hidden' : 'w-full'}`}>
       <svg
         width={width}
         height={H}
@@ -288,6 +318,19 @@ export function Timeline({
           </g>
         )}
 
+        {held.map((h) => {
+          const y = sy(toAxis[h.factor.id]!(h.bound));
+          const color = tintLine(h.factor.tint) ?? (h.factor.id === watchId ? 'var(--color-signature)' : 'var(--color-ink-faint)');
+          const x1 = sx(result.times[h.start]);
+          const x2 = sx(result.times[Math.min(h.end, last)]);
+          return (
+            <g key={h.key} data-held-line={h.factor.id} pointerEvents="none">
+              <line x1={x1} x2={Math.max(x1 + 1, x2)} y1={y} y2={y} style={{ stroke: color }} strokeWidth={2.5} strokeDasharray="1 4" strokeLinecap="round" />
+              <line x1={x1} x2={x1} y1={y - 6} y2={y + 6} style={{ stroke: color }} strokeWidth={2} strokeLinecap="round" />
+            </g>
+          );
+        })}
+
         <line
           x1={sx(result.times[last] ?? 0)}
           x2={sx(result.times[last] ?? 0)}
@@ -312,6 +355,51 @@ export function Timeline({
           </rect>
         )}
       </svg>
+      {held.map((h) => {
+        const x = sx(result.times[h.start]);
+        const y = sy(toAxis[h.factor.id]!(h.bound));
+        const color = tintLine(h.factor.tint) ?? 'var(--color-signature)';
+        const unit = ['months', 'weeks', 'quarters', 'years'].includes(model.meta.timeUnit.toLowerCase()) ? model.meta.timeUnit.toLowerCase() : 'other';
+        const bound = `${fmt.number(h.bound, { maximumFractionDigits: 2 })}${h.factor.unit ? ` ${h.factor.unit}` : ''}`;
+        const text = t('run.chart.held', { name: h.factor.label, bound, unit, t: fmt.number(result.times[h.start], { maximumFractionDigits: 1 }) });
+        const Icon = h.side === 'upper' ? ArrowUpToLine : ArrowDownToLine;
+        const open = tip === h.key;
+        const right = x > width / 2;
+        return (
+          <span key={h.key} data-held={h.factor.id} className="absolute" style={{ left: x, top: y }}>
+            <button
+              type="button"
+              aria-label={text}
+              aria-describedby={open ? `held-${h.key}` : undefined}
+              aria-expanded={open}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setTip(h.key)}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setTip((k) => (k === h.key ? null : k))}
+              onFocus={() => setTip(h.key)}
+              onBlur={() => setTip((k) => (k === h.key ? null : k))}
+              onClick={() => setTip(h.key)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && open) {
+                  e.stopPropagation();
+                  setTip(null);
+                }
+              }}
+              className="absolute left-0 top-0 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-card shadow-[var(--shadow-sm)] outline-offset-2 before:absolute before:-inset-1 before:content-[''] pointer-coarse:before:-inset-3"
+              style={{ borderColor: color, color }}
+            >
+              <Icon className="size-3" strokeWidth={2.5} aria-hidden />
+            </button>
+            {open && (
+              <span
+                id={`held-${h.key}`}
+                role="tooltip"
+                className={`pointer-events-none absolute z-10 w-64 rounded-[var(--radius-md)] border border-line bg-card px-2.5 py-1.5 text-xs text-fg shadow-[var(--shadow-md)] ${right ? 'right-3' : 'left-3'} ${h.side === 'upper' ? 'top-3' : 'bottom-3'}`}
+              >
+                {text}
+              </span>
+            )}
+          </span>
+        );
+      })}
     </div>
   );
 }

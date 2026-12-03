@@ -98,9 +98,9 @@ export const linkDelay = (link: CausalLink): number => Math.max(0, link.delayTim
 /** Beyond this a value only means "runs away"; capping it keeps the numbers (and the chart) finite. */
 export const RUNAWAY = 1e9;
 
-const lower = (f: Factor) => (f.min === null ? -Infinity : f.min ?? 0);
+export const lower = (f: Factor) => (f.min === null ? -Infinity : f.min ?? 0);
 /** No upper limit, unless the variable sets one or is an index, which tops out at 100 (null: no limit). */
-const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ? INDEX_TOP : Infinity));
+export const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isIndex(f) ? INDEX_TOP : Infinity));
 
 /**
  * A stock-and-flow simulation. Stocks accumulate: each cause adds (or, through an opposite link, removes) a
@@ -134,6 +134,9 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   // that sets a cause differently moves it from the start. Its own level is its model value; a pulse shifts it.
   const reference = Float64Array.from(factors, (f) => Math.min(upper(f), Math.max(lower(f), Number.isFinite(f.initial) ? f.initial : 0)));
   const base = Float64Array.from(reference);
+  // A hard clamp, kept on purpose (B-067): a soft saturation would reshape every curve before the prediction
+  // baseline of B-071. The chart marks a variable held at its limit instead (`heldSpans` in limits.ts), so a
+  // reinforcing loop that hits 100 is not read as a balancing plateau.
   const lo = Float64Array.from(factors, (f) => (noLimits ? -RUNAWAY : Math.max(-RUNAWAY, lower(f))));
   const hi = Float64Array.from(factors, (f) => (noLimits ? RUNAWAY : Math.min(RUNAWAY, upper(f))));
   // An index has a middle and a range; a cause is read against them by a level. A variable with a unit is
