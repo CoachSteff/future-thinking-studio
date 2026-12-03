@@ -32,6 +32,10 @@ export default defineMessages({
     'shape.flat': 'Evenwicht',
     'shape.rise-fall': 'Overshoot en ineenstorting',
     'shape.fall-rise': 'Afname en herstel',
+    'shape.exponential-rise': 'Exponentiële groei',
+    'shape.exponential-fall': 'Versnellende afname',
+    'shape.s-curve': 'S-vormige groei',
+    'shape.oscillation': 'Oscillatie',
   },
   en: {
     'level.very-low': 'Very low',
@@ -60,6 +64,10 @@ export default defineMessages({
     'shape.flat': 'Equilibrium',
     'shape.rise-fall': 'Overshoot and collapse',
     'shape.fall-rise': 'Decline and recovery',
+    'shape.exponential-rise': 'Exponential growth',
+    'shape.exponential-fall': 'Accelerating decline',
+    'shape.s-curve': 'S-shaped growth',
+    'shape.oscillation': 'Oscillation',
   },
   fr: {
     'level.very-low': 'Très bas',
@@ -88,5 +96,9 @@ export default defineMessages({
     'shape.flat': 'Équilibre',
     'shape.rise-fall': 'Dépassement et effondrement',
     'shape.fall-rise': 'Déclin et rétablissement',
+    'shape.exponential-rise': 'Croissance exponentielle',
+    'shape.exponential-fall': 'Déclin accéléré',
+    'shape.s-curve': 'Croissance en S',
+    'shape.oscillation': 'Oscillation',
   },
 });
