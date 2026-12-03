@@ -283,6 +283,14 @@ the most such loops (the first in the model on a tie). Balancing loops are serve
 longer ones, and a loop that already has an accumulating level needs no other. With one accumulating level, a
 balancing loop without a delay closes its gap smoothly; with a delay in it, it overshoots and swings.
 
+**Escalation drawn with "A relative to B"** (Senge's figure-eight) does not climb in the studio, whichever
+variable accumulates and even with each party's activity as a stock. Each threat reads the same relative
+position, one with a same arrow and one with an opposite arrow, so what pushes A up pushes B down by as much:
+A's and B's activity together stay where they stood after the first move, and the two settle on their average.
+Escalation needs each party to react more to the other's results than its own results reassure it. Draw that
+as arrows from each party's results straight to the other's threat (B's results → threat to A, A's results →
+threat to B), and make each party's activity a stock: then both climb faster and faster until they reach the top of their range.
+
 **A loop of auxiliaries only** (every variable in it has a unit or a formula) has no memory. It moves only
 through a pulse or a change from outside, and does not keep growing by itself. A loop must hold some time to
 exist, so where such a loop closes without any delay, the studio uses a delay of 1 time unit. The side panel
