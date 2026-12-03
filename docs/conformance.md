@@ -20,7 +20,7 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 94 | 94 | 100% |
-| (b) | 73 | 106 | 69% |
+| (b) | 80 | 106 | 75% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -28,7 +28,7 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 5/5 | 10/10 |
-| (b) | 3/5 | 5/10 |
+| (b) | 3/5 | 6/10 |
 | (c) | 5/5 | 10/10 |
 
 Linear arrows only, reported, not scored, style (b): 0/4 reproduce their reference mode.
@@ -40,14 +40,14 @@ Linear arrows only, reported, not scored, style (b): 0/4 reproduce their referen
 | [Exponential growth](#exponential-growth) | 5/5 | 7/7 | 8/8 |
 | [Goal seeking](#goal-seeking) | 5/5 | 8/8 | 9/9 |
 | [S-shaped growth](#s-shaped-growth) | 5/5 | 4/7 | 8/8 |
-| [Overshoot and collapse](#overshoot-and-collapse) | 5/5 | 1/6 | 7/7 |
+| [Overshoot and collapse](#overshoot-and-collapse) | 5/5 | 2/6 | 7/7 |
 | [Oscillation](#oscillation) | 6/6 | 7/7 | 8/8 |
 | [Limits to growth](#limits-to-growth) | 7/7 | 8/8 | 8/8 |
 | [Shifting the burden](#shifting-the-burden) | 7/7 | 7/7 | 8/8 |
 | [Eroding goals](#eroding-goals) | 7/7 | 3/7 | 8/8 |
 | [Escalation](#escalation) | 6/6 | 2/7 | 8/8 |
 | [Success to the successful](#success-to-the-successful) | 6/6 | 7/7 | 8/8 |
-| [Tragedy of the commons](#tragedy-of-the-commons) | 7/7 | 1/7 | 7/7 |
+| [Tragedy of the commons](#tragedy-of-the-commons) | 7/7 | 7/7 | 7/7 |
 | [Fixes that fail](#fixes-that-fail) | 7/7 | 2/6 | 7/7 |
 | [Growth and underinvestment](#growth-and-underinvestment) | 7/7 | 8/8 | 9/9 |
 | [Accidental adversaries](#accidental-adversaries) | 7/7 | 1/6 | 7/7 |
@@ -115,17 +115,17 @@ Growth that first speeds up, then slows down as a limit nears, and levels off: a
 <a id="overshoot-and-collapse"></a>
 ### Overshoot and collapse
 
-Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* the resource is marked as a stock, so consumption depletes it. *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
+Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* as in the tragedy of the commons (B-077), consumption fills a stock, Resource used up, that is the limit on the population; a stock that a limit arrow leaves never refills by itself, so the resource left only declines. *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
 | `population.riseThenFall` population: peaks in 0.1–0.7 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.00, falls back 0% | pass · peak at 0.29, falls back 101% |
-| `resource.monotone` resource: monotone down | – | **FAIL** · 4 turns | pass · 0 turns |
-| `resource.trend` resource: ends below its start by ≥ 20% | – | **FAIL** · 0% | pass · -100% |
+| `resource.monotone` resource: monotone down | – | pass · 0 turns | pass · 0 turns |
+| `resource.trend` resource: ends below its start by ≥ 20% | – | **FAIL** · -8% | pass · -100% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: population.riseThenFall; gentle: resource.monotone; gentle: resource.trend; strong: population.riseThenFall; strong: resource.monotone; strong: resource.trend | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: population.riseThenFall; gentle: resource.trend; strong: population.riseThenFall; strong: resource.trend | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.monotone; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.monotone; dt 0.25: resource.trend | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.trend | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -242,19 +242,19 @@ A small early lead wins more resources: the successful party keeps rising while 
 <a id="tragedy-of-the-commons"></a>
 ### Tragedy of the commons
 
-Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *On the simple face:* total activity is a limit arrow on each party's gains: as it nears its maximum, neither party's gains can grow. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* actA +10 at time 1. A steps up its use of the resource.
+Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *On the simple face:* the shared resource is a stock, Resource used up, that total activity fills; it is a limit arrow on each party's activity and, after a //, drags the gain per activity down. A stock that a limit arrow leaves is used up and never refills by itself (B-077), so once the parties have exhausted it, their activity collapses and stays low. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* perUnit +5 at time 1. A good season: the resource pays a little more per activity, for both parties.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | – | **FAIL** · peak at 0.02, falls back 1416% | pass · peak at 0.42, falls back 36% |
-| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.18, falls back 0% | pass · peak at 0.29, falls back 54% |
-| `perUnit.trend` perUnit: ends below its start by ≥ 10% | – | **FAIL** · 0% | pass · -66% |
+| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | – | pass · peak at 0.17, falls back 200% | pass · peak at 0.42, falls back 36% |
+| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | – | pass · peak at 0.14, falls back 530% | pass · peak at 0.29, falls back 54% |
+| `perUnit.trend` perUnit: ends below its start by ≥ 10% | – | pass · -100% | pass · -66% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises tragedy-of-the-commons in the diagram | pass · tragedy-of-the-commons | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: total.riseThenFall; gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: total.riseThenFall; strong: gainA.riseThenFall; strong: perUnit.trend | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.02% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="fixes-that-fail"></a>
@@ -380,7 +380,7 @@ Corrective action that works with a delay overshoots the goal and swings back be
 <a id="tragedy-of-the-commons-linear"></a>
 ### Tragedy of the commons, linear arrows only
 
-*Reported, not scored.* With ordinary arrows nothing stops total activity: it runs into the index ceiling of 100 and stays there instead of collapsing. The resource limit has to bite as it nears (Senge, App. 2). *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* actA +10 at time 1. A steps up its use of the resource.
+*Reported, not scored.* With ordinary arrows and no stock nothing is used up: total activity runs into the index ceiling of 100 and stays there instead of collapsing. The resource has to be a stock that is depleted, and the depletion has to bite as it nears its limit (Senge, App. 2). *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* actA +10 at time 1. A steps up its use of the resource.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|

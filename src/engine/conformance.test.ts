@@ -16,10 +16,10 @@ const KNOWN_FAILING = new Set<string>([
   's-shaped-growth b population.inflection',
   's-shaped-growth b sweep.strength',
   's-shaped-growth b dt.shape',
-  // overshoot-and-collapse: the resource is a stock, but an index cause pours its distance from the middle (B-064),
-  // so once the population falls below 50 consumption refills the resource: a non-renewable stock cannot be drawn.
+  // overshoot-and-collapse: consumption fills a used-up stock left by a limit arrow (B-077), so the resource only
+  // declines, but the instant crowding loop (population -> adequacy O) pulls the population down from the first step:
+  // it falls without peaking first (peak at 0.00), and the resource ends only 8% lower.
   'overshoot-and-collapse b population.riseThenFall',
-  'overshoot-and-collapse b resource.monotone',
   'overshoot-and-collapse b resource.trend',
   'overshoot-and-collapse b sweep.strength',
   'overshoot-and-collapse b dt.shape',
@@ -34,15 +34,6 @@ const KNOWN_FAILING = new Set<string>([
   'escalation b actB.accelerating',
   'escalation b sweep.strength',
   'escalation b dt.shape',
-  // tragedy-of-the-commons (B-077). B-065: a limit arrow stops growth but cannot deplete. Without a stock the commons
-  // has no memory: A's growth starves B at once, so total activity never reaches the limit, and the gain per activity
-  // returns as soon as total activity falls. The collapse needs the resource drawn as a stock that does not refill.
-  'tragedy-of-the-commons b total.riseThenFall',
-  'tragedy-of-the-commons b gainA.riseThenFall',
-  'tragedy-of-the-commons b perUnit.trend',
-  'tragedy-of-the-commons b sweep.strength',
-  'tragedy-of-the-commons b sweep.delay',
-  'tragedy-of-the-commons b dt.shape',
   // fixes-that-fail (B-076)
   'fixes-that-fail b symptom.dip',
   'fixes-that-fail b sweep.strength',

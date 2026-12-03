@@ -295,7 +295,7 @@ export type ScoredCase = ReferenceCase & { styles?: Style[]; scored?: false };
 export const linearOnlyCases = (cases: ReferenceCase[]): ScoredCase[] =>
   cases.flatMap((c) =>
     c.linearOnly
-      ? [{ ...c, id: `${c.id}-linear`, name: `${c.name}, linear arrows only`, cld: c.linearOnly.cld, linearOnly: undefined, styles: ['b' as Style], scored: false as const,
+      ? [{ ...c, id: `${c.id}-linear`, name: `${c.name}, linear arrows only`, cld: c.linearOnly.cld, disturbance: c.linearOnly.disturbance ?? c.disturbance, linearOnly: undefined, styles: ['b' as Style], scored: false as const,
           referenceMode: `*Reported, not scored.* ${c.linearOnly.why}` }]
       : [],
   );

@@ -109,7 +109,7 @@ export interface ReferenceCase {
    * diagram with ordinary arrows only stays here: reported in style (b) as its own case, `<id>-linear`, but not
    * scored, because linear arrows cannot make the reference mode (Sterman, Business Dynamics, ch. 9).
    */
-  linearOnly?: { cld: { variables: CldVariable[]; links: CldLink[] }; why: string };
+  linearOnly?: { cld: { variables: CldVariable[]; links: CldLink[] }; why: string; disturbance?: ReferenceCase['disturbance'] };
   /**
    * Style (c): the expert version. `k` scales every rate (not the delays): 1 normal, 0.5 gentle, 2 strong. The
    * carriers and goal variables keep their ids.
@@ -264,15 +264,16 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     name: 'Overshoot and collapse',
     kind: 'mode',
     source: STERMAN,
-    referenceMode: 'Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* the resource is marked as a stock, so consumption depletes it.',
+    referenceMode: 'Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* as in the tragedy of the commons (B-077), consumption fills a stock, Resource used up, that is the limit on the population; a stock that a limit arrow leaves never refills by itself, so the resource left only declines.',
     horizon: 120,
     cld: {
       variables: [
         v('population', 'Population'),
         v('births', 'Net births'),
         v('adequacy', 'Resource adequacy'),
-        { ...v('resource', 'Resource'), kind: 'stock' },
+        v('resource', 'Resource'),
         v('consumption', 'Consumption'),
+        { ...v('used', 'Resource used up'), kind: 'stock' },
       ],
       links: [
         ['population', 'births', 'S'],
@@ -281,7 +282,9 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['resource', 'adequacy', 'S'],
         ['adequacy', 'births', 'S'],
         ['population', 'consumption', 'S'],
-        ['consumption', 'resource', 'O'],
+        ['consumption', 'used', 'S'],
+        ['used', 'resource', 'O'],
+        ['used', 'population', 'O', undefined, 'limit'],
       ],
     },
     linearOnly: {
@@ -627,7 +630,7 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     kind: 'archetype',
     archetype: 'tragedy-of-the-commons',
     source: `${SENGE}, 'Tragedy of the commons'; ${KIM}, 'Tragedy of the Commons'`,
-    referenceMode: 'Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *On the simple face:* total activity is a limit arrow on each party\'s gains: as it nears its maximum, neither party\'s gains can grow.',
+    referenceMode: 'Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *On the simple face:* the shared resource is a stock, Resource used up, that total activity fills; it is a limit arrow on each party\'s activity and, after a //, drags the gain per activity down. A stock that a limit arrow leaves is used up and never refills by itself (B-077), so once the parties have exhausted it, their activity collapses and stays low.',
     horizon: 60,
     cld: {
       variables: [
@@ -638,6 +641,7 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         v('total', 'Total activity'),
         v('perUnit', 'Gain per individual activity'),
         v('limit', 'Resource limit', 'lever'),
+        { ...v('used', 'Resource used up'), kind: 'stock' },
       ],
       links: [
         ['actA', 'gainA', 'S'],
@@ -646,18 +650,21 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['gainB', 'actB', 'S'],
         ['actA', 'total', 'S'],
         ['actB', 'total', 'S'],
-        ['total', 'perUnit', 'O', 'long'],
+        ['total', 'used', 'S'],
+        ['used', 'perUnit', 'O', 'long'],
         ['limit', 'perUnit', 'S'],
         ['perUnit', 'gainA', 'S'],
         ['perUnit', 'gainB', 'S'],
-        ['total', 'gainA', 'O', undefined, 'limit'],
-        ['total', 'gainB', 'O', undefined, 'limit'],
+        ['used', 'actA', 'O', undefined, 'limit'],
+        ['used', 'actB', 'O', undefined, 'limit'],
       ],
     },
     carriers: ['total', 'perUnit', 'gainA'],
-    disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A steps up its use of the resource.' },
+    // A shared push: with only A pushed, A's growth starves B at once (success to the successful, B-065).
+    disturbance: { factorId: 'perUnit', time: 1, delta: 5, why: 'A good season: the resource pays a little more per activity, for both parties.' },
     linearOnly: {
-      why: 'With ordinary arrows nothing stops total activity: it runs into the index ceiling of 100 and stays there instead of collapsing. The resource limit has to bite as it nears (Senge, App. 2).',
+      disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A steps up its use of the resource.' },
+      why: 'With ordinary arrows and no stock nothing is used up: total activity runs into the index ceiling of 100 and stays there instead of collapsing. The resource has to be a stock that is depleted, and the depletion has to bite as it nears its limit (Senge, App. 2).',
       cld: {
         variables: [
           v('actA', "A's activity"),

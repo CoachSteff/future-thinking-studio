@@ -291,8 +291,13 @@ describe('limit arrows (B-065)', () => {
         const engine = engineFor(model);
         const loops = engine.loops(model);
         const plainLoops = engineFor(plain).loops(plain);
-        // Every loop of the plain diagram is still there, with the same type.
-        for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        // Every loop of the plain diagram is still there, with the same type. A diagram that adds a variable (the
+        // tragedy's resource stock, B-077) routes a loop through it and may add loops of its own, so there it keeps at
+        // least as many loops of each type.
+        const extra = c.cld.variables.length > c.linearOnly!.cld.variables.length;
+        if (!extra) for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        else for (const type of ['R', 'B'])
+          expect(loops.filter((x) => x.type === type).length, `${c.id} ${type}`).toBeGreaterThanOrEqual(plainLoops.filter((x) => x.type === type).length);
         expect(engine.archetypes(model, loops).map((a) => a.type), c.id).toContain(c.archetype);
       }
     }

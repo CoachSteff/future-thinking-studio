@@ -237,6 +237,24 @@ describe('a stock fed by an index rests at the middle', () => {
     expect(at(fed(40), 's', 10)).toBeCloseTo(50 - 10, 6);
   });
 
+  it('never drains a stock that a limit arrow leaves: a used-up resource does not refill (B-077)', () => {
+    const used = (cause: number, extra: Partial<CausalLink> = {}) =>
+      runStockFlow(
+        M(
+          [F('cause', cause, { role: 'external' }), F('s', 50, { kind: 'stock' }), F('act', 50)],
+          [L('cause', 's', { id: 'in', ...extra }), L('s', 'act', { polarity: -1, limit: true })],
+          10,
+        ),
+      );
+    expect(at(used(50), 's', 10)).toBeCloseTo(50, 9);
+    expect(at(used(70), 's', 10)).toBeCloseTo(50 + 2 * 10, 6);
+    expect(at(used(40), 's', 10)).toBeCloseTo(50, 9);
+    expect(used(40).linkSignals.in.every((v) => v === 0)).toBe(true);
+    // A drawn regrowth arrow still drains it while regrowth sits above the middle.
+    expect(at(used(60, { polarity: -1 }), 's', 10)).toBeCloseTo(50 - 10, 6);
+    expect(at(used(40, { polarity: -1 }), 's', 10)).toBeCloseTo(50, 9);
+  });
+
   it('keeps the absolute rule for a cause with a unit: 10 clients a month add 10', () => {
     const r = runStockFlow(
       M([F('new', 10, { role: 'external', unit: 'clients/month' }), F('clients', 0, { kind: 'stock', unit: 'clients' })], [L('new', 'clients', { rate: 100 })], 10),
