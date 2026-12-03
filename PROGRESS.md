@@ -316,3 +316,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: B-062..B-070, B-073..B-079 (engine: only stocks and // carry time, index causes pour their distance from 50 or from their start, ⊣ limit links, depletable stocks, fixed-point formula init, short delay 3), B-067 limit marker, B-068 nine prediction shapes, B-069 expected archetype curve. Every conformance cell passes: (a) 95/95, (b) 107/107, (c) 119/119; step test 13/15.
 - Verified: 448 tests, tsc, build, `npm run conformance` unchanged.
 - Guide: "Reading a simulation" chapter (B-072) deployed with this release.
+
+## 2026-12-03 12:24 — Handover: v0.13.0 released, live deploy waits on B-080
+- Done: v0.13.0 tagged and pushed; guide b072 merged and pushed; KnowledgeBase excluded from the guide.
+- Blocked: hosted edition's archetype models fail 5 tests on v0.13.0 (B-080), so neither hosted nor guide is deployed.
+- Next: B-080, then deploy hosted and the guide (Steff's go given).
