@@ -10,13 +10,16 @@ import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNud
 export const STOCK_RATE: Record<LinkStrength, number> = { gentle: 5, normal: 10, strong: 20 };
 /**
  * Into a level: how far its cause pushes it from the middle, in percent of how far the cause itself sits from
- * the middle. Above 100 % on purpose: a reinforcing loop amplifies, so it grows; a balancing loop still settles.
+ * the middle. Above 100 % on purpose: a reinforcing loop amplifies, so it grows.
  */
 export const LEVEL_RATE: Record<LinkStrength, number> = { gentle: 110, normal: 130, strong: 160 };
 /** The middle of an index: a cause here pushes nothing. */
 export const INDEX_MIDDLE = 50;
-/** A level closes about two thirds of the gap to where its causes push it in this many time units. */
-export const LEVEL_TIME = 2;
+/**
+ * The level that holds a loop's time moves by the push of its causes divided by this, per time unit: a cause
+ * 10 above the middle through a normal arrow (130 %) moves it 13 points in this many time units.
+ */
+export const LEVEL_TIME = 4;
 /** An index without its own maximum lives between 0 and this. */
 export const INDEX_TOP = 100;
 export const AUX_RATE: Record<LinkStrength, number> = { gentle: 50, normal: 100, strong: 200 };
@@ -79,15 +82,72 @@ export const isIndex = (f: Factor) => !f.unit && !f.formula?.trim();
 
 /**
  * How a variable is computed. Without causes, a policy or exogenous variable is a constant. A stock is a
- * stock. Every other variable with causes is a level when it is an index (no unit, no formula): it fills and
- * drains, the way people read a causal loop diagram. With a unit or a formula (set behind ƒx) it is an
- * auxiliary, the exact system dynamics rule.
+ * stock. Every other variable with causes is a level when it is an index (no unit, no formula): it reads its
+ * causes against the middle, the way people read a causal loop diagram. With a unit or a formula (set behind
+ * ƒx) it is an auxiliary, the exact system dynamics rule.
+ *
+ * Only stocks and // arrows carry time in a causal loop diagram (B-063). A level therefore follows its causes
+ * at once, like an auxiliary: it sits at its own starting value plus the push of its causes. The one exception
+ * is a loop without a stock: it needs something that holds time, so one level in it accumulates, filling and
+ * draining with the push of its causes the way a stock fills with its inflow (see `runStockFlow`). One
+ * accumulating variable in a loop is first-order: a balancing loop without a // moves smoothly to its goal
+ * and closes the whole gap, because it stops only where nothing pushes any more; a // in the loop adds a
+ * second order and makes it overshoot and swing. Which level accumulates is in `accumulators`.
  */
 export function kindOf(f: Factor, hasCauses: boolean): Kind {
   if (f.role !== 'dynamic' && !hasCauses) return 'constant';
   if (f.role === 'dynamic' && f.kind === 'stock') return 'stock';
   if (!hasCauses) return 'auxiliary';
   return isIndex(f) ? 'level' : 'auxiliary';
+}
+
+/**
+ * Which levels accumulate (see `kindOf`): one level in every loop without a stock, so that every loop holds time.
+ * Loops are taken balancing first, then shortest first; a loop that already has an accumulating level needs no
+ * other. In a balancing loop the level that accumulates is the first one an opposite arrow of the loop starts
+ * from (the actual a gap compares against its goal), in a reinforcing loop the level on the most such loops
+ * (the first in the model's order on a tie). A loop left over (too many to list) is closed by
+ * `LOOP_CLOSURE_DELAY` like a loop of auxiliaries.
+ */
+export function accumulators(factors: Factor[], links: CausalLink[], kind: Kind[], index: Map<string, number>): boolean[] {
+  const n = factors.length;
+  const acc = new Array<boolean>(n).fill(false);
+  const inLoop = (i: number) => kind[i] === 'level' || kind[i] === 'auxiliary';
+  const out: CausalLink[][] = factors.map(() => []);
+  for (const l of links) out[index.get(l.source)!].push(l);
+  // Every loop through levels and auxiliaries only, each found once from its first variable, within a budget.
+  const loops: { nodes: number[]; links: CausalLink[] }[] = [];
+  let budget = 50_000;
+  for (let s0 = 0; s0 < n; s0++) {
+    if (!inLoop(s0)) continue;
+    const nodes = [s0];
+    const path: CausalLink[] = [];
+    const dfs = (at: number) => {
+      for (const l of out[at]) {
+        if (--budget < 0 || loops.length >= 2000) return;
+        const t = index.get(l.target)!;
+        if (t === s0) loops.push({ nodes: [...nodes], links: [...path, l] });
+        else if (t > s0 && inLoop(t) && !nodes.includes(t)) {
+          nodes.push(t), path.push(l);
+          dfs(t);
+          nodes.pop(), path.pop();
+        }
+      }
+    };
+    dfs(s0);
+  }
+  const timeless = loops.filter((lp) => lp.nodes.some((i) => kind[i] === 'level'));
+  const balancing = (lp: (typeof loops)[number]) => lp.links.filter((l) => l.polarity < 0).length % 2 === 1;
+  const order = [...timeless].sort((x, y) => Number(balancing(y)) - Number(balancing(x)) || x.nodes.length - y.nodes.length);
+  const through = (i: number) => timeless.filter((lp) => lp.nodes.includes(i)).length;
+  for (const lp of order) {
+    if (lp.nodes.some((i) => acc[i])) continue;
+    const levels = lp.nodes.filter((i) => kind[i] === 'level');
+    const source = balancing(lp) ? lp.links.find((l) => l.polarity < 0 && kind[index.get(l.source)!] === 'level') : undefined;
+    const pick = source ? index.get(source.source)! : levels.reduce((b, i) => (through(i) > through(b) || (through(i) === through(b) && i < b) ? i : b));
+    acc[pick] = true;
+  }
+  return acc;
 }
 
 export const linkRate = (link: CausalLink, targetKind: Kind): number =>
@@ -125,6 +185,8 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const incoming: CausalLink[][] = factors.map(() => []);
   for (const l of links) incoming[index.get(l.target)!].push(l);
   const kind = factors.map((f, i) => kindOf(f, incoming[i].length > 0));
+  // Levels that hold their loop's time accumulate; every other level follows its causes at once (see `kindOf`).
+  const accumulating = accumulators(factors, links, kind, index);
 
   const start = Float64Array.from(factors, (f) => {
     const v = overrides[f.id]?.initial ?? f.initial;
@@ -158,6 +220,12 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       return { src: index.get(l.source)!, gain: (l.polarity * linkRate(l, kind[i])) / 100, slot };
     }),
   );
+
+  // A level that does not accumulate is computed with the auxiliaries, from its own starting value (a strategy's
+  // or scenario's included) plus the push of its causes. Its arrows keep the level's rates and its delayed arrows
+  // start at the cause's middle, as set above.
+  const follows = kind.map((k, i) => k === 'level' && !accumulating[i]);
+  for (let i = 0; i < n; i++) if (follows[i]) kind[i] = 'auxiliary';
 
   // Auxiliaries in an order where each comes after the auxiliaries it reads instantly; the link that closes
   // a loop of auxiliaries gets the loop-closure delay instead.
@@ -219,6 +287,10 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
         clock.stream = streams[i];
         // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
         x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]]), clock) + base[i] - reference[i];
+      } else if (follows[i]) {
+        x = start[i];
+        for (const inp of inputs[i]) x += inp.gain * push(inp.src, seen(inp)) * span[i];
+        x += base[i] - reference[i];
       } else {
         x = base[i];
         for (const inp of inputs[i]) x += inp.gain * (seen(inp) - reference[inp.src]);
@@ -237,9 +309,8 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const i = stocks[k];
       let flow = 0;
       if (kind[i] === 'level') {
-        let target = middle[i];
-        for (const inp of inputs[i]) target += inp.gain * push(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]) * span[i];
-        flow = (Math.min(hi[i], Math.max(lo[i], target)) - s[k]) / LEVEL_TIME;
+        for (const inp of inputs[i]) flow += inp.gain * push(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]) * span[i];
+        flow /= LEVEL_TIME;
       } else {
         for (const inp of inputs[i]) flow += inp.gain * (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       }
@@ -290,7 +361,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const seen = inp.slot >= 0 ? delay[inp.slot] : value[inp.src];
       const formula = formulas[i];
       if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * seen;
-      else if (kind[i] === 'level') linkSignals[l.id][step] = inp.gain * push(inp.src, seen);
+      else if (kind[i] === 'level' || follows[i]) linkSignals[l.id][step] = inp.gain * push(inp.src, seen) * span[i];
       else if (!formula) linkSignals[l.id][step] = inp.gain * (seen - reference[inp.src]);
       else {
         // Into a formula: how much its outcome would differ if this cause were still at its model value.

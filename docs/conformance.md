@@ -16,7 +16,7 @@ A cell reads `pass` or `FAIL`, then what was measured at the base run (normal st
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 40 | 131 | 31% |
-| (b) | 35 | 106 | 33% |
+| (b) | 66 | 106 | 62% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes):
@@ -24,28 +24,28 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 0/5 | 0/10 |
-| (b) | 0/5 | 0/10 |
+| (b) | 2/5 | 4/10 |
 | (c) | 5/5 | 10/10 |
 
 ## Per case
 
 | Case | (a) | (b) | (c) |
 |---|---|---|---|
-| [Exponential growth](#exponential-growth) | 2/8 | 2/7 | 8/8 |
-| [Goal seeking](#goal-seeking) | 2/9 | 4/8 | 9/9 |
-| [S-shaped growth](#s-shaped-growth) | 2/8 | 2/7 | 8/8 |
-| [Overshoot and collapse](#overshoot-and-collapse) | 2/7 | 3/6 | 7/7 |
-| [Oscillation](#oscillation) | 2/8 | 3/7 | 8/8 |
-| [Limits to growth](#limits-to-growth) | 3/10 | 2/8 | 8/8 |
-| [Shifting the burden](#shifting-the-burden) | 3/9 | 1/7 | 8/8 |
-| [Eroding goals](#eroding-goals) | 3/9 | 1/7 | 8/8 |
-| [Escalation](#escalation) | 3/9 | 1/7 | 8/8 |
-| [Success to the successful](#success-to-the-successful) | 3/9 | 4/7 | 8/8 |
-| [Tragedy of the commons](#tragedy-of-the-commons) | 3/9 | 2/7 | 7/7 |
+| [Exponential growth](#exponential-growth) | 2/8 | 3/7 | 8/8 |
+| [Goal seeking](#goal-seeking) | 2/9 | 8/8 | 9/9 |
+| [S-shaped growth](#s-shaped-growth) | 2/8 | 3/7 | 8/8 |
+| [Overshoot and collapse](#overshoot-and-collapse) | 2/7 | 1/6 | 7/7 |
+| [Oscillation](#oscillation) | 2/8 | 7/7 | 8/8 |
+| [Limits to growth](#limits-to-growth) | 3/10 | 4/8 | 8/8 |
+| [Shifting the burden](#shifting-the-burden) | 3/9 | 7/7 | 8/8 |
+| [Eroding goals](#eroding-goals) | 3/9 | 3/7 | 8/8 |
+| [Escalation](#escalation) | 3/9 | 2/7 | 8/8 |
+| [Success to the successful](#success-to-the-successful) | 3/9 | 7/7 | 8/8 |
+| [Tragedy of the commons](#tragedy-of-the-commons) | 3/9 | 3/7 | 7/7 |
 | [Fixes that fail](#fixes-that-fail) | 3/8 | 2/6 | 7/7 |
-| [Growth and underinvestment](#growth-and-underinvestment) | 3/10 | 4/8 | 9/9 |
+| [Growth and underinvestment](#growth-and-underinvestment) | 3/10 | 8/8 | 9/9 |
 | [Accidental adversaries](#accidental-adversaries) | 3/8 | 1/6 | 7/7 |
-| [Balancing loop with delay](#balancing-loop-with-delay) | 3/10 | 3/8 | 9/9 |
+| [Balancing loop with delay](#balancing-loop-with-delay) | 3/10 | 7/8 | 9/9 |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -54,13 +54,13 @@ A reinforcing loop grows faster and faster, with no plateau: the J-curve. *Sourc
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.moves` population: moves at all | **FAIL** · range 0.0 | pass · range 42.8 | pass · range 168.1 |
-| `population.monotone` population: monotone up | **FAIL** · flat | **FAIL** · 1 turns | pass · 0 turns |
+| `population.moves` population: moves at all | **FAIL** · range 0.0 | pass · range 40.0 | pass · range 168.1 |
+| `population.monotone` population: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
 | `population.accelerating` population: accelerating (last third ≥ 1.5× first) | **FAIL** · flat | **FAIL** · 0.00× | pass · 6.82× |
 | `population.plateau` population: no plateau | **FAIL** · flat | **FAIL** · levels off | pass · still moving |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.moves; gentle: population.monotone; gentle: population.accelerating; gentle: population.plateau; strong: population.moves; strong: population.monotone; strong: population.accelerating; strong: population.plateau | **FAIL** · gentle: population.monotone; strong: population.monotone; strong: population.accelerating; strong: population.plateau | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.moves; gentle: population.monotone; gentle: population.accelerating; gentle: population.plateau; strong: population.moves; strong: population.monotone; strong: population.accelerating; strong: population.plateau | **FAIL** · gentle: population.accelerating; gentle: population.plateau; strong: population.accelerating; strong: population.plateau | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.moves; dt 0.05: population.monotone; dt 0.05: population.accelerating; dt 0.05: population.plateau; dt 0.25: population.moves; dt 0.25: population.monotone; dt 0.25: population.accelerating; dt 0.25: population.plateau | **FAIL** · dt 0.05: population.monotone; dt 0.05: population.accelerating; dt 0.05: population.plateau; dt 0.25: population.monotone; dt 0.25: population.accelerating; dt 0.25: population.plateau | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.moves; dt 0.05: population.monotone; dt 0.05: population.accelerating; dt 0.05: population.plateau; dt 0.25: population.moves; dt 0.25: population.monotone; dt 0.25: population.accelerating; dt 0.25: population.plateau | **FAIL** · dt 0.05: population.accelerating; dt 0.05: population.plateau; dt 0.25: population.accelerating; dt 0.25: population.plateau | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -71,14 +71,14 @@ A balancing loop without delay closes the gap to its goal ever more slowly, with
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 27.4 | pass · range 60.0 |
-| `state.monotone` state: monotone up | **FAIL** · flat | **FAIL** · 2 turns | pass · 0 turns |
+| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 30.0 | pass · range 60.0 |
+| `state.monotone` state: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
 | `state.overshoot` state: overshoot past the goal ≤ 2% | **FAIL** · flat | pass · 0.0% | pass · 0.0% |
-| `state.finalNearGoal` state: ends within 5% of the goal | **FAIL** · flat | **FAIL** · 31.4% (70.6 of 80.0) | pass · 0.0% (80.0 of 80.0) |
+| `state.finalNearGoal` state: ends within 5% of the goal | **FAIL** · flat | pass · 0.0% (80.0 of 80.0) | pass · 0.0% (80.0 of 80.0) |
 | `state.plateau` state: plateau (last 20% within 2% of range) | **FAIL** · flat | pass · levels off | pass · levels off |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.monotone; gentle: state.overshoot; gentle: state.finalNearGoal; gentle: state.plateau; strong: state.moves; strong: state.monotone; strong: state.overshoot; strong: state.finalNearGoal; strong: state.plateau | **FAIL** · gentle: state.monotone; gentle: state.finalNearGoal; strong: state.monotone; strong: state.overshoot; strong: state.finalNearGoal; strong: state.plateau | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.monotone; gentle: state.overshoot; gentle: state.finalNearGoal; gentle: state.plateau; strong: state.moves; strong: state.monotone; strong: state.overshoot; strong: state.finalNearGoal; strong: state.plateau | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.monotone; dt 0.05: state.overshoot; dt 0.05: state.finalNearGoal; dt 0.05: state.plateau; dt 0.25: state.moves; dt 0.25: state.monotone; dt 0.25: state.overshoot; dt 0.25: state.finalNearGoal; dt 0.25: state.plateau | **FAIL** · dt 0.05: state.monotone; dt 0.05: state.finalNearGoal; dt 0.25: state.monotone; dt 0.25: state.finalNearGoal | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.monotone; dt 0.05: state.overshoot; dt 0.05: state.finalNearGoal; dt 0.05: state.plateau; dt 0.25: state.moves; dt 0.25: state.monotone; dt 0.25: state.overshoot; dt 0.25: state.finalNearGoal; dt 0.25: state.plateau | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -89,13 +89,13 @@ Growth that first speeds up, then slows down as a limit nears, and levels off: a
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.moves` population: moves at all | **FAIL** · range 0.0 | pass · range 13.4 | pass · range 98.0 |
-| `population.monotone` population: monotone up | **FAIL** · flat | **FAIL** · 4 turns | pass · 0 turns |
+| `population.moves` population: moves at all | **FAIL** · range 0.0 | pass · range 10.0 | pass · range 98.0 |
+| `population.monotone` population: monotone up | **FAIL** · flat | **FAIL** · 0 turns | pass · 0 turns |
 | `population.inflection` population: has an inflection point | **FAIL** · flat | **FAIL** · none | pass · at 0.16 |
-| `population.plateau` population: plateau (last 20% within 2% of range) | **FAIL** · flat | **FAIL** · still moving | pass · levels off |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.moves; gentle: population.monotone; gentle: population.inflection; gentle: population.plateau; strong: population.moves; strong: population.monotone; strong: population.inflection; strong: population.plateau | **FAIL** · gentle: population.monotone; gentle: population.inflection; strong: population.monotone; strong: population.inflection; strong: population.plateau | pass · all hold |
+| `population.plateau` population: plateau (last 20% within 2% of range) | **FAIL** · flat | pass · levels off | pass · levels off |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.moves; gentle: population.monotone; gentle: population.inflection; gentle: population.plateau; strong: population.moves; strong: population.monotone; strong: population.inflection; strong: population.plateau | **FAIL** · gentle: population.monotone; gentle: population.inflection; gentle: population.plateau; strong: population.monotone; strong: population.inflection | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.moves; dt 0.05: population.monotone; dt 0.05: population.inflection; dt 0.05: population.plateau; dt 0.25: population.moves; dt 0.25: population.monotone; dt 0.25: population.inflection; dt 0.25: population.plateau | **FAIL** · dt 0.05: population.monotone; dt 0.05: population.inflection; dt 0.05: population.plateau; dt 0.25: population.monotone; dt 0.25: population.inflection; dt 0.25: population.plateau | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.moves; dt 0.05: population.monotone; dt 0.05: population.inflection; dt 0.05: population.plateau; dt 0.25: population.moves; dt 0.25: population.monotone; dt 0.25: population.inflection; dt 0.25: population.plateau | **FAIL** · dt 0.05: population.monotone; dt 0.05: population.inflection; dt 0.25: population.monotone; dt 0.25: population.inflection | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -106,13 +106,13 @@ Growth that consumes the resource it depends on: the population rises, peaks and
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.riseThenFall` population: peaks in 0.1–0.7 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | pass · peak at 0.46, falls back 44% | pass · peak at 0.29, falls back 101% |
-| `resource.monotone` resource: monotone down | **FAIL** · flat | **FAIL** · 12 turns | pass · 0 turns |
-| `resource.trend` resource: ends below its start by ≥ 20% | **FAIL** · flat | pass · -46% | pass · -100% |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.riseThenFall; gentle: resource.monotone; gentle: resource.trend; strong: population.riseThenFall; strong: resource.monotone; strong: resource.trend | **FAIL** · gentle: population.riseThenFall; gentle: resource.monotone; gentle: resource.trend; strong: resource.monotone; strong: resource.trend | pass · all hold |
+| `population.riseThenFall` population: peaks in 0.1–0.7 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 0.00, falls back 0% | pass · peak at 0.29, falls back 101% |
+| `resource.monotone` resource: monotone down | **FAIL** · flat | **FAIL** · 0 turns | pass · 0 turns |
+| `resource.trend` resource: ends below its start by ≥ 20% | **FAIL** · flat | **FAIL** · 34% | pass · -100% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: population.riseThenFall; gentle: resource.monotone; gentle: resource.trend; strong: population.riseThenFall; strong: resource.monotone; strong: resource.trend | **FAIL** · gentle: population.riseThenFall; gentle: resource.monotone; gentle: resource.trend; strong: population.riseThenFall; strong: resource.monotone; strong: resource.trend | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.monotone; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.monotone; dt 0.25: resource.trend | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.monotone; dt 0.25: resource.monotone | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.08% | pass · 0.00% |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.monotone; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.monotone; dt 0.25: resource.trend | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.monotone; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.monotone; dt 0.25: resource.trend | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="oscillation"></a>
@@ -122,13 +122,13 @@ A balancing loop with delays in perceiving and acting overshoots its goal again 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 32.7 | pass · range 108.9 |
-| `state.turningPoints` state: turning points ≥ 4 | **FAIL** · flat | pass · 6 | pass · 6 |
-| `state.overshoot` state: overshoot past the goal ≥ 10% | **FAIL** · flat | **FAIL** · 9.1% | pass · 81.5% |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.turningPoints; gentle: state.overshoot; strong: state.moves; strong: state.turningPoints; strong: state.overshoot | **FAIL** · gentle: state.turningPoints; gentle: state.overshoot | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: state.moves; short delays: state.turningPoints; short delays: state.overshoot; long delays: state.moves; long delays: state.turningPoints; long delays: state.overshoot | **FAIL** · long delays: state.overshoot | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.turningPoints; dt 0.05: state.overshoot; dt 0.25: state.moves; dt 0.25: state.turningPoints; dt 0.25: state.overshoot | **FAIL** · dt 0.05: state.overshoot; dt 0.25: state.overshoot | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 50.0 | pass · range 108.9 |
+| `state.turningPoints` state: turning points ≥ 4 | **FAIL** · flat | pass · 7 | pass · 6 |
+| `state.overshoot` state: overshoot past the goal ≥ 10% | **FAIL** · flat | pass · 66.7% | pass · 81.5% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.turningPoints; gentle: state.overshoot; strong: state.moves; strong: state.turningPoints; strong: state.overshoot | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: state.moves; short delays: state.turningPoints; short delays: state.overshoot; long delays: state.moves; long delays: state.turningPoints; long delays: state.overshoot | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.turningPoints; dt 0.05: state.overshoot; dt 0.25: state.moves; dt 0.25: state.turningPoints; dt 0.25: state.overshoot | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.04% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="limits-to-growth"></a>
@@ -138,15 +138,15 @@ Growth that slows as the limit bites and levels off: an S-curve with a plateau. 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `performance.moves` performance: moves at all | **FAIL** · range 0.0 | pass · range 8.9 | pass · range 98.0 |
-| `performance.monotone` performance: monotone up | **FAIL** · flat | **FAIL** · 4 turns | pass · 0 turns |
+| `performance.moves` performance: moves at all | **FAIL** · range 0.0 | pass · range 50.0 | pass · range 98.0 |
+| `performance.monotone` performance: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
 | `performance.inflection` performance: has an inflection point | **FAIL** · flat | **FAIL** · none | pass · at 0.16 |
-| `performance.plateau` performance: plateau (last 20% within 2% of range) | **FAIL** · flat | **FAIL** · still moving | pass · levels off |
+| `performance.plateau` performance: plateau (last 20% within 2% of range) | **FAIL** · flat | pass · levels off | pass · levels off |
 | `detected` the studio recognises limits-to-growth in the diagram | pass · limits-to-growth | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: performance.moves; gentle: performance.monotone; gentle: performance.inflection; gentle: performance.plateau; strong: performance.moves; strong: performance.monotone; strong: performance.inflection; strong: performance.plateau | **FAIL** · gentle: performance.monotone; gentle: performance.inflection; strong: performance.monotone; strong: performance.inflection; strong: performance.plateau | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: performance.moves; short delays: performance.monotone; short delays: performance.inflection; short delays: performance.plateau; long delays: performance.moves; long delays: performance.monotone; long delays: performance.inflection; long delays: performance.plateau | **FAIL** · short delays: performance.monotone; short delays: performance.inflection; short delays: performance.plateau; long delays: performance.monotone; long delays: performance.inflection; long delays: performance.plateau | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: performance.moves; dt 0.05: performance.monotone; dt 0.05: performance.inflection; dt 0.05: performance.plateau; dt 0.25: performance.moves; dt 0.25: performance.monotone; dt 0.25: performance.inflection; dt 0.25: performance.plateau | **FAIL** · dt 0.05: performance.monotone; dt 0.05: performance.inflection; dt 0.05: performance.plateau; dt 0.25: performance.monotone; dt 0.25: performance.inflection; dt 0.25: performance.plateau | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: performance.moves; gentle: performance.monotone; gentle: performance.inflection; gentle: performance.plateau; strong: performance.moves; strong: performance.monotone; strong: performance.inflection; strong: performance.plateau | **FAIL** · gentle: performance.inflection; strong: performance.inflection | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: performance.moves; short delays: performance.monotone; short delays: performance.inflection; short delays: performance.plateau; long delays: performance.moves; long delays: performance.monotone; long delays: performance.inflection; long delays: performance.plateau | **FAIL** · short delays: performance.inflection; long delays: performance.inflection | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: performance.moves; dt 0.05: performance.monotone; dt 0.05: performance.inflection; dt 0.05: performance.plateau; dt 0.25: performance.moves; dt 0.25: performance.monotone; dt 0.25: performance.inflection; dt 0.25: performance.plateau | **FAIL** · dt 0.05: performance.inflection; dt 0.25: performance.inflection | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="shifting-the-burden"></a>
@@ -156,14 +156,14 @@ The symptomatic solution relieves the symptom, which then returns; its side effe
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.4 of the run, comes back ≥ 30% of the dip | **FAIL** · flat | **FAIL** · dip 33% at 0.06, back 14% | pass · dip 58% at 0.22, back 52% |
-| `side.trend` side: ends above its start by ≥ 5% | **FAIL** · flat | **FAIL** · 0% | pass · 100% |
-| `fundamental.trend` fundamental: ends below its start by ≥ 5% | **FAIL** · flat | **FAIL** · -0% | pass · -74% |
+| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.4 of the run, comes back ≥ 30% of the dip | **FAIL** · flat | pass · dip 24% at 0.08, back 100% | pass · dip 58% at 0.22, back 52% |
+| `side.trend` side: ends above its start by ≥ 5% | **FAIL** · flat | pass · 50% | pass · 100% |
+| `fundamental.trend` fundamental: ends below its start by ≥ 5% | **FAIL** · flat | pass · -92% | pass · -74% |
 | `detected` the studio recognises shifting-the-burden in the diagram | pass · shifting-the-burden | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: symptom.dip; gentle: side.trend; gentle: fundamental.trend; strong: symptom.dip; strong: side.trend; strong: fundamental.trend | **FAIL** · gentle: symptom.dip; gentle: side.trend; gentle: fundamental.trend; strong: symptom.dip | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: symptom.dip; short delays: side.trend; short delays: fundamental.trend; long delays: symptom.dip; long delays: side.trend; long delays: fundamental.trend | **FAIL** · short delays: symptom.dip; short delays: side.trend; short delays: fundamental.trend; long delays: symptom.dip; long delays: side.trend; long delays: fundamental.trend | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: symptom.dip; dt 0.05: side.trend; dt 0.05: fundamental.trend; dt 0.25: symptom.dip; dt 0.25: side.trend; dt 0.25: fundamental.trend | **FAIL** · dt 0.05: symptom.dip; dt 0.05: side.trend; dt 0.05: fundamental.trend; dt 0.25: symptom.dip; dt 0.25: side.trend; dt 0.25: fundamental.trend | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: symptom.dip; gentle: side.trend; gentle: fundamental.trend; strong: symptom.dip; strong: side.trend; strong: fundamental.trend | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: symptom.dip; short delays: side.trend; short delays: fundamental.trend; long delays: symptom.dip; long delays: side.trend; long delays: fundamental.trend | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: symptom.dip; dt 0.05: side.trend; dt 0.05: fundamental.trend; dt 0.25: symptom.dip; dt 0.25: side.trend; dt 0.25: fundamental.trend | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="eroding-goals"></a>
@@ -173,13 +173,13 @@ When performance falls short, the goal is lowered instead: the goal drifts down 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `goal.trend` goal: ends below its start by ≥ 5% | **FAIL** · flat | **FAIL** · 0% | pass · -39% |
-| `goal.monotone` goal: monotone down | **FAIL** · flat | **FAIL** · 5 turns | pass · 0 turns |
-| `state.endsBelow` state: ends below the start of goal by ≥ 5% | **FAIL** · flat | **FAIL** · 50.0 vs 50.0 | pass · 39.2 vs 80.0 |
+| `goal.trend` goal: ends below its start by ≥ 5% | **FAIL** · flat | pass · -20% | pass · -39% |
+| `goal.monotone` goal: monotone down | **FAIL** · flat | **FAIL** · 1 turns | pass · 0 turns |
+| `state.endsBelow` state: ends below the start of goal by ≥ 5% | **FAIL** · flat | pass · 40.0 vs 50.0 | pass · 39.2 vs 80.0 |
 | `detected` the studio recognises eroding-goals in the diagram | pass · eroding-goals | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: goal.trend; gentle: goal.monotone; gentle: state.endsBelow; strong: goal.trend; strong: goal.monotone; strong: state.endsBelow | **FAIL** · gentle: goal.trend; gentle: goal.monotone; gentle: state.endsBelow; strong: goal.trend; strong: goal.monotone; strong: state.endsBelow | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: goal.trend; short delays: goal.monotone; short delays: state.endsBelow; long delays: goal.trend; long delays: goal.monotone; long delays: state.endsBelow | **FAIL** · short delays: goal.trend; short delays: goal.monotone; short delays: state.endsBelow; long delays: goal.trend; long delays: goal.monotone; long delays: state.endsBelow | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: goal.trend; dt 0.05: goal.monotone; dt 0.05: state.endsBelow; dt 0.25: goal.trend; dt 0.25: goal.monotone; dt 0.25: state.endsBelow | **FAIL** · dt 0.05: goal.trend; dt 0.05: goal.monotone; dt 0.05: state.endsBelow; dt 0.25: goal.trend; dt 0.25: goal.monotone; dt 0.25: state.endsBelow | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: goal.trend; gentle: goal.monotone; gentle: state.endsBelow; strong: goal.trend; strong: goal.monotone; strong: state.endsBelow | **FAIL** · gentle: goal.monotone; strong: goal.monotone | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: goal.trend; short delays: goal.monotone; short delays: state.endsBelow; long delays: goal.trend; long delays: goal.monotone; long delays: state.endsBelow | **FAIL** · short delays: goal.monotone; long delays: goal.monotone | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: goal.trend; dt 0.05: goal.monotone; dt 0.05: state.endsBelow; dt 0.25: goal.trend; dt 0.25: goal.monotone; dt 0.25: state.endsBelow | **FAIL** · dt 0.05: goal.monotone; dt 0.25: goal.monotone | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -190,14 +190,14 @@ Each party answers the other's move to feel safe again: both activities climb, f
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `actA.trend` actA: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · 4% | pass · 93% |
-| `actB.trend` actB: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · -21% | pass · 94% |
-| `actB.monotone` actB: monotone up | **FAIL** · flat | **FAIL** · 5 turns | pass · 0 turns |
-| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | **FAIL** · flat | **FAIL** · 1.17× | pass · 5.70× |
+| `actA.trend` actA: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · -8% | pass · 93% |
+| `actB.trend` actB: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · 9% | pass · 94% |
+| `actB.monotone` actB: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
+| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | **FAIL** · flat | **FAIL** · 0.00× | pass · 5.70× |
 | `detected` the studio recognises escalation in the diagram | pass · escalation | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.monotone; strong: actB.accelerating | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; strong: actA.trend; strong: actB.monotone; strong: actB.accelerating | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.monotone; strong: actB.accelerating | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.accelerating | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.accelerating | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -210,13 +210,13 @@ A small early lead wins more resources: the successful party keeps rising while 
 |---|---|---|---|
 | `succA.trend` succA: ends above its start by ≥ 10% | **FAIL** · flat | pass · 40% | pass · 41% |
 | `succB.trend` succB: ends below its start by ≥ 10% | **FAIL** · flat | pass · -100% | pass · -86% |
-| `succA.monotone` succA: monotone up | **FAIL** · flat | **FAIL** · 1 turns | pass · 0 turns |
+| `succA.monotone` succA: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
 | `succB.monotone` succB: monotone down | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
 | `detected` the studio recognises success-to-the-successful in the diagram | pass · success-to-the-successful | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: succA.trend; gentle: succB.trend; gentle: succA.monotone; gentle: succB.monotone; strong: succA.trend; strong: succB.trend; strong: succA.monotone; strong: succB.monotone | **FAIL** · gentle: succA.monotone; strong: succA.monotone | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: succA.trend; gentle: succB.trend; gentle: succA.monotone; gentle: succB.monotone; strong: succA.trend; strong: succB.trend; strong: succA.monotone; strong: succB.monotone | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: succA.trend; dt 0.05: succB.trend; dt 0.05: succA.monotone; dt 0.05: succB.monotone; dt 0.25: succA.trend; dt 0.25: succB.trend; dt 0.25: succA.monotone; dt 0.25: succB.monotone | **FAIL** · dt 0.05: succA.monotone; dt 0.25: succA.monotone | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: succA.trend; dt 0.05: succB.trend; dt 0.05: succA.monotone; dt 0.05: succB.monotone; dt 0.25: succA.trend; dt 0.25: succB.trend; dt 0.25: succA.monotone; dt 0.25: succB.monotone | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="tragedy-of-the-commons"></a>
@@ -226,14 +226,14 @@ Each party grows its use of a shared resource; the gain per activity falls and t
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | **FAIL** · flat | pass · peak at 0.63, falls back 70% | pass · peak at 0.42, falls back 36% |
-| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 0.53, falls back 16% | pass · peak at 0.29, falls back 54% |
-| `perUnit.trend` perUnit: ends below its start by ≥ 10% | **FAIL** · flat | **FAIL** · 48% | pass · -66% |
+| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | **FAIL** · flat | **FAIL** · peak at 0.10, falls back 0% | pass · peak at 0.42, falls back 36% |
+| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | pass · peak at 0.07, falls back 135% | pass · peak at 0.29, falls back 54% |
+| `perUnit.trend` perUnit: ends below its start by ≥ 10% | **FAIL** · flat | pass · -100% | pass · -66% |
 | `detected` the studio recognises tragedy-of-the-commons in the diagram | pass · tragedy-of-the-commons | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: total.riseThenFall; gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: total.riseThenFall; strong: gainA.riseThenFall; strong: perUnit.trend | **FAIL** · gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: gainA.riseThenFall; strong: perUnit.trend | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | **FAIL** · short delays: total.riseThenFall; short delays: perUnit.trend; long delays: gainA.riseThenFall; long delays: perUnit.trend | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | **FAIL** · dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.03% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: total.riseThenFall; gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: total.riseThenFall; strong: gainA.riseThenFall; strong: perUnit.trend | **FAIL** · gentle: total.riseThenFall; strong: total.riseThenFall; strong: gainA.riseThenFall | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | **FAIL** · short delays: total.riseThenFall; long delays: total.riseThenFall | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | **FAIL** · dt 0.05: total.riseThenFall; dt 0.25: total.riseThenFall | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.04% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="fixes-that-fail"></a>
@@ -243,8 +243,8 @@ The fix relieves the symptom once, then its delayed unintended consequence bring
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.5 of the run, comes back ≥ 105% of the dip | **FAIL** · flat | **FAIL** · dip 30% at 0.06, back 8% | pass · dip 33% at 0.11, back 1058% |
-| `symptom.turningPoints` symptom: turning points ≤ 2 | **FAIL** · flat | pass · 2 | pass · 1 |
+| `symptom.dip` symptom: dips ≥ 5% of its start in 0–0.5 of the run, comes back ≥ 105% of the dip | **FAIL** · flat | **FAIL** · dip 17% at 0.10, back 100% | pass · dip 33% at 0.11, back 1058% |
+| `symptom.turningPoints` symptom: turning points ≤ 2 | **FAIL** · flat | pass · 1 | pass · 1 |
 | `detected` the studio recognises fixes-that-fail in the diagram | pass · fixes-that-fail | – | – |
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: symptom.dip; gentle: symptom.turningPoints; strong: symptom.dip; strong: symptom.turningPoints | **FAIL** · gentle: symptom.dip; strong: symptom.dip | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: symptom.dip; short delays: symptom.turningPoints; long delays: symptom.dip; long delays: symptom.turningPoints | **FAIL** · short delays: symptom.dip; long delays: symptom.dip | pass · all hold |
@@ -259,15 +259,15 @@ Demand grows until performance drops for lack of capacity; investment comes too 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `demand.trend` demand: ends above its start by ≥ 5% | **FAIL** · flat | pass · 42% | pass · 76% |
-| `demand.stalls` demand: growth stalls (last 20% ≤ 0.3× steepest) | **FAIL** · flat | **FAIL** · 1.00 | pass · 0.08 |
-| `performance.trend` performance: ends below its start by ≥ 5% | **FAIL** · flat | pass · -30% | pass · -46% |
-| `capacity.trend` capacity: ends above its start by ≥ 5% | **FAIL** · flat | pass · 33% | pass · 41% |
+| `demand.trend` demand: ends above its start by ≥ 5% | **FAIL** · flat | pass · 50% | pass · 76% |
+| `demand.stalls` demand: growth stalls (last 20% ≤ 0.3× steepest) | **FAIL** · flat | pass · 0.00 | pass · 0.08 |
+| `performance.trend` performance: ends below its start by ≥ 5% | **FAIL** · flat | pass · -100% | pass · -46% |
+| `capacity.trend` capacity: ends above its start by ≥ 5% | **FAIL** · flat | pass · 50% | pass · 41% |
 | `detected` the studio recognises growth-and-underinvestment in the diagram | pass · growth-and-underinvestment | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: demand.trend; gentle: demand.stalls; gentle: performance.trend; gentle: capacity.trend; strong: demand.trend; strong: demand.stalls; strong: performance.trend; strong: capacity.trend | **FAIL** · gentle: demand.trend; gentle: performance.trend; gentle: capacity.trend | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: demand.trend; short delays: demand.stalls; short delays: performance.trend; short delays: capacity.trend; long delays: demand.trend; long delays: demand.stalls; long delays: performance.trend; long delays: capacity.trend | **FAIL** · short delays: demand.stalls; long delays: demand.stalls | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: demand.trend; dt 0.05: demand.stalls; dt 0.05: performance.trend; dt 0.05: capacity.trend; dt 0.25: demand.trend; dt 0.25: demand.stalls; dt 0.25: performance.trend; dt 0.25: capacity.trend | **FAIL** · dt 0.05: demand.stalls; dt 0.25: demand.stalls | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: demand.trend; gentle: demand.stalls; gentle: performance.trend; gentle: capacity.trend; strong: demand.trend; strong: demand.stalls; strong: performance.trend; strong: capacity.trend | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: demand.trend; short delays: demand.stalls; short delays: performance.trend; short delays: capacity.trend; long delays: demand.trend; long delays: demand.stalls; long delays: performance.trend; long delays: capacity.trend | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: demand.trend; dt 0.05: demand.stalls; dt 0.05: performance.trend; dt 0.05: capacity.trend; dt 0.25: demand.trend; dt 0.25: demand.stalls; dt 0.25: performance.trend; dt 0.25: capacity.trend | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.10% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="accidental-adversaries"></a>
@@ -277,8 +277,8 @@ Partners first gain from helping each other; then each one's own fix, which happ
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 1.00, falls back 0% | pass · peak at 0.39, falls back 127% |
-| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 1.00, falls back 0% | pass · peak at 0.39, falls back 127% |
+| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 0.16, falls back 0% | pass · peak at 0.39, falls back 127% |
+| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | **FAIL** · flat | **FAIL** · peak at 0.16, falls back 0% | pass · peak at 0.39, falls back 127% |
 | `detected` the studio recognises accidental-adversaries in the diagram | pass · accidental-adversaries | – | – |
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: succA.riseThenFall; gentle: succB.riseThenFall; strong: succA.riseThenFall; strong: succB.riseThenFall | **FAIL** · gentle: succA.riseThenFall; gentle: succB.riseThenFall; strong: succA.riseThenFall; strong: succB.riseThenFall | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: succA.riseThenFall; short delays: succB.riseThenFall; long delays: succA.riseThenFall; long delays: succB.riseThenFall | **FAIL** · short delays: succA.riseThenFall; short delays: succB.riseThenFall; long delays: succA.riseThenFall; long delays: succB.riseThenFall | pass · all hold |
@@ -293,13 +293,13 @@ Corrective action that works with a delay overshoots the goal and swings back be
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 29.2 | pass · range 91.2 |
-| `state.overshoot` state: overshoot past the goal ≥ 5% | **FAIL** · flat | **FAIL** · 0.0% | pass · 51.9% |
+| `state.moves` state: moves at all | **FAIL** · range 0.0 | pass · range 42.2 | pass · range 91.2 |
+| `state.overshoot` state: overshoot past the goal ≥ 5% | **FAIL** · flat | pass · 40.6% | pass · 51.9% |
 | `state.turningPoints` state: turning points ≥ 2 | **FAIL** · flat | pass · 3 | pass · 4 |
-| `state.finalNearGoal` state: ends within 10% of the goal | **FAIL** · flat | **FAIL** · 31.1% (70.7 of 80.0) | pass · 0.1% (79.9 of 80.0) |
+| `state.finalNearGoal` state: ends within 10% of the goal | **FAIL** · flat | pass · 0.3% (80.1 of 80.0) | pass · 0.1% (79.9 of 80.0) |
 | `detected` the studio recognises balancing-with-delay in the diagram | pass · balancing-with-delay | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.overshoot; gentle: state.turningPoints; gentle: state.finalNearGoal; strong: state.moves; strong: state.overshoot; strong: state.turningPoints; strong: state.finalNearGoal | **FAIL** · gentle: state.overshoot; gentle: state.finalNearGoal; strong: state.finalNearGoal | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: state.moves; short delays: state.overshoot; short delays: state.turningPoints; short delays: state.finalNearGoal; long delays: state.moves; long delays: state.overshoot; long delays: state.turningPoints; long delays: state.finalNearGoal | **FAIL** · short delays: state.finalNearGoal; long delays: state.overshoot; long delays: state.finalNearGoal | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.overshoot; dt 0.05: state.turningPoints; dt 0.05: state.finalNearGoal; dt 0.25: state.moves; dt 0.25: state.overshoot; dt 0.25: state.turningPoints; dt 0.25: state.finalNearGoal | **FAIL** · dt 0.05: state.overshoot; dt 0.05: state.finalNearGoal; dt 0.25: state.overshoot; dt 0.25: state.finalNearGoal | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: state.moves; gentle: state.overshoot; gentle: state.turningPoints; gentle: state.finalNearGoal; strong: state.moves; strong: state.overshoot; strong: state.turningPoints; strong: state.finalNearGoal | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | **FAIL** · short delays: state.moves; short delays: state.overshoot; short delays: state.turningPoints; short delays: state.finalNearGoal; long delays: state.moves; long delays: state.overshoot; long delays: state.turningPoints; long delays: state.finalNearGoal | **FAIL** · short delays: state.turningPoints | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.overshoot; dt 0.05: state.turningPoints; dt 0.05: state.finalNearGoal; dt 0.25: state.moves; dt 0.25: state.overshoot; dt 0.25: state.turningPoints; dt 0.25: state.finalNearGoal | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |

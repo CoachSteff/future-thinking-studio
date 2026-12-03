@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { dominanceSegments } from './dominance';
 import { detectLoops } from './loops';
-import { dominantLoop, dominantLoops, runStockFlow } from './stockflow';
+import { monotone, overshoot, turningPoints } from './features';
+import { accumulators, dominantLoop, dominantLoops, kindOf, runStockFlow } from './stockflow';
 import type { CausalLink, DetectedLoop, Factor, ScenarioModel } from './types';
 
 const F = (id: string, initial: number, extra: Partial<Factor> = {}): Factor => ({
@@ -341,5 +342,63 @@ describe('loops that tie for dominance', () => {
     const r = runStockFlow(m, { loops: detectLoops(m) });
     const topOnly = dominanceSegments({ ...r, dominantLoopsByStep: undefined });
     expect(dominanceSegments(r)).toEqual(topOnly);
+  });
+});
+
+describe('a causal loop diagram carries time only in stocks and // arrows (B-063)', () => {
+  // Goal 80 -S-> gap, state -O-> gap, gap -S-> action -S-> state: plain variables, no stock.
+  const goalSeeking = (extra: Partial<CausalLink> = {}, dt = 0.1) => {
+    const m = M(
+      [F('goal', 80, { role: 'lever' }), F('gap', 50), F('action', 50), F('state', 50)],
+      [L('goal', 'gap'), L('state', 'gap', { polarity: -1 }), L('gap', 'action'), L('action', 'state', extra)],
+      36,
+    );
+    return runStockFlow({ ...m, meta: { ...m.meta, dt } });
+  };
+
+  it('moves a balancing loop without a delay smoothly to its goal and closes the whole gap', () => {
+    const r = goalSeeking();
+    expect(monotone(r.values.state, 'up')).toBe(true);
+    expect(overshoot(r.values.state, 80)).toBeLessThan(2);
+    expect(Math.abs(at(r, 'state', 36) - 80)).toBeLessThan(0.05 * 30);
+    // The gap jumps when the goal is set and then closes; the action follows it.
+    expect(at(r, 'gap', 36)).toBeCloseTo(50, 1);
+  });
+
+  it('makes the same loop overshoot and swing round its goal with a long // on the action', () => {
+    const r = goalSeeking({ delay: 'long' });
+    expect(overshoot(r.values.state, 80)).toBeGreaterThan(2);
+    expect(turningPoints(r.values.state)).toBeGreaterThanOrEqual(2);
+  });
+
+  it('gives the same curves at dt 0.1 and 0.05, within 1 %', () => {
+    for (const extra of [{}, { delay: 'long' as const }]) {
+      const a = goalSeeking(extra, 0.1).values.state;
+      const b = goalSeeking(extra, 0.05).values.state;
+      const worst = Math.max(...a.map((v, i) => Math.abs(v - b[2 * i])));
+      expect(worst).toBeLessThan(0.01 * Math.max(...a.map(Math.abs)));
+    }
+  });
+
+  it('still lets a two-variable reinforcing loop grow when one variable starts at 60', () => {
+    for (const [a, b] of [[60, 50], [50, 60]]) {
+      const r = runStockFlow(M([F('a', a), F('b', b)], [L('a', 'b'), L('b', 'a')], 24));
+      for (const id of ['a', 'b']) {
+        expect(monotone(r.values[id], 'up')).toBe(true);
+        expect(at(r, id, 24)).toBeGreaterThan(at(r, id, 0) + 20);
+      }
+    }
+  });
+
+  it('lets one level per loop without a stock accumulate, and the others follow at once', () => {
+    const m = M([F('goal', 50, { role: 'lever' }), F('gap', 50), F('action', 50), F('state', 50)], [
+      L('goal', 'gap'), L('state', 'gap', { polarity: -1 }), L('gap', 'action'), L('action', 'state'),
+    ]);
+    const kind = m.factors.map((f) => kindOf(f, m.links.some((l) => l.target === f.id)));
+    const index = new Map(m.factors.map((f, i) => [f.id, i]));
+    expect(accumulators(m.factors, m.links, kind, index)).toEqual([false, false, false, true]);
+    // A goal raised by a pulse moves the gap at once.
+    const r = runStockFlow(m, { nudges: [{ time: 1, factorId: 'goal', delta: 20 }] });
+    expect(at(r, 'gap', 1.1)).toBeGreaterThan(70);
   });
 });
