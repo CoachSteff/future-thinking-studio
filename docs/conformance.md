@@ -16,7 +16,7 @@ A cell reads `pass` or `FAIL`, then what was measured at the base run (normal st
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 40 | 131 | 31% |
-| (b) | 77 | 123 | 63% |
+| (b) | 83 | 123 | 67% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes):
@@ -27,7 +27,7 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | (b) | 2/5 | 4/10 |
 | (c) | 5/5 | 10/10 |
 
-Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 reproduce their reference mode.
+Limit variants (B-065), the diagram with its limit arrow in style (b): 2/2 reproduce their reference mode.
 
 ## Per case
 
@@ -49,7 +49,7 @@ Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 repro
 | [Accidental adversaries](#accidental-adversaries) | 3/8 | 1/6 | 7/7 |
 | [Balancing loop with delay](#balancing-loop-with-delay) | 3/10 | 7/8 | 9/9 |
 | [Limits to growth, with a limit arrow](#limits-to-growth-limit) | – | 9/9 | – |
-| [Tragedy of the commons, with a limit arrow](#tragedy-of-the-commons-limit) | – | 2/8 | – |
+| [Tragedy of the commons, with a limit arrow](#tragedy-of-the-commons-limit) | – | 8/8 | – |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -328,15 +328,15 @@ Growth that slows as the limit bites and levels off: an S-curve with a plateau. 
 <a id="tragedy-of-the-commons-limit"></a>
 ### Tragedy of the commons, with a limit arrow
 
-Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *Limit arrow:* Total activity is the limit on each party's gains: as it nears its maximum, neither party's gains can grow. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* actA +10 at time 1. A steps up its use of the resource.
+Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *Limit arrow:* The shared resource is drawn as a stock, Resource used up, that total activity fills; it is the limit on each party's activity and, after a //, drags the gain per activity down. A stock that a limit arrow leaves is used up and never refills by itself (B-077), so once the parties have exhausted it, their activity collapses and stays low. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* perUnit +5 at time 1. A good season: the resource pays a little more per activity, for both parties.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | – | **FAIL** · peak at 0.02, falls back 1416% | – |
-| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.18, falls back 0% | – |
-| `perUnit.trend` perUnit: ends below its start by ≥ 10% | – | **FAIL** · 0% | – |
+| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | – | pass · peak at 0.17, falls back 200% | – |
+| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | – | pass · peak at 0.14, falls back 530% | – |
+| `perUnit.trend` perUnit: ends below its start by ≥ 10% | – | pass · -100% | – |
 | `detected` the studio recognises tragedy-of-the-commons in the diagram | – | pass · tragedy-of-the-commons | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: total.riseThenFall; gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: total.riseThenFall; strong: gainA.riseThenFall; strong: perUnit.trend | – |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | – |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | pass · all hold | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | pass · all hold | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | pass · all hold | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.02% | – |

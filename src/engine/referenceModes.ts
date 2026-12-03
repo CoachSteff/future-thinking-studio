@@ -17,6 +17,8 @@ export interface CldVariable {
   id: string;
   label: string;
   role?: 'lever' | 'external';
+  /** Marked as a stock on the simple face, as a participant marks a quantity that accumulates. */
+  kind?: 'stock';
 }
 
 /** An arrow of the causal loop diagram: from, to, polarity, a // delay, and 'limit' for a limit arrow (B-065). */
@@ -103,9 +105,10 @@ export interface ReferenceCase {
   criteria: Criterion[];
   /**
    * The same diagram with the arrow that brakes growth drawn as a limit arrow (B-065), the way a participant marks
-   * it on the simple face. Scored as its own case, in style (b) only, with the same disturbance and criteria.
+   * it on the simple face. Scored as its own case, in style (b) only, with the same criteria. `variables` are
+   * added to the diagram's own (such as a resource marked as a stock), `disturbance` replaces the case's own.
    */
-  limitVariant?: { links: CldLink[]; why: string };
+  limitVariant?: { links: CldLink[]; why: string; variables?: CldVariable[]; disturbance?: ReferenceCase['disturbance'] };
   /**
    * Style (c): the expert version. `k` scales every rate (not the delays): 1 normal, 0.5 gentle, 2 strong. The
    * carriers and goal variables keep their ids.
@@ -609,7 +612,9 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     carriers: ['total', 'perUnit', 'gainA'],
     disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A steps up its use of the resource.' },
     limitVariant: {
-      why: 'Total activity is the limit on each party\'s gains: as it nears its maximum, neither party\'s gains can grow.',
+      why:
+        'The shared resource is drawn as a stock, Resource used up, that total activity fills; it is the limit on each party\'s activity and, after a //, drags the gain per activity down. A stock that a limit arrow leaves is used up and never refills by itself (B-077), so once the parties have exhausted it, their activity collapses and stays low.',
+      variables: [{ id: 'used', label: 'Resource used up', kind: 'stock' }],
       links: [
         ['actA', 'gainA', 'S'],
         ['gainA', 'actA', 'S'],
@@ -617,13 +622,16 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['gainB', 'actB', 'S'],
         ['actA', 'total', 'S'],
         ['actB', 'total', 'S'],
-        ['total', 'perUnit', 'O', 'long'],
+        ['total', 'used', 'S'],
+        ['used', 'perUnit', 'O', 'long'],
         ['limit', 'perUnit', 'S'],
         ['perUnit', 'gainA', 'S'],
         ['perUnit', 'gainB', 'S'],
-        ['total', 'gainA', 'O', undefined, 'limit'],
-        ['total', 'gainB', 'O', undefined, 'limit'],
+        ['used', 'actA', 'O', undefined, 'limit'],
+        ['used', 'actB', 'O', undefined, 'limit'],
       ],
+      // A shared push: with only A pushed, A's growth starves B at once (success to the successful, B-065).
+      disturbance: { factorId: 'perUnit', time: 1, delta: 5, why: 'A good season: the resource pays a little more per activity, for both parties.' },
     },
     criteria: [
       { kind: 'riseThenFall', variable: 'total', window: [0.1, 0.8], fallBack: 0.2 },

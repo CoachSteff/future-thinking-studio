@@ -282,7 +282,8 @@ describe('limit arrows (B-065)', () => {
     const { REFERENCE_CASES } = await import('./referenceModes');
     const { buildModel } = await import('./conformance');
     for (const c of REFERENCE_CASES.filter((x) => x.limitVariant)) {
-      const variant = { ...c, cld: { variables: c.cld.variables, links: c.limitVariant!.links } };
+      const extra = c.limitVariant!.variables ?? [];
+      const variant = { ...c, cld: { variables: [...c.cld.variables, ...extra], links: c.limitVariant!.links } };
       const plain = buildModel(c, 'b').model;
       for (const flip of [false, true]) {
         const { model } = buildModel(variant, 'b');
@@ -291,8 +292,12 @@ describe('limit arrows (B-065)', () => {
         const engine = engineFor(model);
         const loops = engine.loops(model);
         const plainLoops = engineFor(plain).loops(plain);
-        // Every loop of the plain diagram is still there, with the same type.
-        for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        // Every loop of the plain diagram is still there, with the same type. A variant that adds a variable (the
+        // tragedy's resource stock, B-077) routes a loop through it and may add loops of its own, so there it keeps at
+        // least as many loops of each type.
+        if (!extra.length) for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        else for (const type of ['R', 'B'])
+          expect(loops.filter((x) => x.type === type).length, `${c.id} ${type}`).toBeGreaterThanOrEqual(plainLoops.filter((x) => x.type === type).length);
         expect(engine.archetypes(model, loops).map((a) => a.type), c.id).toContain(c.archetype);
       }
     }

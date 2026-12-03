@@ -73,7 +73,7 @@ export function buildModel(c: ReferenceCase, style: Style, variant: Variant = BA
       ...(o.rate !== undefined ? { rate: o.rate } : {}),
     }));
   } else {
-    factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 } }));
+    factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}) }));
     links = c.cld.links.map(([source, target, polarity, delay, kind], i) => ({
       id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: variant.strength, curvature: 0.12,
       delay: delay ? (variant.delay ?? delay) : 'instant',
@@ -248,7 +248,8 @@ export type ScoredCase = ReferenceCase & { styles?: Style[] };
 export const limitVariants = (cases: ReferenceCase[]): ScoredCase[] =>
   cases.flatMap((c) =>
     c.limitVariant
-      ? [{ ...c, id: `${c.id}-limit`, name: `${c.name}, with a limit arrow`, kind: c.kind, cld: { variables: c.cld.variables, links: c.limitVariant.links }, styles: ['b' as Style],
+      ? [{ ...c, id: `${c.id}-limit`, name: `${c.name}, with a limit arrow`, kind: c.kind, cld: { variables: [...c.cld.variables, ...(c.limitVariant.variables ?? [])], links: c.limitVariant.links },
+          disturbance: c.limitVariant.disturbance ?? c.disturbance, styles: ['b' as Style],
           referenceMode: `${c.referenceMode} *Limit arrow:* ${c.limitVariant.why}` }]
       : [],
   );
