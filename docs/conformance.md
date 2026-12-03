@@ -19,8 +19,8 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 
 | Style | Pass | Total | Share |
 |---|---|---|---|
-| (a) | 94 | 94 | 100% |
-| (b) | 85 | 106 | 80% |
+| (a) | 95 | 95 | 100% |
+| (b) | 93 | 107 | 87% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -28,7 +28,7 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 5/5 | 10/10 |
-| (b) | 3/5 | 7/10 |
+| (b) | 5/5 | 7/10 |
 | (c) | 5/5 | 10/10 |
 
 Linear arrows only, reported, not scored, style (b): 0/5 reproduce their reference mode.
@@ -39,8 +39,8 @@ Linear arrows only, reported, not scored, style (b): 0/5 reproduce their referen
 |---|---|---|---|
 | [Exponential growth](#exponential-growth) | 5/5 | 7/7 | 8/8 |
 | [Goal seeking](#goal-seeking) | 5/5 | 8/8 | 9/9 |
-| [S-shaped growth](#s-shaped-growth) | 5/5 | 4/7 | 8/8 |
-| [Overshoot and collapse](#overshoot-and-collapse) | 5/5 | 2/6 | 7/7 |
+| [S-shaped growth](#s-shaped-growth) | 5/5 | 7/7 | 8/8 |
+| [Overshoot and collapse](#overshoot-and-collapse) | 6/6 | 7/7 | 7/7 |
 | [Oscillation](#oscillation) | 6/6 | 7/7 | 8/8 |
 | [Limits to growth](#limits-to-growth) | 7/7 | 8/8 | 8/8 |
 | [Shifting the burden](#shifting-the-burden) | 7/7 | 7/7 | 8/8 |
@@ -98,36 +98,36 @@ A balancing loop without delay closes the gap to its goal ever more slowly, with
 <a id="s-shaped-growth"></a>
 ### S-shaped growth
 
-Growth that first speeds up, then slows down as a limit nears, and levels off: an S-curve with an inflection point and a plateau. *On the simple face:* crowding (population relative to carrying capacity) is a limit arrow on births, the non-linear brake of the logistic model. *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (S-shaped growth). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
+Growth that first speeds up, then slows down as a limit nears, and levels off: an S-curve with an inflection point and a plateau. *On the simple face:* crowding (population relative to carrying capacity) is a limit arrow on births, the non-linear brake of the logistic model. *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (S-shaped growth). *Disturbance in (b):* population +2 at time 1. Growth from rest needs a first push, and a logistic starts small against its limit (Sterman, ch. 9): the population has 50 points of room, so a push of 10 already starts it at a fifth of the way to its plateau and the speeding-up half of the S is too short to show.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.moves` population: moves at all | – | pass · range 28.5 | pass · range 98.0 |
+| `population.moves` population: moves at all | – | pass · range 36.5 | pass · range 98.0 |
 | `population.monotone` population: monotone up | – | pass · 0 turns | pass · 0 turns |
-| `population.inflection` population: has an inflection point | – | **FAIL** · none | pass · at 0.16 |
+| `population.inflection` population: has an inflection point | – | pass · at 0.23 | pass · at 0.16 |
 | `population.plateau` population: plateau (last 20% within 2% of range) | – | pass · levels off | pass · levels off |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: population.inflection; strong: population.inflection | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: population.inflection; dt 0.25: population.inflection | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="overshoot-and-collapse"></a>
 ### Overshoot and collapse
 
-Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* as in the tragedy of the commons (B-077), consumption fills a stock, Resource used up, that is the limit on the population; a stock that a limit arrow leaves never refills by itself, so the resource left only declines. *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
+Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* the population is a stock, and as in the tragedy of the commons (B-077) consumption fills a second stock, Resource used up, that is a limit arrow on the population; a stock that a limit arrow leaves never refills by itself, so the resource left only declines. The population feels the shrinking resource late: the // on consumption, on the resource left and on births is the delay in perceiving and responding to the limit that lets it overshoot (Sterman, ch. 9). *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (overshoot and collapse). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.riseThenFall` population: peaks in 0.1–0.7 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.00, falls back 0% | pass · peak at 0.29, falls back 101% |
+| `population.riseThenFall` population: peaks in 0.1–0.7 of the run, falls back ≥ 30% of the rise | – | pass · peak at 0.22, falls back 484% | pass · peak at 0.29, falls back 101% |
 | `resource.monotone` resource: monotone down | – | pass · 0 turns | pass · 0 turns |
-| `resource.trend` resource: ends below its start by ≥ 20% | – | **FAIL** · -8% | pass · -100% |
+| `resource.trend` resource: ends below its start by ≥ 20% | – | pass · -100% | pass · -100% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: population.riseThenFall; gentle: resource.trend; strong: population.riseThenFall; strong: resource.trend | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: population.riseThenFall; dt 0.05: resource.trend; dt 0.25: population.riseThenFall; dt 0.25: resource.trend | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.04% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="oscillation"></a>
@@ -333,11 +333,11 @@ Corrective action that works with a delay overshoots the goal and swings back be
 <a id="s-shaped-growth-linear"></a>
 ### S-shaped growth, linear arrows only
 
-*Reported, not scored.* With ordinary arrows the brake is linear: it pulls population back in proportion, so growth settles at once instead of first speeding up. The S needs a non-linear limit (Sterman, ch. 9). *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (S-shaped growth). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
+*Reported, not scored.* With ordinary arrows the brake is linear: it pulls population back in proportion, so growth settles at once instead of first speeding up. The S needs a non-linear limit (Sterman, ch. 9). *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (S-shaped growth). *Disturbance in (b):* population +2 at time 1. Growth from rest needs a first push, and a logistic starts small against its limit (Sterman, ch. 9): the population has 50 points of room, so a push of 10 already starts it at a fifth of the way to its plateau and the speeding-up half of the S is too short to show.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `population.moves` population: moves at all | – | pass · range 10.0 | – |
+| `population.moves` population: moves at all | – | pass · range 2.0 | – |
 | `population.monotone` population: monotone up | – | **FAIL** · 0 turns | – |
 | `population.inflection` population: has an inflection point | – | **FAIL** · none | – |
 | `population.plateau` population: plateau (last 20% within 2% of range) | – | pass · levels off | – |
@@ -349,7 +349,7 @@ Corrective action that works with a delay overshoots the goal and swings back be
 <a id="overshoot-and-collapse-linear"></a>
 ### Overshoot and collapse, linear arrows only
 
-*Reported, not scored.* Without a stock the resource has no memory: it follows consumption at once and comes back as soon as the population falls, so it cannot be used up. The collapse needs the resource as a stock that is depleted (Sterman, ch. 4). *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
+*Reported, not scored.* Without a stock the resource has no memory: it follows consumption at once and comes back as soon as the population falls, so it cannot be used up. The collapse needs the resource as a stock that is depleted (Sterman, ch. 4). *Source:* Sterman, Business Dynamics (2000), ch. 4 (fundamental modes of dynamic behavior); ch. 9 (overshoot and collapse). *Disturbance in (b):* population +10 at time 1. Growth from rest needs a first push.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
