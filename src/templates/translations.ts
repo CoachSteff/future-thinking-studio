@@ -169,7 +169,7 @@ const nl: Record<string, StarterText> = {
       },
       'ai-4': {
         title: '4. Vergelijk de strategieën',
-        note: 'Alleen verplichten duwt het zichtbare gebruik hoog op, terwijl de echte adoptie instort en de veiligheid na bijna drie jaar op is. Eerst veiligheid en begeleiding begint slechter, want de adoptiedruk stijgt de eerste maanden, en wint daarna: de vaardigheden vlakken af onder de top.',
+        note: 'Alleen verplichten duwt het zichtbare gebruik hoog op, terwijl de echte adoptie instort en de veiligheid na zo’n tweeënhalf jaar op is. Eerst veiligheid en begeleiding begint slechter, want de adoptiedruk stijgt de eerste maanden, en wint daarna: de vaardigheden vlakken af onder de top.',
       },
     },
   },
@@ -407,7 +407,7 @@ const fr: Record<string, StarterText> = {
       },
       'ai-4': {
         title: '4. Comparez les stratégies',
-        note: 'Seulement imposer pousse l’usage visible très haut, tandis que l’adoption réelle s’effondre et que la sécurité s’épuise en près de trois ans. D’abord sécurité et accompagnement commence moins bien, car la pression à l’adoption monte les premiers mois, puis l’emporte : les compétences plafonnent sous le sommet.',
+        note: 'Seulement imposer pousse l’usage visible très haut, tandis que l’adoption réelle s’effondre et que la sécurité s’épuise en deux ans et demi environ. D’abord sécurité et accompagnement commence moins bien, car la pression à l’adoption monte les premiers mois, puis l’emporte : les compétences plafonnent sous le sommet.',
       },
     },
   },

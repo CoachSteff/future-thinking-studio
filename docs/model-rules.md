@@ -206,7 +206,8 @@ if(Quality < 40, 0.2, 0.05)
 - An arrow into a variable with a formula passes on its cause as usual, delay included, but its percentage
   no longer counts: the formula decides.
 - With a formula, the variable's **starting value is the formula's outcome** at the start, whatever the
-  starting value field says.
+  starting value field says. In a loop of formulas each one starts where it agrees with the others, so the
+  loop starts at rest and the stored starting values play no part.
 - Renaming a variable updates every formula that uses it. A formula that cannot be read is ignored, and the
   variable falls back to the percentages on its arrows; the side panel says what is wrong.
 
