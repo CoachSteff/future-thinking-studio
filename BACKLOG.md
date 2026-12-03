@@ -20,13 +20,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-03
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 1
 
-### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
-- Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
-- Done when: a style (b) tragedy case drawn on the simple face (index variables, a variable marked as stock for the shared resource, limit arrows, no ƒx) makes total activity rise then collapse, gain per activity decline, and passes its strength, delay and dt sweeps; its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses (B-064's rule for stocks stays: a cause at 50 pours nothing); starter tests pass without loosening; the chosen rule is in stockflow.ts comments and docs/model-rules.md; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-065 searched ~400 placements: the best gives total 50 -> 98 -> 0 but then a ~40-month boom-bust cycle, because an index cause below 50 pours back into a stock, so a used-up resource refills once its users collapse; gentle arrows or long delays move the cycle and fail the sweeps. Options named: (a) a one-way pour, so a stock fed by usage never refills from a cause below 50 (engine rule); (b) a resource with its own regrowth (needs ƒx and units, as style (c)); (c) a limit allowed to go negative (rejected in B-065: limits to growth dips under strong arrows). Scripts: b065 worktree notes/b065/search.ts, probe.ts, run.sh. Also: with only A pushed, A starves B at once (success to the successful); a tragedy needs a shared push.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-neat-plain · attempt: 1
-
 ### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
 - Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -131,6 +124,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
+- Done: 2026-12-03 · evidence: (1) tragedy-of-the-commons-limit (b) 8/8 incl. sweeps: total 50 -> 100 (m12) -> 0 (m24), stays 0; (2) 6 KNOWN_FAILING entries removed, (b) 77 -> 83/123, no other cell moved; B-064 tests pass plus a new depletable test; (3) starters untouched; (4) rule: a stock that a limit arrow leaves is depletable (index cause pours max(0, v-50)), in stockflow.ts comments, model-rules.md and help.link.limit NL/EN/FR; archetype test for variants that add a variable compares loop counts per type and still asserts the archetype; (5) lead re-run on merged main 422/422, tsc, build, conformance current · worker 261203-neat-plain · commit b37185f
+
 ### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
 - Done: 2026-12-03 · evidence: (1) on engine-fixes, then main merged in (72fc8a8); (2) Inspector Effect Pushes/Limits, Polarity and Strength hidden for a limit, bar head on the map, rule growth × (1 − x/K) documented in model-rules.md and stockflow.ts, mouse/keyboard/touch checked; (3) limits-to-growth-limit (b) 9/9 incl. sweeps; tragedy collapse split to B-077 (lead decision, search recorded); (4) loops and archetypes recognised (tests); (5) share code, file and library round trips, starter codes unchanged; (6) assistant `effect: limit`; (7) NL/EN/FR; (8) lead re-run on merged main 421/421, tsc, build, conformance current: (b) 77/123 · worker 261203-still-poplar · commits 8516dec, 4d13457, 72fc8a8
 
