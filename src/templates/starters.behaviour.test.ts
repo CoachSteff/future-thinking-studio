@@ -5,6 +5,8 @@ import { detectLoops } from '../engine/loops';
 import { detectArchetypes } from '../engine/archetypes';
 import { dominanceSegments } from '../engine/dominance';
 import { windTunnel } from '../engine/windtunnel';
+import { REFERENCE_CASES, type Criterion } from '../engine/referenceModes';
+import { describe as describeCriterion, measure } from '../engine/conformance';
 
 /**
  * Each starter's story, as the simulation tells it: its signature behaviour, the archetype the studio detects,
@@ -49,6 +51,63 @@ function turns(v: number[], prominence = 3) {
   return out;
 }
 
+/**
+ * The textbook criteria of a reference case (referenceModes.ts), with the case's variables renamed to the
+ * starter's. A goal maps to a variable, or to a number when the starter has no goal variable.
+ */
+function criteriaOf(caseId: string, rename: Record<string, string | number>, keep: (c: Criterion) => boolean = () => true): Criterion[] {
+  return REFERENCE_CASES.find((c) => c.id === caseId)!.criteria.filter(keep).map((c) => {
+    const out = { ...c, variable: String(rename[c.variable]) } as Criterion;
+    if ('goal' in out && typeof out.goal === 'object') {
+      const goal = rename[out.goal.variable];
+      out.goal = typeof goal === 'number' ? goal : { variable: goal };
+    }
+    return out;
+  });
+}
+
+/** Where the freelancer's pipeline settles: its value after ten years, the goal its balancing loop seeks. */
+const freelancerGoal = () => {
+  const m = byId('feast-famine-freelancer');
+  return engineFor(m).run({ ...m, meta: { ...m.meta, horizon: 120 } }).values.projects.at(-1)!;
+};
+
+/**
+ * Per starter, the textbook case of the archetype the studio detects in it, and the features its baseline run
+ * must show. Two starters show a named variant, which their walkthrough explains: the agency overshoots its
+ * limit and falls back (overshoot and collapse, so its peak is the test), and the consultancy starts past the
+ * turning point of its S-curve, so it only slows and levels off (no inflection). In the AI starter the side
+ * effect of mandates is lost psychological safety, so that curve is the side effect mirrored.
+ */
+const REFERENCE: Record<string, { textbook: string; criteria: Criterion[] }> = {
+  'agency-growth-burnout': {
+    textbook: 'limits-to-growth',
+    criteria: criteriaOf('overshoot-and-collapse', { population: 'clients' }, (c) => c.variable === 'population'),
+  },
+  'feast-famine-freelancer': {
+    textbook: 'balancing-loop-with-delay',
+    criteria: criteriaOf('balancing-loop-with-delay', { state: 'projects', goal: freelancerGoal() }),
+  },
+  'discount-death-spiral': { textbook: 'fixes-that-fail', criteria: criteriaOf('fixes-that-fail', { symptom: 'pressure' }) },
+  'ai-adoption-resistance': {
+    textbook: 'shifting-the-burden',
+    criteria: criteriaOf('shifting-the-burden', { symptom: 'pressure', fundamental: 'skills', side: 'safety' }).map((c) =>
+      c.variable === 'safety' && c.kind === 'trend' ? { ...c, dir: 'down' as const } : c,
+    ),
+  },
+  'shop-cash-inventory': {
+    textbook: 'balancing-loop-with-delay',
+    criteria: criteriaOf('balancing-loop-with-delay', { state: 'stock', goal: 'safety-stock' }),
+  },
+  'consultancy-2x2-windtunnel': {
+    textbook: 'limits-to-growth',
+    criteria: [
+      ...criteriaOf('limits-to-growth', { performance: 'differentiation' }, (c) => c.kind !== 'inflection'),
+      { kind: 'stalls', variable: 'differentiation', max: 0.1 },
+    ],
+  },
+};
+
 /** Months a variable spends exactly at 0 or at 100. */
 const pinnedMonths = (v: number[]) =>
   Math.max(v.filter((x) => Math.abs(x) < 1e-6).length, v.filter((x) => Math.abs(x - 100) < 1e-6).length) * DT;
@@ -77,6 +136,19 @@ describe('Starter behaviour', () => {
     for (const m of BUILTIN_TEMPLATES) {
       if (!(m.meta.id in expected)) continue;
       expect(detectArchetypes(m, detectLoops(m)).map((a) => a.type), m.meta.id).toEqual(expected[m.meta.id]);
+    }
+  });
+
+  it('each baseline run shows the reference mode of its archetype, or the named variant its walkthrough explains', () => {
+    for (const [id, ref] of Object.entries(REFERENCE)) {
+      const m = byId(id);
+      const textbook = REFERENCE_CASES.find((c) => c.archetype === detectArchetypes(m, detectLoops(m))[0].type)!;
+      expect(textbook.id, id).toBe(ref.textbook);
+      const r = run(id);
+      for (const cr of ref.criteria) {
+        const { pass, value } = measure(cr, r);
+        expect(pass, `${id}: ${cr.variable} ${describeCriterion(cr)} (measured ${value})`).toBe(true);
+      }
     }
   });
 

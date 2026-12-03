@@ -61,7 +61,7 @@ const nl: Record<string, StarterText> = {
       'step-1': { title: '1. De groeimotor', note: 'Marketing brengt actieve klanten binnen, en tevreden klanten zorgen voor mond-tot-mondreclame.' },
       'step-2': {
         title: '2. De verborgen capaciteitsrem',
-        note: 'Meer klanten verhogen de werkdruk. Na een vertraging verliest een overbelast team kwaliteit en drogen doorverwijzingen op.',
+        note: 'Meer klanten verhogen de werkdruk. Na een vertraging verliest een overbelast team kwaliteit en drogen doorverwijzingen op. Daardoor schieten de klanten voorbij wat het team aankan en vallen ze terug, in plaats van netjes af te vlakken in een S-curve.',
       },
       'step-3': {
         title: '3. Krachten en keuzes',
@@ -165,11 +165,11 @@ const nl: Record<string, StarterText> = {
       },
       'ai-3': {
         title: '3. Het neveneffect',
-        note: 'Verplichtingen tasten de psychologische veiligheid aan. Waar mensen zich niet veilig voelen, landt begeleiding minder en vervagen vaardigheden, dus de fundamentele oplossing verzwakt. Met het huidige beleid stijgt de echte adoptie zo’n anderhalf jaar en brokkelt ze daarna af: de last is naar de verplichtingen verschoven.',
+        note: 'Verplichtingen tasten de psychologische veiligheid aan. Waar mensen zich niet veilig voelen, landt begeleiding minder en vervagen vaardigheden, dus de fundamentele oplossing verzwakt. Met het huidige beleid stijgt de echte adoptie ongeveer een jaar en brokkelt ze daarna af: de last is naar de verplichtingen verschoven.',
       },
       'ai-4': {
         title: '4. Vergelijk de strategieën',
-        note: 'Alleen verplichten duwt het zichtbare gebruik naar de top, terwijl de echte adoptie instort en de veiligheid na zo’n tweeënhalf jaar op is. Eerst veiligheid en begeleiding begint slechter, want de adoptiedruk stijgt de eerste maanden, en wint daarna: de vaardigheden vlakken af onder de top.',
+        note: 'Alleen verplichten duwt het zichtbare gebruik hoog op, terwijl de echte adoptie instort en de veiligheid na bijna drie jaar op is. Eerst veiligheid en begeleiding begint slechter, want de adoptiedruk stijgt de eerste maanden, en wint daarna: de vaardigheden vlakken af onder de top.',
       },
     },
   },
@@ -245,7 +245,7 @@ const nl: Record<string, StarterText> = {
       },
       'cw-3': {
         title: '3. Navolgers halen je in',
-        note: 'Goede tarieven trekken navolgers aan, maanden later. Wat zij kopiëren, vreet aan je positionering, en AI versnelt ze. Eerst leidt de gracht, dan nemen de navolgers het over.',
+        note: 'Goede tarieven trekken navolgers aan, maanden later. Wat zij kopiëren, vreet aan je positionering, en AI versnelt ze. Eerst leidt de gracht, dan nemen de navolgers het over. De praktijk start al gevestigd, voorbij het steile deel van haar S-curve, dus de positionering groeit alleen nog trager en vlakt af.',
       },
       'cw-4': {
         title: '4. Je strategische keuze',
@@ -299,7 +299,7 @@ const fr: Record<string, StarterText> = {
       'step-1': { title: '1. Le moteur de croissance', note: 'Le marketing attire des clients actifs, et les clients satisfaits alimentent le bouche-à-oreille.' },
       'step-2': {
         title: '2. Le frein caché de la capacité',
-        note: 'Plus de clients augmente la charge de travail. Après un retard, une équipe surchargée perd en qualité et les recommandations se tarissent.',
+        note: 'Plus de clients augmente la charge de travail. Après un retard, une équipe surchargée perd en qualité et les recommandations se tarissent. Les clients dépassent donc ce que l’équipe peut servir puis retombent, au lieu de plafonner en douceur selon une courbe en S.',
       },
       'step-3': {
         title: '3. Forces et choix',
@@ -403,11 +403,11 @@ const fr: Record<string, StarterText> = {
       },
       'ai-3': {
         title: '3. L’effet secondaire',
-        note: 'Les obligations érodent la sécurité psychologique. Là où l’on ne se sent pas en sécurité, l’accompagnement prend moins et les compétences s’effacent : la solution fondamentale s’affaiblit. Avec la politique actuelle, l’adoption réelle progresse pendant environ un an et demi, puis s’érode : la charge s’est déplacée vers les obligations.',
+        note: 'Les obligations érodent la sécurité psychologique. Là où l’on ne se sent pas en sécurité, l’accompagnement prend moins et les compétences s’effacent : la solution fondamentale s’affaiblit. Avec la politique actuelle, l’adoption réelle progresse pendant environ un an, puis s’érode : la charge s’est déplacée vers les obligations.',
       },
       'ai-4': {
         title: '4. Comparez les stratégies',
-        note: 'Seulement imposer pousse l’usage visible au maximum, tandis que l’adoption réelle s’effondre et que la sécurité est épuisée après environ deux ans et demi. D’abord sécurité et accompagnement commence moins bien, car la pression à l’adoption monte les premiers mois, puis l’emporte : les compétences plafonnent sous le sommet.',
+        note: 'Seulement imposer pousse l’usage visible très haut, tandis que l’adoption réelle s’effondre et que la sécurité s’épuise en près de trois ans. D’abord sécurité et accompagnement commence moins bien, car la pression à l’adoption monte les premiers mois, puis l’emporte : les compétences plafonnent sous le sommet.',
       },
     },
   },
@@ -483,7 +483,7 @@ const fr: Record<string, StarterText> = {
       },
       'cw-3': {
         title: '3. Les imitateurs rattrapent',
-        note: 'De bons honoraires attirent des imitateurs, des mois plus tard. Ce qu’ils copient érode votre positionnement, et l’IA les accélère. Le fossé mène d’abord, puis les imitateurs prennent le dessus.',
+        note: 'De bons honoraires attirent des imitateurs, des mois plus tard. Ce qu’ils copient érode votre positionnement, et l’IA les accélère. Le fossé mène d’abord, puis les imitateurs prennent le dessus. Le cabinet démarre déjà établi, au-delà de la partie raide de sa courbe en S : son positionnement ne fait que ralentir puis plafonner.',
       },
       'cw-4': {
         title: '4. Votre choix stratégique',
