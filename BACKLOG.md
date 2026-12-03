@@ -132,6 +132,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
 - Waiting on: Steff, one hour to make the first set of predictions before the engine changes land.
+- Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Checked: 2026-12-03
 ## Done
 ### B-067 Show in the chart when a variable is stuck at 0 or 100  `P2`
