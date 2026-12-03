@@ -58,6 +58,7 @@ const COVERAGE: Record<string, Record<string, string>> = {
     setPlaying: 'control_simulation',
     setSpeed: 'control_simulation',
     nudge: 'control_simulation',
+    disturb: 'control_simulation',
     predict: 'predict',
     setOpen: 'control_simulation',
     setPredicting: 'predict',

@@ -21,6 +21,11 @@ interface RunState {
   setPlaying: (playing: boolean) => void;
   setSpeed: (speed: 1 | 2) => void;
   nudge: (factorId: string, delta: number) => void;
+  /**
+   * The disturbance test: the run starts over with one step (`delta` at `at`) as its only nudge and plays. Like any
+   * nudge it lives only in the run, so the model, its share code and the undo history stay as they were.
+   */
+  disturb: (factorId: string, delta: number, at: number) => void;
   predict: (prediction: Prediction) => void;
   setOpen: (open: boolean) => void;
   setPredicting: (predicting: boolean) => void;
@@ -41,6 +46,8 @@ export const useRun = create<RunState>()((set, get) => ({
   setPlaying: (playing) => set({ playing }),
   setSpeed: (speed) => set({ speed }),
   nudge: (factorId, delta) => set({ nudges: [...get().nudges, { time: get().time, factorId, delta }] }),
+  disturb: (factorId, delta, at) =>
+    set({ nudges: [{ time: Math.max(0, at), factorId, delta }], time: 0, playing: true, open: true, predicting: false }),
   predict: (prediction) => set({ prediction, predicting: false, playing: true }),
   setOpen: (open) => set({ open }),
   setPredicting: (predicting) => set({ predicting }),

@@ -42,7 +42,10 @@ export function Timeline({
   onSelectLine,
   fill = false,
   limits = false,
+  marks,
 }: {
+  /** Moments the run was disturbed (pulses and the disturbance test), marked on the time axis. */
+  marks?: Array<{ time: number; title: string }>;
   /** Mark where a variable is held at its lower or upper limit (off when the run ignores limits). */
   limits?: boolean;
   /** Fill the parent's height as well as its width, for the full-screen view. */
@@ -317,6 +320,18 @@ export function Timeline({
             })}
           </g>
         )}
+
+        {marks?.map((m, i) => {
+          const x = sx(Math.min(horizon, m.time));
+          const y = PAD.top + innerH;
+          return (
+            <g key={`${m.time}-${i}`} data-mark={m.time}>
+              <line x1={x} x2={x} y1={PAD.top} y2={y} stroke="var(--color-signature)" strokeOpacity={0.35} strokeWidth={1} strokeDasharray="2 3" />
+              <path d={`M${x},${y - 7} l5,7 h-10 z`} fill="var(--color-signature)" />
+              <title>{m.title}</title>
+            </g>
+          );
+        })}
 
         {held.map((h) => {
           const y = sy(toAxis[h.factor.id]!(h.bound));

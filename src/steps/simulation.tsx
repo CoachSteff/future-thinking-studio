@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CircleCheck, Dices, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronDown, CircleCheck, Dices, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Scale, X, Zap } from 'lucide-react';
 import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChartDialog } from '../components/ChartDialog';
@@ -6,6 +6,7 @@ import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
+import { isFlatRun, STEP_POINTS, STEP_TIME } from '../engine/flat';
 import { usesRandom } from '../engine/formula';
 import { newSeed } from '../engine/random';
 import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../engine/shape';
@@ -91,6 +92,7 @@ export function useSimulation() {
   const ghost = run.prediction && watchSeries ? shapeCurve(run.prediction.shape, watchSeries[0] / scale) : undefined;
   const actual = watchSeries ? classifyShape(watchSeries.map((v) => v / scale)) : 'flat';
   const done = run.time >= horizon - 1e-6;
+  const flat = useMemo(() => isFlatRun(modelRef.current, result), [result]);
 
   const toggle = () => {
     const st = useRun.getState();
@@ -102,7 +104,7 @@ export function useSimulation() {
   // The loop that drives the behaviour at the end of the run, for the comparison card.
   const finalLoop = segments.at(-1)?.key ?? undefined;
 
-  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, toggle };
+  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle };
 }
 
 /** Space plays and pauses while the simulation panel is open. */
@@ -164,7 +166,28 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const [fullScreen, setFullScreen] = useState(false);
   const patchModel = useStudio((s) => s.patchModel);
   const random = useMemo(() => usesRandom(model), [model.factors]);
+  const [testing, setTesting] = useState(false);
+  const testButton = useRef<HTMLButtonElement>(null);
+  const closeTest = () => {
+    setTesting(false);
+    testButton.current?.focus();
+  };
+  const marks = run.nudges.flatMap((n) => {
+    const f = model.factors.find((x) => x.id === n.factorId);
+    if (!f) return [];
+    const change = `${n.delta > 0 ? '+' : ''}${Number(n.delta.toPrecision(4))}${f.unit ? ` ${f.unit}` : ''}`;
+    return [{ time: n.time, title: t('run.test.mark', { name: f.label, change, unit, t: Number(n.time.toFixed(1)) }) }];
+  });
+  const notice = sim.flat && !testing ? (
+    <FlatNotice
+      onTest={() => {
+        run.setPlaying(false);
+        setTesting(true);
+      }}
+    />
+  ) : null;
   const chart = {
+    marks,
     model,
     result: sim.result,
     stepIndex: sim.stepIndex,
@@ -237,6 +260,18 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         ) : (
           <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
         )}
+        <button
+          ref={testButton}
+          type="button"
+          className={secondary}
+          aria-expanded={testing}
+          aria-controls="disturbance-test"
+          onClick={() => (testing ? setTesting(false) : (run.setPlaying(false), setTesting(true)))}
+          title={t('run.test.hint')}
+        >
+          <Zap className="size-3.5" aria-hidden />
+          {t('run.test.open')}
+        </button>
         {!run.prediction && run.time === 0 && !run.predicting && (
           <button type="button" className={secondary} onClick={() => run.setPredicting(true)} title={t('run.predict.optional')}>
             <Lightbulb className="size-3.5" aria-hidden />
@@ -275,13 +310,145 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           {run.playing ? t('run.pause') : t('run.play')}
         </button>
       </div>
-      <Timeline {...chart} />
+      {testing && (
+        <DisturbanceForm
+          model={model}
+          initialId={selected?.id ?? sim.watch?.id ?? model.factors[0]?.id}
+          onClose={closeTest}
+          onRun={(factorId, delta, at) => {
+            run.disturb(factorId, delta, at);
+            setTesting(false);
+          }}
+        />
+      )}
+      <div className="relative">
+        <Timeline {...chart} />
+        {notice}
+      </div>
       {fullScreen && (
         <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
-          <Timeline {...chart} fill />
+          <div className="relative size-full">
+            <Timeline {...chart} fill />
+            {sim.flat && <FlatNotice />}
+          </div>
         </ChartDialog>
       )}
     </section>
+  );
+}
+
+/** Over a run in which nothing moves: why the lines are flat, and what to do about it. */
+function FlatNotice({ onTest }: { onTest?: () => void }) {
+  const { t } = useT();
+  return (
+    <div data-flat-notice className="pointer-events-none absolute inset-x-0 top-1 flex justify-center px-10">
+      <div role="status" className="pointer-events-auto flex max-w-2xl items-center gap-3 rounded-[var(--radius-md)] border border-line bg-card/95 px-3 py-2 shadow-[var(--shadow-sm)] max-sm:flex-col max-sm:items-start">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <Scale className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+          <p className="m-0 text-xs text-fg-soft">
+            <strong className="text-sm font-semibold text-fg">{t('run.flat.title')}.</strong> {t('run.flat.body')}{' '}
+            <span className="text-fg-faint">{t('run.flat.why')}</span>
+          </p>
+        </div>
+        {onTest && (
+          <button type="button" className={`${secondary} shrink-0 whitespace-nowrap`} onClick={onTest}>
+            <Zap className="size-3.5" aria-hidden />
+            {t('run.test.open')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The disturbance test: pick a variable and give it a step. Only the run changes, never the model. */
+function DisturbanceForm({
+  model,
+  initialId,
+  onClose,
+  onRun,
+}: {
+  model: ScenarioModel;
+  initialId?: string;
+  onClose: () => void;
+  onRun: (factorId: string, delta: number, at: number) => void;
+}) {
+  const { t } = useT();
+  const [factorId, setFactorId] = useState(initialId ?? '');
+  const f = model.factors.find((x) => x.id === factorId) ?? model.factors[0];
+  // Ten points of the variable's own scale: 10 on an index.
+  const [change, setChange] = useState(String(f ? Number(((STEP_POINTS / 100) * scaleOf(f)).toPrecision(4)) : STEP_POINTS));
+  const [at, setAt] = useState(String(Math.min(STEP_TIME, model.meta.horizon)));
+  const first = useRef<HTMLSelectElement>(null);
+  useEffect(() => first.current?.focus(), []);
+  const delta = Number(change.replace(',', '.'));
+  const time = Number(at.replace(',', '.'));
+  const valid = !!f && Number.isFinite(delta) && delta !== 0 && Number.isFinite(time) && time >= 0 && time <= model.meta.horizon;
+  const field = 'rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1 text-sm text-fg';
+  return (
+    <form
+      id="disturbance-test"
+      data-disturbance
+      aria-label={t('run.test.open')}
+      className="mt-2 flex flex-wrap items-end gap-2 rounded-[var(--radius-md)] border border-line bg-canvas-alt px-3 py-2"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();
+        onClose();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) onRun(f.id, delta, time);
+      }}
+    >
+      <p className="m-0 w-full text-xs text-fg-soft">{t('run.test.hint')}</p>
+      <label className="flex min-w-0 flex-col gap-1">
+        <span className="text-xs font-semibold text-fg-soft">{t('run.test.variable')}</span>
+        <select
+          ref={first}
+          value={f?.id ?? ''}
+          onChange={(e) => {
+            const next = model.factors.find((x) => x.id === e.currentTarget.value);
+            setFactorId(e.currentTarget.value);
+            if (next) setChange(String(Number(((STEP_POINTS / 100) * scaleOf(next)).toPrecision(4))));
+          }}
+          className={`${field} max-w-56`}
+        >
+          {model.factors.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs font-semibold text-fg-soft">
+          {t('run.test.change')}
+          {f?.unit ? ` (${f.unit})` : ''}
+        </span>
+        <input type="number" inputMode="decimal" step="any" value={change} onChange={(e) => setChange(e.currentTarget.value)} className={`${field} w-24 tabular`} />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-xs font-semibold text-fg-soft">{t('run.test.at', { unit: unitKey(model.meta.timeUnit) })}</span>
+        <input
+          type="number"
+          inputMode="decimal"
+          step="any"
+          min={0}
+          max={model.meta.horizon}
+          value={at}
+          onChange={(e) => setAt(e.currentTarget.value)}
+          className={`${field} w-20 tabular`}
+        />
+      </label>
+      <button type="submit" className={primary} disabled={!valid}>
+        <Play className="size-3.5" aria-hidden />
+        {t('run.test.go')}
+      </button>
+      <button type="button" className="flex size-8 items-center justify-center rounded-md text-fg-faint hover:bg-canvas hover:text-fg" onClick={onClose} title={t('run.test.close')} aria-label={t('run.test.close')}>
+        <X className="size-4" aria-hidden />
+      </button>
+    </form>
   );
 }
 
