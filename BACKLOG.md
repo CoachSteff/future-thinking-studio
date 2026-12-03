@@ -1,12 +1,59 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 62
+next_id: 73
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-062 Build an archetype conformance harness that scores simulated curves against textbook reference modes  `P1`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge (plan: /Users/steffvanhaverbeke/.craft-agent/workspaces/developer/sessions/261203-bold-ridge/plans/simulation-evaluation-plan.md; first probe: same session, data/probe/probe.ts and probe-output.txt)
+- Done when: `src/engine/referenceModes.ts` defines, for the 5 basic modes (exponential growth, goal seeking, S-shaped growth, overshoot and collapse, oscillation) and the 10 archetypes (limits to growth, shifting the burden, eroding goals, escalation, success to the successful, tragedy of the commons, fixes that fail, growth and underinvestment, accidental adversaries, plus balancing loop with delay), the canonical CLD (variables, S/O links, // delays, which variable carries the reference mode) and measurable shape features with tolerances: monotone or not, number of turning points, inflection point, plateau (last 20% changes < 2% of range), overshoot % past a goal, final value within x% of a goal, peak time window; `src/engine/conformance.test.ts` builds every case in three styles: (a) pure CLD with studio defaults as a new user draws it (index variables, initial 50, normal, instant unless //), (b) style (a) plus one documented disturbance (one start value or lever changed), (c) an expert version with stocks/ƒx; each is also run at gentle/strong strength, short/long delay and dt 0.05/0.1/0.25; a script writes the matrix archetype × style × criterion to `notes/conformance.md`; criteria that fail today are listed in an explicit `KNOWN_FAILING` set in the test (so `npm test` passes) and every later engine item removes its entries from that set; reference modes follow Senge (Fifth Discipline, App. 2), Kim & Anderson (Systems Archetype Basics, 1998) and Sterman (Business Dynamics, ch. 4 and 8), with limits to growth = S-curve plateau (not decline) and fixes that fail = one dip then return worse (not a sawtooth); `npm test`, `npx tsc -b` pass.
+- Notes: measure only, no engine change. Steff's compendium HTML draws its curves with hand-picked sin/exp formulas, so use it as a visual hint only. Its briefing has `Goal --(O)--> Gap`: that is wrong; goal to gap is S, actual to gap is O. Today's matrix (2026-12-03): style (a) is flat in 8 of 10 archetypes; style (b) matches only success to the successful.
+
+### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
+- Done when: in the B-062 harness, goal seeking built as a pure CLD (goal lever 80 -S-> gap, actual -O-> gap, gap -S-> action -S-> actual, no //) moves monotonically toward the goal, overshoots < 2% and ends within 5% of it, in styles (a)-with-disturbance and (b); the same loop with one long // on action -> actual overshoots and shows >= 2 turning points around the goal; a reinforcing loop of two variables still grows; every affected `KNOWN_FAILING` entry is removed; curves are dt-invariant within 1% (dt 0.1 vs 0.05); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: cause (src/engine/stockflow.ts): every index variable with causes is a `level`, a first-order lag of `LEVEL_TIME` 2 with gain `LEVEL_RATE` 110-160%. Three levels in a loop make a third-order system that oscillates without any delay and stops short of the goal (goal 80 ends at 71). Direction: only stocks and // arrows should carry time in a CLD; a gap-closing balancing loop must close the whole gap (no steady-state error). Choose and document the rule in the `kindOf`/`level` comments. Old saved models and share links may change behaviour (Steff, 2026-12-03: not in production yet). Starter tests may break: record which ones and leave realignment to B-070, but do not loosen them silently.
+
+### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
+- Done when: a stock whose causes are index variables at their middle (50) has zero net flow, so a model with every variable at its starting value stays flat until something changes; a stock fed by a cause above 50 grows and below 50 drains, in proportion to the distance from the middle; goal seeking with `actual` as a stock (style (c)) reaches its goal and stops there instead of running to 100; stocks fed by variables with a unit keep today's absolute rule (a flow of 10 clients per month means 10); B-062 entries removed; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today an inflow is `STOCK_RATE` % of the cause's absolute value, so an index at 50 adds 5 per time unit forever (stockflow.ts, the `else` branch of the flow loop in `derivatives`).
+
+### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
+- Done when: a link can be set to "limit" on the simple face (not only behind ƒx), with an S/O-independent meaning: the effect weakens the target's growth multiplicatively as the cause approaches its maximum (for example `× (1 − x/K)`); the limits-to-growth CLD of B-062 with a limit arrow gives an S-curve (inflection point, then a plateau, no decline) in styles (a)-with-disturbance and (b), and overshoot and collapse appears only when the limit itself erodes or sits behind a //; tragedy of the commons with a limit on the shared resource rises, then collapses; loop detection and archetype detection still recognise the loop; help text in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
+
+### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
+- Done when: when a run is flat for every variable (no change > 0.5 points), the Simulate chart says so in plain words ("Everything is in balance; change a starting value or a lever, or test a disturbance") instead of showing silent flat lines; a "Test a disturbance" action lets the user pick a variable and gives it a step (+10 points at time 1 by default, editable) as a live nudge, without changing the model; the B-062 style (a) cases plus this step give the reference mode for every archetype that B-063..B-065 made pass; labels in NL, EN, FR; works by keyboard and touch; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
+- Notes: a new variable starts at 50, the middle of the index, where it pushes nothing, so a freshly drawn diagram is in perfect equilibrium. This is the main reason Steff saw flat graphs. The engine already supports `nudges` (LiveNudge).
+
+### B-067 Show in the chart when a variable is stuck at 0 or 100  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
+- Done when: a line that sits at its lower or upper limit gets a visible marker and a tooltip ("held at its limit of 100") from the moment it touches, on the Simulate chart and in the large chart window; the B-062 R-loop case is shown as exponential up to the limit, then marked, never as a plateau; the same applies to a variable's own min/max; no marker when the variable merely passes close by; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; screenshot of the R-loop case.
+- Notes: alternative considered: soft saturation instead of a hard clamp. Decide in this item and write the reason down; either way a reinforcing loop must not read as balancing.
+
+### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
+- Done when: `classifyShape` and `shapeCurve` (src/engine/shape.ts) know `exponential-rise`, `exponential-fall`, `s-curve` and `oscillation` next to today's five; each new shape has unit tests on series generated from its textbook formula and on the B-062 reference cases; the prediction picker shows the nine shapes with a small sketch each; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+
+### B-069 Show the expected archetype curve next to the simulation  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
+- Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
+
+### B-070 Realign the six starters with their archetype's reference mode  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063, B-064, B-065
+- Done when: each starter's baseline run meets the B-062 reference mode of the archetype it teaches, or its walkthrough says in one sentence why it shows a named variant (for example agency = overshoot and collapse, not a plain S-curve); `starters.behaviour.test.ts` checks the reference mode in addition to each story; every strategy still tells its story; the starter-codes fixture is regenerated from main's own source (see project memory B-045); `qr.test.ts` passes; the user guide's starter numbers are rechecked; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today the starters pass because they are hand-tuned with units, stocks and ƒx, and tested against their own story only. Agency shows overshoot plus a damped wave; consultancy is labelled limits to growth but mostly drifts.
+
+### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
+- Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
+
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
 - Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
@@ -77,6 +124,11 @@ last_groomed: 2026-11-30
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
 
 ## Blocked
+### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
+- Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
+- Waiting on: Steff, one hour to make the first set of predictions before the engine changes land.
+- Checked: 2026-12-03
 ## Done
 ### B-045 Add seeded random numbers that give the same run for the same link  `P2`
 - Done: 2026-12-02 · evidence: random/normal in ARITY with NL/EN/FR glosses; in-repo seeded generator keyed by seed, variable, call and whole time unit, held through RK4 stages and identical at half dt (random.test.ts, 15 tests); seed in model meta, survives file, parseJson and share round-trip; starter codes byte-identical to main 3457543 (fixture test); variables named random/normal still read as variables; lead's CDP check on merged main: New draw sets a seed, changes the chart, one undo restores seed and chart; 292 tests, tsc, build · commits d2f43e2, d60ab95, b7a6d96, merge 92ca88e
