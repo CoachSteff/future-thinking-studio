@@ -5,7 +5,7 @@ import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNud
 
 /**
  * What the simple choices mean, so the simple face and ƒx share one rule. Into a stock: percent of the cause
- * that flows in per time unit. Into an auxiliary: percent of each change in the cause that the effect follows.
+ * that flows in per time unit; an index cause counts from its middle, so at 50 it moves nothing. Into an auxiliary: percent of each change in the cause that the effect follows.
  */
 export const STOCK_RATE: Record<LinkStrength, number> = { gentle: 5, normal: 10, strong: 20 };
 /**
@@ -208,6 +208,12 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const span = Float64Array.from(factors, (f, i) => (index01[i] ? Math.max(1e-9, upper(f) - lower(f)) / 100 : scaleOf(f) / 100));
   /** How far a cause sits from where it pushes nothing, in points of 100. */
   const push = (src: number, seen: number) => (seen - (index01[src] ? middle[src] : reference[src])) / span[src];
+  /**
+   * What a cause pours into a stock: a quantity with a unit as itself (10 clients a month add 10 clients), an
+   * index as its distance from its middle, so a cause at rest leaves the stock at rest and one below the middle
+   * drains it.
+   */
+  const pour = (src: number, seen: number) => (index01[src] ? seen - middle[src] : seen);
 
   // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant). A delay slot
   // knows the kind of variable it feeds, so it can start empty; a loop-closure slot starts full.
@@ -260,14 +266,14 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const nD = delayed.length;
   /**
    * A delayed arrow starts empty: nothing is under way through it yet, so it holds the value at which it passes
-   * nothing on. Into a stock that is 0; into a level, the cause's middle; into an auxiliary, the cause's model
+   * nothing on. Into a stock that is 0, or an index cause's middle; into a level, the cause's middle; into an auxiliary, the cause's model
    * value (a formula has no "nothing", so it starts from the model too). A strategy or scenario that sets the
    * cause differently therefore arrives after the delay. A loop-closure delay starts full, at its cause's value.
    */
   const empty = (j: number) => {
     const { src, into } = delayed[j];
     if (into === 'loop') return value[src];
-    if (into === 'stock') return 0;
+    if (into === 'stock') return index01[src] ? middle[src] : 0;
     return into === 'level' && index01[src] ? middle[src] : reference[src];
   };
   const delay = Float64Array.from(delayed, (_, j) => empty(j));
@@ -312,7 +318,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
         for (const inp of inputs[i]) flow += inp.gain * push(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]) * span[i];
         flow /= LEVEL_TIME;
       } else {
-        for (const inp of inputs[i]) flow += inp.gain * (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
+        for (const inp of inputs[i]) flow += inp.gain * pour(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       }
       // A stock or level at its limit takes no more in that direction.
       ds[k] = (s[k] <= lo[i] && flow < 0) || (s[k] >= hi[i] && flow > 0) ? 0 : flow;
@@ -360,7 +366,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const inp = inputs[i][incoming[i].indexOf(l)];
       const seen = inp.slot >= 0 ? delay[inp.slot] : value[inp.src];
       const formula = formulas[i];
-      if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * seen;
+      if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * pour(inp.src, seen);
       else if (kind[i] === 'level' || follows[i]) linkSignals[l.id][step] = inp.gain * push(inp.src, seen) * span[i];
       else if (!formula) linkSignals[l.id][step] = inp.gain * (seen - reference[inp.src]);
       else {

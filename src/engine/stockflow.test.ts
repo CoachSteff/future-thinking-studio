@@ -83,10 +83,13 @@ describe('plain variables: levels that fill and drain', () => {
 
   it('stops an index stock at 100, unless it may grow above', () => {
     const plainPub = (max?: null) => [F('omzet', 50), F('promotie', 50), F('klanten', 50, { kind: 'stock', ...(max === null ? { max } : {}) }), F('consumptie', 50)];
-    const capped = runStockFlow(M(plainPub(), pubLinks(), 60));
+    // At rest nothing pours in; a push sets the reinforcing loop going.
+    expect(at(runStockFlow(M(plainPub(), pubLinks(), 60)), 'klanten', 60)).toBeCloseTo(50, 9);
+    const push = { nudges: [{ time: 1, factorId: 'klanten', delta: 10 }] };
+    const capped = runStockFlow(M(plainPub(), pubLinks(), 60), push);
     expect(Math.max(...capped.values.klanten)).toBeLessThanOrEqual(100);
     expect(at(capped, 'klanten', 60)).toBeCloseTo(100, 3);
-    const free = runStockFlow(M(plainPub(null), pubLinks(), 60));
+    const free = runStockFlow(M(plainPub(null), pubLinks(), 60), push);
     expect(at(free, 'klanten', 60)).toBeGreaterThan(200);
   });
 });
@@ -151,7 +154,7 @@ describe('the stock-flow engine, with units', () => {
 
   it('keeps a stock at 0 by default, and lets it go below 0 when the model allows it', () => {
     const drain = (min?: null) =>
-      runStockFlow(M([F('uitgaven', 50, { role: 'external' }), F('kas', 100, min === null ? { kind: 'stock', min: null } : { kind: 'stock' })], [L('uitgaven', 'kas', { polarity: -1 })]));
+      runStockFlow(M([F('uitgaven', 50, { role: 'external', ...U }), F('kas', 100, min === null ? { kind: 'stock', min: null } : { kind: 'stock' })], [L('uitgaven', 'kas', { polarity: -1 })]));
     expect(Math.min(...drain().values.kas)).toBe(0);
     expect(at(drain(null), 'kas', 24)).toBeCloseTo(100 - 0.1 * 50 * 24, 6);
   });
@@ -198,10 +201,67 @@ describe('the stock-flow engine, with units', () => {
 
   it('uses the exact rate and delay set behind ƒx in place of the simple choices', () => {
     const run = (extra: Partial<CausalLink>) =>
-      runStockFlow(M([F('instroom', 10, { role: 'external' }), F('voorraad', 0, { kind: 'stock' })], [L('instroom', 'voorraad', extra)], 10));
+      runStockFlow(M([F('instroom', 10, { role: 'external', ...U }), F('voorraad', 0, { kind: 'stock' })], [L('instroom', 'voorraad', extra)], 10));
     expect(at(run({}), 'voorraad', 10)).toBeCloseTo(10, 6); // normal: 10 % of 10 per month, 10 months
     expect(at(run({ rate: 50 }), 'voorraad', 10)).toBeCloseTo(50, 6);
     expect(at(run({ delay: 'long', delayTime: 0 }), 'voorraad', 10)).toBeCloseTo(10, 6);
+  });
+});
+
+describe('a stock fed by an index rests at the middle', () => {
+  // Without a unit a cause is an index: what it pours into a stock counts from 50, so 50 pours nothing.
+  const fed = (cause: number, extra: Partial<Factor> = {}, link: Partial<CausalLink> = {}) =>
+    runStockFlow(M([F('cause', cause, { role: 'external', ...extra }), F('s', 50, { kind: 'stock', max: null })], [L('cause', 's', { id: 'in', ...link })], 10));
+  const flow = (cause: number) => fed(cause).linkSignals.in[0];
+
+  it('stays flat when its causes sit at 50, also through a delayed arrow', () => {
+    for (const r of [fed(50), fed(50, {}, { delay: 'long' })]) {
+      expect(r.values.s.every((v) => Math.abs(v - 50) < 1e-9)).toBe(true);
+      expect(r.linkSignals.in.every((v) => Math.abs(v) < 1e-9)).toBe(true);
+    }
+    // A diagram at its start values, with a stock in a loop, stays where it is.
+    const m = M(
+      [F('a', 50), F('b', 50), F('s', 50, { kind: 'stock' })],
+      [L('s', 'a'), L('a', 'b'), L('b', 's'), L('a', 's', { polarity: -1, delay: 'short' })],
+      36,
+    );
+    const r = runStockFlow(m);
+    for (const id of ['a', 'b', 's']) expect(r.values[id].every((v) => Math.abs(v - 50) < 1e-9)).toBe(true);
+  });
+
+  it('fills above 50 and drains below, in proportion to the distance from 50', () => {
+    expect(flow(60)).toBeCloseTo(1, 9); // normal: 10 % of 10 points
+    expect(flow(70)).toBeCloseTo(2 * flow(60), 9);
+    expect(flow(40)).toBeCloseTo(-flow(60), 9);
+    expect(at(fed(70), 's', 10)).toBeCloseTo(50 + 2 * 10, 6);
+    expect(at(fed(40), 's', 10)).toBeCloseTo(50 - 10, 6);
+  });
+
+  it('keeps the absolute rule for a cause with a unit: 10 clients a month add 10', () => {
+    const r = runStockFlow(
+      M([F('new', 10, { role: 'external', unit: 'clients/month' }), F('clients', 0, { kind: 'stock', unit: 'clients' })], [L('new', 'clients', { rate: 100 })], 10),
+    );
+    expect(at(r, 'clients', 1)).toBeCloseTo(10, 6);
+    expect(at(r, 'clients', 10)).toBeCloseTo(100, 6);
+    // And the simple choice, normal, is 10 % of it.
+    expect(at(fed(10, { unit: 'clients/month' }), 's', 10)).toBeCloseTo(50 + 10, 6);
+  });
+
+  it('seeks its goal and stays there, instead of running to 100', () => {
+    const run = (goal: number, actual: number) =>
+      runStockFlow(
+        M(
+          [F('goal', goal, { role: 'lever' }), F('gap', 50), F('action', 50), F('actual', actual, { kind: 'stock' })],
+          [L('goal', 'gap'), L('actual', 'gap', { polarity: -1 }), L('gap', 'action'), L('action', 'actual')],
+          60,
+        ),
+      );
+    for (const [goal, actual] of [[80, 20], [30, 70]]) {
+      const s = run(goal, actual).values.actual;
+      expect(Math.abs(s[s.length - 1] - goal)).toBeLessThan(0.05 * goal);
+      // From month 36 on it stays within 5 % of the goal.
+      expect(s.slice(360).every((v) => Math.abs(v - goal) < 0.05 * goal)).toBe(true);
+    }
   });
 });
 
@@ -320,7 +380,7 @@ describe('loops that tie for dominance', () => {
       [
         F('a', 40, stock), F('ga', 3, { formula: '[a] * ([r] / 60 - 0.7) * 0.25', min: null }),
         F('b', 30, stock), F('gb', 2.25, { formula: `[b] * ([r] / 60 - 0.7) * ${rateB}`, min: null }),
-        F('r', 60, stock), F('regen', 50, { role: 'lever' }),
+        F('r', 60, stock), F('regen', 50, { role: 'lever', unit: 'tons' }),
       ],
       [
         L('a', 'ga', { strength: 'strong' }), L('ga', 'a', { strength: 'strong', rate: 100 }),
