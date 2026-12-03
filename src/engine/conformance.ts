@@ -1,8 +1,10 @@
 import { engineFor } from './engine';
 import * as F from './features';
-import { normalizeModel } from './model';
-import { LINEAR_ONLY_CASES, REFERENCE_CASES, type Criterion, type GoalRef, type ReferenceCase } from './referenceModes';
+import { FLAT_POINTS } from './flat';
 import { HELD_NEAR, heldSpans, limitsOf } from './limits';
+import { normalizeModel } from './model';
+import { scaleOf } from './quantity';
+import { REFERENCE_CASES, type Criterion, type GoalRef, type ReferenceCase } from './referenceModes';
 import { isIndex } from './stockflow';
 import type { Factor, LinkStrength, LiveNudge, ScenarioModel, SimulationResult } from './types';
 
@@ -15,12 +17,14 @@ import type { Factor, LinkStrength, LiveNudge, ScenarioModel, SimulationResult }
  * Styles: (a) the pure causal loop diagram as a participant draws it, with the studio's defaults: every
  * variable an index starting at 50, every arrow normal, instant unless the diagram marks a delay; (b) the
  * same plus the case's one documented disturbance, a nudge; (c) the expert version with stocks and formulas.
+ * Style (a) is scored as an equilibrium test, not on shape: a diagram at rest pushes nothing, so it must stay where
+ * it is until something disturbs it (Sterman, Business Dynamics, ch. 4). Its shape is scored in (b).
  */
 
 export type Style = 'a' | 'b' | 'c';
 export const STYLES: Style[] = ['a', 'b', 'c'];
 export const STYLE_NAMES: Record<Style, string> = {
-  a: 'pure CLD, studio defaults (index variables at 50, normal arrows, instant unless //)',
+  a: 'pure CLD, studio defaults (index variables at 50, normal arrows, instant unless //), scored as an equilibrium test',
   b: '(a) plus one documented disturbance (a nudge)',
   c: 'expert version with stocks and ƒx formulas',
 };
@@ -74,9 +78,7 @@ export function buildModel(c: ReferenceCase, style: Style, variant: Variant = BA
       ...(o.rate !== undefined ? { rate: o.rate } : {}),
     }));
   } else {
-    factors = c.cld.variables.map((x, i) =>
-      factor(x.id, x.label, variant.start ?? x.initial ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}) }),
-    );
+    factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}) }));
     links = c.cld.links.map(([source, target, polarity, delay, kind], i) => ({
       id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: variant.strength, curvature: 0.12,
       delay: delay ? (variant.delay ?? delay) : 'instant',
@@ -132,31 +134,27 @@ export function describe(cr: Criterion): string {
 const goalName = (g: GoalRef) => (typeof g === 'number' ? String(g) : `the ${g.variable}`);
 
 /**
- * The first step at which one of the carriers is held at its limit (`heldSpans`, as the chart marks it), or the
- * end of the run.
+ * The part of a series before its variable is held at one of its limits (`heldSpans`, with the chart's `near` rule):
+ * a reinforcing loop that runs into the index ceiling of 100 is cut off there, not levelled off by its own
+ * structure. `at` is where the cut falls, as a share of the series, or null when it is never held.
  */
-export function heldFrom(model: ScenarioModel, r: SimulationResult, carriers: string[]): number {
-  let first = r.times.length;
-  for (const id of carriers) {
-    const f = model.factors.find((x) => x.id === id);
-    if (!f) continue;
-    const { lo, hi } = limitsOf(f);
-    const span = Number.isFinite(hi - lo) ? hi - lo : 100;
-    for (const h of heldSpans(r.values[id], lo, hi, { near: HELD_NEAR * span })) first = Math.min(first, h.start);
-  }
-  return first;
+export function untilHeld(series: number[], f: Factor): { series: number[]; at: number | null } {
+  const { lo, hi } = limitsOf(f);
+  const span = Number.isFinite(hi - lo) ? hi - lo : scaleOf(f);
+  const held = heldSpans(series, lo, hi, { near: HELD_NEAR * span })[0];
+  return held ? { series: series.slice(0, held.start + 1), at: held.start / Math.max(1, series.length - 1) } : { series, at: null };
 }
 
 /**
- * Scores one criterion on a run, from step `from` on, and for `accelerating` with `untilHeld` up to step `held`
- * (see `heldFrom`). A curve that does not move has no shape, so it fails every shape criterion.
+ * Scores one criterion on a run, from step `from` on. A curve that does not move has no shape, so it fails every shape
+ * criterion. With the model's `factors`, acceleration and the absence of a plateau are measured only until the
+ * variable, or the first of `carriers`, is held at its limit (`untilHeld`): a hard ceiling is a limit, not a plateau.
  */
-export function measure(cr: Criterion, r: SimulationResult, from = 0, held = Infinity): Measure {
-  const until = cr.kind === 'accelerating' && cr.untilHeld ? held : undefined;
+export function measure(cr: Criterion, r: SimulationResult, from = 0, factors?: Factor[], carriers: string[] = []): Measure {
   const series = (id: string) => {
     const s = r.values[id];
     if (!s) throw new Error(`no variable ${id}`);
-    return s.slice(from, until);
+    return s.slice(from);
   };
   const s = series(cr.variable);
   if (s.some((x) => !Number.isFinite(x))) return { pass: false, value: 'not finite' };
@@ -167,6 +165,21 @@ export function measure(cr: Criterion, r: SimulationResult, from = 0, held = Inf
   if (cr.kind === 'moves') return { pass: moving, value: `range ${fmt(F.range(s))}` };
   if (!moving) return { pass: false, value: 'flat' };
   const goal = (g: GoalRef) => (typeof g === 'number' ? g : series(g.variable).at(-1)!);
+  const f = factors?.find((x) => x.id === cr.variable);
+  if (f && (cr.kind === 'accelerating' || (cr.kind === 'plateau' && !cr.present))) {
+    // B-073: in escalation B slows once A is capped at 100, so the cut falls where the first carrier is held.
+    let cut = untilHeld(s, f);
+    for (const id of carriers) {
+      const g = factors?.find((x) => x.id === id);
+      const other = g && id !== cr.variable ? untilHeld(series(id), g) : null;
+      if (other?.at != null && (cut.at === null || other.at < cut.at)) cut = { series: s.slice(0, other.series.length), at: other.at };
+    }
+    if (cut.at !== null) {
+      if (cut.series.length < 3) return { pass: false, value: 'held at its limit from the start' };
+      const m = measure(cr, { ...r, values: { ...r.values, [cr.variable]: cut.series } });
+      return { ...m, value: `${m.value} until held at its limit (${fmt(cut.at, 2)})` };
+    }
+  }
   switch (cr.kind) {
     case 'monotone': {
       const tp = F.turningPoints(s);
@@ -186,8 +199,7 @@ export function measure(cr: Criterion, r: SimulationResult, from = 0, held = Inf
     }
     case 'accelerating': {
       const a = F.acceleration(s);
-      const cut = until !== undefined && until < r.times.length ? ` until held at ${fmt(r.times[until])}` : '';
-      return { pass: a >= cr.min, value: `${fmt(a, 2)}×${cut}` };
+      return { pass: a >= cr.min, value: `${fmt(a, 2)}×` };
     }
     case 'overshoot': {
       const o = F.overshoot(s, goal(cr.goal));
@@ -228,6 +240,20 @@ export function measure(cr: Criterion, r: SimulationResult, from = 0, held = Inf
   }
 }
 
+/** Style (a): whether every variable stays within FLAT_POINTS of its start, in points of its scale. */
+export function equilibrium(model: ScenarioModel, r: SimulationResult): Measure {
+  let worst = 0;
+  let who = '';
+  for (const f of model.factors) {
+    const s = r.values[f.id];
+    for (const x of s) {
+      const d = (Math.abs(x - s[0]) / scaleOf(f)) * 100;
+      if (!(d <= worst)) (worst = d), (who = f.id);
+    }
+  }
+  return { pass: worst <= FLAT_POINTS, value: `${fmt(worst, 2)} points${worst > 0 ? ` (${who})` : ''}` };
+}
+
 /** One row of the matrix: a criterion, its result per style (null: does not apply). */
 export interface Row {
   caseId: string;
@@ -265,15 +291,18 @@ function withinBounds(model: ScenarioModel, r: SimulationResult): { pass: boolea
   return { pass: true, value: 'finite, in bounds' };
 }
 
-/** A case scored in fewer styles than all three: a limit variant, scored in style (b) only. */
-export type ScoredCase = ReferenceCase & { styles?: Style[] };
+/** A case scored in fewer styles than all three, or (`scored: false`) only reported. */
+export type ScoredCase = ReferenceCase & { styles?: Style[]; scored?: false };
 
-/** Each case's limit variant (B-065) as a case of its own: the same diagram with its limit arrows, in style (b). */
-export const limitVariants = (cases: ReferenceCase[]): ScoredCase[] =>
+/**
+ * Each case's linear-only diagram (`linearOnly`) as a case of its own, `<id>-linear`, in style (b): reported in the
+ * matrix, but not scored, because ordinary arrows cannot make the reference mode.
+ */
+export const linearOnlyCases = (cases: ReferenceCase[]): ScoredCase[] =>
   cases.flatMap((c) =>
-    c.limitVariant
-      ? [{ ...c, id: `${c.id}-limit`, name: `${c.name}, with a limit arrow`, kind: c.kind, cld: { variables: c.cld.variables, links: c.limitVariant.links }, styles: ['b' as Style],
-          referenceMode: `${c.referenceMode} *Limit arrow:* ${c.limitVariant.why}` }]
+    c.linearOnly
+      ? [{ ...c, id: `${c.id}-linear`, name: `${c.name}, linear arrows only`, cld: c.linearOnly.cld, disturbance: c.linearOnly.disturbance ?? c.disturbance, linearOnly: undefined, styles: ['b' as Style], scored: false as const,
+          referenceMode: `*Reported, not scored.* ${c.linearOnly.why}` }]
       : [],
   );
 
@@ -283,11 +312,13 @@ export function scoreCase(c: ScoredCase): CaseResult {
   const rows: Row[] = c.criteria.map((cr) => ({
     caseId: c.id, criterion: criterionId(cr), description: `${cr.variable}: ${describe(cr)}`, cells: { a: null, b: null, c: null },
   }));
+  const shaped = (style: Style) => style !== 'a';
   const extra = (criterion: string, description: string): Row => {
     const row: Row = { caseId: c.id, criterion, description, cells: { a: null, b: null, c: null } };
     rows.push(row);
     return row;
   };
+  const atRest = styles.includes('a') ? extra('equilibrium', `at rest, every variable stays within ${FLAT_POINTS} points of its start`) : null;
   const detected = c.archetype ? extra('detected', `the studio recognises ${c.archetype} in the diagram`) : null;
   const strength = extra('sweep.strength', 'every criterion still holds with gentle and with strong arrows');
   const delay = extra('sweep.delay', 'every criterion still holds with every delay short, and with every delay long');
@@ -298,12 +329,12 @@ export function scoreCase(c: ScoredCase): CaseResult {
   for (const style of styles) {
     const base = run(c, style);
     const from = fromStep(c, style, BASE.dt);
-    const held = heldFrom(base.model, base.result, c.carriers);
-    c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from, held)));
+    if (shaped(style)) c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from, base.model.factors, c.carriers)));
+    if (atRest && style === 'a') atRest.cells.a = equilibrium(base.model, base.result);
     const allHold = (variant: Variant) => {
       const { model, result } = run(c, style, variant);
-      const until = heldFrom(model, result, c.carriers);
-      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt), until).pass).map(criterionId);
+      if (!shaped(style)) return equilibrium(model, result).pass ? [] : ['equilibrium'];
+      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt), model.factors, c.carriers).pass).map(criterionId);
       return failed;
     };
     const sweep = (variants: Variant[], name: (v: Variant) => string): Measure => {
@@ -337,20 +368,17 @@ export function scoreCase(c: ScoredCase): CaseResult {
 }
 
 /** The whole matrix: every case, every style, every criterion. */
-export function runConformance(cases: ReferenceCase[] = REFERENCE_CASES, linearOnly: ScoredCase[] = LINEAR_ONLY_CASES): CaseResult[] {
-  return [...cases, ...limitVariants(cases), ...linearOnly].map(scoreCase);
+export function runConformance(cases: ReferenceCase[] = REFERENCE_CASES): CaseResult[] {
+  return [...cases, ...linearOnlyCases(cases)].map(scoreCase);
 }
-
-/** The results that count: every case but those reported only (`linearOnly`). */
-export const scored = (results: CaseResult[]) => results.filter((x) => !x.case.linearOnly);
 
 /** The key of one cell, as `KNOWN_FAILING` names it: case, style, criterion. */
 export const cellKey = (caseId: string, style: Style, criterion: string) => `${caseId} ${style} ${criterion}`;
 
-/** Pass and total per style. */
+/** Pass and total per style, over the scored cases. */
 export function totals(results: CaseResult[]): Record<Style, { pass: number; total: number }> {
   const out = { a: { pass: 0, total: 0 }, b: { pass: 0, total: 0 }, c: { pass: 0, total: 0 } };
-  for (const { rows } of scored(results))
+  for (const { rows } of results.filter((x) => x.case.scored !== false))
     for (const row of rows)
       for (const style of STYLES) {
         const cell = row.cells[style];
@@ -361,7 +389,10 @@ export function totals(results: CaseResult[]): Record<Style, { pass: number; tot
   return out;
 }
 
-/** Per style, how many basic modes and archetypes reproduce their reference mode at the base run: every shape criterion passes. */
+/**
+ * Per style, how many basic modes and archetypes reproduce their reference mode at the base run: every shape criterion
+ * passes. In style (a), which has no shape criteria, how many stay at rest.
+ */
 export function reproduced(results: CaseResult[]): Record<Style, { modes: number; archetypes: number }> {
   const out = { a: { modes: 0, archetypes: 0 }, b: { modes: 0, archetypes: 0 }, c: { modes: 0, archetypes: 0 } };
   for (const { case: c, rows } of results)
@@ -370,11 +401,12 @@ export function reproduced(results: CaseResult[]): Record<Style, { modes: number
   return out;
 }
 
-const reproduces = (c: ReferenceCase, rows: Row[], style: Style) => rows.slice(0, c.criteria.length).every((row) => row.cells[style]?.pass);
+const reproduces = (c: ReferenceCase, rows: Row[], style: Style) =>
+  style === 'a' ? rows.some((row) => row.criterion === 'equilibrium' && row.cells.a?.pass) : rows.slice(0, c.criteria.length).every((row) => row.cells[style]?.pass);
 
-/** Every failing cell, as keys. */
+/** Every failing cell of the scored cases, as keys. */
 export function failing(results: CaseResult[]): string[] {
-  return scored(results).flatMap(({ rows }) => rows.flatMap((row) => STYLES.flatMap((s) => (row.cells[s] && !row.cells[s]!.pass ? [cellKey(row.caseId, s, row.criterion)] : []))));
+  return results.filter((x) => x.case.scored !== false).flatMap(({ rows }) => rows.flatMap((row) => STYLES.flatMap((s) => (row.cells[s] && !row.cells[s]!.pass ? [cellKey(row.caseId, s, row.criterion)] : []))));
 }
 
 const escape = (text: string) => text.replace(/\|/g, '\\|');
@@ -385,7 +417,7 @@ export function renderMarkdown(results: CaseResult[]): string {
   const t = totals(results);
   const r = reproduced(results);
   const base = results.filter((x) => !x.case.styles);
-  const variants = scored(results).filter((x) => x.case.styles);
+  const linear = results.filter((x) => x.case.scored === false);
   const modes = base.filter((x) => x.case.kind === 'mode').length;
   const archetypes = base.length - modes;
   const pct = (x: { pass: number; total: number }) => `${Math.round((100 * x.pass) / Math.max(1, x.total))}%`;
@@ -399,7 +431,11 @@ export function renderMarkdown(results: CaseResult[]): string {
     '',
     ...STYLES.map((s) => `- **(${s})** ${STYLE_NAMES[s]}`),
     '',
-    'A cell reads `pass` or `FAIL`, then what was measured at the base run (normal strength, delays as drawn, dt 0.1). Shape is measured from the disturbance on in style (b). A curve that does not move fails every shape criterion. The sweeps rerun the case at gentle and strong strength (in style (c) every rate × 0.7 and × 1.4), with every delay short and long, and at dt 0.05 and 0.25. `–`: does not apply.',
+    `Style (a) is an equilibrium test, not a shape test: with every variable at the middle of its index the diagram pushes nothing, and a system in equilibrium stays there until something disturbs it (Sterman, Business Dynamics, ch. 4), so each case must stay within ${FLAT_POINTS} points of its start and be recognised as its archetype; its shape is scored in (b).`,
+    '',
+    'A cell reads `pass` or `FAIL`, then what was measured at the base run (normal strength, delays as drawn, dt 0.1). Shape is measured from the disturbance on in style (b). A curve that does not move fails every shape criterion. Acceleration and "no plateau" are measured only until the variable is held at its limit (the chart\'s limit marker), because a hard ceiling is a limit, not a plateau. The sweeps rerun the case at gentle and strong strength (in style (c) every rate × 0.7 and × 1.4), with every delay short and long, and at dt 0.05 and 0.25. `–`: does not apply.',
+    '',
+    'Where the textbook structure is non-linear (S-shaped growth, overshoot and collapse, limits to growth, tragedy of the commons), the scored diagram carries it as a participant marks it on the simple face: a limit arrow or a variable marked as stock. The same diagram with ordinary arrows only is reported below as `<case>, linear arrows only`, but not scored: linear arrows cannot make these modes (Sterman, ch. 9).',
     '',
     '## Totals',
     '',
@@ -407,26 +443,23 @@ export function renderMarkdown(results: CaseResult[]): string {
     '|---|---|---|---|',
     ...STYLES.map((s) => `| (${s}) | ${t[s].pass} | ${t[s].total} | ${pct(t[s])} |`),
     '',
-    'Reference mode reproduced at the base run (every shape criterion of the case passes):',
+    'Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:',
     '',
     '| Style | Basic modes | Archetypes |',
     '|---|---|---|',
     ...STYLES.map((s) => `| (${s}) | ${r[s].modes}/${modes} | ${r[s].archetypes}/${archetypes} |`),
     '',
-    ...(variants.length
-      ? [
-          `Limit variants (B-065), the diagram with its limit arrow in style (b): ${variants.filter((x) => reproduces(x.case, x.rows, 'b')).length}/${variants.length} reproduce their reference mode.`,
-          '',
-        ]
+    ...(linear.length
+      ? [`Linear arrows only, reported, not scored, style (b): ${linear.filter((x) => reproduces(x.case, x.rows, 'b')).length}/${linear.length} reproduce their reference mode.`, '']
       : []),
     '## Per case',
     '',
     '| Case | (a) | (b) | (c) |',
     '|---|---|---|---|',
     ...results.map(({ case: c, rows }) => {
-      if (c.linearOnly) return `| [${c.name}](#${c.id}) | reported, not scored | | |`;
-      const per = totals([{ case: c, rows }]);
-      return `| [${c.name}](#${c.id}) | ${STYLES.map((s) => (per[s].total ? `${per[s].pass}/${per[s].total}` : '–')).join(' | ')} |`;
+      const per = totals([{ case: { ...c, scored: undefined }, rows }]);
+      const note = c.scored === false ? ' (reported, not scored)' : '';
+      return `| [${c.name}](#${c.id}) | ${STYLES.map((s) => (per[s].total ? `${per[s].pass}/${per[s].total}${note}` : '–')).join(' | ')} |`;
     }),
     '',
   ];
@@ -437,7 +470,6 @@ export function renderMarkdown(results: CaseResult[]): string {
       '',
       `${c.referenceMode} *Source:* ${c.source}. *Disturbance in (b):* ${c.disturbance.factorId} ${c.disturbance.delta > 0 ? '+' : ''}${c.disturbance.delta} at time ${c.disturbance.time}. ${c.disturbance.why}`,
       '',
-      ...(c.linearOnly ? [`*Reported, not scored:* ${c.linearOnly}`, ''] : []),
       '| Criterion | (a) | (b) | (c) |',
       '|---|---|---|---|',
       ...rows.map((row) => `| \`${row.criterion}\` ${escape(row.description)} | ${STYLES.map((s) => cell(row.cells[s])).join(' | ')} |`),

@@ -277,13 +277,13 @@ describe('System archetypes: interface words', () => {
 });
 
 describe('limit arrows (B-065)', () => {
-  // The limit variants of the reference cases: the same diagram with the braking arrow drawn as a limit.
+  // The reference cases drawn with a limit arrow, against the same diagram with ordinary arrows only (`linearOnly`).
   it('leave the loops and the archetype recognised, a limit counting as opposite whichever direction it is drawn', async () => {
     const { REFERENCE_CASES } = await import('./referenceModes');
     const { buildModel } = await import('./conformance');
-    for (const c of REFERENCE_CASES.filter((x) => x.limitVariant)) {
-      const variant = { ...c, cld: { variables: c.cld.variables, links: c.limitVariant!.links } };
-      const plain = buildModel(c, 'b').model;
+    for (const c of REFERENCE_CASES.filter((x) => x.archetype && x.cld.links.some((l) => l[4] === 'limit'))) {
+      const variant = c;
+      const plain = buildModel({ ...c, cld: c.linearOnly!.cld }, 'b').model;
       for (const flip of [false, true]) {
         const { model } = buildModel(variant, 'b');
         expect(model.links.filter((l) => l.limit).length, c.id).toBeGreaterThan(0);
@@ -291,8 +291,13 @@ describe('limit arrows (B-065)', () => {
         const engine = engineFor(model);
         const loops = engine.loops(model);
         const plainLoops = engineFor(plain).loops(plain);
-        // Every loop of the plain diagram is still there, with the same type.
-        for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        // Every loop of the plain diagram is still there, with the same type. A diagram that adds a variable (the
+        // tragedy's resource stock, B-077) routes a loop through it and may add loops of its own, so there it keeps at
+        // least as many loops of each type.
+        const extra = c.cld.variables.length > c.linearOnly!.cld.variables.length;
+        if (!extra) for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        else for (const type of ['R', 'B'])
+          expect(loops.filter((x) => x.type === type).length, `${c.id} ${type}`).toBeGreaterThanOrEqual(plainLoops.filter((x) => x.type === type).length);
         expect(engine.archetypes(model, loops).map((a) => a.type), c.id).toContain(c.archetype);
       }
     }

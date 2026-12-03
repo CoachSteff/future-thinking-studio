@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BASE, buildModel, heldFrom, measure, simulate } from './conformance';
-import { LINEAR_ONLY_CASES, REFERENCE_CASES, type ReferenceCase } from './referenceModes';
+import { BASE, buildModel, measure, simulate } from './conformance';
+import { REFERENCE_CASES, type ReferenceCase } from './referenceModes';
 import type { ScenarioModel } from './types';
 
 // B-073: why escalation drawn with "A relative to B" cannot climb, and that the diagram with stocks and a wish to
 // be ahead does (docs/model-rules.md).
-const relative = LINEAR_ONLY_CASES.find((c) => c.id === 'escalation-relative')!;
 const escalation = REFERENCE_CASES.find((c) => c.id === 'escalation')!;
+const relative: ReferenceCase = { ...escalation, cld: escalation.linearOnly!.cld, disturbance: escalation.linearOnly!.disturbance! };
 const activityAsStock = (m: ScenarioModel) => m.factors.forEach((f) => f.id.startsWith('act') && (f.kind = 'stock'));
 const run = (c: ReferenceCase, strength: 'gentle' | 'normal' | 'strong', tweak?: (m: ScenarioModel) => void) => {
   const { model, nudges } = buildModel(c, 'b', { ...BASE, strength });
@@ -29,8 +29,8 @@ describe('escalation with stocks and a wish to be ahead', () => {
     for (const strength of ['gentle', 'normal', 'strong'] as const) {
       const { model, r } = run(escalation, strength);
       const from = r.times.findIndex((t) => t >= 1);
-      const held = heldFrom(model, r, escalation.carriers);
-      for (const cr of escalation.criteria) expect(measure(cr, r, from, held).pass, `${strength} ${cr.variable}.${cr.kind}`).toBe(true);
+      for (const cr of escalation.criteria)
+        expect(measure(cr, r, from, model.factors, escalation.carriers).pass, `${strength} ${cr.variable}.${cr.kind}`).toBe(true);
     }
   });
 });

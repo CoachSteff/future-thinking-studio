@@ -925,8 +925,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "The felt gap between the AI use leadership wants and what really happens: the problem symptom.",
         desirability: -1,
-        formula: "100 - [Visible tool usage] * 0.7 - [Real workflow adoption] * 0.6",
-        initial: 65
+        formula: "130 - [Visible tool usage] * 0.9 - [Real workflow adoption] * 0.6",
+        initial: 41
       },
       {
         id: "mandates",
@@ -941,8 +941,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         note: "Top-down rules and targets to use AI tools: the symptomatic solution.",
         desirability: 0,
-        formula: "[Adoption pressure] * 0.6 + [Mandate policy] * 0.7",
-        initial: 40
+        formula: "[Adoption pressure] * 0.9 + [Mandate policy] * 0.7",
+        initial: 75
       },
       {
         id: "usage",
@@ -958,7 +958,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         note: "Logins, prompts and dashboards that show tools are being used.",
         desirability: 0,
         formula: "[Tool mandates]",
-        initial: 40
+        initial: 75
       },
       {
         id: "coaching",
@@ -1188,7 +1188,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 1
+        rate: 1.2
       },
       {
         id: "coaching-safety",
@@ -1293,7 +1293,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ai-4",
         title: "4. Compare the strategies",
-        note: "Mandate only pushes visible usage high while real adoption collapses and safety runs out after almost three years. Safety and coaching first starts worse, as adoption pressure climbs in the first months, then wins: skills level off below the top.",
+        note: "Mandate only pushes visible usage high while real adoption collapses and safety runs out after about two and a half years. Safety and coaching first starts worse, as adoption pressure climbs in the first months, then wins: skills level off below the top.",
         visibleFactorIds: [
           "pressure",
           "mandates",
