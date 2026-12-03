@@ -295,3 +295,19 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-02 — v0.12.0: formula window, random and decision functions, CSP, iPhone
 - Done: B-042, B-045, B-046, B-047, B-032, B-027 (see the sprint above). The build now ships a strict Content-Security-Policy.
 - Verified: 292 tests, tsc, build.
+
+## 2026-12-03 09:10 — Sprint 261203-steady-ocean: measuring the curves against the textbook
+- Done: B-062 conformance harness (15 reference cases × 3 modelling styles × sweeps, `npm run conformance`,
+  `docs/conformance.md`); B-067 limit marker on the charts; B-068 nine prediction shapes with "right direction",
+  plus a fix: shapes were classified on raw 0..100 values instead of 0..1. B-063 (only stocks and // carry time)
+  and B-064 (an index cause pours its distance from 50 into a stock) are complete on branch `engine-fixes`.
+- B-071 round 1, done by the agent at Steff's request (not a blind human prediction): the textbook shape of each
+  of the 10 archetype cases (style (b), one start value moved) as the prediction, the shape the studio classifies
+  as the result. Current engine: 1 of 10 match (only the balancing loop with delay). With `engine-fixes`: 5 of 10
+  (shifting the burden, eroding goals, success to the successful, fixes that fail, balancing loop with delay).
+  Misses with the fixes: limits to growth, tragedy of the commons, growth and underinvestment and accidental
+  adversaries run to 100 (need the limit arrow, B-065); escalation goes flat at 55. Cases and scores: session
+  261203-steady-ocean data/b071/.
+- Conformance, style (b): 35/106 → 66/106 with the fixes; archetypes reproduced 0/10 → 4/10; style (c) 119/119.
+- Next: B-070 realigns the starters on `engine-fixes` (7 starter tests fail there), then merge; B-065 limit arrow;
+  B-066 "nothing moves" message and step test.

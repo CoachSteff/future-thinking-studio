@@ -622,7 +622,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   },
   {
     name: 'control_simulation',
-    description: 'Controls the simulation on screen: open or close the panel, play, pause, restart, jump to a moment, set the speed, or apply a pulse now.',
+    description: 'Controls the simulation on screen: open or close the panel, play, pause, restart, jump to a moment, set the speed, apply a pulse now, or test a disturbance: restart the run with one step on one variable (the model itself does not change).',
     parameters: {
       type: 'object',
       properties: {
@@ -632,6 +632,12 @@ export const STUDIO_ACTIONS: StudioAction[] = [
         time: { type: 'number' },
         speed: { type: 'number', description: '1 (normal) or 2 (double speed).' },
         pulse: { type: 'object', properties: { variable: ref('By name or id.'), change: { type: 'number' } }, required: ['variable', 'change'] },
+        disturbance: {
+          type: 'object',
+          description: 'A step test: the run starts over and plays, with only this step. Change in the variable\'s own units (10 is 10 points of an index); at defaults to 1.',
+          properties: { variable: ref('By name or id.'), change: { type: 'number' }, at: { type: 'number' } },
+          required: ['variable', 'change'],
+        },
       },
     },
     run: (args) => {
@@ -643,6 +649,11 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (args.pulse) {
         const p = args.pulse as Record<string, unknown>;
         run.nudge(factorOf(p.variable).id, num(p.change, 'change'));
+      }
+      if (args.disturbance) {
+        const d = args.disturbance as Record<string, unknown>;
+        const at = d.at === undefined ? 1 : num(d.at, 'at');
+        run.disturb(factorOf(d.variable).id, num(d.change, 'change'), Math.max(0, Math.min(model().meta.horizon, at)));
       }
       if (args.play !== undefined) run.setPlaying(!!args.play);
       const now = useRun.getState();

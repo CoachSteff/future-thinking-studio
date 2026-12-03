@@ -1,55 +1,48 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 73
+next_id: 77
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
-- Done when: (1) `classifyShape` and `shapeCurve` (src/engine/shape.ts) know `exponential-rise`, `exponential-fall`, `s-curve` and `oscillation` next to today's five, with the numeric rule for each written in a comment (for example oscillation = >= 2 turning points each larger than the threshold, so `random()` noise does not count). (2) Unit tests on series generated from each shape's textbook formula (exponential, logistic, damped sine) plus noisy variants, and the existing five-shape tests unchanged and green. (3) Old saved predictions with the five original shapes load and score as before. (4) A prediction of `rise` against an `exponential-rise` or `s-curve` run (and `fall` against `exponential-fall`) is reported as "right direction", not as wrong. (5) The prediction picker shows the nine shapes, each with a small sketch, usable by keyboard and touch; the assistant's `set prediction` action accepts the new shapes (actions parity test passes). (6) Once B-062 is on main: `classifyShape` gives the expected shape on the style (c) series of the 5 basic modes (test). (7) Labels in NL, EN, FR. (8) `npm test`, `npx tsc -b`, `npm run build` pass; picker screenshot under `vite preview`.
-- Started: 2026-12-03
-- Notes: 2026-12-03 lead review: criteria 1-5, 7, 8 pass (311 tests, tsc, build, picker screenshot), merged to main; criterion 6 waits on B-062. `rise`/`fall` ghost lines are now straight (the eased curve classified as s-curve).
-- Sprint: 261203-steady-ocean · worker: 261203-windy-flint · attempt: 1
-
-## Ready
-### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
-- Done when: (1) In the B-062 harness, goal seeking as a pure CLD (goal lever 80 -S-> gap, actual -O-> gap, gap -S-> action -S-> actual, no //) moves monotonically toward the goal, overshoots < 2% and ends within 5% of it, in styles (b) and (c). (2) The same loop with one long // on action -> actual overshoots and shows >= 2 turning points around the goal. (3) A two-variable reinforcing loop with one variable at 60 still grows. (4) Curves are dt-invariant within 1% (dt 0.1 vs 0.05) for every B-062 case. (5) Every B-062 `KNOWN_FAILING` entry this fixes is removed and `docs/conformance.md` is regenerated; the commit message gives the before/after totals. (6) The chosen rule is written in the `kindOf`/`level` comments in stockflow.ts. (7) Starter behaviour tests: any that break are listed by name in the hand-back with the measured value, none loosened (realignment is B-070). (8) Loop dominance (dominance.ts tests) still passes. (9) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: cause (src/engine/stockflow.ts): every index variable with causes is a `level`, a first-order lag of `LEVEL_TIME` 2 with gain `LEVEL_RATE` 110-160%. Three levels in a loop make a third-order system that oscillates without any delay and stops short of the goal (goal 80 ends at 71). Direction: only stocks and // arrows should carry time in a CLD; a gap-closing balancing loop must close the whole gap (no steady-state error). Choose and document the rule in the `kindOf`/`level` comments. Old saved models and share links may change behaviour (Steff, 2026-12-03: not in production yet). Starter tests may break: record which ones and leave realignment to B-070, but do not loosen them silently.
-- Merge gate: merges to main only after B-071's first prediction round (Steff), so the baseline is measured on the old engine.
-- Sprint: 261203-steady-ocean, phase 2: spawned once B-062 is on main
-
-### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
-- Done when: (1) A stock whose causes are index variables at 50 has zero net flow, so a model with every variable at its start value stays flat (B-062 style (a) cases with a stock). (2) A stock fed by a cause above 50 grows and below 50 drains, in proportion to the distance from 50 (unit test: cause 60 and 70 give flows in ratio 1:2, cause 40 the negative of 60). (3) Goal seeking with `actual` as a stock (style (c)) reaches its goal within 5% and stays there, instead of running to 100. (4) Stocks fed by variables with a unit keep today's absolute rule (unit test: 10 clients/month adds 10). (5) Every B-062 `KNOWN_FAILING` entry this fixes is removed and `docs/conformance.md` regenerated. (6) Starter behaviour tests that break are listed by name with measured values, none loosened. (7) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: today an inflow is `STOCK_RATE` % of the cause's absolute value, so an index at 50 adds 5 per time unit forever (stockflow.ts, the `else` branch of the flow loop in `derivatives`).
-- Merge gate: merges to main only after B-071's first prediction round (Steff). Touches the same `derivatives` loop as B-063: whichever lands second merges main and reruns the harness.
-- Sprint: 261203-steady-ocean, phase 2: spawned once B-062 is on main
-
 ### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
-- Done when: a link can be set to "limit" on the simple face (not only behind ƒx), with an S/O-independent meaning: the effect weakens the target's growth multiplicatively as the cause approaches its maximum (for example `× (1 − x/K)`); the limits-to-growth CLD of B-062 with a limit arrow gives an S-curve (inflection point, then a plateau, no decline) in styles (a)-with-disturbance and (b), and overshoot and collapse appears only when the limit itself erodes or sits behind a //; tragedy of the commons with a limit on the shared resource rises, then collapses; loop detection and archetype detection still recognise the loop; help text in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Done when: (1) Work on top of branch `engine-fixes`. (2) A link can be set to "limit" on the simple face (Inspector, by mouse, keyboard and touch), with a meaning independent of S/O: the target's growth is multiplied by (1 - x/K) as the cause approaches its maximum; documented in docs/model-rules.md and a stockflow.ts comment. (3) B-062 gets a limit variant of limits to growth and tragedy of the commons (style (b) with the limit arrow): limits to growth gives an S-curve (inflection, then plateau, no decline) and tragedy rises then collapses; overshoot and collapse appears only when the limit itself erodes or sits behind a //; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses. (4) Loop detection and archetype detection still recognise the loops (tests). (5) A limit link survives share code, model file and library round trips (tests); every starter's share code is unchanged (fixture test). (6) The assistant can set a link to limit (actions parity test). (7) Help text in NL, EN, FR. (8) `npm test` (apart from starter tests still failing on `engine-fixes`, listed), `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
 - Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
+- Started: 2026-12-03
+- Notes: 2026-12-03 lead review of 8516dec: limit = growth × (1 − x/K), decline untouched, counts as opposite; limits to growth (b) with limit 9/9; criteria 1, 2, 4-8 pass. Sent back: tragedy with limit fails 2/8 in a stock-free diagram, so add a stock-drawn commons variant; hide Polarity for a limit link in the Inspector.
+- Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
 
-### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
-- Done when: when a run is flat for every variable (no change > 0.5 points), the Simulate chart says so in plain words ("Everything is in balance; change a starting value or a lever, or test a disturbance") instead of showing silent flat lines; a "Test a disturbance" action lets the user pick a variable and gives it a step (+10 points at time 1 by default, editable) as a live nudge, without changing the model; the B-062 style (a) cases plus this step give the reference mode for every archetype that B-063..B-065 made pass; labels in NL, EN, FR; works by keyboard and touch; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
-- Notes: a new variable starts at 50, the middle of the index, where it pushes nothing, so a freshly drawn diagram is in perfect equilibrium. This is the main reason Steff saw flat graphs. The engine already supports `nudges` (LiveNudge).
+## Ready
+### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
+- Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
+- Notes: needs B-065 merged first (limit arrow and its variants).
+
+### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean review
+- Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
+
+### B-074 Keep formula start values out of a loop of formula variables  `P3`
+- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
+- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
+
+### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
+- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
 
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
 
-### B-070 Realign the six starters with their archetype's reference mode  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063, B-064, B-065
-- Done when: each starter's baseline run meets the B-062 reference mode of the archetype it teaches, or its walkthrough says in one sentence why it shows a named variant (for example agency = overshoot and collapse, not a plain S-curve); `starters.behaviour.test.ts` checks the reference mode in addition to each story; every strategy still tells its story; the starter-codes fixture is regenerated from main's own source (see project memory B-045); `qr.test.ts` passes; the user guide's starter numbers are rechecked; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: today the starters pass because they are hand-tuned with units, stocks and ƒx, and tested against their own story only. Agency shows overshoot plus a damped wave; consultancy is labelled limits to growth but mostly drifts.
-
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
+- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers were updated on docs branch b070 (B-070), not yet merged.
 
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -124,11 +117,27 @@ last_groomed: 2026-11-30
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
-- Waiting on: Steff, one hour to make the first set of predictions before the engine changes land.
+- Notes: 2026-12-03 round 1 done by the agent at Steff's request (textbook shape as prediction, not blind): 1/10 on the current engine, 5/10 on `engine-fixes`; in PROGRESS.md. The merge gate on B-063/B-064 is lifted; round 2 (human) stays open.
+- Waiting on: Steff, a human prediction round on fresh cases after B-063..B-069, if she still wants the human measure.
 - Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
+- Done: 2026-12-03 · evidence: (1) stock fed by index causes at 50 stays flat, also through //, unit tests; (2) cause 60/70/40 give flow +1/+2/-1; (3) index-stock goal seeking ends at 80.02 (was 100); (4) unit causes keep absolute rule (10 clients/month adds 10); (5) matrix unchanged (no style (a) case has a stock); (6) starter tests fixed by B-070; (7) merged main c1fc1b2: 405/405, tsc, build; help text NL/EN/FR · worker 261203-golden-marsh · commits 390bdd8, 0ec8244
+
+### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
+- Done: 2026-12-03 · evidence: (1) goal seeking (b)/(c) monotone, 0% overshoot, ends 80.0; (2) with long // overshoot 53.6%, 4 turns; (3) 2-variable R loop grows (test); (4) dt error worst 0.16%; (5) KNOWN_FAILING 162 -> 131 (34 removed, 3 o&c/tragedy cells added pending B-065), (b) 35 -> 66/106; (6) rule in kindOf/accumulators comments; (7) starter tests fixed by B-070, none loosened; (8) dominance tests pass; (9) merged main c1fc1b2 + step-test record: 405/405, tsc, build · worker 261203-tidy-dove · commits 02d2c62, 616721b
+
+### B-070 Realign the six starters with their archetype's reference mode  `P2`
+- Done: 2026-12-03 · evidence: (1) on engine-fixes; (2) new reference-mode test per starter via features.ts: freelancer and shop balancing-with-delay, discount fixes-that-fail, AI shifting-the-burden pass; agency (overshoot and collapse) and consultancy (starts past its inflection) explain their variant in the walkthrough, NL/EN/FR; (3) the 7 failing tests pass, no test line removed (git diff shows additions only); AI walkthrough numbers updated; (4) starter-codes fixture regenerated (15/18 changed, shop unchanged), qr.test tightest margin 104; (5) guide numbers rechecked, docs branch b070 commit b388d0a (not merged, not deployed); (6) lead re-run on b070 392/392, tsc, conformance byte-identical · worker 261203-early-bear · commits 470f8ae, 27c1f83, 17a0b85
+
+### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
+- Done: 2026-12-03 · evidence: (1) on main; (2) 'Nothing moves' notice via src/engine/flat.ts (<= 0.5 points of scale), unit tests, gone after a step or on a moving starter; (3) 'Test a disturbance' form (variable, step +10, time 1) as a live nudge; useRun.test checks model, JSON, share code and undo history unchanged; assistant `control_simulation` takes `disturbance`; (4) stepTest.test.ts: style (a) + step reproduces 0/15 on main, `REPRODUCED` strict both ways, to be filled in on `engine-fixes` at merge; (5) NL/EN/FR, keyboard and touch (44 px) checked; (6) lead re-run 395 tests, tsc, build; 0 CSP violations under preview; screenshots in b066 worktree notes/b066/ · worker 261203-amber-copper · commit 2b68501
+
+### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
+- Done: 2026-12-03 · evidence: (1) four new shapes with numeric rules in classifyShape; (2) shape.test.ts 12 tests on textbook + noisy series, old tests green; (3) old five shapes score as before (predictions are not persisted); (4) `shapeVerdict` gives 'Right direction'; (5) nine-shape picker, keyboard + touch checked, assistant `predict` accepts nine; (6) shape.modes.test.ts: style (c) basic modes classify as exponential-rise, rise, s-curve, rise-fall, oscillation; also fixed a pre-existing bug: shapes were read on raw index values instead of 0..1, so tiny dips counted (consultancy Pricing power now 'Right direction'); (7) NL/EN/FR; (8) lead re-run 387 tests, tsc, build · worker 261203-windy-flint · commits b5d946d, 308cc21, merges c2c893f and this one
+
 ### B-062 Build an archetype conformance harness that scores simulated curves against textbook reference modes  `P1`
 - Done: 2026-12-03 · evidence: (1) referenceModes.ts, 15 cases with CLD, carriers, criteria, sources; (2) features.ts + 22 analytic-curve tests; (3) conformance.test.ts via normalizeModel + engineFor().run, styles a/b/c, strength/delay/dt sweeps, extreme conditions; (4) KNOWN_FAILING 162 cells, fails on new failure and on stale entry; (5) `npm run conformance` regenerates docs/conformance.md with no diff; (6) lead re-run 363 tests (382 after merge), tsc clean, conformance test ~1 s. Baseline: (a) 40/131, (b) 35/106, (c) 119/119; reference mode reproduced (a) 0/15, (b) 0/15, (c) 15/15 · worker 261203-sunny-stag · commit 25df580, merge 0eb5649
 
