@@ -23,13 +23,6 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 lead review of 390bdd8: criteria 1-5 pass (no style (a) case has a stock, so (1) rests on unit tests; the matrix does not move). 5 starter tests fail (agency clients, freelancer x2, AI adoption x2), none loosened, so 'npm test passes' fails until starters are realigned: B-063 and B-064 merge to main together with B-070, after B-071 round 1. Help text for stock links is being updated.
 - Sprint: 261203-steady-ocean · worker: 261203-golden-marsh · attempt: 1
 
-### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
-- Done when: (1) `classifyShape` and `shapeCurve` (src/engine/shape.ts) know `exponential-rise`, `exponential-fall`, `s-curve` and `oscillation` next to today's five, with the numeric rule for each written in a comment (for example oscillation = >= 2 turning points each larger than the threshold, so `random()` noise does not count). (2) Unit tests on series generated from each shape's textbook formula (exponential, logistic, damped sine) plus noisy variants, and the existing five-shape tests unchanged and green. (3) Old saved predictions with the five original shapes load and score as before. (4) A prediction of `rise` against an `exponential-rise` or `s-curve` run (and `fall` against `exponential-fall`) is reported as "right direction", not as wrong. (5) The prediction picker shows the nine shapes, each with a small sketch, usable by keyboard and touch; the assistant's `set prediction` action accepts the new shapes (actions parity test passes). (6) Once B-062 is on main: `classifyShape` gives the expected shape on the style (c) series of the 5 basic modes (test). (7) Labels in NL, EN, FR. (8) `npm test`, `npx tsc -b`, `npm run build` pass; picker screenshot under `vite preview`.
-- Started: 2026-12-03
-- Notes: 2026-12-03 lead review: criteria 1-5, 7, 8 pass (311 tests, tsc, build, picker screenshot), merged to main; criterion 6 waits on B-062. `rise`/`fall` ghost lines are now straight (the eased curve classified as s-curve).
-- Sprint: 261203-steady-ocean · worker: 261203-windy-flint · attempt: 1
-
 ## Ready
 ### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
@@ -132,6 +125,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
+- Done: 2026-12-03 · evidence: (1) four new shapes with numeric rules in classifyShape; (2) shape.test.ts 12 tests on textbook + noisy series, old tests green; (3) old five shapes score as before (predictions are not persisted); (4) `shapeVerdict` gives 'Right direction'; (5) nine-shape picker, keyboard + touch checked, assistant `predict` accepts nine; (6) shape.modes.test.ts: style (c) basic modes classify as exponential-rise, rise, s-curve, rise-fall, oscillation; also fixed a pre-existing bug: shapes were read on raw index values instead of 0..1, so tiny dips counted (consultancy Pricing power now 'Right direction'); (7) NL/EN/FR; (8) lead re-run 387 tests, tsc, build · worker 261203-windy-flint · commits b5d946d, 308cc21, merges c2c893f and this one
+
 ### B-062 Build an archetype conformance harness that scores simulated curves against textbook reference modes  `P1`
 - Done: 2026-12-03 · evidence: (1) referenceModes.ts, 15 cases with CLD, carriers, criteria, sources; (2) features.ts + 22 analytic-curve tests; (3) conformance.test.ts via normalizeModel + engineFor().run, styles a/b/c, strength/delay/dt sweeps, extreme conditions; (4) KNOWN_FAILING 162 cells, fails on new failure and on stale entry; (5) `npm run conformance` regenerates docs/conformance.md with no diff; (6) lead re-run 363 tests (382 after merge), tsc clean, conformance test ~1 s. Baseline: (a) 40/131, (b) 35/106, (c) 119/119; reference mode reproduced (a) 0/15, (b) 0/15, (c) 15/15 · worker 261203-sunny-stag · commit 25df580, merge 0eb5649
 
