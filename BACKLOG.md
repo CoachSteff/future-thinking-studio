@@ -9,6 +9,7 @@ last_groomed: 2026-11-30
 ### B-070 Realign the six starters with their archetype's reference mode  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063, B-064, B-065
 - Done when: (1) Work on top of branch `engine-fixes` (B-063 + B-064). (2) Each of the six starters' baseline run meets the B-062 reference mode of the archetype the studio detects in it, or its walkthrough says in one sentence (NL, EN, FR) why it shows a named variant (for example agency = overshoot and collapse, not a plain S-curve); a test in `starters.behaviour.test.ts` checks the reference-mode features for each starter, reusing `src/engine/features.ts`. (3) Every starter story test and strategy still holds; the 7 tests failing on `engine-fixes` today pass without any assertion loosened (tightening is fine); where a story itself had to change, the hand-back names it with old and new values. (4) The starter-codes fixture is regenerated from the branch's own source (project memory B-045) and `qr.test.ts` passes (>= 100 chars margin per starter link). (5) Every starter number quoted in the user guide (~/Developer/future-thinking-studio-docs) is rechecked with a probe and listed with old and new value; edits to the guide are committed in the docs repo on a branch, not deployed. (6) `npm test`, `npx tsc -b`, `npm run build` pass, conformance unchanged or better.
+- Notes: at the merge of `engine-fixes` into main, fill `REPRODUCED` in src/engine/stepTest.test.ts (B-066) from its output on the merged engine.
 - Notes: start from branch `engine-fixes` (B-063 + B-064 combined, 2026-12-03); failing there: engine.test agency and freelancer stories; starters.behaviour freelancer, discount spiral, AI adoption x2, and 'no variable sits at 0 or 100 for more than a third' (discount-death-spiral Healthy margin pinned 20.6 months).
 - Notes: today the starters pass because they are hand-tuned with units, stocks and ƒx, and tested against their own story only. Agency shows overshoot plus a damped wave; consultancy is labelled limits to growth but mostly drifts.
 - Started: 2026-12-03
@@ -20,13 +21,6 @@ last_groomed: 2026-11-30
 - Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
 - Started: 2026-12-03
 - Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 1
-
-### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
-- Done when: (1) Work on main. (2) When a run is flat for every variable (no change > 0.5 points), the Simulate chart says so in plain words ("Everything is in balance; change a starting value or a lever, or test a disturbance") instead of silent flat lines; not shown when anything moves. (3) A "Test a disturbance" action lets the user pick a variable and gives it a step (+10 points at time 1 by default, editable) as a live nudge, without changing the saved model, share code or undo history (tests). (4) A test runs every B-062 style (a) case plus this step and records which reproduce their reference mode; on main the count is reported, and the lead reruns it on `engine-fixes` at merge. (5) Labels in NL, EN, FR; works by keyboard and touch. (6) `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview` with zero CSP violations, screenshot of the message and the step test.
-- Notes: a new variable starts at 50, the middle of the index, where it pushes nothing, so a freshly drawn diagram is in perfect equilibrium. This is the main reason Steff saw flat graphs. The engine already supports `nudges` (LiveNudge).
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-amber-copper · attempt: 1
 
 ### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
@@ -141,6 +135,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
+- Done: 2026-12-03 · evidence: (1) on main; (2) 'Nothing moves' notice via src/engine/flat.ts (<= 0.5 points of scale), unit tests, gone after a step or on a moving starter; (3) 'Test a disturbance' form (variable, step +10, time 1) as a live nudge; useRun.test checks model, JSON, share code and undo history unchanged; assistant `control_simulation` takes `disturbance`; (4) stepTest.test.ts: style (a) + step reproduces 0/15 on main, `REPRODUCED` strict both ways, to be filled in on `engine-fixes` at merge; (5) NL/EN/FR, keyboard and touch (44 px) checked; (6) lead re-run 395 tests, tsc, build; 0 CSP violations under preview; screenshots in b066 worktree notes/b066/ · worker 261203-amber-copper · commit 2b68501
+
 ### B-068 Add exponential, S-curve and oscillation to the prediction shapes  `P2`
 - Done: 2026-12-03 · evidence: (1) four new shapes with numeric rules in classifyShape; (2) shape.test.ts 12 tests on textbook + noisy series, old tests green; (3) old five shapes score as before (predictions are not persisted); (4) `shapeVerdict` gives 'Right direction'; (5) nine-shape picker, keyboard + touch checked, assistant `predict` accepts nine; (6) shape.modes.test.ts: style (c) basic modes classify as exponential-rise, rise, s-curve, rise-fall, oscillation; also fixed a pre-existing bug: shapes were read on raw index values instead of 0..1, so tiny dips counted (consultancy Pricing power now 'Right direction'); (7) NL/EN/FR; (8) lead re-run 387 tests, tsc, build · worker 261203-windy-flint · commits b5d946d, 308cc21, merges c2c893f and this one
 
