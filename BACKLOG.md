@@ -15,7 +15,7 @@ last_groomed: 2026-11-30
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
-- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers were updated on docs branch b070 (B-070), not yet merged. After B-074 the AI numbers in docs b070 en/guide/02-projects.md:79-81 change again: adoption about 52 by month 12, safety about 30, coaching first about 73.
+- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers: docs b070 merged into the guide's main and re-measured after B-079 (docs 9f1785f, not deployed); re-check them with notes/lead-steady-ocean/guide.ts after any further engine or starter change.
 
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
