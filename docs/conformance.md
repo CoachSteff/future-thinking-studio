@@ -16,7 +16,7 @@ A cell reads `pass` or `FAIL`, then what was measured at the base run (normal st
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 40 | 131 | 31% |
-| (b) | 77 | 123 | 63% |
+| (b) | 82 | 123 | 67% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes):
@@ -24,7 +24,7 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 0/5 | 0/10 |
-| (b) | 2/5 | 4/10 |
+| (b) | 2/5 | 5/10 |
 | (c) | 5/5 | 10/10 |
 
 Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 reproduce their reference mode.
@@ -41,7 +41,7 @@ Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 repro
 | [Limits to growth](#limits-to-growth) | 3/10 | 4/8 | 8/8 |
 | [Shifting the burden](#shifting-the-burden) | 3/9 | 7/7 | 8/8 |
 | [Eroding goals](#eroding-goals) | 3/9 | 3/7 | 8/8 |
-| [Escalation](#escalation) | 3/9 | 2/7 | 8/8 |
+| [Escalation](#escalation) | 3/9 | 7/7 | 8/8 |
 | [Success to the successful](#success-to-the-successful) | 3/9 | 7/7 | 8/8 |
 | [Tragedy of the commons](#tragedy-of-the-commons) | 3/9 | 3/7 | 7/7 |
 | [Fixes that fail](#fixes-that-fail) | 3/8 | 2/6 | 7/7 |
@@ -50,6 +50,7 @@ Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 repro
 | [Balancing loop with delay](#balancing-loop-with-delay) | 3/10 | 7/8 | 9/9 |
 | [Limits to growth, with a limit arrow](#limits-to-growth-limit) | – | 9/9 | – |
 | [Tragedy of the commons, with a limit arrow](#tragedy-of-the-commons-limit) | – | 2/8 | – |
+| [Escalation through "A relative to B"](#escalation-relative) | reported, not scored | | |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -190,18 +191,18 @@ When performance falls short, the goal is lowered instead: the goal drifts down 
 <a id="escalation"></a>
 ### Escalation
 
-Each party answers the other's move to feel safe again: both activities climb, faster and faster. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation'; Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'. *Disturbance in (b):* actA +10 at time 1. A makes a move.
+Each party answers the other's move to feel safe again: both activities climb, faster and faster. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation' (each party's wish to be ahead); Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'; Sterman, Business Dynamics (2000), arms race (desired level = the other's plus a margin). *Disturbance in (b):* aheadA +10 at time 1. A decides it wants to be ahead, not level.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `actA.trend` actA: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · -8% | pass · 93% |
-| `actB.trend` actB: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · 9% | pass · 94% |
+| `actA.trend` actA: ends above its start by ≥ 10% | **FAIL** · flat | pass · 49% | pass · 93% |
+| `actB.trend` actB: ends above its start by ≥ 10% | **FAIL** · flat | pass · 46% | pass · 94% |
 | `actB.monotone` actB: monotone up | **FAIL** · flat | pass · 0 turns | pass · 0 turns |
-| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | **FAIL** · flat | **FAIL** · 0.00× | pass · 5.70× |
+| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | **FAIL** · flat | pass · 2.61× | pass · 5.70× |
 | `detected` the studio recognises escalation in the diagram | pass · escalation | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.monotone; strong: actB.accelerating | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.accelerating | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.monotone; strong: actB.accelerating | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.accelerating | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -340,3 +341,23 @@ Each party grows its use of a shared resource; the gain per activity falls and t
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | – |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | – |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |
+
+<a id="escalation-relative"></a>
+### Escalation through "A relative to B"
+
+Each party answers the other's move to feel safe again: both activities climb, faster and faster. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation'; Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'. *Disturbance in (b):* actA +10 at time 1. A makes a move.
+
+*Reported, not scored:* Both threats read the one variable "A relative to B", with a same and an opposite arrow of equal strength, so whatever pushes A up pushes B down as much: A's and B's activity keep their sum after the first move, under any linear rule and with activity as a stock as well (B-073). It cannot escalate; the Escalation case above is the diagram that does.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `actA.trend` actA: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · -8% | – |
+| `actB.trend` actB: ends above its start by ≥ 10% | **FAIL** · flat | **FAIL** · 9% | – |
+| `actB.monotone` actB: monotone up | **FAIL** · flat | pass · 0 turns | – |
+| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | **FAIL** · flat | **FAIL** · 0.00× | – |
+| `detected` the studio recognises escalation in the diagram | pass · escalation | – | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.monotone; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.monotone; strong: actB.accelerating | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.accelerating | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.monotone; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.monotone; dt 0.25: actB.accelerating | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.accelerating | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | – |
+| `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | – |

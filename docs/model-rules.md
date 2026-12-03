@@ -287,9 +287,13 @@ balancing loop without a delay closes its gap smoothly; with a delay in it, it o
 variable accumulates and even with each party's activity as a stock. Each threat reads the same relative
 position, one with a same arrow and one with an opposite arrow, so what pushes A up pushes B down by as much:
 A's and B's activity together stay where they stood after the first move, and the two settle on their average.
-Escalation needs each party to react more to the other's results than its own results reassure it. Draw that
-as arrows from each party's results straight to the other's threat (B's results → threat to A, A's results →
-threat to B), and make each party's activity a stock: then both climb faster and faster until they reach the top of their range.
+Escalation needs each party to want to be ahead, not level, and to weigh the other's gains above its own. To
+draw escalation so that it escalates: make each party's activity a stock; let its own activity lower its threat
+(an opposite arrow) and the other's results raise it (a same arrow from "Results of B", which follow B's activity);
+and give each party a lever "wish to be ahead" into its threat. Because the other's activity reaches the threat
+through one more arrow, which passes on 130 % at normal strength, each party reads the other's gains as bigger
+than its own. With both levers at 50 nothing moves; raise one and both activities climb, faster and faster, until
+they reach the top of their range.
 
 **A loop of auxiliaries only** (every variable in it has a unit or a formula) has no memory. It moves only
 through a pulse or a change from outside, and does not keep growing by itself. A loop must hold some time to

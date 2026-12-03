@@ -1,7 +1,7 @@
 // @ts-expect-error The studio has no Node types; the tests run in Node.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cellKey, criterionId, failing, renderMarkdown, runConformance, STYLES, totals } from './conformance';
+import { cellKey, criterionId, failing, renderMarkdown, runConformance, scored, STYLES, totals } from './conformance';
 import { REFERENCE_CASES } from './referenceModes';
 
 /**
@@ -91,18 +91,13 @@ const KNOWN_FAILING = new Set<string>([
   'eroding-goals b sweep.delay',
   'eroding-goals a dt.shape',
   'eroding-goals b dt.shape',
-  // escalation
+  // escalation. B-073: in (a) both levers rest at 50 and nothing moves; the wish to be ahead is the disturbance of (b).
   'escalation a actA.trend',
-  'escalation b actA.trend',
   'escalation a actB.trend',
-  'escalation b actB.trend',
   'escalation a actB.monotone',
   'escalation a actB.accelerating',
-  'escalation b actB.accelerating',
   'escalation a sweep.strength',
-  'escalation b sweep.strength',
   'escalation a dt.shape',
-  'escalation b dt.shape',
   // success-to-the-successful
   'success-to-the-successful a succA.trend',
   'success-to-the-successful a succB.trend',
@@ -200,7 +195,7 @@ describe('the reference cases', () => {
 });
 
 describe('the conformance matrix', () => {
-  for (const { case: c, rows } of results)
+  for (const { case: c, rows } of scored(results))
     for (const style of STYLES)
       it(`${c.id} (${style}) fails only where KNOWN_FAILING says`, () => {
         const surprises: string[] = [];
@@ -215,7 +210,7 @@ describe('the conformance matrix', () => {
       });
 
   it('lists only cells that exist in KNOWN_FAILING', () => {
-    const cells = new Set(results.flatMap(({ rows }) => rows.flatMap((row) => STYLES.filter((s) => row.cells[s]).map((s) => cellKey(row.caseId, s, row.criterion)))));
+    const cells = new Set(scored(results).flatMap(({ rows }) => rows.flatMap((row) => STYLES.filter((s) => row.cells[s]).map((s) => cellKey(row.caseId, s, row.criterion)))));
     expect([...KNOWN_FAILING].filter((key) => !cells.has(key))).toEqual([]);
     expect(failing(results).length).toBe(KNOWN_FAILING.size);
   });

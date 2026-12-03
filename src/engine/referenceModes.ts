@@ -17,6 +17,10 @@ export interface CldVariable {
   id: string;
   label: string;
   role?: 'lever' | 'external';
+  /** A stock, as chosen on the simple face. */
+  kind?: 'stock';
+  /** Its start value, when the diagram sets one (a lever's setting); otherwise 50. */
+  initial?: number;
 }
 
 /** An arrow of the causal loop diagram: from, to, polarity, a // delay, and 'limit' for a limit arrow (B-065). */
@@ -41,8 +45,11 @@ export type Criterion = { id?: string; variable: string } & (
   | { kind: 'inflection' }
   /** Levels off (or keeps moving): over its last 20%, it changes by less than 2% of its range. */
   | { kind: 'plateau'; present: boolean }
-  /** Grows faster and faster: its last third moves at least `min` times as much as its first. */
-  | { kind: 'accelerating'; min: number }
+  /**
+   * Grows faster and faster: its last third moves at least `min` times as much as its first. With `untilHeld`,
+   * only until a carrier is held at its limit (`heldSpans`), so an index cut off at 100 does not count as slowing.
+   */
+  | { kind: 'accelerating'; min: number; untilHeld?: boolean }
   /** Runs past its goal by at least `min` and at most `max` percent of the distance to it. */
   | { kind: 'overshoot'; goal: GoalRef; min?: number; max?: number }
   /** Ends within `within` percent of the distance to its goal. */
@@ -106,6 +113,8 @@ export interface ReferenceCase {
    * it on the simple face. Scored as its own case, in style (b) only, with the same disturbance and criteria.
    */
   limitVariant?: { links: CldLink[]; why: string };
+  /** Reported but not scored: why no linear reading can give this diagram its reference mode (see `LINEAR_ONLY_CASES`). */
+  linearOnly?: string;
   /**
    * Style (c): the expert version. `k` scales every rate (not the delays): 1 normal, 0.5 gentle, 2 strong. The
    * carriers and goal variables keep their ids.
@@ -462,37 +471,44 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     name: 'Escalation',
     kind: 'archetype',
     archetype: 'escalation',
-    source: `${SENGE}, 'Escalation'; ${KIM}, 'Escalation'`,
+    source: `${SENGE}, 'Escalation' (each party's wish to be ahead); ${KIM}, 'Escalation'; Sterman, Business Dynamics (2000), arms race (desired level = the other's plus a margin)`,
     referenceMode: "Each party answers the other's move to feel safe again: both activities climb, faster and faster.",
     horizon: 36,
+    // B-073: each party's activity builds up (a stock), its own activity reassures it, the other's results
+    // threaten it, and a lever says how far it wants to be ahead. Results pass the other's activity on at the
+    // arrow's strength (130 % at normal), so each party weighs the other's gains above its own: the margin that
+    // makes the two balancing loops escalate. The diagram through "A relative to B" is in LINEAR_ONLY_CASES.
     cld: {
       variables: [
-        v('actA', "A's activity"),
+        { id: 'actA', label: "A's activity", kind: 'stock' },
         v('resA', 'Results of A'),
-        v('rel', 'Results of A relative to B'),
         v('threatA', 'Threat to A'),
-        v('actB', "B's activity"),
+        v('aheadA', "A's wish to be ahead", 'lever'),
+        { id: 'actB', label: "B's activity", kind: 'stock' },
         v('resB', 'Results of B'),
         v('threatB', 'Threat to B'),
+        v('aheadB', "B's wish to be ahead", 'lever'),
       ],
       links: [
         ['actA', 'resA', 'S'],
-        ['resA', 'rel', 'S'],
-        ['resB', 'rel', 'O'],
-        ['rel', 'threatA', 'O'],
+        ['actA', 'threatA', 'O'],
+        ['resB', 'threatA', 'S'],
+        ['aheadA', 'threatA', 'S'],
         ['threatA', 'actA', 'S'],
-        ['rel', 'threatB', 'S'],
-        ['threatB', 'actB', 'S'],
         ['actB', 'resB', 'S'],
+        ['actB', 'threatB', 'O'],
+        ['resA', 'threatB', 'S'],
+        ['aheadB', 'threatB', 'S'],
+        ['threatB', 'actB', 'S'],
       ],
     },
     carriers: ['actA', 'actB'],
-    disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A makes a move.' },
+    disturbance: { factorId: 'aheadA', time: 1, delta: 10, why: 'A decides it wants to be ahead, not level.' },
     criteria: [
       { kind: 'trend', variable: 'actA', dir: 'up', min: 0.1 },
       { kind: 'trend', variable: 'actB', dir: 'up', min: 0.1 },
       { kind: 'monotone', variable: 'actB', dir: 'up' },
-      { kind: 'accelerating', variable: 'actB', min: 1.2 },
+      { kind: 'accelerating', variable: 'actB', min: 1.2, untilHeld: true },
     ],
     expert: (k) => ({
       variables: [
@@ -867,5 +883,54 @@ export const REFERENCE_CASES: ReferenceCase[] = [
       { kind: 'finalNearGoal', variable: 'state', goal: { variable: 'goal' }, within: 10 },
     ],
     expert: (k) => goalSeekingExpert(k, 1, { action: 'long' }),
+  },
+];
+
+/**
+ * Diagrams that are reported in the matrix but not scored, because no linear reading can give them their reference
+ * mode: `linearOnly` says why. Scored in styles (a) and (b); their expert version is the main case's.
+ */
+export const LINEAR_ONLY_CASES: (ReferenceCase & { styles: ('a' | 'b')[] })[] = [
+  {
+    styles: ['a', 'b'],
+    id: 'escalation-relative',
+    name: 'Escalation through "A relative to B"',
+    kind: 'archetype',
+    archetype: 'escalation',
+    source: `${SENGE}, 'Escalation'; ${KIM}, 'Escalation'`,
+    referenceMode: "Each party answers the other's move to feel safe again: both activities climb, faster and faster.",
+    horizon: 36,
+    linearOnly:
+      "Both threats read the one variable \"A relative to B\", with a same and an opposite arrow of equal strength, so whatever pushes A up pushes B down as much: A's and B's activity keep their sum after the first move, under any linear rule and with activity as a stock as well (B-073). It cannot escalate; the Escalation case above is the diagram that does.",
+    cld: {
+      variables: [
+        v('actA', "A's activity"),
+        v('resA', 'Results of A'),
+        v('rel', 'Results of A relative to B'),
+        v('threatA', 'Threat to A'),
+        v('actB', "B's activity"),
+        v('resB', 'Results of B'),
+        v('threatB', 'Threat to B'),
+      ],
+      links: [
+        ['actA', 'resA', 'S'],
+        ['resA', 'rel', 'S'],
+        ['resB', 'rel', 'O'],
+        ['rel', 'threatA', 'O'],
+        ['threatA', 'actA', 'S'],
+        ['rel', 'threatB', 'S'],
+        ['threatB', 'actB', 'S'],
+        ['actB', 'resB', 'S'],
+      ],
+    },
+    carriers: ['actA', 'actB'],
+    disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A makes a move.' },
+    criteria: [
+      { kind: 'trend', variable: 'actA', dir: 'up', min: 0.1 },
+      { kind: 'trend', variable: 'actB', dir: 'up', min: 0.1 },
+      { kind: 'monotone', variable: 'actB', dir: 'up' },
+      { kind: 'accelerating', variable: 'actB', min: 1.2 },
+    ],
+    expert: (k) => REFERENCE_CASES.find((c) => c.id === 'escalation')!.expert(k),
   },
 ];

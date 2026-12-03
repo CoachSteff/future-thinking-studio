@@ -1,7 +1,8 @@
 import { engineFor } from './engine';
 import * as F from './features';
 import { normalizeModel } from './model';
-import { REFERENCE_CASES, type Criterion, type GoalRef, type ReferenceCase } from './referenceModes';
+import { LINEAR_ONLY_CASES, REFERENCE_CASES, type Criterion, type GoalRef, type ReferenceCase } from './referenceModes';
+import { HELD_NEAR, heldSpans, limitsOf } from './limits';
 import { isIndex } from './stockflow';
 import type { Factor, LinkStrength, LiveNudge, ScenarioModel, SimulationResult } from './types';
 
@@ -73,7 +74,9 @@ export function buildModel(c: ReferenceCase, style: Style, variant: Variant = BA
       ...(o.rate !== undefined ? { rate: o.rate } : {}),
     }));
   } else {
-    factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 } }));
+    factors = c.cld.variables.map((x, i) =>
+      factor(x.id, x.label, variant.start ?? x.initial ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 }, ...(x.kind ? { kind: x.kind } : {}) }),
+    );
     links = c.cld.links.map(([source, target, polarity, delay, kind], i) => ({
       id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: variant.strength, curvature: 0.12,
       delay: delay ? (variant.delay ?? delay) : 'instant',
@@ -128,12 +131,32 @@ export function describe(cr: Criterion): string {
 }
 const goalName = (g: GoalRef) => (typeof g === 'number' ? String(g) : `the ${g.variable}`);
 
-/** Scores one criterion on a run, from step `from` on. A curve that does not move has no shape, so it fails every shape criterion. */
-export function measure(cr: Criterion, r: SimulationResult, from = 0): Measure {
+/**
+ * The first step at which one of the carriers is held at its limit (`heldSpans`, as the chart marks it), or the
+ * end of the run.
+ */
+export function heldFrom(model: ScenarioModel, r: SimulationResult, carriers: string[]): number {
+  let first = r.times.length;
+  for (const id of carriers) {
+    const f = model.factors.find((x) => x.id === id);
+    if (!f) continue;
+    const { lo, hi } = limitsOf(f);
+    const span = Number.isFinite(hi - lo) ? hi - lo : 100;
+    for (const h of heldSpans(r.values[id], lo, hi, { near: HELD_NEAR * span })) first = Math.min(first, h.start);
+  }
+  return first;
+}
+
+/**
+ * Scores one criterion on a run, from step `from` on, and for `accelerating` with `untilHeld` up to step `held`
+ * (see `heldFrom`). A curve that does not move has no shape, so it fails every shape criterion.
+ */
+export function measure(cr: Criterion, r: SimulationResult, from = 0, held = Infinity): Measure {
+  const until = cr.kind === 'accelerating' && cr.untilHeld ? held : undefined;
   const series = (id: string) => {
     const s = r.values[id];
     if (!s) throw new Error(`no variable ${id}`);
-    return s.slice(from);
+    return s.slice(from, until);
   };
   const s = series(cr.variable);
   if (s.some((x) => !Number.isFinite(x))) return { pass: false, value: 'not finite' };
@@ -163,7 +186,8 @@ export function measure(cr: Criterion, r: SimulationResult, from = 0): Measure {
     }
     case 'accelerating': {
       const a = F.acceleration(s);
-      return { pass: a >= cr.min, value: `${fmt(a, 2)}×` };
+      const cut = until !== undefined && until < r.times.length ? ` until held at ${fmt(r.times[until])}` : '';
+      return { pass: a >= cr.min, value: `${fmt(a, 2)}×${cut}` };
     }
     case 'overshoot': {
       const o = F.overshoot(s, goal(cr.goal));
@@ -274,10 +298,12 @@ export function scoreCase(c: ScoredCase): CaseResult {
   for (const style of styles) {
     const base = run(c, style);
     const from = fromStep(c, style, BASE.dt);
-    c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from)));
+    const held = heldFrom(base.model, base.result, c.carriers);
+    c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from, held)));
     const allHold = (variant: Variant) => {
-      const { result } = run(c, style, variant);
-      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt)).pass).map(criterionId);
+      const { model, result } = run(c, style, variant);
+      const until = heldFrom(model, result, c.carriers);
+      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt), until).pass).map(criterionId);
       return failed;
     };
     const sweep = (variants: Variant[], name: (v: Variant) => string): Measure => {
@@ -311,9 +337,12 @@ export function scoreCase(c: ScoredCase): CaseResult {
 }
 
 /** The whole matrix: every case, every style, every criterion. */
-export function runConformance(cases: ReferenceCase[] = REFERENCE_CASES): CaseResult[] {
-  return [...cases, ...limitVariants(cases)].map(scoreCase);
+export function runConformance(cases: ReferenceCase[] = REFERENCE_CASES, linearOnly: ScoredCase[] = LINEAR_ONLY_CASES): CaseResult[] {
+  return [...cases, ...limitVariants(cases), ...linearOnly].map(scoreCase);
 }
+
+/** The results that count: every case but those reported only (`linearOnly`). */
+export const scored = (results: CaseResult[]) => results.filter((x) => !x.case.linearOnly);
 
 /** The key of one cell, as `KNOWN_FAILING` names it: case, style, criterion. */
 export const cellKey = (caseId: string, style: Style, criterion: string) => `${caseId} ${style} ${criterion}`;
@@ -321,7 +350,7 @@ export const cellKey = (caseId: string, style: Style, criterion: string) => `${c
 /** Pass and total per style. */
 export function totals(results: CaseResult[]): Record<Style, { pass: number; total: number }> {
   const out = { a: { pass: 0, total: 0 }, b: { pass: 0, total: 0 }, c: { pass: 0, total: 0 } };
-  for (const { rows } of results)
+  for (const { rows } of scored(results))
     for (const row of rows)
       for (const style of STYLES) {
         const cell = row.cells[style];
@@ -345,7 +374,7 @@ const reproduces = (c: ReferenceCase, rows: Row[], style: Style) => rows.slice(0
 
 /** Every failing cell, as keys. */
 export function failing(results: CaseResult[]): string[] {
-  return results.flatMap(({ rows }) => rows.flatMap((row) => STYLES.flatMap((s) => (row.cells[s] && !row.cells[s]!.pass ? [cellKey(row.caseId, s, row.criterion)] : []))));
+  return scored(results).flatMap(({ rows }) => rows.flatMap((row) => STYLES.flatMap((s) => (row.cells[s] && !row.cells[s]!.pass ? [cellKey(row.caseId, s, row.criterion)] : []))));
 }
 
 const escape = (text: string) => text.replace(/\|/g, '\\|');
@@ -356,7 +385,7 @@ export function renderMarkdown(results: CaseResult[]): string {
   const t = totals(results);
   const r = reproduced(results);
   const base = results.filter((x) => !x.case.styles);
-  const variants = results.filter((x) => x.case.styles);
+  const variants = scored(results).filter((x) => x.case.styles);
   const modes = base.filter((x) => x.case.kind === 'mode').length;
   const archetypes = base.length - modes;
   const pct = (x: { pass: number; total: number }) => `${Math.round((100 * x.pass) / Math.max(1, x.total))}%`;
@@ -395,6 +424,7 @@ export function renderMarkdown(results: CaseResult[]): string {
     '| Case | (a) | (b) | (c) |',
     '|---|---|---|---|',
     ...results.map(({ case: c, rows }) => {
+      if (c.linearOnly) return `| [${c.name}](#${c.id}) | reported, not scored | | |`;
       const per = totals([{ case: c, rows }]);
       return `| [${c.name}](#${c.id}) | ${STYLES.map((s) => (per[s].total ? `${per[s].pass}/${per[s].total}` : '–')).join(' | ')} |`;
     }),
@@ -407,6 +437,7 @@ export function renderMarkdown(results: CaseResult[]): string {
       '',
       `${c.referenceMode} *Source:* ${c.source}. *Disturbance in (b):* ${c.disturbance.factorId} ${c.disturbance.delta > 0 ? '+' : ''}${c.disturbance.delta} at time ${c.disturbance.time}. ${c.disturbance.why}`,
       '',
+      ...(c.linearOnly ? [`*Reported, not scored:* ${c.linearOnly}`, ''] : []),
       '| Criterion | (a) | (b) | (c) |',
       '|---|---|---|---|',
       ...rows.map((row) => `| \`${row.criterion}\` ${escape(row.description)} | ${STYLES.map((s) => cell(row.cells[s])).join(' | ')} |`),

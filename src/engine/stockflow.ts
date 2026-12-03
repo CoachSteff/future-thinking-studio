@@ -112,7 +112,8 @@ export function kindOf(f: Factor, hasCauses: boolean): Kind {
  *
  * No choice here makes escalation drawn with "A relative to B" climb (B-073): the two threats read that one
  * variable with opposite arrows of equal strength, so A's and B's activity keep their sum after the first move,
- * whichever levels accumulate. Escalation needs the parties' arrows to break that symmetry (docs/model-rules.md).
+ * whichever levels accumulate. Escalation needs the parties' arrows to break that symmetry: each activity a stock, its
+ * own activity lowering its threat, the other's results raising it, and a wish to be ahead (docs/model-rules.md).
  */
 export function accumulators(factors: Factor[], links: CausalLink[], kind: Kind[], index: Map<string, number>): boolean[] {
   const n = factors.length;
