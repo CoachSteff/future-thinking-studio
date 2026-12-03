@@ -6,12 +6,14 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-079 Make accidental adversaries rise, then fall, in a diagram drawn on the simple face  `P2`
 - Added: 2026-12-03 · source: split from B-076 attempt 2 (worker 261203-ready-sky)
 - Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
 - Notes: B-076 found two blockers: on the 0-100 index ambition and success meet at 100 so the fix switches off; with equal arrows the harm to the other never outweighs the help (expert uses rate 150 vs 50). The simple face does offer a strength per arrow; the harness did not.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-fair-beaver · attempt: 1
 
+## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
