@@ -909,6 +909,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
         arrow_marks: { type: 'string', enum: ['plus-minus', 's-o'], description: '+ / − (system dynamics) or s / o (Senge).' },
         chart_range: { type: 'string', enum: ['auto', 'fit', 'full'] },
         no_limits: { type: 'boolean', description: 'Simulations let every variable run past its limits, 0 and 100 included.' },
+        expected_curve: { type: 'boolean', description: 'The Simulate chart shows the textbook curve of a recognised archetype as a dotted line.' },
         card_shadows: { type: 'boolean' },
         text_size: { type: 'string', enum: ['small', 'default', 'large'] },
         sidebar_collapsed: { type: 'boolean' },
@@ -926,6 +927,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (args.chart_range !== undefined) p.setChartRange(pick(args.chart_range, { auto: 'auto', fit: 'fit', full: 'full' } as const, 'chart_range'));
       if (args.card_shadows !== undefined) p.setCardShadows(!!args.card_shadows);
       if (args.no_limits !== undefined) p.setNoLimits(!!args.no_limits);
+      if (args.expected_curve !== undefined) p.setExpectedCurve(!!args.expected_curve);
       if (args.text_size !== undefined) p.setTextSize(pick(args.text_size, { small: 'small', default: 'default', large: 'large' } as const, 'text_size'));
       if (args.sidebar_collapsed !== undefined) p.setSidebarCollapsed(!!args.sidebar_collapsed);
       if (args.panel_collapsed !== undefined) p.setInspectorCollapsed(!!args.panel_collapsed);

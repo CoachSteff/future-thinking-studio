@@ -43,7 +43,13 @@ export function Timeline({
   fill = false,
   limits = false,
   marks,
+  expected,
 }: {
+  /**
+   * The textbook curve of a recognised archetype on the variable that carries it, as [time 0..1, share of its scale]
+   * points: a dotted line, apart from the prediction's dashed one.
+   */
+  expected?: { factorId: string; curve: Array<[number, number]>; title?: string };
   /** Moments the run was disturbed (pulses and the disturbance test), marked on the time axis. */
   marks?: Array<{ time: number; title: string }>;
   /** Mark where a variable is held at its lower or upper limit (off when the run ignores limits). */
@@ -92,14 +98,15 @@ export function Timeline({
   const H = plotH + (bands ? BAND_H + 6 : 0);
   const innerH = plotH - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
-  const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId || f.id === selectedId);
+  const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId || f.id === selectedId || f.id === expected?.factorId);
+  const carrier = expected && model.factors.find((f) => f.id === expected.factorId);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const focusId = hoverId ?? selectedId;
   // Automatic: every line spans its own range over the run. Otherwise each line is a share of its variable's
   // scale, so variables in different units still share one axis.
-  const own = (raw: number[]) => {
-    let min = Math.min(...raw);
-    let max = Math.max(...raw);
+  const own = (raw: number[], extra: number[] = []) => {
+    let min = Math.min(...raw, ...extra);
+    let max = Math.max(...raw, ...extra);
     if (max - min < 1e-9 * Math.max(1, Math.abs(max))) (min -= 1), (max += 1);
     const pad = (max - min) * 0.06;
     return (v: number) => (v - (min - pad)) / (max - min + 2 * pad);
@@ -107,7 +114,8 @@ export function Timeline({
   const toAxis: Record<string, ((v: number) => number) | undefined> = Object.fromEntries(
     shown.map((f) => {
       const raw = result.values[f.id];
-      return [f.id, raw && (range === 'auto' ? own(raw) : (v: number) => v / scaleOf(f))];
+      const extra = f === carrier ? expected!.curve.map(([, v]) => v * scaleOf(f)) : [];
+      return [f.id, raw && (range === 'auto' ? own(raw, extra) : (v: number) => v / scaleOf(f))];
     }),
   );
   const values: Record<string, number[] | undefined> = Object.fromEntries(
@@ -119,7 +127,7 @@ export function Timeline({
       ? [0, 1]
       : range === 'full'
       ? [Math.min(0, ...series.map((v) => Math.floor(v))), Math.max(1, ...series.map((v) => Math.ceil(v)))]
-      : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), ghost);
+      : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), [...(ghost ?? []), ...(carrier ? expected!.curve : [])]);
   const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
   const mid = (lo + hi) / 2;
   // The watched line is drawn on top, and the selected or hovered one above that.
@@ -229,6 +237,23 @@ export function Timeline({
             strokeWidth={2}
             strokeDasharray="5 5"
           />
+        )}
+
+        {carrier && toAxis[carrier.id] && (
+          <polyline
+            data-expected={carrier.id}
+            points={expected!.curve
+              .map(([u, v]) => `${sx(u * horizon).toFixed(1)},${sy(range === 'auto' ? toAxis[carrier.id]!(v * scaleOf(carrier)) : v).toFixed(1)}`)
+              .join(' ')}
+            fill="none"
+            stroke="var(--color-ink-soft)"
+            strokeOpacity={0.55}
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeDasharray="0.1 5"
+          >
+            {expected!.title && <title>{expected!.title}</title>}
+          </polyline>
         )}
 
         {last > 0 &&

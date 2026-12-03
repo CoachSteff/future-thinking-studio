@@ -67,6 +67,7 @@ const COVERAGE: Record<string, Record<string, string>> = {
   preferences: {
     setChartRange: 'change_settings',
     setNoLimits: 'change_settings',
+    setExpectedCurve: 'change_settings',
     setPolarityNotation: 'change_settings',
     setExportStyle: 'change_settings',
     setCardShadows: 'change_settings',

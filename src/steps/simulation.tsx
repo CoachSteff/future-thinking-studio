@@ -6,6 +6,7 @@ import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
+import { expectedFor } from '../engine/expected';
 import { isFlatRun, STEP_POINTS, STEP_TIME } from '../engine/flat';
 import { usesRandom } from '../engine/formula';
 import { newSeed } from '../engine/random';
@@ -52,11 +53,11 @@ export function useSimulation() {
   const modelRef = useRef(model);
   modelRef.current = model;
 
-  const { result, loops } = useMemo(() => {
+  const { result, loops, archetypes } = useMemo(() => {
     const m = modelRef.current;
     const engine = engineFor(m);
     const found = engine.loops(m);
-    return { result: engine.run(m, { nudges: run.nudges, loops: found, noLimits }), loops: found };
+    return { result: engine.run(m, { nudges: run.nudges, loops: found, noLimits }), loops: found, archetypes: engine.archetypes(m, found) };
   }, [key, run.nudges, noLimits]);
   const segments = useMemo(() => dominanceSegments(result), [result]);
 
@@ -94,6 +95,16 @@ export function useSimulation() {
   const done = run.time >= horizon - 1e-6;
   const flat = useMemo(() => isFlatRun(modelRef.current, result), [result]);
 
+  // The textbook curve of a recognised archetype: the one of the selected loop, else the first one found.
+  const selection = useStudio((s) => s.selection);
+  const archetype = archetypes.find((a) => selection?.kind === 'loop' && Object.values(a.roles).includes(selection.id)) ?? archetypes[0];
+  const expected = useMemo(() => {
+    if (!archetype) return undefined;
+    const first = Math.min(...run.nudges.map((n) => n.time));
+    const from = Number.isFinite(first) ? Math.round(first / dt) : 0;
+    return expectedFor(modelRef.current, loops, archetype, result, flat, from);
+  }, [archetype, loops, result, flat, run.nudges, dt]);
+
   const toggle = () => {
     const st = useRun.getState();
     if (!st.open) st.setOpen(true);
@@ -104,7 +115,7 @@ export function useSimulation() {
   // The loop that drives the behaviour at the end of the run, for the comparison card.
   const finalLoop = segments.at(-1)?.key ?? undefined;
 
-  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle };
+  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected };
 }
 
 /** Space plays and pauses while the simulation panel is open. */
@@ -140,7 +151,7 @@ export function SimulateButton({ sim }: { sim: Simulation }) {
 /** Under the canvas: play controls, pulses for the selected variable, and the behaviour-over-time chart. */
 export function SimulationPanel({ sim }: { sim: Simulation }) {
   const { t } = useT();
-  const { chartRange, setChartRange, noLimits, setNoLimits } = usePreferences();
+  const { chartRange, setChartRange, noLimits, setNoLimits, expectedCurve, setExpectedCurve } = usePreferences();
   const selection = useStudio((s) => s.selection);
   const select = useStudio((s) => s.select);
   const { model, run, done } = sim;
@@ -186,8 +197,10 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
       }}
     />
   ) : null;
+  const expected = expectedCurve ? sim.expected : undefined;
   const chart = {
     marks,
+    expected: expected && { factorId: expected.factorId, curve: expected.curve, title: t('run.expected.toggle') },
     model,
     result: sim.result,
     stepIndex: sim.stepIndex,
@@ -244,6 +257,18 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           <input type="checkbox" className="accent-[var(--color-brand)]" checked={noLimits} onChange={(e) => setNoLimits(e.target.checked)} />
           {t('run.chart.noLimits')}
         </label>
+        {sim.expected && (
+          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.expected.hint')}>
+            <input
+              type="checkbox"
+              data-expected-toggle
+              className="accent-[var(--color-brand)]"
+              checked={expectedCurve}
+              onChange={(e) => setExpectedCurve(e.target.checked)}
+            />
+            {t('run.expected.toggle')}
+          </label>
+        )}
         <span className="mr-auto" />
         {selected ? (
           <span className="flex items-center gap-1.5">
@@ -325,6 +350,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         <Timeline {...chart} />
         {notice}
       </div>
+      {expected && <ExpectedNote sim={sim} />}
       {fullScreen && (
         <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
           <div className="relative size-full">
@@ -334,6 +360,61 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         </ChartDialog>
       )}
     </section>
+  );
+}
+
+/**
+ * Under the chart, with the expected curve: what the archetype's shape means and, once the run is over and it went
+ * another way, which loop or delay makes the difference (from loop dominance).
+ */
+function ExpectedNote({ sim }: { sim: Simulation }) {
+  const { t } = useT();
+  const e = sim.expected!;
+  const name = sim.model.factors.find((f) => f.id === e.factorId)?.label ?? '';
+  const loopName = (key?: string) => {
+    const l = sim.loops.find((x) => x.key === key);
+    return l ? (l.label ? `${l.code} (${l.label})` : l.code) : 'none';
+  };
+  const unit = unitKey(sim.model.meta.timeUnit);
+  const why = e.why;
+  const turn =
+    why && why.kind !== 'flat'
+      ? t(`run.expected.turn.${e.archetype.type}` as MessageKey, {
+          loop: loopName(why.turn),
+          role: e.archetype.roles.side === why.turn ? 'side' : 'other',
+        })
+      : '';
+  const reason = !why
+    ? ''
+    : why.kind === 'flat'
+      ? t('run.expected.why.flat')
+      : why.kind === 'never'
+        ? t('run.expected.why.never', { turn, dominant: loopName(why.dominant), delayed: why.delayed ? 'yes' : 'no' })
+        : why.kind === 'late'
+          ? t('run.expected.why.late', { turn, unit, t: Math.round(why.at), dominant: loopName(why.dominant) })
+          : why.kind === 'weak'
+            ? t('run.expected.why.weak', { turn, unit, t: Math.round(why.at), delayed: why.delayed ? 'yes' : 'no' })
+            : t(`run.expected.why.${why.kind}`, { turn, unit, t: Math.round(why.at) });
+  const verdict = e.verdict === 'match' ? t('run.expected.match') : t(`run.expected.${e.verdict}`, { actual: t(shapeKey(e.actual)).toLowerCase() });
+  return (
+    <p data-expected-note className="m-0 mt-1 flex items-start gap-2 text-xs text-fg-soft">
+      <svg width={22} height={10} aria-hidden className="mt-1 shrink-0">
+        <line x1={2} x2={20} y1={5} y2={5} stroke="var(--color-ink-soft)" strokeWidth={2.5} strokeLinecap="round" strokeDasharray="0.1 5" />
+      </svg>
+      <span>
+        <strong className="font-semibold text-fg">
+          {t('run.expected.lead', { archetype: t(`archetype.${e.archetype.type}.name` as MessageKey), name })}
+        </strong>{' '}
+        {t(`run.expected.${e.archetype.type}` as MessageKey)}
+        {sim.done && (
+          <>
+            {' '}
+            <span data-expected-verdict={e.verdict}>{why?.kind === 'flat' ? '' : verdict}</span>
+            {e.verdict !== 'match' && reason && <> {reason}</>}
+          </>
+        )}
+      </span>
+    </p>
   );
 }
 
