@@ -6,6 +6,13 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
+- Added: 2026-12-03 · source: B-075 worker 261203-onyx-glade
+- Done when: on main, s-shaped-growth (b) passes `population.inflection` and overshoot-and-collapse (b) passes `population.riseThenFall` and `resource.trend`, both with their strength and dt sweeps; KNOWN_FAILING entries removed, docs/conformance.md regenerated, no other cell regresses, no threshold changed; any engine rule change documented in stockflow.ts and docs/model-rules.md; starter tests pass without loosening; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: S-curve with a crowding limit arrow levels off without an inflection. Overshoot: the instant crowding loop (population -> adequacy, O) pulls population down from the first step, so the peak comes at 0.04-0.06 of the run, before the 0.1 window; tried births/adequacy/resource pushes and the limit on births. Likely needs the limit to act through a // or through the depletable stock only.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-spry-dune · attempt: 1
+
 ### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -22,11 +29,6 @@ last_groomed: 2026-11-30
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 2
 
 ## Ready
-### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
-- Added: 2026-12-03 · source: B-075 worker 261203-onyx-glade
-- Done when: on main, s-shaped-growth (b) passes `population.inflection` and overshoot-and-collapse (b) passes `population.riseThenFall` and `resource.trend`, both with their strength and dt sweeps; KNOWN_FAILING entries removed, docs/conformance.md regenerated, no other cell regresses, no threshold changed; any engine rule change documented in stockflow.ts and docs/model-rules.md; starter tests pass without loosening; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: S-curve with a crowding limit arrow levels off without an inflection. Overshoot: the instant crowding loop (population -> adequacy, O) pulls population down from the first step, so the peak comes at 0.04-0.06 of the run, before the 0.1 window; tried births/adequacy/resource pushes and the limit on births. Likely needs the limit to act through a // or through the depletable stock only.
-
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
