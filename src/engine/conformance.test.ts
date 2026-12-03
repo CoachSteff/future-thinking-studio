@@ -11,18 +11,6 @@ import { REFERENCE_CASES } from './referenceModes';
  * (`npm run conformance -- --failing` prints the failing cells in this format).
  */
 const KNOWN_FAILING = new Set<string>([
-  // s-shaped-growth: the limit arrow brakes growth into a plateau, but crowding starts at the middle of its index,
-  // so the brake bites from the first step and growth never speeds up first: no inflection.
-  's-shaped-growth b population.inflection',
-  's-shaped-growth b sweep.strength',
-  's-shaped-growth b dt.shape',
-  // overshoot-and-collapse: consumption fills a used-up stock left by a limit arrow (B-077), so the resource only
-  // declines, but the instant crowding loop (population -> adequacy O) pulls the population down from the first step:
-  // it falls without peaking first (peak at 0.00), and the resource ends only 8% lower.
-  'overshoot-and-collapse b population.riseThenFall',
-  'overshoot-and-collapse b resource.trend',
-  'overshoot-and-collapse b sweep.strength',
-  'overshoot-and-collapse b dt.shape',
   // eroding-goals (B-076): the goal falls, then rises back by about a third of its fall. The pressure loop has no
   // delay and closes the gap first, so the delayed corrective action carries the state past the lowered goal and
   // the gap turns negative. With accumulating state and a // the corrective loop is second order and underdamped
