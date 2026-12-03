@@ -12,8 +12,9 @@ import { REFERENCE_CASES, type ReferenceCase } from './referenceModes';
  * the case documents one), which is what a participant gets by typing -10.
  */
 const REPRODUCED = {
-  default: [] as string[],
-  signed: [] as string[],
+  // 6/15 after B-063 + B-064 (2026-12-03); 0/15 before.
+  default: ['goal-seeking', 'oscillation', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
+  signed: ['goal-seeking', 'oscillation', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
 };
 
 const stepFrom = (c: ReferenceCase, delta: number) => {
