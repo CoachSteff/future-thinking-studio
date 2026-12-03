@@ -6,19 +6,42 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-081 Show the folder cards above your own models on the Projects page  `P2`
 - Added: 2026-12-03 · source: Steff
 - Done when: on the Projects step the folder cards (Starters, and in the hosted edition the archetype folders) render above the own-models panel (`LocalProjects` / the edition's `projects.Panel`), checked in the browser in the community and hosted editions; `npm test`, `tsc` and build pass.
 - Notes: order is set in `src/steps/ProjectsStep.tsx` (`<Own />` comes before the folder grid; the grid's `border-t pt-6` divider moves with it). Inside the own panels folders already come before loose models.
-### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
-- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
-- Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
+- Started: 2026-12-03
+- Sprint: 261203-deft-beaver · worker: lead (too small to delegate) · attempt: 1
+### B-054 Add a collapsible explanation panel to the presentation  `P2`
+- Added: 2026-12-01 · source: Steff
+- Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
+- Done when (sharpened 2026-12-03): current step aria-current="step"; arrow/next/previous keep the panel in sync; same collapse control as B-053; CDP screenshots open/collapsed/full screen in notes/b054/.
+- Started: 2026-12-03
+- Sprint: 261203-deft-beaver · worker: 261203-active-heron · attempt: 1
+### B-055 Download a presentation as a PDF  `P2`
+- Added: 2026-12-01 · source: Steff (PDF confirmed 2026-12-01)
+- Done when: a "Download as PDF" action on the Presentation tab saves a PDF with one landscape A4 page per presentation step, in order: the diagram as far as it is built at that step, drawn in the same light colours as the PNG export, the step's title and explanation, the model title and page number, and the copyright line; the last page is the complete diagram; text in the PDF is real text (selectable, searchable), not an image; works for a starter with a walkthrough and one without (loop by loop); generated in the browser, no server; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; the PDF of one starter opened and checked page by page.
+- Done when (sharpened 2026-12-03): `pdftotext` on one starter's PDF prints every step title and the model title; no network request while exporting (CDP); PDF code lazy-loaded, main entry chunk grows < 5 kB; new deps verified on npm with no open GitHub advisory.
+- Started: 2026-12-03
+- Sprint: 261203-deft-beaver · worker: 261203-refined-clay · attempt: 1
 ### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
 - Added: 2026-12-02 · source: B-047 worker 261202-lean-canyon
 - Done when: the hosted index.html loads the theme from `./theme.js` instead of an inline script and the hosted build carries a CSP that allows only its own scripts and the coachsteff.live API it calls (no `unsafe-eval`, no inline script); in the hosted mock every step, Mijn modellen and the assistant run with zero CSP violations in the console (CDP check); hosted `npm test`, `npx tsc -b`, `npm run build` pass; deployed only on Steff's go.
 - Notes: the assistant/a2ui code was not reviewed for injection in B-047; include it here.
-
+- Done when (sharpened 2026-12-03): connect-src lists only the API origins the code calls; CDP log of zero `securitypolicyviolation` events kept in notes/b060/; every DOM sink of assistant/a2ui/API text listed with its escaping, unsafe ones fixed with a test; no deploy in this sprint.
+- Started: 2026-12-03
+- Sprint: 261203-deft-beaver · worker: 261203-first-surge · attempt: 1
+### B-044 Add a lookup (graph) function for non-linear effects  `P3`
+- Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
+- Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the table (graphical) function is how system dynamics expresses saturation and thresholds; it fits the studio's teaching aim better than nested `if`s.
+- Done when (sharpened 2026-12-03): also errors for an odd number of point values or fewer than two points; editing the curve rewrites the formula text; lookup listed in the formula help NL/EN/FR; a model using lookup survives a share-link round trip (test).
+- Started: 2026-12-03
+- Sprint: 261203-deft-beaver · worker: 261203-polished-laurel · attempt: 1
+## Ready
+### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
+- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
+- Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
 - Notes: since B-032 the panel is full width on a phone and covers the whole map; a bottom sheet here should cover phones too (2026-12-02).
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
@@ -37,10 +60,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff, split from B-020
 - Done when: in real iPad Safari (Device Hub, iPad Air 11-inch, landscape) with the on-screen keyboard up, the ƒx field, its header and its whole feedback line(s) are visible at once (today 77 of 216 px of feedback show in the 266 pt left); portrait unchanged; screenshot of both.
 
-### B-044 Add a lookup (graph) function for non-linear effects  `P3`
-- Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
-- Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the table (graphical) function is how system dynamics expresses saturation and thresholds; it fits the studio's teaching aim better than nested `if`s.
 ### B-048 Let a variable follow an uploaded data series (hosted edition)  `P2`
 - Added: 2026-12-01 · source: Steff (::chief, enriched; scope answered 2026-12-01)
 - Done when: in the hosted edition a member can upload a CSV, XLSX or JSON table (at most 5 000 rows, 20 columns, 2 MB, checked before parsing), pick a time column and a value column, and turn a variable into a **data variable** whose value at each time unit is the straight-line interpolation of the series (flat before the first and after the last row); the same series can be shown as reference data on the "Behaviour over time" chart next to the simulated line; parsing happens in the browser and the file never leaves the device; the series is kept only in models saved to Mijn modellen: share links and exported files carry the model without it, and a data variable without its series says so on its card and runs at its starting value, without errors; the studio offers this through an edition hook so the community edition shows nothing; injection cases: a table with `__proto__` headers, formula-like cells (`=HYPERLINK(...)`), HTML in labels and a 50 MB file are each handled safely (test); text from the file reaches the assistant only marked as data (test of the prompt it builds); the XLSX parser chosen has no open advisory in the GitHub advisory database on the day it is added; labels in NL, EN, FR; studio and hosted `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in the hosted mock.
@@ -48,14 +67,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff (::chief, enriched; Google Sheets first, answered 2026-12-01)
 - Done when: a member pastes the link of a Google Sheet that is shared "anyone with the link can view" and picks a tab and columns from lists; the coachsteff.live server side (not the browser) fetches it, only from `docs.google.com` addresses, read-only, capped at the B-048 limits, and returns a table that fills a data variable exactly as an upload does (B-048); the series is stored as a snapshot with its fetch date, a "Refresh" button fetches again, and the model runs offline from the snapshot; the person never types query text; a link to any other host, a private sheet, or an oversized sheet gives a clear message and no request beyond the allowlist (test); no credentials or tokens appear in the model, the share code or the assistant's context; Leverage and Leap only; browser-checked against a real public sheet.
 - Notes: private sheets need Google sign-in (OAuth) and are a later item. Needs B-048 first; the server part lives with coachsteff.live/SiteBridge, outside this repo.
-
-### B-054 Add a collapsible explanation panel to the presentation  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
-
-### B-055 Download a presentation as a PDF  `P2`
-- Added: 2026-12-01 · source: Steff (PDF confirmed 2026-12-01)
-- Done when: a "Download as PDF" action on the Presentation tab saves a PDF with one landscape A4 page per presentation step, in order: the diagram as far as it is built at that step, drawn in the same light colours as the PNG export, the step's title and explanation, the model title and page number, and the copyright line; the last page is the complete diagram; text in the PDF is real text (selectable, searchable), not an image; works for a starter with a walkthrough and one without (loop by loop); generated in the browser, no server; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; the PDF of one starter opened and checked page by page.
 
 ### B-056 Add a Dashboards tab where a participant builds a dashboard on a model  `P3`
 - Added: 2026-12-01 · source: Steff (each participant for themselves; building blocks left to the agent; no sharing yet, answered 2026-12-01)
