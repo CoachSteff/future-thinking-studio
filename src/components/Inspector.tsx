@@ -639,39 +639,57 @@ function LinkPanel({ link }: { link: CausalLink }) {
           {a} <span className="text-fg-faint">→</span> {b}
         </div>
         <p className="m-0 rounded-[var(--radius-md)] bg-brand-soft px-3 py-2 text-sm text-fg">
-          {t('inspector.link.sentence', {
-            a,
-            b,
-            dir: link.polarity === 1 ? 'same' : 'opposite',
-            strength: link.strength,
-            delay: link.delay,
-          })}
+          {link.limit
+            ? t('inspector.link.sentence.limit', { a, b, delay: link.delay })
+            : t('inspector.link.sentence', {
+                a,
+                b,
+                dir: link.polarity === 1 ? 'same' : 'opposite',
+                strength: link.strength,
+                delay: link.delay,
+              })}
         </p>
       </div>
-      <Choice<1 | -1>
-        label={t('inspector.link.direction')}
-        value={link.polarity}
-        onChange={(polarity) => update(link.id, { polarity })}
-        help="link.polarity"
+      <Choice<'push' | 'limit'>
+        label={t('inspector.link.effect')}
+        value={link.limit ? 'limit' : 'push'}
+        onChange={(effect) => update(link.id, { limit: effect === 'limit' || undefined })}
+        help="link.effect"
         options={[
-          { value: 1, label: <>{polaritySymbol(1, notation)} {t('link.same')}</>, help: 'link.same' },
-          { value: -1, label: <>{polaritySymbol(-1, notation)} {t('link.opposite')}</>, help: 'link.opposite' },
+          { value: 'push', label: t('link.push'), help: 'link.push' },
+          { value: 'limit', label: <>⊣ {t('link.limit')}</>, help: 'link.limit' },
         ]}
       />
-      <p className="-mt-3 m-0 text-xs text-fg-faint">
-        {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
-      </p>
-      <Choice<LinkStrength>
-        label={t('inspector.link.strength')}
-        value={link.strength}
-        onChange={(strength) => update(link.id, { strength })}
-        help="link.strength"
-        options={[
-          { value: 'gentle', label: t('link.weak') },
-          { value: 'normal', label: t('link.moderate') },
-          { value: 'strong', label: t('link.strong') },
-        ]}
-      />
+      <p className="-mt-3 m-0 text-xs text-fg-faint">{link.limit ? t('link.limit.hint') : t('link.push.hint')}</p>
+      {/* A limit's direction and strength play no part, so they are not offered; the stored values are kept for when it pushes again. */}
+      {!link.limit && (
+        <>
+          <Choice<1 | -1>
+            label={t('inspector.link.direction')}
+            value={link.polarity}
+            onChange={(polarity) => update(link.id, { polarity })}
+            help="link.polarity"
+            options={[
+              { value: 1, label: <>{polaritySymbol(1, notation)} {t('link.same')}</>, help: 'link.same' },
+              { value: -1, label: <>{polaritySymbol(-1, notation)} {t('link.opposite')}</>, help: 'link.opposite' },
+            ]}
+          />
+          <p className="-mt-3 m-0 text-xs text-fg-faint">
+            {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
+          </p>
+          <Choice<LinkStrength>
+            label={t('inspector.link.strength')}
+            value={link.strength}
+            onChange={(strength) => update(link.id, { strength })}
+            help="link.strength"
+            options={[
+              { value: 'gentle', label: t('link.weak') },
+              { value: 'normal', label: t('link.moderate') },
+              { value: 'strong', label: t('link.strong') },
+            ]}
+          />
+        </>
+      )}
       <Choice<LinkDelay>
         label={t('inspector.link.delay')}
         value={link.delay}
@@ -694,7 +712,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
               <NumberField
                 label={t('inspector.link.rate')}
                 value={link.rate}
-                disabled={byFormula}
+                disabled={byFormula || link.limit}
                 placeholder={t('fx.default', { n: fmt.number(simpleRate) })}
                 onCommit={(rate) => update(link.id, { rate })}
               />

@@ -1,4 +1,4 @@
-import type { CausalLink, DetectedLoop, ScenarioModel } from './types';
+import { signOf, type CausalLink, type DetectedLoop, type ScenarioModel } from './types';
 
 function canonicalCycleKey(factorIds: string[]): string {
   if (factorIds.length === 0) return '';
@@ -75,7 +75,7 @@ export function detectLoops(model: ScenarioModel): DetectedLoop[] {
   let bCount = 0;
 
   return rawCycles.slice(0, MAX_LOOPS).map((cycle) => {
-    const polarityProduct = cycle.links.reduce((acc, l) => acc * l.polarity, 1);
+    const polarityProduct = cycle.links.reduce((acc, l) => acc * signOf(l), 1);
     const type: 'R' | 'B' = polarityProduct > 0 ? 'R' : 'B';
     const code = type === 'R' ? `R${++rCount}` : `B${++bCount}`;
     const key = canonicalCycleKey(cycle.factorIds);

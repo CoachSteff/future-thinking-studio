@@ -72,7 +72,16 @@ export interface CausalLink {
   rate?: number;
   /** Stock-flow engine, set behind ƒx: the delay in time units, in place of `delay`. */
   delayTime?: number;
+  /**
+   * A limit arrow (B-065): the cause brakes the effect's growth instead of pushing it. The effect's growth is
+   * multiplied by (1 - x/K), x the cause within its range and K its maximum, whichever direction the arrow has;
+   * loops count it as opposite, as it always brakes. See `runStockFlow`. Absent: an ordinary arrow.
+   */
+  limit?: boolean;
 }
+
+/** The direction a link works in for loops: a limit always brakes, so it counts as opposite. */
+export const signOf = (link: Pick<CausalLink, 'polarity' | 'limit'>): LinkPolarity => (link.limit ? -1 : link.polarity);
 
 export interface ScenarioOverride {
   /** The variable's value in this strategy or scenario, in its own unit. */

@@ -160,6 +160,15 @@ const KNOWN_FAILING = new Set<string>([
   'balancing-loop-with-delay a sweep.delay',
   'balancing-loop-with-delay b sweep.delay',
   'balancing-loop-with-delay a dt.shape',
+  // tragedy-of-the-commons-limit. B-065: a limit arrow stops growth but cannot deplete. Without a stock the commons
+  // has no memory: A's growth starves B at once, so total activity never reaches the limit, and the gain per activity
+  // returns as soon as total activity falls. The collapse needs the resource drawn as a stock that does not refill.
+  'tragedy-of-the-commons-limit b total.riseThenFall',
+  'tragedy-of-the-commons-limit b gainA.riseThenFall',
+  'tragedy-of-the-commons-limit b perUnit.trend',
+  'tragedy-of-the-commons-limit b sweep.strength',
+  'tragedy-of-the-commons-limit b sweep.delay',
+  'tragedy-of-the-commons-limit b dt.shape',
 ]);
 
 const results = runConformance();

@@ -197,6 +197,7 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
     if (typeof l.label === 'string') link.label = l.label.slice(0, 200);
     if (!v1 && finite(l.rate)) link.rate = Math.max(-10000, Math.min(10000, l.rate));
     if (!v1 && finite(l.delayTime)) link.delayTime = Math.max(0, Math.min(MAX_HORIZON, l.delayTime));
+    if (l.limit === true) link.limit = true;
     return [link];
   });
 

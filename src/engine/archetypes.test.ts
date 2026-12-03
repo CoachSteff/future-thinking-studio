@@ -275,3 +275,26 @@ describe('System archetypes: interface words', () => {
     }
   });
 });
+
+describe('limit arrows (B-065)', () => {
+  // The limit variants of the reference cases: the same diagram with the braking arrow drawn as a limit.
+  it('leave the loops and the archetype recognised, a limit counting as opposite whichever direction it is drawn', async () => {
+    const { REFERENCE_CASES } = await import('./referenceModes');
+    const { buildModel } = await import('./conformance');
+    for (const c of REFERENCE_CASES.filter((x) => x.limitVariant)) {
+      const variant = { ...c, cld: { variables: c.cld.variables, links: c.limitVariant!.links } };
+      const plain = buildModel(c, 'b').model;
+      for (const flip of [false, true]) {
+        const { model } = buildModel(variant, 'b');
+        expect(model.links.filter((l) => l.limit).length, c.id).toBeGreaterThan(0);
+        if (flip) model.links = model.links.map((l) => (l.limit ? { ...l, polarity: 1 } : l));
+        const engine = engineFor(model);
+        const loops = engine.loops(model);
+        const plainLoops = engineFor(plain).loops(plain);
+        // Every loop of the plain diagram is still there, with the same type.
+        for (const l of plainLoops) expect(loops.find((x) => x.key === l.key)?.type, `${c.id} ${l.key}`).toBe(l.type);
+        expect(engine.archetypes(model, loops).map((a) => a.type), c.id).toContain(c.archetype);
+      }
+    }
+  });
+});

@@ -151,7 +151,9 @@ export function modelToSvg(
     out.push(
       `<g data-link="${esc(l.id)}">`,
       `<path d="${geo.pathD}" fill="none" stroke="${C.inkSoft}" stroke-width="1.8" stroke-linecap="round"${l.polarity === -1 ? ' stroke-dasharray="7 5"' : ''}/>`,
-      `<polygon points="0,0 -11,-5.5 -11,5.5" fill="${C.inkSoft}" transform="translate(${n(geo.end.x)} ${n(geo.end.y)}) rotate(${n(deg)})"/>`,
+      l.limit
+        ? `<line x1="-2" y1="-8" x2="-2" y2="8" stroke="${C.inkSoft}" stroke-width="3.2" stroke-linecap="round" transform="translate(${n(geo.end.x)} ${n(geo.end.y)}) rotate(${n(deg)})"/>`
+        : `<polygon points="0,0 -11,-5.5 -11,5.5" fill="${C.inkSoft}" transform="translate(${n(geo.end.x)} ${n(geo.end.y)}) rotate(${n(deg)})"/>`,
     );
     if (marks > 0) {
       out.push(`<g transform="translate(${n(geo.delayPos.x)} ${n(geo.delayPos.y)}) rotate(${n(geo.delayAngleDeg)})">`);
@@ -163,7 +165,7 @@ export function modelToSvg(
     }
     out.push(
       `<g transform="translate(${n(geo.polarityPos.x)} ${n(geo.polarityPos.y)})"><circle r="8.5" fill="${C.surface}" stroke="${C.inkSoft}" stroke-width="1.4"/>`,
-      `<text text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${C.inkSoft}" y="0.5">${polaritySymbol(l.polarity, notation)}</text></g>`,
+      `<text text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="${C.inkSoft}" y="0.5">${l.limit ? '⊣' : polaritySymbol(l.polarity, notation)}</text></g>`,
       '</g>',
     );
   }

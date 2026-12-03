@@ -1,20 +1,31 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 77
+next_id: 78
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
-- Done when: (1) Work on top of branch `engine-fixes`. (2) A link can be set to "limit" on the simple face (Inspector, by mouse, keyboard and touch), with a meaning independent of S/O: the target's growth is multiplied by (1 - x/K) as the cause approaches its maximum; documented in docs/model-rules.md and a stockflow.ts comment. (3) B-062 gets a limit variant of limits to growth and tragedy of the commons (style (b) with the limit arrow): limits to growth gives an S-curve (inflection, then plateau, no decline) and tragedy rises then collapses; overshoot and collapse appears only when the limit itself erodes or sits behind a //; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses. (4) Loop detection and archetype detection still recognise the loops (tests). (5) A limit link survives share code, model file and library round trips (tests); every starter's share code is unchanged (fixture test). (6) The assistant can set a link to limit (actions parity test). (7) Help text in NL, EN, FR. (8) `npm test` (apart from starter tests still failing on `engine-fixes`, listed), `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
-- Notes: with only linear arrows the studio cannot make an S-curve (2026-12-03 probe: limits to growth wobbles around 50). Consider building on B-044 `lookup`.
+### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
+- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
+- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
 - Started: 2026-12-03
-- Notes: 2026-12-03 lead review of 8516dec: limit = growth × (1 − x/K), decline untouched, counts as opposite; limits to growth (b) with limit 9/9; criteria 1, 2, 4-8 pass. Sent back: tragedy with limit fails 2/8 in a stock-free diagram, so add a stock-drawn commons variant; hide Polarity for a limit link in the Inspector.
-- Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 1
+
+### B-074 Keep formula start values out of a loop of formula variables  `P3`
+- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
+- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
+- Started: 2026-12-03
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brave-heath · attempt: 1
 
 ## Ready
+### B-077 Make tragedy of the commons collapse, and stay collapsed, in a diagram drawn on the simple face  `P2`
+- Added: 2026-12-03 · source: split from B-065 attempt 2 (worker 261203-still-poplar)
+- Done when: a style (b) tragedy case drawn on the simple face (index variables, a variable marked as stock for the shared resource, limit arrows, no ƒx) makes total activity rise then collapse, gain per activity decline, and passes its strength, delay and dt sweeps; its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses (B-064's rule for stocks stays: a cause at 50 pours nothing); starter tests pass without loosening; the chosen rule is in stockflow.ts comments and docs/model-rules.md; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: B-065 searched ~400 placements: the best gives total 50 -> 98 -> 0 but then a ~40-month boom-bust cycle, because an index cause below 50 pours back into a stock, so a used-up resource refills once its users collapse; gentle arrows or long delays move the cycle and fail the sweeps. Options named: (a) a one-way pour, so a stock fed by usage never refills from a cause below 50 (engine rule); (b) a resource with its own regrowth (needs ƒx and units, as style (c)); (c) a limit allowed to go negative (rejected in B-065: limits to growth dips under strong arrows). Scripts: b065 worktree notes/b065/search.ts, probe.ts, run.sh. Also: with only A pushed, A starves B at once (success to the successful); a tragedy needs a shared push.
+
 ### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
 - Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
@@ -24,16 +35,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
-
-### B-074 Keep formula start values out of a loop of formula variables  `P3`
-- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
-- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
-
-### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
-- Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: escalation is two balancing loops that together act as a reinforcing figure eight; under B-063's rule each balancing loop closes its own gap, so without a stock nothing accumulates. Options: let the accumulator rule treat the outer R loop first, or advise a stock for "activity" in the help. Decide with the harness.
 
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
@@ -123,6 +124,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
+- Done: 2026-12-03 · evidence: (1) on engine-fixes, then main merged in (72fc8a8); (2) Inspector Effect Pushes/Limits, Polarity and Strength hidden for a limit, bar head on the map, rule growth × (1 − x/K) documented in model-rules.md and stockflow.ts, mouse/keyboard/touch checked; (3) limits-to-growth-limit (b) 9/9 incl. sweeps; tragedy collapse split to B-077 (lead decision, search recorded); (4) loops and archetypes recognised (tests); (5) share code, file and library round trips, starter codes unchanged; (6) assistant `effect: limit`; (7) NL/EN/FR; (8) lead re-run on merged main 421/421, tsc, build, conformance current: (b) 77/123 · worker 261203-still-poplar · commits 8516dec, 4d13457, 72fc8a8
+
 ### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
 - Done: 2026-12-03 · evidence: (1) stock fed by index causes at 50 stays flat, also through //, unit tests; (2) cause 60/70/40 give flow +1/+2/-1; (3) index-stock goal seeking ends at 80.02 (was 100); (4) unit causes keep absolute rule (10 clients/month adds 10); (5) matrix unchanged (no style (a) case has a stock); (6) starter tests fixed by B-070; (7) merged main c1fc1b2: 405/405, tsc, build; help text NL/EN/FR · worker 261203-golden-marsh · commits 390bdd8, 0ec8244
 

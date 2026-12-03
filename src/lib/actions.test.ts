@@ -159,6 +159,14 @@ describe('the assistant can do what a person can do', () => {
     const to = st().model.factors.find((x) => x.id === l.target)!.label;
     expect(await runAction('update_link', { from, to, polarity: 'opposite', strength: 'strong', rate: 25 })).toMatchObject({ ok: true });
     expect(st().model.links[0]).toMatchObject({ polarity: -1, strength: 'strong', rate: 25 });
+    expect(await runAction('update_link', { from, to, effect: 'limit' })).toMatchObject({ ok: true });
+    expect(st().model.links[0].limit).toBe(true);
+    const read = (await runAction('read_model')) as { ok: boolean; result: { links: { effect?: string }[] } };
+    expect(read.ok).toBe(true);
+    expect(read.result.links[0].effect).toBe('limit');
+    expect(await runAction('update_link', { from, to, effect: 'push' })).toMatchObject({ ok: true });
+    expect(st().model.links[0].limit).toBeUndefined();
+    expect((await runAction('update_link', { from, to, effect: 'brake' })).ok).toBe(false);
     expect(await runAction('delete_link', { from, to })).toMatchObject({ ok: true });
     const missing = await runAction('delete_variable', { variable: 'Nothing like this' });
     expect(missing.ok).toBe(false);

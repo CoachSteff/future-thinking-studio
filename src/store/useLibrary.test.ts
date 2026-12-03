@@ -120,3 +120,21 @@ describe('The sidebar menu labels', () => {
     expect(new Set([nl, en, fr].map((c) => (c as Record<string, string>)['shell.menu.move'])).size).toBe(3);
   });
 });
+
+describe('Limit arrows in the library (B-065)', () => {
+  it('survive saving and reloading the library', async () => {
+    useLibrary.setState({ models: [], folders: [] });
+    const base = BUILTIN_TEMPLATES[0];
+    const model = { ...base, links: base.links.map((l, i) => (i === 0 ? { ...l, limit: true } : l)) };
+    useLibrary.getState().save('lim', model);
+    // What the browser keeps, read back into an emptied store the way a reload does.
+    const stored = memory.get('fts-library')!;
+    expect(stored).toContain('"limit":true');
+    useLibrary.setState({ models: [], folders: [] });
+    memory.set('fts-library', stored);
+    await useLibrary.persist.rehydrate();
+    const back = useLibrary.getState().models.find((m) => m.id === 'lim')!;
+    expect(back.model.links[0].limit).toBe(true);
+    expect(back.model.links.filter((l) => l.limit)).toHaveLength(1);
+  });
+});

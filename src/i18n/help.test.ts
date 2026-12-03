@@ -50,6 +50,9 @@ describe('Side panel help', () => {
     for (const [id, topic] of Object.entries(expected)) expect(selectionTopic(model, { kind: 'factor', id }, loops)).toBe(topic);
     expect(selectionTopic(model, { kind: 'link', id: 'in' }, loops)).toBe('link.same');
     expect(selectionTopic(model, { kind: 'link', id: 'out' }, loops)).toBe('link.opposite');
+    const limited = { ...model, links: [{ ...model.links[0], limit: true }] } as ScenarioModel;
+    expect(selectionTopic(limited, { kind: 'link', id: 'in' }, loops)).toBe('link.limit');
+    for (const topic of ['link.limit', 'link.push', 'link.effect']) explained(topic);
     expect(selectionTopic(model, { kind: 'loop', id: 'r' }, loops)).toBe('loop.R');
     expect(selectionTopic(model, { kind: 'loop', id: 'b' }, loops)).toBe('loop.B');
     expect(selectionTopic(model, { kind: 'note', id: 'n' }, loops)).toBe('item.note');
