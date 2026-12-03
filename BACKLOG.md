@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
-- Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
-- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers: docs b070 merged into the guide's main and re-measured after B-079 (docs 9f1785f, not deployed); re-check them with notes/lead-steady-ocean/guide.ts after any further engine or starter change.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 4) · worker: 261203-smooth-pine · attempt: 1 · docs branch b072 (worktree future-thinking-studio-docs-b072)
-
 ## Ready
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -93,6 +86,13 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
+- Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
+- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers: docs b070 merged into the guide's main and re-measured after B-079 (docs 9f1785f, not deployed); re-check them with notes/lead-steady-ocean/guide.ts after any further engine or starter change.
+- Started: 2026-12-03
+- Done: 2026-12-03 · evidence: en/guide/reading-a-simulation.md after Simulate, with 15 curve shots plus at-rest, disturbance, limit-marker and expected-curve shots taken from studio main 6237718; equilibrium, disturbance test, // delay and oscillation, limit marker, expected curve; chapter 3 gained "Effect: pushes or limits" and "What flows into a stock"; stale level/delay prose fixed in 03, 04 and the glossary; every number from scripts/reading-probe.ts; build and 210 links pass; merged into the guide main (20a35b0) and pushed, not deployed · worker 261203-smooth-pine · commits 2366da3, d6d996a, 9cfeea5
+- Notes: README still says the guide describes studio 0.9.0; set it at the next studio release, before the guide deploy.
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
