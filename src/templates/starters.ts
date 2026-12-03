@@ -172,7 +172,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.09,
-        rate: 3
+        rate: 10
       },
       {
         id: "l8",
@@ -344,7 +344,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "step-2",
         title: "2. The hidden capacity brake",
-        note: "More clients push up workload. After a delay, stretched teams lose quality and referrals dry up.",
+        note: "More clients push up workload. After a delay, stretched teams lose quality and referrals dry up. So clients overshoot what the team can serve and fall back, instead of levelling off in a smooth S-curve.",
         visibleFactorIds: [
           "marketing",
           "clients",
@@ -528,7 +528,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "costs",
         label: "Living costs",
-        note: "What the freelancer spends each month, whatever the work."
+        note: "What the freelancer spends each month, whatever the work.",
+        max: null
       }
     ],
     links: [
@@ -680,7 +681,6 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Revenue pressure",
         role: "dynamic",
         tint: "coral",
-        initial: 60,
         inertia: 1.6,
         position: {
           x: 140,
@@ -688,14 +688,15 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: true,
         note: "Urgency to close revenue before month-end.",
-        desirability: -1
+        desirability: -1,
+        kind: "stock",
+        initial: 65
       },
       {
         id: "discounts",
         label: "Price discounts",
         role: "dynamic",
         tint: "amber",
-        initial: 55,
         inertia: 1.3,
         position: {
           x: 430,
@@ -703,7 +704,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: true,
         note: "Frequency and depth of ad-hoc price cuts.",
-        desirability: -1
+        desirability: -1,
+        initial: 50
       },
       {
         id: "brand",
@@ -763,9 +765,9 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "erosion",
         label: "Value erosion",
-        formula: "([Price discounts] - 40) * 0.05",
         min: null,
-        note: "How much perceived value is lost each month while discounts run deep; below a light discount, value slowly recovers."
+        note: "How much perceived value is lost each month while discounts run deep; below a light discount, value slowly recovers.",
+        formula: "([Price discounts] - 50) * 0.055"
       }
     ],
     links: [
@@ -785,7 +787,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: -0.12
+        curvature: -0.12,
+        rate: 25
       },
       {
         id: "d6",
@@ -794,7 +797,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.1
+        curvature: 0.1,
+        rate: 110
       },
       {
         id: "discounts-erosion",
@@ -822,7 +826,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: -1,
         strength: "strong",
         delay: "short",
-        curvature: 0.15
+        curvature: 0.15,
+        rate: 50
       },
       {
         id: "d5",
@@ -831,7 +836,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        curvature: 0.1
+        curvature: 0.1,
+        rate: 40
       },
       {
         id: "discounts-margin",
@@ -840,7 +846,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         target: "margin",
         polarity: -1,
         strength: "normal",
-        delay: "instant"
+        delay: "instant",
+        rate: 40
       }
     ],
     loopLabels: {
@@ -910,7 +917,6 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Adoption pressure",
         role: "dynamic",
         tint: "coral",
-        initial: 65,
         inertia: 2,
         position: {
           x: 480,
@@ -918,14 +924,15 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: true,
         note: "The felt gap between the AI use leadership wants and what really happens: the problem symptom.",
-        desirability: -1
+        desirability: -1,
+        formula: "100 - [Visible tool usage] * 0.7 - [Real workflow adoption] * 0.6",
+        initial: 65
       },
       {
         id: "mandates",
         label: "Tool mandates",
         role: "dynamic",
         tint: "amber",
-        initial: 40,
         inertia: 2,
         position: {
           x: 330,
@@ -933,14 +940,15 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: false,
         note: "Top-down rules and targets to use AI tools: the symptomatic solution.",
-        desirability: 0
+        desirability: 0,
+        formula: "[Adoption pressure] * 0.6 + [Mandate policy] * 0.7",
+        initial: 40
       },
       {
         id: "usage",
         label: "Visible tool usage",
         role: "dynamic",
         tint: "amber",
-        initial: 40,
         inertia: 2,
         position: {
           x: 640,
@@ -948,14 +956,15 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: false,
         note: "Logins, prompts and dashboards that show tools are being used.",
-        desirability: 0
+        desirability: 0,
+        formula: "[Tool mandates]",
+        initial: 40
       },
       {
         id: "coaching",
         label: "Hands-on coaching",
         role: "dynamic",
         tint: "teal",
-        initial: 35,
         inertia: 2,
         position: {
           x: 330,
@@ -963,14 +972,14 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         },
         pinnedToChart: false,
         note: "Time spent learning AI together on real work: the fundamental solution.",
-        desirability: 0
+        desirability: 0,
+        initial: 45
       },
       {
         id: "skills",
         label: "Skills & confidence",
         role: "dynamic",
         tint: "teal",
-        initial: 40,
         inertia: 2.4,
         position: {
           x: 640,
@@ -979,7 +988,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: true,
         note: "What people can actually do with AI, and how safe they feel trying.",
         desirability: 1,
-        kind: "stock"
+        kind: "stock",
+        initial: 50
       },
       {
         id: "adoption",
@@ -1054,9 +1064,9 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "learning",
         label: "Learning",
-        formula: "[Hands-on coaching] * [Psychological safety] / 10000 * (100 - [Skills & confidence]) * 0.25 - [Skills & confidence] * (100 - [Psychological safety]) / 100 * 0.08",
         min: null,
-        note: "What the team learns each month, minus what it forgets. Coaching only lands where people feel safe to try, and less is left to learn as skills grow. Where people do not feel safe, they stop practising and forget faster."
+        note: "What the team learns each month, minus what it forgets. Coaching only lands where people feel safe to try, and less is left to learn as skills grow. Where people do not feel safe, they stop practising and forget faster.",
+        formula: "[Hands-on coaching] * [Psychological safety] / 10000 * (100 - [Skills & confidence]) * 0.4 - [Skills & confidence] * (100 - [Psychological safety]) / 100 * 0.12"
       }
     ],
     links: [
@@ -1075,8 +1085,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         target: "mandates",
         polarity: 1,
         strength: "normal",
-        delay: "instant",
-        curvature: 0.1
+        curvature: 0.1,
+        delay: "short"
       },
       {
         id: "a2",
@@ -1110,9 +1120,10 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         source: "coaching-budget",
         target: "coaching",
         polarity: 1,
-        strength: "normal",
         delay: "instant",
-        curvature: 0.1
+        curvature: 0.1,
+        strength: "normal",
+        rate: 80
       },
       {
         id: "coaching-learning",
@@ -1177,7 +1188,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 3
+        rate: 1
       },
       {
         id: "coaching-safety",
@@ -1187,7 +1198,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "instant",
-        rate: 0.8
+        rate: 3
       }
     ],
     loopLabels: {
@@ -1265,7 +1276,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ai-3",
         title: "3. The side effect",
-        note: "Mandates erode psychological safety. Where people do not feel safe, coaching lands less and skills fade, so the fundamental solution weakens. Under current policy real adoption rises for about a year and a half, then erodes: the burden has shifted to mandates.",
+        note: "Mandates erode psychological safety. Where people do not feel safe, coaching lands less and skills fade, so the fundamental solution weakens. Under current policy real adoption rises for about a year, then erodes: the burden has shifted to mandates.",
         visibleFactorIds: [
           "pressure",
           "mandates",
@@ -1282,7 +1293,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "ai-4",
         title: "4. Compare the strategies",
-        note: "Mandate only pushes visible usage to the top while real adoption collapses and safety runs out after about two and a half years. Safety and coaching first starts worse, as adoption pressure climbs in the first months, then wins: skills level off below the top.",
+        note: "Mandate only pushes visible usage high while real adoption collapses and safety runs out after almost three years. Safety and coaching first starts worse, as adoption pressure climbs in the first months, then wins: skills level off below the top.",
         visibleFactorIds: [
           "pressure",
           "mandates",
@@ -1648,8 +1659,8 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         pinnedToChart: false,
         id: "imitation",
         label: "Imitation",
-        formula: "([Pricing power] / 100) ^ 3 * (8 + 6 * [AI commoditisation] / 100)",
-        note: "Positioning that rivals copy each month. Good fees draw them in after a delay; AI speeds them up."
+        note: "Positioning that rivals copy each month. Good fees draw them in after a delay; AI speeds them up.",
+        formula: "([Pricing power] / 100) ^ 3 * (6 + 6 * [AI commoditisation] / 100)"
       },
       {
         id: "resilience",
@@ -1872,7 +1883,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       {
         id: "cw-3",
         title: "3. Copycats catch up",
-        note: "Good fees attract copycats, months later. What they copy drains your positioning, and AI speeds them up. The moat leads first, then the copycats take over.",
+        note: "Good fees attract copycats, months later. What they copy drains your positioning, and AI speeds them up. The moat leads first, then the copycats take over. The practice starts already established, past the steep part of its S-curve, so its positioning only slows and levels off.",
         visibleFactorIds: [
           "ai-shift",
           "ai-pressure",

@@ -33,8 +33,9 @@ variable with causes.
 A variable with causes is of one of three **kinds**:
 
 - A **level** is a plain variable: no unit and no formula. It is how a causal loop diagram reads, and a new
-  variable is a level. It sits between 0 and 100, with 50 in the middle, and moves gradually towards where
-  its causes push it. Its card fills and drains as it moves.
+  variable is a level. It sits between 0 and 100, with 50 in the middle, and follows where its causes push
+  it at once. In a causal loop diagram only stocks and delays (//) hold time, so one level in every loop
+  without a stock accumulates instead: it fills and drains like a stock (see Feedback loops).
 - A **stock** accumulates. Clients, cash, knowledge, inventory. It changes through what flows in and out per
   time unit, and keeps what is in it even when its causes fall back. Mark a variable as a stock when
   something really piles up.
@@ -62,20 +63,24 @@ choose which marks the arrows show.
 What an arrow does depends on the kind of variable it points at.
 
 **Into a level**, the arrow reads how far its cause sits above or below the middle, and pushes the level that
-far from the middle, times its percentage. The level then moves towards that point, gradually: it closes about
-two thirds of the gap in 2 time units. A cause at the middle pushes nothing; a policy variable at 80 pushes
-its effects up from the very first moment, one at 20 pushes them down. Through a delayed arrow that push
-arrives only after the delay (see Delays).
+far from its starting value, times its percentage. A cause at the middle pushes nothing; a policy variable at
+80 pushes its effects up from the very first moment, one at 20 pushes them down. Through a delayed arrow that
+push arrives only after the delay (see Delays).
 
-> where a level heads = 50 + Σ (± percentage × (cause − cause's middle))
+> level = its starting value + Σ (± percentage × (cause − cause's middle))
 
-A cause with a unit counts by how far it moved from its starting value, as a share of its scale. Where a level
-heads is cut to 0 and 100, so a level slows down as it nears either end, like a glass that fills.
+The level that **accumulates** in a loop without a stock (see Feedback loops) does not jump there: it moves
+by the same push per time unit, divided by 4, and keeps what it has gathered.
+
+> change of an accumulating level per time unit = Σ (± percentage × (cause − cause's middle)) / 4
+
+A cause with a unit counts by how far it moved from its starting value, as a share of its scale. A level stays
+between 0 and 100.
 
 The percentages for a level are above 100 % on purpose. Around a reinforcing loop each arrow passes on a
-little more than it got, so the loop grows until it fills up (or empties): an S-curve. Around a balancing loop
-the same arrows pull back, so the loop settles, overshooting a little, and swinging for longer when it holds a
-delay.
+little more than it got, so the loop grows until it fills up (or empties) at 100 or 0. Around a balancing loop
+the same arrows pull back, so the loop moves smoothly to where nothing pushes any more, without overshoot,
+and closes the whole gap to its goal. Only a delay in the loop (//) makes it overshoot and swing.
 
 **Into an auxiliary**, the auxiliary starts at its own starting value and moves with every change in its
 causes, measured from the causes' starting values in the model. The percentage says how much of a change
@@ -84,10 +89,13 @@ opposite arrow).
 
 > auxiliary = its starting value + Σ (± percentage × (cause − cause's starting value))
 
-**Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. At 10 %, a
-cause at 70 adds 7 to the stock every time unit, for as long as it stays at 70.
+**Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. A cause
+with a unit pours in its own value: at 10 %, 70 clients a month add 7 clients every time unit, for as long as
+it stays at 70. A cause that is an index pours in its distance from the middle, like it pushes a level: at
+50 it pours nothing, so a stock fed by causes at rest stays at rest; at 70 it adds 2 every time unit, and at
+30 it drains 2.
 
-> change of the stock per time unit = Σ (± percentage × cause)
+> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50)
 
 The simple strengths stand for these percentages:
 
@@ -118,7 +126,8 @@ sets the cause differently reaches the effect only after the delay, through any 
 By default a variable cannot go below zero. An index (no unit) cannot go above 100; a variable with a unit has
 no upper limit. Behind ƒx you can set a maximum, set a different minimum, tick "May go below zero" (for cash
 that can go into overdraft, say) or, for an index, tick "May grow above 100". A stock at its limit takes no
-more in that direction; a level or an auxiliary at its limit stays there.
+more in that direction, and neither does an accumulating level; any other level or an auxiliary at its limit
+stays there.
 
 An **empty stock** stops falling, but the variable that drains it does not know that. Every arrow into a
 stock works on its own, so the studio cannot tell a transfer (sales move goods from the shelf to the till)
@@ -241,10 +250,17 @@ is **reinforcing (R)**: every change feeds itself, as growth that keeps accelera
 accelerating. A loop with an odd number of opposite arrows is **balancing (B)**: it counteracts change and
 pulls towards a level.
 
+**A loop without a stock** needs something that holds time, because only stocks and delays do. In every
+such loop that has a level in it, one level accumulates: in a balancing loop the first level an opposite arrow
+of the loop starts from (the state a gap compares with its goal), in a reinforcing loop the level that lies on
+the most such loops (the first in the model on a tie). Balancing loops are served first, shorter loops before
+longer ones, and a loop that already has an accumulating level needs no other. With one accumulating level, a
+balancing loop without a delay closes its gap smoothly; with a delay in it, it overshoots and swings.
+
 **A loop of auxiliaries only** (every variable in it has a unit or a formula) has no memory. It moves only
 through a pulse or a change from outside, and does not keep growing by itself. A loop must hold some time to
 exist, so where such a loop closes without any delay, the studio uses a delay of 1 time unit. The side panel
-marks such loops "no stock" and says this. A loop with a level or a stock in it has memory.
+marks such loops "no stock" and says this. A loop with a stock or an accumulating level in it has memory.
 
 A **drain**, a stock that empties through an outflow that grows with the stock itself (churn, finishing
 work), is a balancing loop too, but it describes how a stock behaves on its own. The same goes for an inflow
@@ -333,8 +349,8 @@ Runge-Kutta integration. At each step the constants are read, the auxiliaries ar
 their dependencies, and the stocks and delays move according to their flows.
 
 A **pulse** pushes a variable by 15 % of its scale at the moment you give it. On a stock the pulse stays,
-because a stock keeps what is in it. On a level it moves the level, which then carries on from there towards
-where its causes push it. On an auxiliary it shifts the auxiliary's level for good, as an auxiliary keeps
+because a stock keeps what is in it. On an accumulating level it stays, as on a stock. On any other level it shifts the
+level for good, as on an auxiliary. On an auxiliary it shifts the auxiliary's level for good, as an auxiliary keeps
 nothing of its own. On an auxiliary with a formula it does the same: it adds to the formula's outcome, for
 the rest of the run. On a constant it changes the constant.
 
@@ -373,8 +389,8 @@ A pub with four plain variables in one reinforcing loop: *Revenue* → *Promotio
 
 1. **Everything at the middle.** Nothing moves: every variable sits at 50, so no arrow pushes anything.
 2. **A push.** A pulse on *Customers*, or *Promotion* set to 70 as a policy, sets the loop going. Each arrow
-   passes on a little more than it got, so the pub grows faster and faster, then slows as the cards fill up and
-   levels off near 100: an S-curve. The dominance strip shows the reinforcing loop.
+   passes on a little more than it got, so the pub grows faster and faster until the cards are full at 100.
+   The dominance strip shows the reinforcing loop.
 3. **A real limit.** The ceiling of 100 only says "as high as this index goes". To discuss why the pub stops
    growing, draw it: add *Crowding* and an opposite arrow from *Crowding* to *Customers* (customers leave when
    it gets too crowded). Now the balancing loop stops the pub below the top, and the dominance strip shows it
