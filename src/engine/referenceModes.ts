@@ -466,10 +466,17 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     kind: 'archetype',
     archetype: 'eroding-goals',
     source: `${SENGE}, 'Eroding goals'; ${KIM}, 'Drifting Goals'`,
-    referenceMode: 'When performance falls short, the goal is lowered instead: the goal drifts down and performance never gets back to the original goal.',
+    referenceMode: 'When performance falls short, the goal is lowered instead: the goal drifts down and performance never gets back to the original goal. *On the simple face:* performance is a stock, and a pressure on performance (an external variable with an opposite arrow into it) keeps dragging it down, so the gap never closes on its own.',
     horizon: 60,
     cld: {
-      variables: [v('goal', 'Goal'), v('gap', 'Gap'), v('action', 'Corrective action'), v('state', 'Actual performance'), v('pressure', 'Pressure to lower the goal')],
+      variables: [
+        v('goal', 'Goal'),
+        v('gap', 'Gap'),
+        v('action', 'Corrective action'),
+        { ...v('state', 'Actual performance'), kind: 'stock' },
+        v('pressure', 'Pressure to lower the goal'),
+        v('drag', 'Pressure on performance', 'external'),
+      ],
       links: [
         ['goal', 'gap', 'S'],
         ['state', 'gap', 'O'],
@@ -477,10 +484,26 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['action', 'state', 'S', 'long'],
         ['gap', 'pressure', 'S'],
         ['pressure', 'goal', 'O'],
+        ['drag', 'state', 'O'],
       ],
     },
+    linearOnly: {
+      why: 'With one push on performance and nothing that keeps dragging it down, the gap closes: the pressure loop lowers the goal at once, the delayed corrective action then carries performance past it, the gap turns negative and the goal rises back by about a third of its fall. Measured in B-076: no strength or delay of the sweeps keeps the gap from changing sign. The steady drift needs a lasting pressure on performance (Senge, App. 2; Kim & Anderson).',
+      cld: {
+        variables: [v('goal', 'Goal'), v('gap', 'Gap'), v('action', 'Corrective action'), v('state', 'Actual performance'), v('pressure', 'Pressure to lower the goal')],
+        links: [
+          ['goal', 'gap', 'S'],
+          ['state', 'gap', 'O'],
+          ['gap', 'action', 'S'],
+          ['action', 'state', 'S', 'long'],
+          ['gap', 'pressure', 'S'],
+          ['pressure', 'goal', 'O'],
+        ],
+      },
+      disturbance: { factorId: 'state', time: 1, delta: -20, why: 'Performance falls behind the goal.' },
+    },
     carriers: ['goal', 'state'],
-    disturbance: { factorId: 'state', time: 1, delta: -20, why: 'Performance falls behind the goal.' },
+    disturbance: { factorId: 'drag', time: 1, delta: 10, why: 'Something starts dragging performance down and keeps doing so.' },
     criteria: [
       { kind: 'trend', variable: 'goal', dir: 'down', min: 0.05 },
       { kind: 'monotone', variable: 'goal', dir: 'down' },
@@ -771,16 +794,32 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     kind: 'archetype',
     archetype: 'fixes-that-fail',
     source: `${SENGE}, 'Fixes that fail'; ${KIM}, 'Fixes That Backfire'`,
-    referenceMode: 'The fix relieves the symptom once, then its delayed unintended consequence brings the symptom back, worse than before: one dip, then a return above the start.',
+    referenceMode: 'The fix relieves the symptom once, then its delayed unintended consequence brings the symptom back, worse than before: one dip, then a return above the start. *On the simple face:* the problem symptom and the unintended consequence are stocks; the consequence builds up.',
     horizon: 60,
     cld: {
-      variables: [v('symptom', 'Problem symptom'), v('fix', 'Fix'), v('consequence', 'Unintended consequence')],
+      variables: [
+        { ...v('symptom', 'Problem symptom'), kind: 'stock' },
+        v('fix', 'Fix'),
+        { ...v('consequence', 'Unintended consequence'), kind: 'stock' },
+      ],
       links: [
         ['symptom', 'fix', 'S'],
         ['fix', 'symptom', 'O'],
         ['fix', 'consequence', 'S', 'long'],
         ['consequence', 'symptom', 'S'],
       ],
+    },
+    linearOnly: {
+      why: 'Without stocks the fix is what accumulates and the consequence follows it; both run into 100, where their equal arrows cancel on the symptom, so it comes back exactly to its flare and never worse (measured in B-076: back 100%). The symptom and the consequence that builds up are stocks in the textbook diagram (Senge, App. 2; Kim & Anderson).',
+      cld: {
+        variables: [v('symptom', 'Problem symptom'), v('fix', 'Fix'), v('consequence', 'Unintended consequence')],
+        links: [
+          ['symptom', 'fix', 'S'],
+          ['fix', 'symptom', 'O'],
+          ['fix', 'consequence', 'S', 'long'],
+          ['consequence', 'symptom', 'S'],
+        ],
+      },
     },
     carriers: ['symptom'],
     disturbance: { factorId: 'symptom', time: 1, delta: 20, why: 'The problem flares up.' },
