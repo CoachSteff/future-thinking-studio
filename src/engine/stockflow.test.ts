@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dominanceSegments } from './dominance';
 import { detectLoops } from './loops';
 import { inflection, monotone, overshoot, plateau, turningPoints } from './features';
-import { accumulators, dominantLoop, dominantLoops, kindOf, runStockFlow } from './stockflow';
+import { accumulators, DELAY_TIME, dominantLoop, dominantLoops, kindOf, runStockFlow } from './stockflow';
 import type { CausalLink, DetectedLoop, Factor, ScenarioModel } from './types';
 
 const F = (id: string, initial: number, extra: Partial<Factor> = {}): Factor => ({
@@ -285,12 +285,13 @@ describe('a stock fed by an index rests at the middle', () => {
 
 describe('a delayed arrow starts empty', () => {
   it('adds nothing to a stock at the start, and delivers after about the delay', () => {
-    const r = runStockFlow(M([F('in', 50, { role: 'external', ...U }), F('s', 0, { kind: 'stock', ...U })], [L('in', 's', { id: 'd', delay: 'short' })], 12));
+    const r = runStockFlow(M([F('in', 50, { role: 'external', ...U }), F('s', 0, { kind: 'stock', ...U })], [L('in', 's', { id: 'd', delay: 'short' })], 18));
     expect(r.linkSignals.d[0]).toBe(0);
-    // After the delay (2) about two thirds of 10 % of 50 has come through.
-    expect(r.linkSignals.d[20]).toBeCloseTo(5 * (1 - Math.exp(-1)), 2);
-    expect(at(r, 's', 2)).toBeCloseTo(5 * (2 - 2 * (1 - Math.exp(-1))), 2);
-    expect(r.linkSignals.d[120]).toBeCloseTo(5, 1);
+    // After the delay (short: 3) about two thirds of 10 % of 50 has come through.
+    const tau = DELAY_TIME.short;
+    expect(r.linkSignals.d[Math.round(tau / 0.1)]).toBeCloseTo(5 * (1 - Math.exp(-1)), 2);
+    expect(at(r, 's', tau)).toBeCloseTo(5 * (tau - tau * (1 - Math.exp(-1))), 2);
+    expect(r.linkSignals.d[180]).toBeCloseTo(5, 1);
   });
 
   it('pushes a level nothing at the start, even from a policy at 80', () => {
@@ -306,11 +307,11 @@ describe('a delayed arrow starts empty', () => {
   });
 
   it('lets a strategy reach an auxiliary only after the delay', () => {
-    const m = M([F('prijs', 50, { role: 'lever', ...U }), F('vraag', 50, U)], [L('prijs', 'vraag', { polarity: -1, delay: 'short' })]);
+    const m = M([F('prijs', 50, { role: 'lever', ...U }), F('vraag', 50, U)], [L('prijs', 'vraag', { polarity: -1, delay: 'short' })], 36);
     const r = runStockFlow(m, { overrides: { prijs: { initial: 70 } } });
     expect(at(r, 'vraag', 0)).toBeCloseTo(50, 6);
-    expect(at(r, 'vraag', 2)).toBeCloseTo(50 - 20 * (1 - Math.exp(-1)), 1);
-    expect(at(r, 'vraag', 24)).toBeCloseTo(30, 2);
+    expect(at(r, 'vraag', DELAY_TIME.short)).toBeCloseTo(50 - 20 * (1 - Math.exp(-1)), 1);
+    expect(at(r, 'vraag', 36)).toBeCloseTo(30, 2);
   });
 
   it('still starts a formula from its outcome, read through a delayed arrow', () => {

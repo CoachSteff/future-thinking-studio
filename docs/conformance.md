@@ -20,7 +20,7 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 94 | 94 | 100% |
-| (b) | 85 | 106 | 80% |
+| (b) | 86 | 106 | 81% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -51,7 +51,7 @@ Linear arrows only, reported, not scored, style (b): 0/5 reproduce their referen
 | [Fixes that fail](#fixes-that-fail) | 7/7 | 2/6 | 7/7 |
 | [Growth and underinvestment](#growth-and-underinvestment) | 7/7 | 8/8 | 9/9 |
 | [Accidental adversaries](#accidental-adversaries) | 7/7 | 1/6 | 7/7 |
-| [Balancing loop with delay](#balancing-loop-with-delay) | 7/7 | 7/8 | 9/9 |
+| [Balancing loop with delay](#balancing-loop-with-delay) | 7/7 | 8/8 | 9/9 |
 | [S-shaped growth, linear arrows only](#s-shaped-growth-linear) | – | 3/7 (reported, not scored) | – |
 | [Overshoot and collapse, linear arrows only](#overshoot-and-collapse-linear) | – | 1/6 (reported, not scored) | – |
 | [Limits to growth, linear arrows only](#limits-to-growth-linear) | – | 5/9 (reported, not scored) | – |
@@ -137,14 +137,14 @@ A balancing loop with delays in perceiving and acting overshoots its goal again 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `state.moves` state: moves at all | – | pass · range 50.0 | pass · range 108.9 |
-| `state.turningPoints` state: turning points ≥ 4 | – | pass · 7 | pass · 6 |
-| `state.overshoot` state: overshoot past the goal ≥ 10% | – | pass · 66.7% | pass · 81.5% |
+| `state.moves` state: moves at all | – | pass · range 50.0 | pass · range 121.8 |
+| `state.turningPoints` state: turning points ≥ 4 | – | pass · 6 | pass · 6 |
+| `state.overshoot` state: overshoot past the goal ≥ 10% | – | pass · 66.7% | pass · 103.0% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | pass · all hold |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.04% | pass · 0.00% |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.06% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="limits-to-growth"></a>
@@ -154,9 +154,9 @@ Growth that slows as the limit bites and levels off: an S-curve with a plateau. 
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `performance.moves` performance: moves at all | – | pass · range 39.3 | pass · range 98.0 |
+| `performance.moves` performance: moves at all | – | pass · range 42.2 | pass · range 98.0 |
 | `performance.monotone` performance: monotone up | – | pass · 0 turns | pass · 0 turns |
-| `performance.inflection` performance: has an inflection point | – | pass · at 0.12 | pass · at 0.16 |
+| `performance.inflection` performance: has an inflection point | – | pass · at 0.13 | pass · at 0.16 |
 | `performance.plateau` performance: plateau (last 20% within 2% of range) | – | pass · levels off | pass · levels off |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises limits-to-growth in the diagram | pass · limits-to-growth | – | – |
@@ -301,14 +301,14 @@ Partners first gain from helping each other; then each one's own fix, which happ
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.16, falls back 0% | pass · peak at 0.39, falls back 127% |
-| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.16, falls back 0% | pass · peak at 0.39, falls back 127% |
+| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | pass · peak at 0.48, falls back 117% |
+| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | pass · peak at 0.48, falls back 117% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises accidental-adversaries in the diagram | pass · accidental-adversaries | – | – |
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: succA.riseThenFall; gentle: succB.riseThenFall; strong: succA.riseThenFall; strong: succB.riseThenFall | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: succA.riseThenFall; short delays: succB.riseThenFall; long delays: succA.riseThenFall; long delays: succB.riseThenFall | pass · all hold |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: succA.riseThenFall; dt 0.05: succB.riseThenFall; dt 0.25: succA.riseThenFall; dt 0.25: succB.riseThenFall | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="balancing-loop-with-delay"></a>
@@ -325,7 +325,7 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises balancing-with-delay in the diagram | pass · balancing-with-delay | – | – |
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: state.turningPoints | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | pass · all hold |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
@@ -376,7 +376,7 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: performance.inflection; strong: performance.inflection | – |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: performance.inflection; long delays: performance.inflection | – |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: performance.inflection; dt 0.25: performance.inflection | – |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.02% | – |
 
 <a id="escalation-linear"></a>
 ### Escalation, linear arrows only

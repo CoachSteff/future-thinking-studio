@@ -540,6 +540,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         polarity: 1,
         strength: "normal",
         delay: "short",
+        delayTime: 2,
         curvature: -0.12
       },
       {
@@ -1027,7 +1028,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         label: "Mandate policy",
         role: "lever",
         tint: "blue",
-        initial: 55,
+        initial: 60,
         inertia: 2,
         position: {
           x: 40,
@@ -1188,7 +1189,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         strength: "normal",
         delay: "instant",
         curvature: -0.12,
-        rate: 1.2
+        rate: 1.1
       },
       {
         id: "coaching-safety",
