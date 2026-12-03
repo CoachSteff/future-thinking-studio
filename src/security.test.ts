@@ -129,7 +129,8 @@ describe('Formula parser under hostile input', () => {
       if (ms > 50) slow.push(`case ${i}: ${ms.toFixed(1)} ms`);
     }
     expect(slow).toEqual([]);
-  });
+    // The guard is 50 ms per string; the whole run takes about 4 s, too close to the 5 s default on a busy machine.
+  }, 30_000);
 
   it.each(['constructor(1)', '__proto__(1)', 'toString(1)', 'valueOf(1)', 'hasOwnProperty(1)', 'isPrototypeOf(1, 2)'])(
     'does not take %s for a function',
