@@ -84,10 +84,13 @@ opposite arrow).
 
 > auxiliary = its starting value + Σ (± percentage × (cause − cause's starting value))
 
-**Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. At 10 %, a
-cause at 70 adds 7 to the stock every time unit, for as long as it stays at 70.
+**Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. A cause
+with a unit pours in its own value: at 10 %, 70 clients a month add 7 clients every time unit, for as long as
+it stays at 70. A cause that is an index pours in its distance from the middle, like it pushes a level: at
+50 it pours nothing, so a stock fed by causes at rest stays at rest; at 70 it adds 2 every time unit, and at
+30 it drains 2.
 
-> change of the stock per time unit = Σ (± percentage × cause)
+> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50)
 
 The simple strengths stand for these percentages:
 
