@@ -1,18 +1,11 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 78
+next_id: 79
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean review (goal: every conformance case works)
-- Done when: (1) style (a) (diagram at studio defaults, nothing changed) is scored as an equilibrium test: every case stays within 0.5 points of its start and is detected as its archetype; it no longer carries shape criteria, and docs/conformance.md says why in one sentence (a system in equilibrium stays there; Sterman ch. 4). (2) Exponential-growth criteria measure acceleration and the absence of a plateau only until the carrier is held at its limit (B-067's `heldSpans`), so a hard ceiling is not scored as a plateau. (3) For s-shaped growth, limits to growth, overshoot and collapse and tragedy of the commons, the style (b) case is the diagram a participant draws on the simple face with the structure the textbook names (limit arrow from B-065 and/or a variable marked as stock); the old linear-only diagram stays in referenceModes.ts as a documented `linearOnly` case that is reported but not scored, with the reason. (4) No criterion threshold is changed; the before/after totals per style are in the commit message. (5) `npm test`, `npx tsc -b` pass.
-- Notes: needs B-065 merged first (limit arrow and its variants).
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-onyx-glade · attempt: 1
-
 ### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -29,6 +22,11 @@ last_groomed: 2026-11-30
 - Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-brisk-wave · attempt: 2
 
 ## Ready
+### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
+- Added: 2026-12-03 · source: B-075 worker 261203-onyx-glade
+- Done when: on main, s-shaped-growth (b) passes `population.inflection` and overshoot-and-collapse (b) passes `population.riseThenFall` and `resource.trend`, both with their strength and dt sweeps; KNOWN_FAILING entries removed, docs/conformance.md regenerated, no other cell regresses, no threshold changed; any engine rule change documented in stockflow.ts and docs/model-rules.md; starter tests pass without loosening; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: S-curve with a crowding limit arrow levels off without an inflection. Overshoot: the instant crowding loop (population -> adequacy, O) pulls population down from the first step, so the peak comes at 0.04-0.06 of the run, before the 0.1 window; tried births/adequacy/resource pushes and the limit on births. Likely needs the limit to act through a // or through the depletable stock only.
+
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
@@ -117,6 +115,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-075 Score a diagram at rest as an equilibrium test, and score each archetype on the structure a participant can draw  `P1`
+- Done: 2026-12-03 · evidence: (1) style (a) scored as equilibrium + detected: 94/94; (2) `untilHeld` measures acceleration/no-plateau until held at the limit: exponential (b) 3/7 -> 7/7; (3) s-shaped growth, limits to growth, overshoot and collapse, tragedy scored on drawable diagrams (limit arrow, depletable stock); plain diagrams kept as `linearOnly`, reported not scored (0/4); s-shaped inflection and overshoot peak timing left failing with values; (4) no threshold changed; (a) 40/131 -> 94/94, (b) 77/123 -> 80/106, (c) 119/119; archetypes reproduced in (b) 6/10, modes 3/5; (5) lead re-run on merged main 417/417, tsc, build, conformance current · worker 261203-onyx-glade · commits 0d299a4, bfaaa69
+
 ### B-074 Keep formula start values out of a loop of formula variables  `P3`
 - Done: 2026-12-03 · evidence: (1) init repeats the formula pass to a fixed point (INIT_PASSES 1000, tol 1e-12); test: 3-formula loop with stored 70/10/90 starts at 20/25/20 and stays flat; (2) AI starter retuned (pressure 130 - usage*0.9 - adoption*0.6, mandates pressure*0.9 + policy*0.7, a8 1.2, stored starts set to formula outcomes), walkthrough ai-4 'about two and a half years' NL/EN/FR, starter-codes fixture regenerated (3 ai entries), qr.test passes, no assertion loosened; (3) conformance byte-identical; (4) lead re-run on merged main 423/423, tsc, build · worker 261203-brave-heath · commits 4a8de42, 9499a5a, 48df418
 
