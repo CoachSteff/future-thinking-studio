@@ -18,7 +18,8 @@ last_groomed: 2026-11-30
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
 - Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 1
+- Notes: 2026-12-03 attempt 1 (2f79edb, merged): DELAY_TIME.short 2 -> 3 makes balancing-with-delay swing with a short //; freelancer and AI starters retuned, fixture regenerated, delay tests reparameterised (same formulas). Other three cells need a modelling element: accidental adversaries is cooperative without an ambition variable; eroding goals needs a persistent pressure; fixes that fail passes with symptom and consequence as stocks. Attempt 2: score them on those drawable diagrams (harness only), keep current diagrams as `linearOnly`.
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 2
 
 ## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
