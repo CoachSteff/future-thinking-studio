@@ -23,8 +23,13 @@ export const LEVEL_TIME = 4;
 /** An index without its own maximum lives between 0 and this. */
 export const INDEX_TOP = 100;
 export const AUX_RATE: Record<LinkStrength, number> = { gentle: 50, normal: 100, strong: 200 };
-/** Kort en lang, in time units. */
-export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 2, long: 6 };
+/**
+ * Short and long, in time units. Short is 3 (B-076): a balancing loop through an accumulating level (`LEVEL_TIME`)
+ * with a short delay then still swings, overshooting and coming back below its goal, as Sterman (Business Dynamics,
+ * ch. 4 and 11) shows for a delay in a loop with enough gain. At 2 the loop was nearly critically damped: one
+ * overshoot and no visible swing back.
+ */
+export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 3, long: 6 };
 /**
  * A loop of auxiliaries without a stock or a delay has no time in it. Where such a loop closes, the effect
  * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one.

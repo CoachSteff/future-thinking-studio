@@ -23,24 +23,34 @@ const KNOWN_FAILING = new Set<string>([
   'overshoot-and-collapse b resource.trend',
   'overshoot-and-collapse b sweep.strength',
   'overshoot-and-collapse b dt.shape',
-  // eroding-goals (B-076)
+  // eroding-goals (B-076): the goal falls, then rises back by about a third of its fall. The pressure loop has no
+  // delay and closes the gap first, so the delayed corrective action carries the state past the lowered goal and
+  // the gap turns negative. With accumulating state and a // the corrective loop is second order and underdamped
+  // at every strength and delay of the sweeps, so no symmetric linear rule keeps the gap from changing sign; marking
+  // goal and state as stocks fails the same way. The textbook drift needs a ratchet (the goal is lowered, never
+  // raised) or a lasting pressure on performance, as the expert version has (max(0, gap), wear).
   'eroding-goals b goal.monotone',
   'eroding-goals b sweep.strength',
   'eroding-goals b sweep.delay',
   'eroding-goals b dt.shape',
-  // fixes-that-fail (B-076)
+  // fixes-that-fail (B-076): the symptom dips, then returns exactly to its flare (back 100%, needs 105%). The fix
+  // accumulates and the consequence follows it; both reach 100 and their equal arrows cancel on the symptom. With
+  // "Problem symptom" and "Unintended consequence" marked as stocks, the diagram passes every criterion in every
+  // sweep (back 143-270%). An accumulator rule that picks the symptom passes the base run but not gentle arrows,
+  // and costs shifting-the-burden its strength sweep.
   'fixes-that-fail b symptom.dip',
   'fixes-that-fail b sweep.strength',
   'fixes-that-fail b sweep.delay',
   'fixes-that-fail b dt.shape',
-  // accidental-adversaries (B-076)
+  // accidental-adversaries (B-076): both successes only rise. Read with each fix counted the other way round, every
+  // arrow of this diagram is reinforcing (success lowers the own fix, which lowers the harm to the other), so the
+  // model is cooperative: a push up can only move every variable up, whatever the delays, strengths or clamps. A
+  // rise and fall needs a variable that turns the fix on as success grows, such as the expert version's ambition.
   'accidental-adversaries b succA.riseThenFall',
   'accidental-adversaries b succB.riseThenFall',
   'accidental-adversaries b sweep.strength',
   'accidental-adversaries b sweep.delay',
   'accidental-adversaries b dt.shape',
-  // balancing-loop-with-delay (B-076, short-delay oscillation)
-  'balancing-loop-with-delay b sweep.delay',
 ]);
 
 const results = runConformance();

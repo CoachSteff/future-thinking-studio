@@ -111,8 +111,10 @@ Behind ƒx you can set any percentage instead.
 
 **Delays.** An arrow with a delay passes on a smoothed version of its cause (a first-order exponential
 delay): after the delay time about two thirds of a change has come through, and the rest follows gradually.
-Short is 2 time units, long is 6; behind ƒx you can set any number of time units. Delays are a main source of
-surprising behaviour: in a balancing loop they cause overshoot and oscillation. On the canvas, marks across
+Short is 3 time units, long is 6; behind ƒx you can set any number of time units. Delays are a main source of
+surprising behaviour: in a balancing loop they cause overshoot and oscillation. Even a short delay does: a
+balancing loop through an accumulating level with a short delay overshoots its goal by about a quarter of the
+step and swings back below it before it settles (a short delay of 2 left only the first overshoot visible). On the canvas, marks across
 an arrow show its delay.
 
 A delayed arrow **starts empty**: at the start nothing is under way through it, so its effect arrives only
