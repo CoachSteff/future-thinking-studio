@@ -1,5 +1,5 @@
 import { linkDelay } from './stockflow';
-import type { ArchetypeRole, ArchetypeType, CausalLink, DetectedArchetype, DetectedLoop, ScenarioModel } from './types';
+import { signOf, type ArchetypeRole, type ArchetypeType, type CausalLink, type DetectedArchetype, type DetectedLoop, type ScenarioModel } from './types';
 
 /**
  * Recognises the ten system archetypes (Senge, The Fifth Discipline; Kim, Systems Archetypes I) from the
@@ -15,7 +15,7 @@ export function detectArchetypes(model: ScenarioModel, all: DetectedLoop[]): Det
   const linksOf = (l: DetectedLoop) => l.linkIds.flatMap((id) => linkById.get(id) ?? []);
   const linkInto = (l: DetectedLoop, v: string) => linksOf(l).find((x) => x.target === v);
   const linkOutOf = (l: DetectedLoop, v: string) => linksOf(l).find((x) => x.source === v);
-  const negatives = (l: DetectedLoop) => linksOf(l).filter((x) => x.polarity === -1).length;
+  const negatives = (l: DetectedLoop) => linksOf(l).filter((x) => signOf(x) === -1).length;
 
   // A drain: a stock and an auxiliary that act on each other at once, where the auxiliary works only on that stock
   // (every loop through it goes on into the stock). It is the stock's own outflow (churn, finishing work), or an
@@ -145,7 +145,7 @@ export function detectArchetypes(model: ScenarioModel, all: DetectedLoop[]): Det
   for (const [x, y] of pairs(free(pool, 'B'))) {
     const common = shared(x, y);
     if (common.length !== 1 || !meet(x, y, common[0], 'in')) continue;
-    const plus = (l: DetectedLoop) => linkInto(l, common[0])?.polarity === 1;
+    const plus = (l: DetectedLoop) => (linkInto(l, common[0]) ? signOf(linkInto(l, common[0])!) === 1 : false);
     const goalFirst = delayOf(x) !== delayOf(y) ? delayOf(x) < delayOf(y) : plus(x);
     const [goal, correction] = goalFirst ? [x, y] : [y, x];
     found('eroding-goals', { goal, correction });
@@ -198,7 +198,7 @@ export function detectArchetypes(model: ScenarioModel, all: DetectedLoop[]): Det
    */
   function meet(x: DetectedLoop, y: DetectedLoop, v: string, which: 'in' | 'both') {
     if (isStock(v)) return false;
-    const differ = (a?: CausalLink, b?: CausalLink) => !!a && !!b && a.polarity !== b.polarity;
+    const differ = (a?: CausalLink, b?: CausalLink) => !!a && !!b && signOf(a) !== signOf(b);
     const inOpp = differ(linkInto(x, v), linkInto(y, v));
     return which === 'in' ? inOpp : inOpp && differ(linkOutOf(x, v), linkOutOf(y, v));
   }

@@ -19,7 +19,7 @@ export function selectionTopic(model: ScenarioModel, selection: Selection, loops
   }
   if (selection.kind === 'link') {
     const link = model.links.find((l) => l.id === selection.id);
-    return link ? (link.polarity === 1 ? 'link.same' : 'link.opposite') : null;
+    return link ? (link.limit ? 'link.limit' : link.polarity === 1 ? 'link.same' : 'link.opposite') : null;
   }
   const f = model.factors.find((x) => x.id === selection.id);
   if (!f) return null;

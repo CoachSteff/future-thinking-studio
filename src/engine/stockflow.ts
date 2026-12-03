@@ -1,7 +1,7 @@
 import { bindFormula, evaluate, type Clock, type Node } from './formula';
 import { scaleOf } from './quantity';
 import { streamOf } from './random';
-import type { CausalLink, DetectedLoop, Factor, LinkDelay, LinkStrength, LiveNudge, ScenarioModel, ScenarioOverride, SimulationResult } from './types';
+import { signOf, type CausalLink, type DetectedLoop, type Factor, type LinkDelay, type LinkStrength, type LiveNudge, type ScenarioModel, type ScenarioOverride, type SimulationResult } from './types';
 
 /**
  * What the simple choices mean, so the simple face and ƒx share one rule. Into a stock: percent of the cause
@@ -104,8 +104,9 @@ export function kindOf(f: Factor, hasCauses: boolean): Kind {
 /**
  * Which levels accumulate (see `kindOf`): one level in every loop without a stock, so that every loop holds time.
  * Loops are taken balancing first, then shortest first; a loop that already has an accumulating level needs no
- * other. In a balancing loop the level that accumulates is the first one an opposite arrow of the loop starts
- * from (the actual a gap compares against its goal), in a reinforcing loop the level on the most such loops
+ * other. In a balancing loop the level that accumulates is the one a limit arrow of the loop points at (the growth
+ * it brakes), otherwise the first one an opposite arrow of the loop starts from (the actual a gap compares against
+ * its goal), in a reinforcing loop the level on the most such loops
  * (the first in the model's order on a tie). A loop left over (too many to list) is closed by
  * `LOOP_CLOSURE_DELAY` like a loop of auxiliaries.
  */
@@ -137,14 +138,16 @@ export function accumulators(factors: Factor[], links: CausalLink[], kind: Kind[
     dfs(s0);
   }
   const timeless = loops.filter((lp) => lp.nodes.some((i) => kind[i] === 'level'));
-  const balancing = (lp: (typeof loops)[number]) => lp.links.filter((l) => l.polarity < 0).length % 2 === 1;
+  const balancing = (lp: (typeof loops)[number]) => lp.links.filter((l) => signOf(l) < 0).length % 2 === 1;
   const order = [...timeless].sort((x, y) => Number(balancing(y)) - Number(balancing(x)) || x.nodes.length - y.nodes.length);
   const through = (i: number) => timeless.filter((lp) => lp.nodes.includes(i)).length;
   for (const lp of order) {
     if (lp.nodes.some((i) => acc[i])) continue;
     const levels = lp.nodes.filter((i) => kind[i] === 'level');
-    const source = balancing(lp) ? lp.links.find((l) => l.polarity < 0 && kind[index.get(l.source)!] === 'level') : undefined;
-    const pick = source ? index.get(source.source)! : levels.reduce((b, i) => (through(i) > through(b) || (through(i) === through(b) && i < b) ? i : b));
+    // A limit arrow brakes the growth of its effect, so in a balancing loop that effect is what grows and levels off.
+    const limited = balancing(lp) ? lp.links.find((l) => l.limit && kind[index.get(l.target)!] === 'level') : undefined;
+    const source = balancing(lp) ? lp.links.find((l) => signOf(l) < 0 && kind[index.get(l.source)!] === 'level') : undefined;
+    const pick = limited ? index.get(limited.target)! : source ? index.get(source.source)! : levels.reduce((b, i) => (through(i) > through(b) || (through(i) === through(b) && i < b) ? i : b));
     acc[pick] = true;
   }
   return acc;
@@ -167,6 +170,13 @@ export const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isInd
  * share of its value per time unit. Auxiliaries follow: each starts at its own value and moves with the
  * changes in its causes. Nothing is pulled back to where it started and nothing has a ceiling unless the
  * model sets one, so a reinforcing loop keeps growing until something in the model brakes it.
+ *
+ * A limit arrow (B-065) does not push: it multiplies the growth of its effect by the room its cause leaves,
+ * 1 - x/K with x the cause within its range and K that range (for an index, 1 - cause/100), whatever its
+ * direction. Growth is the positive change the other arrows make: a stock's or accumulating level's net flow, a
+ * level's or auxiliary's displacement from its own value. A decline passes untouched, so a limit brakes and stops
+ * growth but never pushes down; the logistic brake (Sterman, Business Dynamics, ch. 9) that turns a reinforcing
+ * loop into an S-curve. Loops count it as opposite (`signOf`). A formula reads the cause by name instead.
  *
  * Delays are first-order: the effect sees a smoothed copy of the cause, starting empty. A loop of auxiliaries without a
  * stock or a delay gets `LOOP_CLOSURE_DELAY` on the link that closes it.
@@ -206,6 +216,14 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const index01 = factors.map((f) => isIndex(f) && Number.isFinite(lower(f)) && Number.isFinite(upper(f)));
   const middle = Float64Array.from(factors, (f, i) => (index01[i] ? (lower(f) + upper(f)) / 2 : INDEX_MIDDLE));
   const span = Float64Array.from(factors, (f, i) => (index01[i] ? Math.max(1e-9, upper(f) - lower(f)) / 100 : scaleOf(f) / 100));
+  /**
+   * A limit arrow (B-065) does not push: it leaves its effect room to grow, 1 - x/K with x the cause within its
+   * range (from its minimum) and K that range, between 0 and 1. Its direction plays no part. A cause without a
+   * finite range has no maximum to approach and leaves full room.
+   */
+  const ranged = factors.map((f) => Number.isFinite(lower(f)) && Number.isFinite(upper(f)) && upper(f) > lower(f));
+  const room = (src: number, seen: number) =>
+    ranged[src] ? Math.min(1, Math.max(0, 1 - (seen - lower(factors[src])) / (upper(factors[src]) - lower(factors[src])))) : 1;
   /** How far a cause sits from where it pushes nothing, in points of 100. */
   const push = (src: number, seen: number) => (seen - (index01[src] ? middle[src] : reference[src])) / span[src];
   /**
@@ -217,15 +235,26 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
 
   // Per incoming link: source, signed rate as a fraction, and its delay slot (-1 when instant). A delay slot
   // knows the kind of variable it feeds, so it can start empty; a loop-closure slot starts full.
-  type In = { src: number; gain: number; slot: number };
-  const delayed: { src: number; tau: number; into: Kind | 'loop' }[] = [];
+  type In = { src: number; gain: number; slot: number; limit: boolean };
+  const delayed: { src: number; tau: number; into: Kind | 'loop' | 'limit' }[] = [];
   const inputs: In[][] = incoming.map((list, i) =>
     list.map((l) => {
       const tau = linkDelay(l);
-      const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau, into: kind[i] }) - 1 : -1;
-      return { src: index.get(l.source)!, gain: (l.polarity * linkRate(l, kind[i])) / 100, slot };
+      const limit = l.limit === true;
+      const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau, into: limit ? 'limit' : kind[i] }) - 1 : -1;
+      return { src: index.get(l.source)!, gain: limit ? 0 : (l.polarity * linkRate(l, kind[i])) / 100, slot, limit };
     }),
   );
+  /**
+   * The growth that is left after the limit arrows into `i`: a positive change is multiplied by the room of each
+   * limit, a decline passes untouched (a limit stops growth, it does not push down). `seen` reads an input.
+   */
+  const limits = incoming.map((_, i) => inputs[i].filter((inp) => inp.limit));
+  const limitGrowth = (i: number, growth: number, seen: (inp: In) => number) => {
+    if (growth <= 0) return growth;
+    for (const inp of limits[i]) growth *= room(inp.src, seen(inp));
+    return growth;
+  };
 
   // A level that does not accumulate is computed with the auxiliaries, from its own starting value (a strategy's
   // or scenario's included) plus the push of its causes. Its arrows keep the level's rates and its delayed arrows
@@ -273,6 +302,8 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const empty = (j: number) => {
     const { src, into } = delayed[j];
     if (into === 'loop') return value[src];
+    // A delayed limit is felt as it stands at the start, only later.
+    if (into === 'limit') return reference[src];
     if (into === 'stock') return index01[src] ? middle[src] : 0;
     return into === 'level' && index01[src] ? middle[src] : reference[src];
   };
@@ -294,12 +325,13 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
         // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
         x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]]), clock) + base[i] - reference[i];
       } else if (follows[i]) {
-        x = start[i];
-        for (const inp of inputs[i]) x += inp.gain * push(inp.src, seen(inp)) * span[i];
-        x += base[i] - reference[i];
+        let g = 0;
+        for (const inp of inputs[i]) if (!inp.limit) g += inp.gain * push(inp.src, seen(inp)) * span[i];
+        x = start[i] + limitGrowth(i, g, seen) + base[i] - reference[i];
       } else {
-        x = base[i];
-        for (const inp of inputs[i]) x += inp.gain * (seen(inp) - reference[inp.src]);
+        let g = 0;
+        for (const inp of inputs[i]) if (!inp.limit) g += inp.gain * (seen(inp) - reference[inp.src]);
+        x = base[i] + limitGrowth(i, g, seen);
       }
       v[i] = Math.min(hi[i], Math.max(lo[i], x));
       if (init && formula) start[i] = reference[i] = base[i] = v[i];
@@ -314,12 +346,14 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     for (let k = 0; k < nS; k++) {
       const i = stocks[k];
       let flow = 0;
+      const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       if (kind[i] === 'level') {
-        for (const inp of inputs[i]) flow += inp.gain * push(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]) * span[i];
+        for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * push(inp.src, seen(inp)) * span[i];
         flow /= LEVEL_TIME;
       } else {
-        for (const inp of inputs[i]) flow += inp.gain * pour(inp.src, inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
+        for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * pour(inp.src, seen(inp));
       }
+      flow = limitGrowth(i, flow, seen);
       // A stock or level at its limit takes no more in that direction.
       ds[k] = (s[k] <= lo[i] && flow < 0) || (s[k] >= hi[i] && flow > 0) ? 0 : flow;
     }
@@ -361,14 +395,28 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     solveAux(value, delay);
     times[step] = Number(t.toFixed(4));
     for (let i = 0; i < n; i++) values[factors[i].id][step] = value[i];
+    const seenNow = (inp: In) => (inp.slot >= 0 ? delay[inp.slot] : value[inp.src]);
+    /** A push arrow's contribution before its effect's limits; a limit arrow's is set below. */
+    const raw = (i: number, inp: In) => {
+      const seen = seenNow(inp);
+      if (inp.limit) return 0;
+      if (kind[i] === 'stock') return inp.gain * pour(inp.src, seen);
+      if (kind[i] === 'level' || follows[i]) return inp.gain * push(inp.src, seen) * span[i];
+      return inp.gain * (seen - reference[inp.src]);
+    };
     for (const l of links) {
       const i = index.get(l.target)!;
       const inp = inputs[i][incoming[i].indexOf(l)];
-      const seen = inp.slot >= 0 ? delay[inp.slot] : value[inp.src];
       const formula = formulas[i];
-      if (kind[i] === 'stock') linkSignals[l.id][step] = inp.gain * pour(inp.src, seen);
-      else if (kind[i] === 'level' || follows[i]) linkSignals[l.id][step] = inp.gain * push(inp.src, seen) * span[i];
-      else if (!formula) linkSignals[l.id][step] = inp.gain * (seen - reference[inp.src]);
+      if (!formula && limits[i].length) {
+        // With limits, each push counts as far as the limits let it through; a limit counts as the growth it holds back.
+        const growth = inputs[i].reduce((sum, q) => sum + raw(i, q), 0);
+        const rooms = limits[i].map((q) => room(q.src, seenNow(q)));
+        const all = rooms.reduce((x, y) => x * y, 1);
+        if (growth <= 0) linkSignals[l.id][step] = raw(i, inp);
+        else if (!inp.limit) linkSignals[l.id][step] = raw(i, inp) * all;
+        else linkSignals[l.id][step] = growth * (all - rooms.reduce((x, y, j) => (limits[i][j] === inp ? x : x * y), 1));
+      } else if (!formula) linkSignals[l.id][step] = raw(i, inp);
       else {
         // Into a formula: how much its outcome would differ if this cause were still at its model value.
         const k = incoming[i].indexOf(l);

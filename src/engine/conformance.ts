@@ -74,9 +74,10 @@ export function buildModel(c: ReferenceCase, style: Style, variant: Variant = BA
     }));
   } else {
     factors = c.cld.variables.map((x, i) => factor(x.id, x.label, variant.start ?? 50, { role: x.role ?? 'dynamic', position: { x: 220 * i, y: 0 } }));
-    links = c.cld.links.map(([source, target, polarity, delay], i) => ({
+    links = c.cld.links.map(([source, target, polarity, delay, kind], i) => ({
       id: `l${i + 1}`, source, target, polarity: polarity === 'S' ? 1 : -1, strength: variant.strength, curvature: 0.12,
       delay: delay ? (variant.delay ?? delay) : 'instant',
+      ...(kind === 'limit' ? { limit: true } : {}),
     }));
   }
   const model = normalizeModel({
@@ -212,7 +213,7 @@ export interface Row {
 }
 
 export interface CaseResult {
-  case: ReferenceCase;
+  case: ScoredCase;
   rows: Row[];
 }
 
@@ -240,8 +241,21 @@ function withinBounds(model: ScenarioModel, r: SimulationResult): { pass: boolea
   return { pass: true, value: 'finite, in bounds' };
 }
 
+/** A case scored in fewer styles than all three: a limit variant, scored in style (b) only. */
+export type ScoredCase = ReferenceCase & { styles?: Style[] };
+
+/** Each case's limit variant (B-065) as a case of its own: the same diagram with its limit arrows, in style (b). */
+export const limitVariants = (cases: ReferenceCase[]): ScoredCase[] =>
+  cases.flatMap((c) =>
+    c.limitVariant
+      ? [{ ...c, id: `${c.id}-limit`, name: `${c.name}, with a limit arrow`, kind: c.kind, cld: { variables: c.cld.variables, links: c.limitVariant.links }, styles: ['b' as Style],
+          referenceMode: `${c.referenceMode} *Limit arrow:* ${c.limitVariant.why}` }]
+      : [],
+  );
+
 /** Scores one case in every style: its own criteria, then sensitivity, integration error and extreme conditions. */
-export function scoreCase(c: ReferenceCase): CaseResult {
+export function scoreCase(c: ScoredCase): CaseResult {
+  const styles = c.styles ?? STYLES;
   const rows: Row[] = c.criteria.map((cr) => ({
     caseId: c.id, criterion: criterionId(cr), description: `${cr.variable}: ${describe(cr)}`, cells: { a: null, b: null, c: null },
   }));
@@ -255,9 +269,9 @@ export function scoreCase(c: ReferenceCase): CaseResult {
   const delay = extra('sweep.delay', 'every criterion still holds with every delay short, and with every delay long');
   const dtShape = extra('dt.shape', 'every criterion still holds at dt 0.05 and dt 0.25');
   const dtError = extra('dt.error', `the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < ${DT_TOLERANCE * 100}% of their size`);
-  const extreme = extra('extreme', 'every variable starting at 0, then at 100: all values finite and within their limits');
+  const extreme = styles.some((s) => s !== 'b') ? extra('extreme', 'every variable starting at 0, then at 100: all values finite and within their limits') : null;
 
-  for (const style of STYLES) {
+  for (const style of styles) {
     const base = run(c, style);
     const from = fromStep(c, style, BASE.dt);
     c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from)));
@@ -270,10 +284,10 @@ export function scoreCase(c: ReferenceCase): CaseResult {
       const failed = variants.flatMap((variant) => allHold(variant).map((id) => `${name(variant)}: ${id}`));
       return { pass: failed.length === 0, value: failed.length ? failed.join('; ') : 'all hold' };
     };
-    if (detected && style === 'a') {
+    if (detected && style === styles[0]) {
       const engine = engineFor(base.model);
       const types = engine.archetypes(base.model, engine.loops(base.model)).map((x) => x.type);
-      detected.cells.a = { pass: types.includes(c.archetype!), value: types.join(', ') || 'none' };
+      detected.cells[style] = { pass: types.includes(c.archetype!), value: types.join(', ') || 'none' };
     }
     strength.cells[style] = sweep(SWEEPS.strength, (v) => v.strength);
     if (base.model.links.some((l) => l.delay !== 'instant')) delay.cells[style] = sweep(SWEEPS.delay, (v) => `${v.delay} delays`);
@@ -284,7 +298,7 @@ export function scoreCase(c: ReferenceCase): CaseResult {
       for (const id of c.carriers) worst = Math.max(worst, F.maxDifference(atWholeUnits(base.result, id), atWholeUnits(other, id)));
     }
     dtError.cells[style] = { pass: worst <= DT_TOLERANCE, value: `${fmt(100 * worst, 2)}%` };
-    if (style !== 'b') {
+    if (extreme && style !== 'b') {
       const results = [0, 100].map((start) => {
         const { model, nudges } = buildModel(c, style, { ...BASE, start });
         return { start, ...withinBounds(model, simulate(model, nudges)) };
@@ -298,7 +312,7 @@ export function scoreCase(c: ReferenceCase): CaseResult {
 
 /** The whole matrix: every case, every style, every criterion. */
 export function runConformance(cases: ReferenceCase[] = REFERENCE_CASES): CaseResult[] {
-  return cases.map(scoreCase);
+  return [...cases, ...limitVariants(cases)].map(scoreCase);
 }
 
 /** The key of one cell, as `KNOWN_FAILING` names it: case, style, criterion. */
@@ -323,9 +337,11 @@ export function reproduced(results: CaseResult[]): Record<Style, { modes: number
   const out = { a: { modes: 0, archetypes: 0 }, b: { modes: 0, archetypes: 0 }, c: { modes: 0, archetypes: 0 } };
   for (const { case: c, rows } of results)
     for (const style of STYLES)
-      if (rows.slice(0, c.criteria.length).every((row) => row.cells[style]?.pass)) out[style][c.kind === 'mode' ? 'modes' : 'archetypes']++;
+      if (!c.styles && reproduces(c, rows, style)) out[style][c.kind === 'mode' ? 'modes' : 'archetypes']++;
   return out;
 }
+
+const reproduces = (c: ReferenceCase, rows: Row[], style: Style) => rows.slice(0, c.criteria.length).every((row) => row.cells[style]?.pass);
 
 /** Every failing cell, as keys. */
 export function failing(results: CaseResult[]): string[] {
@@ -339,8 +355,10 @@ const cell = (m: Measure | null) => (m ? `${m.pass ? 'pass' : '**FAIL**'} · ${e
 export function renderMarkdown(results: CaseResult[]): string {
   const t = totals(results);
   const r = reproduced(results);
-  const modes = results.filter((x) => x.case.kind === 'mode').length;
-  const archetypes = results.length - modes;
+  const base = results.filter((x) => !x.case.styles);
+  const variants = results.filter((x) => x.case.styles);
+  const modes = base.filter((x) => x.case.kind === 'mode').length;
+  const archetypes = base.length - modes;
   const pct = (x: { pass: number; total: number }) => `${Math.round((100 * x.pass) / Math.max(1, x.total))}%`;
   const lines: string[] = [
     '# Conformance matrix: simulated curves against textbook reference modes',
@@ -366,13 +384,19 @@ export function renderMarkdown(results: CaseResult[]): string {
     '|---|---|---|',
     ...STYLES.map((s) => `| (${s}) | ${r[s].modes}/${modes} | ${r[s].archetypes}/${archetypes} |`),
     '',
+    ...(variants.length
+      ? [
+          `Limit variants (B-065), the diagram with its limit arrow in style (b): ${variants.filter((x) => reproduces(x.case, x.rows, 'b')).length}/${variants.length} reproduce their reference mode.`,
+          '',
+        ]
+      : []),
     '## Per case',
     '',
     '| Case | (a) | (b) | (c) |',
     '|---|---|---|---|',
     ...results.map(({ case: c, rows }) => {
       const per = totals([{ case: c, rows }]);
-      return `| [${c.name}](#${c.id}) | ${STYLES.map((s) => `${per[s].pass}/${per[s].total}`).join(' | ')} |`;
+      return `| [${c.name}](#${c.id}) | ${STYLES.map((s) => (per[s].total ? `${per[s].pass}/${per[s].total}` : '–')).join(' | ')} |`;
     }),
     '',
   ];

@@ -747,7 +747,14 @@ export function Canvas(props: Props) {
                   strokeLinecap="round"
                   strokeDasharray={l.polarity === -1 ? '7 5' : undefined}
                 />
-                <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
+                {l.limit ? (
+                  // A limit arrow ends in a bar, the mark for a brake (B-065).
+                  <g data-limit-head transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`}>
+                    <line x1={-2} y1={-8} x2={-2} y2={8} stroke={stroke} strokeWidth={3.2} strokeLinecap="round" />
+                  </g>
+                ) : (
+                  <polygon points="0,0 -11,-5.5 -11,5.5" fill={stroke} transform={`translate(${geo.end.x} ${geo.end.y}) rotate(${deg})`} />
+                )}
                 {props.flowing && sig > 0.06 && (
                   <FlowDots
                     path={geo.pathD}
@@ -776,7 +783,7 @@ export function Canvas(props: Props) {
                 <g transform={`translate(${geo.polarityPos.x} ${geo.polarityPos.y})`}>
                   <circle r={8.5} fill="var(--color-surface)" stroke={stroke} strokeWidth={1.4} />
                   <text textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={stroke} y={0.5}>
-                    {polaritySymbol(l.polarity, notation)}
+                    {l.limit ? '⊣' : polaritySymbol(l.polarity, notation)}
                   </text>
                 </g>
                 {edit && (

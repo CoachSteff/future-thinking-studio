@@ -146,6 +146,7 @@ export function describeModel(m: ScenarioModel = model()) {
       delay: DELAY_OUT[l.delay],
       ...(l.rate !== undefined ? { rate: l.rate } : {}),
       ...(l.delayTime !== undefined ? { delayTime: l.delayTime } : {}),
+      ...(l.limit ? { effect: 'limit' } : {}),
     })),
     loops: loops.map((l) => ({ code: l.code, type: l.type, name: l.label ?? m.loopLabels[l.key] ?? '', variables: l.factorIds.map(name), delay: l.hasDelay })),
     comments: (m.notes ?? []).map((n) => ({ id: n.id, text: n.text, colour: n.tint ?? 'none', position: n.position })),
@@ -248,6 +249,11 @@ const LINK_FIELDS: Record<string, ActionSchema> = {
   delay: { type: 'string', enum: ['none', 'short', 'long'] },
   rate: { type: 'number', nullable: true, description: 'Exact effect in percent, in place of the strength (into a stock: the share that flows per time unit). Null removes it.' },
   delay_time: { type: 'number', nullable: true, description: 'Exact delay in time units, in place of the delay. Null removes it.' },
+  effect: {
+    type: 'string',
+    enum: ['push', 'limit'],
+    description: 'Push (the default): the cause pushes the effect up or down. Limit: the cause brakes the effect\'s growth, multiplying it by (1 - cause/maximum), so a reinforcing loop with a limit levels off in an S-curve; the polarity plays no part and loops count a limit as opposite.',
+  },
 };
 
 function linkPatch(args: Record<string, unknown>): Partial<CausalLink> {
@@ -257,6 +263,7 @@ function linkPatch(args: Record<string, unknown>): Partial<CausalLink> {
   if (args.delay !== undefined) p.delay = pick(args.delay, DELAY_IN, 'delay');
   if (args.rate !== undefined) p.rate = args.rate === null ? undefined : num(args.rate, 'rate');
   if (args.delay_time !== undefined) p.delayTime = args.delay_time === null ? undefined : num(args.delay_time, 'delay_time');
+  if (args.effect !== undefined) p.limit = pick(args.effect, { push: false, limit: true } as const, 'effect') || undefined;
   return p;
 }
 
@@ -424,7 +431,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   },
   {
     name: 'update_link',
-    description: 'Changes an arrow: its polarity, strength, delay, exact rate or delay time, or moves its cause or effect to another variable.',
+    description: 'Changes an arrow: its polarity, strength, delay, effect (push or limit), exact rate or delay time, or moves its cause or effect to another variable.',
     parameters: {
       type: 'object',
       properties: {

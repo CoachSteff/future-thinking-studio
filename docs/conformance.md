@@ -16,7 +16,7 @@ A cell reads `pass` or `FAIL`, then what was measured at the base run (normal st
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 40 | 131 | 31% |
-| (b) | 66 | 106 | 62% |
+| (b) | 77 | 123 | 63% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes):
@@ -26,6 +26,8 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | (a) | 0/5 | 0/10 |
 | (b) | 2/5 | 4/10 |
 | (c) | 5/5 | 10/10 |
+
+Limit variants (B-065), the diagram with its limit arrow in style (b): 1/2 reproduce their reference mode.
 
 ## Per case
 
@@ -46,6 +48,8 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | [Growth and underinvestment](#growth-and-underinvestment) | 3/10 | 8/8 | 9/9 |
 | [Accidental adversaries](#accidental-adversaries) | 3/8 | 1/6 | 7/7 |
 | [Balancing loop with delay](#balancing-loop-with-delay) | 3/10 | 7/8 | 9/9 |
+| [Limits to growth, with a limit arrow](#limits-to-growth-limit) | – | 9/9 | – |
+| [Tragedy of the commons, with a limit arrow](#tragedy-of-the-commons-limit) | – | 2/8 | – |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -303,3 +307,36 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | **FAIL** · dt 0.05: state.moves; dt 0.05: state.overshoot; dt 0.05: state.turningPoints; dt 0.05: state.finalNearGoal; dt 0.25: state.moves; dt 0.25: state.overshoot; dt 0.25: state.turningPoints; dt 0.25: state.finalNearGoal | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
+
+<a id="limits-to-growth-limit"></a>
+### Limits to growth, with a limit arrow
+
+Growth that slows as the limit bites and levels off: an S-curve with a plateau. *Limit arrow:* The slowing action is the limit: as it nears its maximum, it leaves performance ever less room to grow. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Limits to growth'; Kim & Anderson, Systems Archetype Basics (1998), 'Limits to Success'. *Disturbance in (b):* effort +10 at time 1. The growing action gets a first push.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `performance.moves` performance: moves at all | – | pass · range 39.3 | – |
+| `performance.monotone` performance: monotone up | – | pass · 0 turns | – |
+| `performance.inflection` performance: has an inflection point | – | pass · at 0.12 | – |
+| `performance.plateau` performance: plateau (last 20% within 2% of range) | – | pass · levels off | – |
+| `detected` the studio recognises limits-to-growth in the diagram | – | pass · limits-to-growth | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | pass · all hold | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | pass · all hold | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | pass · all hold | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.00% | – |
+
+<a id="tragedy-of-the-commons-limit"></a>
+### Tragedy of the commons, with a limit arrow
+
+Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *Limit arrow:* Total activity is the limit on each party's gains: as it nears its maximum, neither party's gains can grow. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Tragedy of the commons'; Kim & Anderson, Systems Archetype Basics (1998), 'Tragedy of the Commons'. *Disturbance in (b):* actA +10 at time 1. A steps up its use of the resource.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `total.riseThenFall` total: peaks in 0.1–0.8 of the run, falls back ≥ 20% of the rise | – | **FAIL** · peak at 0.02, falls back 1416% | – |
+| `gainA.riseThenFall` gainA: peaks in 0.05–0.7 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.18, falls back 0% | – |
+| `perUnit.trend` perUnit: ends below its start by ≥ 10% | – | **FAIL** · 0% | – |
+| `detected` the studio recognises tragedy-of-the-commons in the diagram | – | pass · tragedy-of-the-commons | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: total.riseThenFall; gentle: gainA.riseThenFall; gentle: perUnit.trend; strong: total.riseThenFall; strong: gainA.riseThenFall; strong: perUnit.trend | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: total.riseThenFall; short delays: gainA.riseThenFall; short delays: perUnit.trend; long delays: total.riseThenFall; long delays: gainA.riseThenFall; long delays: perUnit.trend | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: total.riseThenFall; dt 0.05: gainA.riseThenFall; dt 0.05: perUnit.trend; dt 0.25: total.riseThenFall; dt 0.25: gainA.riseThenFall; dt 0.25: perUnit.trend | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |
