@@ -1,20 +1,17 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 79
+next_id: 80
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
-- Added: 2026-12-03 · source: sprint 261203-steady-ocean review
-- Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: all four depend on how // delays and the stock-free accumulator interact; measure each with the harness before changing the rule.
-- Started: 2026-12-03
-- Notes: 2026-12-03 attempt 1 (2f79edb, merged): DELAY_TIME.short 2 -> 3 makes balancing-with-delay swing with a short //; freelancer and AI starters retuned, fixture regenerated, delay tests reparameterised (same formulas). Other three cells need a modelling element: accidental adversaries is cooperative without an ambition variable; eroding goals needs a persistent pressure; fixes that fail passes with symptom and consequence as stocks. Attempt 2: score them on those drawable diagrams (harness only), keep current diagrams as `linearOnly`.
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-ready-sky · attempt: 2
-
 ## Ready
+### B-079 Make accidental adversaries rise, then fall, in a diagram drawn on the simple face  `P2`
+- Added: 2026-12-03 · source: split from B-076 attempt 2 (worker 261203-ready-sky)
+- Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
+- Notes: B-076 found two blockers: on the 0-100 index ambition and success meet at 100 so the fix switches off; with equal arrows the harm to the other never outweighs the help (expert uses rate 150 vs 50). The simple face does offer a strength per arrow; the harness did not.
+
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
 - Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
@@ -103,6 +100,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
+- Done: 2026-12-03 (accidental adversaries split to B-079) · evidence: balancing-with-delay swings with a short // (DELAY_TIME.short 3, starters retuned, fixture regenerated); fixes that fail scored with symptom and consequence as stocks (back 249%, sweeps 143-270%); eroding goals scored with performance as a stock under a lasting pressure (goal -90%, monotone, sweeps pass); old diagrams kept as `linearOnly`; (b) 85 -> 102/107, archetypes 9/10, step test 12/15; lead re-run 419/419, tsc, build · worker 261203-ready-sky · commits 2f79edb, ccaf88b
+
 ### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
 - Done: 2026-12-03 · evidence: (1) s-shaped (b) inflection at 0.23 with strength and dt sweeps; the documented disturbance is a +2 seed instead of +10 (a logistic only shows its inflection from a small seed; 2-4 pass, 5+ fails strong); (2) overshoot (b) redrawn with population as stock, depletable used-up stock and long // in the erosion path (Sterman ch. 9): peak at 0.22, resource -100%, sweeps pass, tight margin (strong/all-short peak at 0.11 vs window 0.1); (3) 7 KNOWN_FAILING lines removed; after merge with B-076 (lead resolved KNOWN_FAILING conflict): (a) 95/95, (b) 94/107, (c) 119/119, modes 5/5; step test 10/15; (4) no engine change, starters untouched; (5) lead re-run 419/419, tsc, build · worker 261203-spry-dune · commit e1bf274
 
