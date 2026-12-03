@@ -124,7 +124,8 @@ last_groomed: 2026-11-30
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
-- Waiting on: Steff, one hour to make the first set of predictions before the engine changes land.
+- Notes: 2026-12-03 round 1 done by the agent at Steff's request (textbook shape as prediction, not blind): 1/10 on the current engine, 5/10 on `engine-fixes`; in PROGRESS.md. The merge gate on B-063/B-064 is lifted; round 2 (human) stays open.
+- Waiting on: Steff, a human prediction round on fresh cases after B-063..B-069, if she still wants the human measure.
 - Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
