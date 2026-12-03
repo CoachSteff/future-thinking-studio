@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-054 Add a collapsible explanation panel to the presentation  `P2`
-- Added: 2026-12-01 · source: Steff
-- Done when: the Presentation tab (`PresentStep.tsx`) has a side panel that shows the current step's title and explanation (the walkthrough note, or the loop explanation when the model has no walkthrough) and the list of steps, the current one marked and each one clickable; it collapses like the other panels (B-053) and is hidden in full-screen presenting unless opened; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked with a starter that has a walkthrough and one that has none.
-- Done when (sharpened 2026-12-03): current step aria-current="step"; arrow/next/previous keep the panel in sync; same collapse control as B-053; CDP screenshots open/collapsed/full screen in notes/b054/.
-- Started: 2026-12-03
-- Sprint: 261203-deft-beaver · worker: 261203-active-heron · attempt: 1
 ### B-055 Download a presentation as a PDF  `P2`
 - Added: 2026-12-01 · source: Steff (PDF confirmed 2026-12-01)
 - Done when: a "Download as PDF" action on the Presentation tab saves a PDF with one landscape A4 page per presentation step, in order: the diagram as far as it is built at that step, drawn in the same light colours as the PNG export, the step's title and explanation, the model title and page number, and the copyright line; the last page is the complete diagram; text in the PDF is real text (selectable, searchable), not an image; works for a starter with a walkthrough and one without (loop by loop); generated in the browser, no server; labels in NL, EN and FR; `npm test`, `npx tsc -b`, `npm run build` pass; the PDF of one starter opened and checked page by page.
@@ -88,6 +82,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-054 Add a collapsible explanation panel to the presentation  `P2`
+- Done: 2026-12-03 · evidence: Steps panel (PresentPanel.tsx) shows title, note or loop explanation, all steps with aria-current="step", click jumps; reuses B-053 SidePanel collapse; folded strip in full screen; keys/next keep it in sync; NL/EN/FR keys; CDP screenshots walkthrough and loop-by-loop in notes/b054/ checked by lead; `npm test` 450/450, `tsc -b`, build pass on branch and after merge · commit a97373d, merge 2f48fba
+- Notes: the security.test.ts 50 ms budget times out under heavy machine load (parallel workers); passes when load drops.
 ### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
 - Done: 2026-12-03 · evidence: hosted dist/index.html loads ./theme.js, no inline script, CSP meta (script-src 'self', connect-src 'self' https://coachsteff.live, no unsafe-*); lead re-ran the CDP tour on a fresh mock build: 0 securitypolicyviolation, 0 console CSP errors, XSS probe inert; 13 DOM sinks reviewed (notes/b060/review.md), avatar host restricted with test; hosted `npm test` 105/105, `tsc -b`, build pass · hosted commit 95634d8 (merged locally into hosted main, not pushed, not deployed)
 - Notes: deploy waits on Steff's go.
