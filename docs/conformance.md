@@ -22,7 +22,7 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 95 | 95 | 100% |
-| (b) | 102 | 107 | 95% |
+| (b) | 107 | 107 | 100% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -30,10 +30,10 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 5/5 | 10/10 |
-| (b) | 5/5 | 9/10 |
+| (b) | 5/5 | 10/10 |
 | (c) | 5/5 | 10/10 |
 
-Linear arrows only, reported, not scored, style (b): 0/7 reproduce their reference mode.
+Linear arrows only, reported, not scored, style (b): 0/8 reproduce their reference mode.
 
 ## Per case
 
@@ -52,7 +52,7 @@ Linear arrows only, reported, not scored, style (b): 0/7 reproduce their referen
 | [Tragedy of the commons](#tragedy-of-the-commons) | 7/7 | 7/7 | 7/7 |
 | [Fixes that fail](#fixes-that-fail) | 7/7 | 6/6 | 7/7 |
 | [Growth and underinvestment](#growth-and-underinvestment) | 7/7 | 8/8 | 9/9 |
-| [Accidental adversaries](#accidental-adversaries) | 7/7 | 1/6 | 7/7 |
+| [Accidental adversaries](#accidental-adversaries) | 7/7 | 6/6 | 7/7 |
 | [Balancing loop with delay](#balancing-loop-with-delay) | 7/7 | 8/8 | 9/9 |
 | [S-shaped growth, linear arrows only](#s-shaped-growth-linear) | – | 3/7 (reported, not scored) | – |
 | [Overshoot and collapse, linear arrows only](#overshoot-and-collapse-linear) | – | 1/6 (reported, not scored) | – |
@@ -61,6 +61,7 @@ Linear arrows only, reported, not scored, style (b): 0/7 reproduce their referen
 | [Escalation, linear arrows only](#escalation-linear) | – | 3/8 (reported, not scored) | – |
 | [Tragedy of the commons, linear arrows only](#tragedy-of-the-commons-linear) | – | 4/8 (reported, not scored) | – |
 | [Fixes that fail, linear arrows only](#fixes-that-fail-linear) | – | 3/7 (reported, not scored) | – |
+| [Accidental adversaries, linear arrows only](#accidental-adversaries-linear) | – | 2/7 (reported, not scored) | – |
 
 <a id="exponential-growth"></a>
 ### Exponential growth
@@ -305,14 +306,14 @@ Partners first gain from helping each other; then each one's own fix, which happ
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | pass · peak at 0.48, falls back 117% |
-| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | pass · peak at 0.48, falls back 117% |
+| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | pass · peak at 0.17, falls back 200% | pass · peak at 0.48, falls back 117% |
+| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | pass · peak at 0.16, falls back 200% | pass · peak at 0.48, falls back 117% |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
-| `detected` the studio recognises accidental-adversaries in the diagram | pass · accidental-adversaries | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: succA.riseThenFall; gentle: succB.riseThenFall; strong: succA.riseThenFall; strong: succB.riseThenFall | pass · all hold |
-| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | **FAIL** · short delays: succA.riseThenFall; short delays: succB.riseThenFall; long delays: succA.riseThenFall; long delays: succB.riseThenFall | pass · all hold |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: succA.riseThenFall; dt 0.05: succB.riseThenFall; dt 0.25: succA.riseThenFall; dt 0.25: succB.riseThenFall | pass · all hold |
-| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.01% | pass · 0.00% |
+| `detected` the studio recognises accidental-adversaries in the diagram | pass · accidental-adversaries, limits-to-growth | – | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | pass · all hold | pass · all hold | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.07% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
 <a id="balancing-loop-with-delay"></a>
@@ -445,3 +446,18 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: symptom.dip; long delays: symptom.dip | – |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: symptom.dip; dt 0.25: symptom.dip | – |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.00% | – |
+
+<a id="accidental-adversaries-linear"></a>
+### Accidental adversaries, linear arrows only
+
+*Reported, not scored.* The six-variable diagram with equal arrows is cooperative: read with each fix counted the other way round, every arrow reinforces, so a push up only moves every variable up (B-076). The fix needs something that outruns success (ambition, without a ceiling) and a harm stronger than its help. *Source:* Senge et al., The Fifth Discipline Fieldbook (1994), 'Accidental Adversaries' (not among the archetypes of Appendix 2 of The Fifth Discipline; chapter not checked in the book). *Disturbance in (b):* actA +10 at time 1. A starts helping B.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `succA.riseThenFall` succA: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | – |
+| `succB.riseThenFall` succB: peaks in 0.02–0.9 of the run, falls back ≥ 30% of the rise | – | **FAIL** · peak at 0.17, falls back 0% | – |
+| `detected` the studio recognises accidental-adversaries in the diagram | – | pass · accidental-adversaries | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: succA.riseThenFall; gentle: succB.riseThenFall; strong: succA.riseThenFall; strong: succB.riseThenFall | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: succA.riseThenFall; short delays: succB.riseThenFall; long delays: succA.riseThenFall; long delays: succB.riseThenFall | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: succA.riseThenFall; dt 0.05: succB.riseThenFall; dt 0.25: succA.riseThenFall; dt 0.25: succB.riseThenFall | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |

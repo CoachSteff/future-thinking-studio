@@ -529,6 +529,7 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
         id: "costs",
         label: "Living costs",
         note: "What the freelancer spends each month, whatever the work.",
+        unit: "€",
         max: null
       }
     ],

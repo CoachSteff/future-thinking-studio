@@ -242,9 +242,11 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   /**
    * What a cause pours into a stock: a quantity with a unit as itself (10 clients a month add 10 clients), an
    * index as its distance from its middle, so a cause at rest leaves the stock at rest and one below the middle
-   * drains it.
+   * drains it. An index without a ceiling has no middle, so it pours its distance from its own starting value, the
+   * way a level reads it (B-079).
    */
-  const pour = (src: number, seen: number) => (index01[src] ? seen - middle[src] : seen);
+  const noCeiling = factors.map((f, i) => isIndex(f) && !index01[i]);
+  const pour = (src: number, seen: number) => (index01[src] ? seen - middle[src] : noCeiling[src] ? seen - reference[src] : seen);
   /**
    * A stock that a limit arrow leaves is a resource that gets used up (B-077), such as "Resource used up" in the
    * tragedy of the commons: use above normal draws it down and nothing gives it back unless an arrow says so. Into
@@ -326,7 +328,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
     if (into === 'loop') return value[src];
     // A delayed limit is felt as it stands at the start, only later.
     if (into === 'limit') return reference[src];
-    if (into === 'stock') return index01[src] ? middle[src] : 0;
+    if (into === 'stock') return index01[src] ? middle[src] : noCeiling[src] ? reference[src] : 0;
     return into === 'level' && index01[src] ? middle[src] : reference[src];
   };
   const delay = Float64Array.from(delayed, (_, j) => empty(j));

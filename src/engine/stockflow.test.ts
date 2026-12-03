@@ -237,6 +237,18 @@ describe('a stock fed by an index rests at the middle', () => {
     expect(at(fed(40), 's', 10)).toBeCloseTo(50 - 10, 6);
   });
 
+  it('reads an index without a ceiling from its own start, which it has instead of a middle (B-079)', () => {
+    const open = (start: number, delta: number, link: Partial<CausalLink> = {}) =>
+      runStockFlow(M([F('cause', start, { role: 'external', max: null }), F('s', 50, { kind: 'stock' })], [L('cause', 's', { id: 'in', ...link })], 10), {
+        nudges: delta ? [{ time: 0, factorId: 'cause', delta }] : [],
+      });
+    // At its start it pours nothing, even far above 50 and through a delayed arrow.
+    for (const r of [open(120, 0), open(120, 0, { delay: 'long' })]) expect(r.values.s.every((v) => Math.abs(v - 50) < 1e-9)).toBe(true);
+    // Above its start it fills, below it drains: 10 % of 10 points per time unit.
+    expect(at(open(120, 10), 's', 10)).toBeCloseTo(50 + 10, 6);
+    expect(at(open(120, -10), 's', 10)).toBeCloseTo(50 - 10, 6);
+  });
+
   it('never drains a stock that a limit arrow leaves: a used-up resource does not refill (B-077)', () => {
     const used = (cause: number, extra: Partial<CausalLink> = {}) =>
       runStockFlow(
