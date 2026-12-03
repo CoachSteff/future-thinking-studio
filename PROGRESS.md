@@ -321,3 +321,11 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: v0.13.0 tagged and pushed; guide b072 merged and pushed; KnowledgeBase excluded from the guide.
 - Blocked: hosted edition's archetype models fail 5 tests on v0.13.0 (B-080), so neither hosted nor guide is deployed.
 - Next: B-080, then deploy hosted and the guide (Steff's go given).
+
+## 2026-12-03 13:00 — v0.13.0 live: hosted and guide deployed (B-080)
+- Done: B-080 hosted edition pins v0.13.0; five archetype models retuned to the new engine rules without touching a
+  test (explicit 2-unit short delays, outside pressure 75, regeneration 60, a 15 % success→allocation return).
+  Hosted deployed live; guide README says 0.13.0 and the guide is live at /docs/ with "Reading a simulation".
+- Verified: hosted 94/94 tests, tsc, build; preview and live checked by CDP; live bundle hash matches the build.
+- Open: the hosted assistant's prompt lives on the coachsteff.live server, not in either repo; not checked against
+  the v0.13.0 rules.

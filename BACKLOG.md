@@ -7,11 +7,6 @@ last_groomed: 2026-11-30
 
 ## Doing
 ## Ready
-### B-080 Retune the hosted edition's ten archetype models to studio v0.13.0  `P1`
-- Added: 2026-12-03 · source: lead 261203-steady-ocean, release v0.13.0
-- Done when: in ~/Developer/future-thinking-studio-hosted, package.json pins `future-thinking-studio#v0.13.0` and src/archetypes/archetypes.test.ts passes without loosening any assertion (5 fail on v0.13.0: balancing with delay overshoot 4.5 vs < 3, limits to growth plateau 80.1 vs > 81.0, fixes that fail 13.3 vs > 85, tragedy of the commons 3.94 vs > 4, success-to-the-successful alloc held 26.8 vs < 3.6); retune src/archetypes/models.ts using the studio's v0.13.0 rules (docs/model-rules.md: stocks, ⊣ limit links, per-arrow strength) and the conformance (b) diagrams in src/engine/referenceModes.ts as the pattern; text.ts stories still match the curves; `npm test`, `npm run build` pass; browser-checked under `npm run preview`; no deploy.
-- Notes: blocks deploying v0.13.0 live and therefore the guide deploy (the guide now describes v0.13.0; the live studio is v0.12.0). After it: hosted `npm run deploy -- --live`, then set the guide README's studio version line and `npm run deploy -- --live` in ~/Developer/future-thinking-studio-docs (Steff gave her go for both on 2026-12-03).
-
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
 - Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
@@ -91,6 +86,13 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-080 Retune the hosted edition's ten archetype models to studio v0.13.0  `P1`
+- Added: 2026-12-03 · source: lead 261203-steady-ocean, release v0.13.0
+- Done when: in ~/Developer/future-thinking-studio-hosted, package.json pins `future-thinking-studio#v0.13.0` and src/archetypes/archetypes.test.ts passes without loosening any assertion (5 fail on v0.13.0: balancing with delay overshoot 4.5 vs < 3, limits to growth plateau 80.1 vs > 81.0, fixes that fail 13.3 vs > 85, tragedy of the commons 3.94 vs > 4, success-to-the-successful alloc held 26.8 vs < 3.6); retune src/archetypes/models.ts using the studio's v0.13.0 rules (docs/model-rules.md: stocks, ⊣ limit links, per-arrow strength) and the conformance (b) diagrams in src/engine/referenceModes.ts as the pattern; text.ts stories still match the curves; `npm test`, `npm run build` pass; browser-checked under `npm run preview`; no deploy.
+- Notes: blocks deploying v0.13.0 live and therefore the guide deploy (the guide now describes v0.13.0; the live studio is v0.12.0). After it: hosted `npm run deploy -- --live`, then set the guide README's studio version line and `npm run deploy -- --live` in ~/Developer/future-thinking-studio-docs (Steff gave her go for both on 2026-12-03).
+- Started: 2026-12-03
+- Done: 2026-12-03 · evidence: hosted pins v0.13.0; archetypes.test.ts unchanged and 94/94 pass, tsc and build clean; retune in src/archetypes/models.ts only: balancing with delay and limits to growth get an explicit 2-unit short delay (short is 3 since B-076); fixes that fail: outside pressure 75 (an index at 50 pours nothing since B-064), rates 30 and 50; tragedy of the commons: regeneration 60 at rate 5; success to the successful: res→success normal, success→alloc 15 % (its levels now accumulate, so the split hit 100/0 by month 11); stories in text.ts unchanged and still match the curves; preview and live checked by CDP (all five simulate with expected curve, no console errors); hosted deployed live, guide README set to 0.13.0 and deployed live (/docs/ and the new chapter answer 200) · lead 261203-tall-quartz · hosted f1a638b, docs README commit
+
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
