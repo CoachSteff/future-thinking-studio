@@ -12,16 +12,17 @@ import { REFERENCE_CASES, type ReferenceCase } from './referenceModes';
  * the case documents one), which is what a participant gets by typing -10.
  */
 const REPRODUCED = {
-  // 6/15 after B-063 + B-064 (2026-12-03); 0/15 before.
-  default: ['goal-seeking', 'oscillation', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
-  signed: ['goal-seeking', 'oscillation', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
+  // 8/15 after B-075 (2026-12-03): limits to growth is drawn with its limit arrow, and exponential growth is measured
+  // only until it is held at 100. 6/15 after B-063 + B-064; 0/15 before.
+  default: ['exponential-growth', 'goal-seeking', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
+  signed: ['exponential-growth', 'goal-seeking', 'oscillation', 'limits-to-growth', 'shifting-the-burden', 'success-to-the-successful', 'growth-and-underinvestment', 'balancing-loop-with-delay'] as string[],
 };
 
 const stepFrom = (c: ReferenceCase, delta: number) => {
   const { model } = buildModel(c, 'a');
   const result = simulate(model, [{ time: STEP_TIME, factorId: c.disturbance.factorId, delta }]);
   const from = Math.round(STEP_TIME / model.meta.dt);
-  const failed = c.criteria.filter((cr) => !measure(cr, result, from).pass).map(criterionId);
+  const failed = c.criteria.filter((cr) => !measure(cr, result, from, model.factors).pass).map(criterionId);
   return failed;
 };
 

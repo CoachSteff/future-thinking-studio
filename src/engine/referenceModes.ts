@@ -17,6 +17,8 @@ export interface CldVariable {
   id: string;
   label: string;
   role?: 'lever' | 'external';
+  /** Marked as a stock on the simple face: an index that accumulates what flows in (B-064). */
+  kind?: 'stock';
 }
 
 /** An arrow of the causal loop diagram: from, to, polarity, a // delay, and 'limit' for a limit arrow (B-065). */
@@ -102,10 +104,12 @@ export interface ReferenceCase {
   disturbance: { factorId: string; time: number; delta: number; why: string };
   criteria: Criterion[];
   /**
-   * The same diagram with the arrow that brakes growth drawn as a limit arrow (B-065), the way a participant marks
-   * it on the simple face. Scored as its own case, in style (b) only, with the same disturbance and criteria.
+   * A mode whose textbook structure is non-linear (a limit, a depleting stock) is drawn in `cld` with that structure,
+   * the way a participant marks it on the simple face: a limit arrow (B-065) or a variable marked as stock. The same
+   * diagram with ordinary arrows only stays here: reported in style (b) as its own case, `<id>-linear`, but not
+   * scored, because linear arrows cannot make the reference mode (Sterman, Business Dynamics, ch. 9).
    */
-  limitVariant?: { links: CldLink[]; why: string };
+  linearOnly?: { cld: { variables: CldVariable[]; links: CldLink[] }; why: string };
   /**
    * Style (c): the expert version. `k` scales every rate (not the delays): 1 normal, 0.5 gentle, 2 strong. The
    * carriers and goal variables keep their ids.
@@ -200,18 +204,36 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     id: 's-shaped-growth',
     name: 'S-shaped growth',
     kind: 'mode',
-    source: STERMAN,
-    referenceMode: 'Growth that first speeds up, then slows down as a limit nears, and levels off: an S-curve with an inflection point and a plateau.',
+    source: `${STERMAN}; ch. 9 (S-shaped growth)`,
+    referenceMode: 'Growth that first speeds up, then slows down as a limit nears, and levels off: an S-curve with an inflection point and a plateau. *On the simple face:* crowding (population relative to carrying capacity) is a limit arrow on births, the non-linear brake of the logistic model.',
     horizon: 60,
     cld: {
-      variables: [v('population', 'Population'), v('births', 'Births'), v('adequacy', 'Resource adequacy'), v('capacity', 'Carrying capacity', 'lever')],
+      variables: [
+        v('population', 'Population'),
+        v('births', 'Births'),
+        v('crowding', 'Population relative to carrying capacity'),
+        v('capacity', 'Carrying capacity', 'lever'),
+      ],
       links: [
         ['population', 'births', 'S'],
         ['births', 'population', 'S'],
-        ['population', 'adequacy', 'O'],
-        ['capacity', 'adequacy', 'S'],
-        ['adequacy', 'births', 'S'],
+        ['population', 'crowding', 'S'],
+        ['capacity', 'crowding', 'O'],
+        ['crowding', 'births', 'O', undefined, 'limit'],
       ],
+    },
+    linearOnly: {
+      why: 'With ordinary arrows the brake is linear: it pulls population back in proportion, so growth settles at once instead of first speeding up. The S needs a non-linear limit (Sterman, ch. 9).',
+      cld: {
+        variables: [v('population', 'Population'), v('births', 'Births'), v('adequacy', 'Resource adequacy'), v('capacity', 'Carrying capacity', 'lever')],
+        links: [
+          ['population', 'births', 'S'],
+          ['births', 'population', 'S'],
+          ['population', 'adequacy', 'O'],
+          ['capacity', 'adequacy', 'S'],
+          ['adequacy', 'births', 'S'],
+        ],
+      },
     },
     carriers: ['population'],
     disturbance: { factorId: 'population', time: 1, delta: 10, why: 'Growth from rest needs a first push.' },
@@ -242,14 +264,14 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     name: 'Overshoot and collapse',
     kind: 'mode',
     source: STERMAN,
-    referenceMode: 'Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines.',
+    referenceMode: 'Growth that consumes the resource it depends on: the population rises, peaks and collapses; the resource only declines. *On the simple face:* the resource is marked as a stock, so consumption depletes it.',
     horizon: 120,
     cld: {
       variables: [
         v('population', 'Population'),
         v('births', 'Net births'),
         v('adequacy', 'Resource adequacy'),
-        v('resource', 'Resource'),
+        { ...v('resource', 'Resource'), kind: 'stock' },
         v('consumption', 'Consumption'),
       ],
       links: [
@@ -261,6 +283,27 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['population', 'consumption', 'S'],
         ['consumption', 'resource', 'O'],
       ],
+    },
+    linearOnly: {
+      why: 'Without a stock the resource has no memory: it follows consumption at once and comes back as soon as the population falls, so it cannot be used up. The collapse needs the resource as a stock that is depleted (Sterman, ch. 4).',
+      cld: {
+        variables: [
+          v('population', 'Population'),
+          v('births', 'Net births'),
+          v('adequacy', 'Resource adequacy'),
+          v('resource', 'Resource'),
+          v('consumption', 'Consumption'),
+        ],
+        links: [
+          ['population', 'births', 'S'],
+          ['births', 'population', 'S'],
+          ['population', 'adequacy', 'O'],
+          ['resource', 'adequacy', 'S'],
+          ['adequacy', 'births', 'S'],
+          ['population', 'consumption', 'S'],
+          ['consumption', 'resource', 'O'],
+        ],
+      },
     },
     carriers: ['population', 'resource'],
     disturbance: { factorId: 'population', time: 1, delta: 10, why: 'Growth from rest needs a first push.' },
@@ -312,7 +355,7 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     kind: 'archetype',
     archetype: 'limits-to-growth',
     source: `${SENGE}, 'Limits to growth'; ${KIM}, 'Limits to Success'`,
-    referenceMode: 'Growth that slows as the limit bites and levels off: an S-curve with a plateau.',
+    referenceMode: 'Growth that slows as the limit bites and levels off: an S-curve with a plateau. *On the simple face:* the slowing action is a limit arrow: as it nears its maximum, it leaves performance ever less room to grow.',
     horizon: 60,
     cld: {
       variables: [v('effort', 'Growing action'), v('performance', 'Performance'), v('slowing', 'Slowing action'), v('constraint', 'Limiting condition', 'lever')],
@@ -320,21 +363,24 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['effort', 'performance', 'S'],
         ['performance', 'effort', 'S'],
         ['performance', 'slowing', 'S', 'short'],
-        ['slowing', 'performance', 'O'],
+        ['slowing', 'performance', 'O', undefined, 'limit'],
         ['constraint', 'slowing', 'O'],
       ],
     },
     carriers: ['performance'],
     disturbance: { factorId: 'effort', time: 1, delta: 10, why: 'The growing action gets a first push.' },
-    limitVariant: {
-      why: 'The slowing action is the limit: as it nears its maximum, it leaves performance ever less room to grow.',
-      links: [
-        ['effort', 'performance', 'S'],
-        ['performance', 'effort', 'S'],
-        ['performance', 'slowing', 'S', 'short'],
-        ['slowing', 'performance', 'O', undefined, 'limit'],
-        ['constraint', 'slowing', 'O'],
-      ],
+    linearOnly: {
+      why: 'With ordinary arrows the slowing action pulls performance back in proportion: growth runs into the index ceiling of 100 or settles at once, without the bend of an S. The limit has to bite harder as it nears (Senge, App. 2; Sterman, ch. 9).',
+      cld: {
+        variables: [v('effort', 'Growing action'), v('performance', 'Performance'), v('slowing', 'Slowing action'), v('constraint', 'Limiting condition', 'lever')],
+        links: [
+          ['effort', 'performance', 'S'],
+          ['performance', 'effort', 'S'],
+          ['performance', 'slowing', 'S', 'short'],
+          ['slowing', 'performance', 'O'],
+          ['constraint', 'slowing', 'O'],
+        ],
+      },
     },
     criteria: [
       { kind: 'moves', variable: 'performance' },
@@ -581,7 +627,7 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     kind: 'archetype',
     archetype: 'tragedy-of-the-commons',
     source: `${SENGE}, 'Tragedy of the commons'; ${KIM}, 'Tragedy of the Commons'`,
-    referenceMode: 'Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses.',
+    referenceMode: 'Each party grows its use of a shared resource; the gain per activity falls and total activity rises, then collapses. *On the simple face:* total activity is a limit arrow on each party\'s gains: as it nears its maximum, neither party\'s gains can grow.',
     horizon: 60,
     cld: {
       variables: [
@@ -604,26 +650,37 @@ export const REFERENCE_CASES: ReferenceCase[] = [
         ['limit', 'perUnit', 'S'],
         ['perUnit', 'gainA', 'S'],
         ['perUnit', 'gainB', 'S'],
+        ['total', 'gainA', 'O', undefined, 'limit'],
+        ['total', 'gainB', 'O', undefined, 'limit'],
       ],
     },
     carriers: ['total', 'perUnit', 'gainA'],
     disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A steps up its use of the resource.' },
-    limitVariant: {
-      why: 'Total activity is the limit on each party\'s gains: as it nears its maximum, neither party\'s gains can grow.',
-      links: [
-        ['actA', 'gainA', 'S'],
-        ['gainA', 'actA', 'S'],
-        ['actB', 'gainB', 'S'],
-        ['gainB', 'actB', 'S'],
-        ['actA', 'total', 'S'],
-        ['actB', 'total', 'S'],
-        ['total', 'perUnit', 'O', 'long'],
-        ['limit', 'perUnit', 'S'],
-        ['perUnit', 'gainA', 'S'],
-        ['perUnit', 'gainB', 'S'],
-        ['total', 'gainA', 'O', undefined, 'limit'],
-        ['total', 'gainB', 'O', undefined, 'limit'],
-      ],
+    linearOnly: {
+      why: 'With ordinary arrows nothing stops total activity: it runs into the index ceiling of 100 and stays there instead of collapsing. The resource limit has to bite as it nears (Senge, App. 2).',
+      cld: {
+        variables: [
+          v('actA', "A's activity"),
+          v('gainA', 'Net gains for A'),
+          v('actB', "B's activity"),
+          v('gainB', 'Net gains for B'),
+          v('total', 'Total activity'),
+          v('perUnit', 'Gain per individual activity'),
+          v('limit', 'Resource limit', 'lever'),
+        ],
+        links: [
+          ['actA', 'gainA', 'S'],
+          ['gainA', 'actA', 'S'],
+          ['actB', 'gainB', 'S'],
+          ['gainB', 'actB', 'S'],
+          ['actA', 'total', 'S'],
+          ['actB', 'total', 'S'],
+          ['total', 'perUnit', 'O', 'long'],
+          ['limit', 'perUnit', 'S'],
+          ['perUnit', 'gainA', 'S'],
+          ['perUnit', 'gainB', 'S'],
+        ],
+      },
     },
     criteria: [
       { kind: 'riseThenFall', variable: 'total', window: [0.1, 0.8], fallBack: 0.2 },
