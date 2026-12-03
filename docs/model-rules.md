@@ -251,6 +251,7 @@ the same words.
 | `weigh(w1, x1, w2, x2, …)` | `weigh(0.5, 80, 0.3, 60, 0.2, 20)` = 62 | weighted average of each value `x` by its weight `w` | gewogen gemiddelde van elke waarde `x` met haar gewicht `w` | moyenne pondérée de chaque valeur `x` par son poids `w` |
 | `score(x, worst, best)` | `score([Cost], 1000, 0)` | rescaled to 0–100: 0 at `worst`, 100 at `best`, held between them | herschaald naar 0–100: 0 bij `worst`, 100 bij `best`, daartussen gehouden | ramené à 0–100 : 0 à `worst`, 100 à `best`, maintenu entre les deux |
 | `threshold(x, limit)` | `threshold([Score], 65)` | 1 when `x` is at or above `limit`, else 0 | 1 als `x` op of boven `limit` ligt, anders 0 | 1 si `x` atteint ou dépasse `limit`, sinon 0 |
+| `lookup(x; x1,y1; x2,y2; …)` | `lookup([Workload]; 0,100; 50,90; 100,30)` | a curve through the points: straight lines between them, flat beyond the first and the last | een curve door de punten: rechte lijnen ertussen, vlak voor het eerste en na het laatste | une courbe par les points : des droites entre eux, plate avant le premier et après le dernier |
 
 `and`, `or`, `not` and `if` read 0 as false and any other number as true. `choose` rounds `n` to a whole
 number. `step`, `ramp` and `pulse` are **test inputs**: they let a policy or a shock start at a moment, so a
@@ -273,6 +274,17 @@ Weights and bounds written as numbers are checked as you type: an odd number of 
 negative weight, all weights 0, or a `score` whose worst and best are equal is an error the side panel names.
 Weights and bounds that come from variables are checked during the run: a negative weight counts as 0, no
 weight left gives 0, and equal bounds give 0.
+
+`lookup` is a **table function** (a graphical function in system dynamics): it turns one value into another
+through a curve you draw yourself, for relations that are no straight line, such as productivity that holds up
+under a little extra workload and falls away under a lot. Write `x` first, then the points as pairs of an `x`
+and a `y`: `lookup([Workload]; 0,100; 50,90; 100,30)`. Commas and semicolons are the same separator, so the
+studio reads every number after `x` in turns as an `x` and a `y`; writing a comma inside a point and a semicolon
+between points is the convention that keeps it readable, and it is how the formula window writes points back.
+Between two points the result follows the straight line; below the first point it stays at the first `y`,
+above the last at the last `y`. The points are plain numbers, at least two, rising strictly in `x`: anything
+else is an error the side panel names. In the large formula window each `lookup` shows as a small curve: drag
+a point to move it, click beside the line to add one, and select a point to remove it. The formula follows.
 
 
 A **flow** is a formula plus an arrow into a stock. To make clients leave at 5 % a month, create an auxiliary
