@@ -27,11 +27,15 @@ export const SHAPES: Shape[] = [
   'oscillation',
 ];
 
-/** A change smaller than this (on the 0..1 scale) counts as "about the same". */
+/**
+ * A change smaller than this counts as "about the same". Series are read on the 0..1 share of a variable's
+ * scale (`scaleOf`), not in its own units.
+ */
 const THRESHOLD = 0.05;
 
-/** The run is cut into this many equal time segments to read its curvature. */
-const SEGMENTS = 5;
+/** The run is cut into this many equal time slices to read its curvature: tenths for an S-curve's inflection, fifths for exponential growth. */
+const FINE = 10;
+const COARSE = 5;
 
 /**
  * How many times the series turns, counting a turn only once the value has moved back more than
@@ -59,12 +63,12 @@ export function turningPoints(series: number[], threshold = THRESHOLD): number {
 }
 
 /**
- * The change in each of SEGMENTS equal time slices, read from values averaged over a tenth of the run
- * around each slice boundary, so step noise does not decide the curvature.
+ * The change in each of `segments` equal time slices, read from values averaged over one slice around
+ * each slice boundary, so step noise does not decide the curvature.
  */
-function segmentChanges(series: number[]): number[] {
+function segmentChanges(series: number[], segments: number): number[] {
   const n = series.length;
-  const half = Math.max(1, Math.round(n / 20));
+  const half = Math.max(1, Math.round(n / (4 * segments)));
   const at = (i: number) => {
     const lo = Math.max(0, i - half);
     const hi = Math.min(n - 1, i + half);
@@ -72,7 +76,7 @@ function segmentChanges(series: number[]): number[] {
     for (let j = lo; j <= hi; j++) sum += series[j];
     return sum / (hi - lo + 1);
   };
-  const marks = Array.from({ length: SEGMENTS + 1 }, (_, k) => at(Math.round((k * (n - 1)) / SEGMENTS)));
+  const marks = Array.from({ length: segments + 1 }, (_, k) => at(Math.round((k * (n - 1)) / segments)));
   return marks.slice(1).map((v, k) => v - marks[k]);
 }
 
@@ -83,11 +87,11 @@ function segmentChanges(series: number[]): number[] {
  * - rise-fall / fall-rise: a peak or dip in the middle that stands out from both ends beats the overall
  *   trend, because "rises, then falls back" is the lesson most workshop models teach.
  * - Otherwise the trend: rises (or falls) by more than THRESHOLD, else flat. A trend is then read from
- *   the change in each fifth of the run (`segmentChanges`), only when no fifth goes against it by more
- *   than THRESHOLD / 2:
- *   - s-curve (rising only): the fastest fifth is one of the middle three (an inflection inside the
- *     run), the first fifth changes at most 60% of the fastest (slow start) and the last fifth at most
- *     35% of it (a plateau).
+ *   the change in each tenth or fifth of the run (`segmentChanges`), only when no slice goes against it
+ *   by more than THRESHOLD / 2:
+ *   - s-curve (rising only): the fastest tenth is neither the first nor the last (an inflection inside
+ *     the run), the first tenth changes at most 60% of the fastest (slow start) and the last tenth at
+ *     most 35% of it (a plateau).
  *   - exponential-rise / exponential-fall: the change keeps speeding up (convex rise, or a decline that
  *     accelerates like a reinforcing loop running down): the last fifth is the fastest and changes at
  *     least twice as much as the first. A decline that slows down towards a floor is goal seeking, so
@@ -112,14 +116,15 @@ export function classifyShape(series: number[]): Shape {
   const up = end - start > THRESHOLD;
   const down = start - end > THRESHOLD;
   if (!up && !down) return 'flat';
-  if (series.length > 2 * SEGMENTS) {
-    const c = segmentChanges(series).map((d) => (up ? d : -d));
-    if (c.every((d) => d > -THRESHOLD / 2)) {
-      const fastest = Math.max(...c);
-      const k = c.indexOf(fastest);
-      if (up && k > 0 && k < SEGMENTS - 1 && c[0] <= 0.6 * fastest && c[SEGMENTS - 1] <= 0.35 * fastest) return 's-curve';
-      if (k === SEGMENTS - 1 && c[SEGMENTS - 1] >= 2 * Math.max(c[0], 0)) return up ? 'exponential-rise' : 'exponential-fall';
-    }
+  if (series.length > 2 * FINE) {
+    const against = (c: number[]) => c.some((d) => d < -THRESHOLD / 2);
+    const fine = segmentChanges(series, FINE).map((d) => (up ? d : -d));
+    const fastest = Math.max(...fine);
+    const k = fine.indexOf(fastest);
+    if (up && !against(fine) && k > 0 && k < FINE - 1 && fine[0] <= 0.6 * fastest && fine[FINE - 1] <= 0.35 * fastest) return 's-curve';
+    const coarse = segmentChanges(series, COARSE).map((d) => (up ? d : -d));
+    const last = coarse[COARSE - 1];
+    if (!against(coarse) && last === Math.max(...coarse) && last >= 2 * Math.max(coarse[0], 0)) return up ? 'exponential-rise' : 'exponential-fall';
   }
   return up ? 'rise' : 'fall';
 }
