@@ -20,7 +20,7 @@ last_groomed: 2026-11-30
 - Notes: today an inflow is `STOCK_RATE` % of the cause's absolute value, so an index at 50 adds 5 per time unit forever (stockflow.ts, the `else` branch of the flow loop in `derivatives`).
 - Merge gate: merges to main only after B-071's first prediction round (Steff). Touches the same `derivatives` loop as B-063: whichever lands second merges main and reruns the harness.
 - Started: 2026-12-03
-- Notes: 2026-12-03 lead review of 390bdd8: criteria 1-5 pass (no style (a) case has a stock, so (1) rests on unit tests; the matrix does not move). 5 starter tests fail (agency clients, freelancer x2, AI adoption x2), none loosened, so 'npm test passes' fails until starters are realigned: B-063 and B-064 merge to main together with B-070, after B-071 round 1. Help text for stock links is being updated.
+- Notes: 2026-12-03 lead review of 390bdd8: criteria 1-5 pass (no style (a) case has a stock, so (1) rests on unit tests; the matrix does not move). 5 starter tests fail (agency clients, freelancer x2, AI adoption x2), none loosened, so 'npm test passes' fails until starters are realigned: B-063 and B-064 merge to main together with B-070, after B-071 round 1. Help text updated in NL/EN/FR (0ec8244). Branch b064 is complete; only the 5 starter tests block (7).
 - Sprint: 261203-steady-ocean · worker: 261203-golden-marsh · attempt: 1
 
 ## Ready
