@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
-- Added: 2026-12-03 · source: B-075 worker 261203-onyx-glade
-- Done when: on main, s-shaped-growth (b) passes `population.inflection` and overshoot-and-collapse (b) passes `population.riseThenFall` and `resource.trend`, both with their strength and dt sweeps; KNOWN_FAILING entries removed, docs/conformance.md regenerated, no other cell regresses, no threshold changed; any engine rule change documented in stockflow.ts and docs/model-rules.md; starter tests pass without loosening; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: S-curve with a crowding limit arrow levels off without an inflection. Overshoot: the instant crowding loop (population -> adequacy, O) pulls population down from the first step, so the peak comes at 0.04-0.06 of the run, before the 0.1 window; tried births/adequacy/resource pushes and the limit on births. Likely needs the limit to act through a // or through the depletable stock only.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-spry-dune · attempt: 1
-
 ### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean review
 - Done when: on main after B-065, the style (b) cells of eroding goals (`goal.monotone`), fixes that fail (`symptom.dip`), accidental adversaries (`succA.riseThenFall`, `succB.riseThenFall`) and balancing loop with delay (`sweep.delay`: oscillation also with a short //) pass, including their strength, delay and dt sweeps; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses; starter tests still pass without loosening (retune and state if needed); `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -110,6 +103,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-078 Make S-shaped growth turn, and overshoot and collapse peak, in their drawable diagrams  `P2`
+- Done: 2026-12-03 · evidence: (1) s-shaped (b) inflection at 0.23 with strength and dt sweeps; the documented disturbance is a +2 seed instead of +10 (a logistic only shows its inflection from a small seed; 2-4 pass, 5+ fails strong); (2) overshoot (b) redrawn with population as stock, depletable used-up stock and long // in the erosion path (Sterman ch. 9): peak at 0.22, resource -100%, sweeps pass, tight margin (strong/all-short peak at 0.11 vs window 0.1); (3) 7 KNOWN_FAILING lines removed; after merge with B-076 (lead resolved KNOWN_FAILING conflict): (a) 95/95, (b) 94/107, (c) 119/119, modes 5/5; step test 10/15; (4) no engine change, starters untouched; (5) lead re-run 419/419, tsc, build · worker 261203-spry-dune · commit e1bf274
+
 ### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
 - Done: 2026-12-03 · evidence: (1) escalation (b) redrawn on the simple face (activities as stocks, cross arrows from the other's results, a 'wish to be ahead' lever, disturbance aheadA +10): actA.trend 21/49/50%, actB.trend 14/46/50%, actB.accelerating 2.36/2.61/2.76x at gentle/normal/strong, dt pass; old rel-diagram kept as `escalation-linear` (conserves A+B, escalation.test.ts); measure() cuts acceleration where the first carrier is held (lead-approved); (2) 5 KNOWN_FAILING entries removed, (b) 80 -> 85/106, archetypes 6 -> 7/10, no other cell changed; (3) how to draw escalation in loops.ts NL/EN/FR and model-rules.md; step test 8 -> 9/15; (4) lead re-run on merged main 419/419, tsc, build, conformance current · worker 261203-brisk-wave · commits ea65a83, c0833a8, 9894234
 
