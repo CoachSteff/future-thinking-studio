@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-069 Show the expected archetype curve next to the simulation  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
-- Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 4) · worker: 261203-proud-sunset · attempt: 1 · branch b069
-
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
@@ -99,6 +93,12 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-069 Show the expected archetype curve next to the simulation  `P2`
+- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 and B-068
+- Done when: when the studio detects an archetype, the Simulate chart can show a ghost line of its reference mode (from B-062) on the variable that carries it, with one sentence on what the shape means and, when the simulation differs, which loop or delay makes it differ (from loop dominance); the ghost can be switched off; works for all 10 archetypes; labels in NL, EN, FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on two starters.
+- Started: 2026-12-03
+- Done: 2026-12-03 · evidence: src/engine/expected.ts picks the carrier from the detected roles (10/10 archetypes in styles a and b, 28 tests); dotted grey ghost distinct from the prediction line, in every range and full screen; meaning sentence plus a dominance-based "why it differs"; "Expected curve" toggle persisted and in change_settings; NL/EN/FR; browser-checked under vite preview on freelancer, agency (NL/FR) and consultancy, no CSP errors; lead re-run 448/448, tsc, build, conformance unchanged · worker 261203-proud-sunset · commits ec4b93e, fe016be
+- Notes: open for Steff: wording of run.expected.* (src/i18n/messages/work.ts); success to the successful puts the ghost on whichever party ends ahead; the ghost shows shape, not level (±0.28 of the scale from the start value); the note takes one or two lines under the chart.
 ### B-079 Make accidental adversaries rise, then fall, in a diagram drawn on the simple face  `P2`
 - Added: 2026-12-03 · source: split from B-076 attempt 2 (worker 261203-ready-sky)
 - Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
