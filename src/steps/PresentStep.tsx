@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileDown, Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
@@ -116,6 +116,17 @@ export function PresentStep() {
     setPresenting(false);
     if (document.fullscreenElement) void document.exitFullscreen();
   };
+  const [saving, setSaving] = useState(false);
+  const downloadPdf = async () => {
+    setSaving(true);
+    try {
+      const { downloadPresentationPdf } = await import('../lib/exportPdf');
+      const complete = { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }), factorIds: model.factors.map((f) => f.id) };
+      await downloadPresentationPdf(model, [...reveals, complete], (n, of) => t('present.progress', { n, total: of }));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (model.factors.length === 0) {
     return (
@@ -180,6 +191,19 @@ export function PresentStep() {
             >
               <ChevronRight className="size-5" aria-hidden />
             </button>
+            {!presenting && (
+              <button
+                type="button"
+                onClick={() => void downloadPdf()}
+                disabled={saving}
+                title={t('present.pdf')}
+                aria-label={t('present.pdf')}
+                data-present-pdf=""
+                className="ml-2 flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg disabled:opacity-35"
+              >
+                <FileDown className="size-4" aria-hidden />
+              </button>
+            )}
             <button
               type="button"
               onClick={presenting ? exit : start}
