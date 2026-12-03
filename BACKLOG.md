@@ -1,20 +1,11 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 74
+next_id: 75
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-070 Realign the six starters with their archetype's reference mode  `P2`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063, B-064, B-065
-- Done when: (1) Work on top of branch `engine-fixes` (B-063 + B-064). (2) Each of the six starters' baseline run meets the B-062 reference mode of the archetype the studio detects in it, or its walkthrough says in one sentence (NL, EN, FR) why it shows a named variant (for example agency = overshoot and collapse, not a plain S-curve); a test in `starters.behaviour.test.ts` checks the reference-mode features for each starter, reusing `src/engine/features.ts`. (3) Every starter story test and strategy still holds; the 7 tests failing on `engine-fixes` today pass without any assertion loosened (tightening is fine); where a story itself had to change, the hand-back names it with old and new values. (4) The starter-codes fixture is regenerated from the branch's own source (project memory B-045) and `qr.test.ts` passes (>= 100 chars margin per starter link). (5) Every starter number quoted in the user guide (~/Developer/future-thinking-studio-docs) is rechecked with a probe and listed with old and new value; edits to the guide are committed in the docs repo on a branch, not deployed. (6) `npm test`, `npx tsc -b`, `npm run build` pass, conformance unchanged or better.
-- Notes: at the merge of `engine-fixes` into main, fill `REPRODUCED` in src/engine/stepTest.test.ts (B-066) from its output on the merged engine.
-- Notes: start from branch `engine-fixes` (B-063 + B-064 combined, 2026-12-03); failing there: engine.test agency and freelancer stories; starters.behaviour freelancer, discount spiral, AI adoption x2, and 'no variable sits at 0 or 100 for more than a third' (discount-death-spiral Healthy margin pinned 20.6 months).
-- Notes: today the starters pass because they are hand-tuned with units, stocks and ƒx, and tested against their own story only. Agency shows overshoot plus a damped wave; consultancy is labelled limits to growth but mostly drifts.
-- Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-early-bear · attempt: 1
-
 ### B-065 Add a "limit" arrow so limits to growth makes an S-curve without ƒx  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-063 and B-064
 - Done when: (1) Work on top of branch `engine-fixes`. (2) A link can be set to "limit" on the simple face (Inspector, by mouse, keyboard and touch), with a meaning independent of S/O: the target's growth is multiplied by (1 - x/K) as the cause approaches its maximum; documented in docs/model-rules.md and a stockflow.ts comment. (3) B-062 gets a limit variant of limits to growth and tragedy of the commons (style (b) with the limit arrow): limits to growth gives an S-curve (inflection, then plateau, no decline) and tragedy rises then collapses; overshoot and collapse appears only when the limit itself erodes or sits behind a //; their KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other cell regresses. (4) Loop detection and archetype detection still recognise the loops (tests). (5) A limit link survives share code, model file and library round trips (tests); every starter's share code is unchanged (fixture test). (6) The assistant can set a link to limit (actions parity test). (7) Help text in NL, EN, FR. (8) `npm test` (apart from starter tests still failing on `engine-fixes`, listed), `npx tsc -b`, `npm run build` pass; browser-checked under `vite preview`.
@@ -23,27 +14,12 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 lead review of 8516dec: limit = growth × (1 − x/K), decline untouched, counts as opposite; limits to growth (b) with limit 9/9; criteria 1, 2, 4-8 pass. Sent back: tragedy with limit fails 2/8 in a stock-free diagram, so add a stock-drawn commons variant; hide Polarity for a limit link in the Inspector.
 - Sprint: 261203-steady-ocean (sprint 2) · worker: 261203-still-poplar · attempt: 2
 
-### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
-- Done when: (1) In the B-062 harness, goal seeking as a pure CLD (goal lever 80 -S-> gap, actual -O-> gap, gap -S-> action -S-> actual, no //) moves monotonically toward the goal, overshoots < 2% and ends within 5% of it, in styles (b) and (c). (2) The same loop with one long // on action -> actual overshoots and shows >= 2 turning points around the goal. (3) A two-variable reinforcing loop with one variable at 60 still grows. (4) Curves are dt-invariant within 1% (dt 0.1 vs 0.05) for every B-062 case. (5) Every B-062 `KNOWN_FAILING` entry this fixes is removed and `docs/conformance.md` is regenerated; the commit message gives the before/after totals. (6) The chosen rule is written in the `kindOf`/`level` comments in stockflow.ts. (7) Starter behaviour tests: any that break are listed by name in the hand-back with the measured value, none loosened (realignment is B-070). (8) Loop dominance (dominance.ts tests) still passes. (9) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: cause (src/engine/stockflow.ts): every index variable with causes is a `level`, a first-order lag of `LEVEL_TIME` 2 with gain `LEVEL_RATE` 110-160%. Three levels in a loop make a third-order system that oscillates without any delay and stops short of the goal (goal 80 ends at 71). Direction: only stocks and // arrows should carry time in a CLD; a gap-closing balancing loop must close the whole gap (no steady-state error). Choose and document the rule in the `kindOf`/`level` comments. Old saved models and share links may change behaviour (Steff, 2026-12-03: not in production yet). Starter tests may break: record which ones and leave realignment to B-070, but do not loosen them silently.
-- Merge gate: merges to main only after B-071's first prediction round (Steff), so the baseline is measured on the old engine.
-- Started: 2026-12-03
-- Notes: 2026-12-03 lead review of 02d2c62: rule = only stocks and // carry time; one accumulator level per stock-free loop. (b) 35/106 -> 66/106, KNOWN_FAILING 162 -> 128; criteria 1-4, 6, 8 pass. Sent back: 3 regressed o&c/tragedy (b) cells (need stock or B-065) to be recorded, 3 engine unit tests to be updated to the new rule, level help text. 4 starter tests stay red for B-070.
-- Notes: 2026-12-03 attempt 2 (616721b) reviewed: conformance green, (b) 66/106, KNOWN_FAILING 131 (34 removed, 3 o&c/tragedy (b) cells added for B-065); engine tests updated to the new rule; level help NL/EN/FR. Only 4 starter tests fail. Open: (9) npm test passes, waits on B-070.
-- Sprint: 261203-steady-ocean · worker: 261203-tidy-dove · attempt: 2
-
-### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
-- Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; needs B-062 first
-- Done when: (1) A stock whose causes are index variables at 50 has zero net flow, so a model with every variable at its start value stays flat (B-062 style (a) cases with a stock). (2) A stock fed by a cause above 50 grows and below 50 drains, in proportion to the distance from 50 (unit test: cause 60 and 70 give flows in ratio 1:2, cause 40 the negative of 60). (3) Goal seeking with `actual` as a stock (style (c)) reaches its goal within 5% and stays there, instead of running to 100. (4) Stocks fed by variables with a unit keep today's absolute rule (unit test: 10 clients/month adds 10). (5) Every B-062 `KNOWN_FAILING` entry this fixes is removed and `docs/conformance.md` regenerated. (6) Starter behaviour tests that break are listed by name with measured values, none loosened. (7) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: today an inflow is `STOCK_RATE` % of the cause's absolute value, so an index at 50 adds 5 per time unit forever (stockflow.ts, the `else` branch of the flow loop in `derivatives`).
-- Merge gate: merges to main only after B-071's first prediction round (Steff). Touches the same `derivatives` loop as B-063: whichever lands second merges main and reruns the harness.
-- Started: 2026-12-03
-- Notes: 2026-12-03 lead review of 390bdd8: criteria 1-5 pass (no style (a) case has a stock, so (1) rests on unit tests; the matrix does not move). 5 starter tests fail (agency clients, freelancer x2, AI adoption x2), none loosened, so 'npm test passes' fails until starters are realigned: B-063 and B-064 merge to main together with B-070, after B-071 round 1. Help text updated in NL/EN/FR (0ec8244). Branch b064 is complete; only the 5 starter tests block (7).
-- Notes: 2026-12-03 combined with B-063 on branch `engine-fixes` (worktree future-thinking-studio-engine, conflict in linkSignals resolved): tsc clean, conformance unchanged and green, 7 starter tests fail (agency, freelancer x3, discount spiral, AI adoption x2, pinned-limit check). B-070 starts from `engine-fixes`; the three merge to main together after B-071 round 1.
-- Sprint: 261203-steady-ocean · worker: 261203-golden-marsh · attempt: 1
-
 ## Ready
+### B-074 Keep formula start values out of a loop of formula variables  `P3`
+- Added: 2026-12-03 · source: B-070 worker 261203-early-bear
+- Done when: in a loop of ƒx auxiliaries, the run at time 0 equals each formula evaluated on its causes, not the stored start value (unit test with a 3-variable formula loop whose stored starts differ from their formulas); the AI-adoption starter still tells its story (starter tests pass, retuned if needed and stated); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the two init passes that seed the closure delay let stored start values leak into the run; the AI starter keeps 65/40/40 because of it, which makes its opening "quick fix" move.
+
 ### B-073 Make escalation escalate when drawn as a plain diagram  `P2`
 - Added: 2026-12-03 · source: sprint 261203-steady-ocean, B-071 round 1 (escalation case went flat at 55 on `engine-fixes`)
 - Done when: on the engine after B-063/B-064, the B-062 escalation case in style (b) passes `actA.trend`, `actB.trend` and `actB.accelerating` (both activities end >= 10% above start and accelerate) at normal, gentle and strong strength, its KNOWN_FAILING entries are removed and docs/conformance.md regenerated; no other conformance cell regresses; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -56,6 +32,7 @@ last_groomed: 2026-11-30
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063..B-069
 - Done when: the docs guide (English) has a chapter that shows the 5 basic modes and the 10 archetype curves as the studio draws them (screenshots from the studio itself), explains equilibrium at 50 and the disturbance test, the // delay and oscillation, the limit marker and the expected-curve ghost; every number quoted is checked with a probe on the released engine; the guide builds; deployed only on Steff's go.
+- Notes: since B-063 the guide's engine prose is stale: 04-simulate.md lines 8-14 (a level moves with a lag of about 2 time units) and the glossary 'Level' (an R loop of levels fills up in an S-curve); fix them in this chapter. Starter numbers were updated on docs branch b070 (B-070), not yet merged.
 
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -136,6 +113,15 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
+- Done: 2026-12-03 · evidence: (1) stock fed by index causes at 50 stays flat, also through //, unit tests; (2) cause 60/70/40 give flow +1/+2/-1; (3) index-stock goal seeking ends at 80.02 (was 100); (4) unit causes keep absolute rule (10 clients/month adds 10); (5) matrix unchanged (no style (a) case has a stock); (6) starter tests fixed by B-070; (7) merged main c1fc1b2: 405/405, tsc, build; help text NL/EN/FR · worker 261203-golden-marsh · commits 390bdd8, 0ec8244
+
+### B-063 Make a balancing loop without delay settle on its goal without overshoot  `P1`
+- Done: 2026-12-03 · evidence: (1) goal seeking (b)/(c) monotone, 0% overshoot, ends 80.0; (2) with long // overshoot 53.6%, 4 turns; (3) 2-variable R loop grows (test); (4) dt error worst 0.16%; (5) KNOWN_FAILING 162 -> 131 (34 removed, 3 o&c/tragedy cells added pending B-065), (b) 35 -> 66/106; (6) rule in kindOf/accumulators comments; (7) starter tests fixed by B-070, none loosened; (8) dominance tests pass; (9) merged main c1fc1b2 + step-test record: 405/405, tsc, build · worker 261203-tidy-dove · commits 02d2c62, 616721b
+
+### B-070 Realign the six starters with their archetype's reference mode  `P2`
+- Done: 2026-12-03 · evidence: (1) on engine-fixes; (2) new reference-mode test per starter via features.ts: freelancer and shop balancing-with-delay, discount fixes-that-fail, AI shifting-the-burden pass; agency (overshoot and collapse) and consultancy (starts past its inflection) explain their variant in the walkthrough, NL/EN/FR; (3) the 7 failing tests pass, no test line removed (git diff shows additions only); AI walkthrough numbers updated; (4) starter-codes fixture regenerated (15/18 changed, shop unchanged), qr.test tightest margin 104; (5) guide numbers rechecked, docs branch b070 commit b388d0a (not merged, not deployed); (6) lead re-run on b070 392/392, tsc, conformance byte-identical · worker 261203-early-bear · commits 470f8ae, 27c1f83, 17a0b85
+
 ### B-066 Tell the user when nothing moves, and offer a one-click step test  `P2`
 - Done: 2026-12-03 · evidence: (1) on main; (2) 'Nothing moves' notice via src/engine/flat.ts (<= 0.5 points of scale), unit tests, gone after a step or on a moving starter; (3) 'Test a disturbance' form (variable, step +10, time 1) as a live nudge; useRun.test checks model, JSON, share code and undo history unchanged; assistant `control_simulation` takes `disturbance`; (4) stepTest.test.ts: style (a) + step reproduces 0/15 on main, `REPRODUCED` strict both ways, to be filled in on `engine-fixes` at merge; (5) NL/EN/FR, keyboard and touch (44 px) checked; (6) lead re-run 395 tests, tsc, build; 0 CSP violations under preview; screenshots in b066 worktree notes/b066/ · worker 261203-amber-copper · commit 2b68501
 
