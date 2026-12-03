@@ -56,7 +56,7 @@ const STARTERS: StarterFolder = {
   models: (locale) => BUILTIN_TEMPLATES.map((m) => localizeStarter(m, locale)),
 };
 
-/** Your own models (the browser library, or the edition's), then the fixed folders of models to begin from. */
+/** The fixed folders of models to begin from, then your own models (the browser library, or the edition's). */
 export function ProjectsStep() {
   const { t, locale } = useT();
   const current = useStudio((s) => s.model.meta.id);
@@ -101,11 +101,13 @@ export function ProjectsStep() {
 
   return (
     <div className="mx-auto flex max-w-[var(--container-max)] flex-col gap-6 px-5 py-6 lg:py-8">
-      <Own />
-      <div className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {folders.map((f) => (
           <FolderCard key={f.id} folder={f} locale={locale} onOpen={() => setFolderId(f.id)} />
         ))}
+      </div>
+      <div className="border-t border-line pt-6">
+        <Own />
       </div>
 
       <HelpBox topic="step.projects" className="rounded-[var(--radius-lg)] border border-line" />
