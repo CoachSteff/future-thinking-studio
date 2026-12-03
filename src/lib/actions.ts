@@ -203,7 +203,7 @@ function oneStep<T>(fn: () => T): T {
 // --- variables -----------------------------------------------------------------------------------------
 
 const VARIABLE_FIELDS: Record<string, ActionSchema> = {
-  kind: { type: 'string', enum: ['stock', 'auxiliary'], description: 'A stock accumulates what flows in and out. Otherwise: without a unit or formula a level, which moves gradually towards where its causes push it, between 0 and 100; with a unit or formula an auxiliary, which follows its causes exactly.' },
+  kind: { type: 'string', enum: ['stock', 'auxiliary'], description: 'A stock accumulates what flows in and out. Otherwise: without a unit or formula a level, which follows where its causes push it at once, between 0 and 100 (only stocks and // delays take time; in a loop without a stock one level accumulates); with a unit or formula an auxiliary, which follows its causes exactly.' },
   role: { type: 'string', enum: ['endogenous', 'policy', 'exogenous'], description: 'Endogenous: driven by the model. Policy: a choice the actor controls. Exogenous: set outside the system boundary.' },
   start: { type: 'number', description: 'Starting value, in the unit; without a unit an index from 0 to 100 where 50 is the middle: above or below it, a variable pushes its effects from the start.' },
   unit: { type: 'string', description: 'What the value counts, such as "clients" or "EUR". Empty for an index.' },

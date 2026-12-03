@@ -45,6 +45,10 @@ const KNOWN_FAILING = new Set<string>([
   'overshoot-and-collapse a population.riseThenFall',
   'overshoot-and-collapse a resource.monotone',
   'overshoot-and-collapse b resource.monotone',
+  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
+  'overshoot-and-collapse b population.riseThenFall',
+  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
+  'overshoot-and-collapse b resource.trend',
   'overshoot-and-collapse a resource.trend',
   'overshoot-and-collapse a sweep.strength',
   'overshoot-and-collapse b sweep.strength',
@@ -108,6 +112,8 @@ const KNOWN_FAILING = new Set<string>([
   'success-to-the-successful a dt.shape',
   // tragedy-of-the-commons
   'tragedy-of-the-commons a total.riseThenFall',
+  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
+  'tragedy-of-the-commons b total.riseThenFall',
   'tragedy-of-the-commons a gainA.riseThenFall',
   'tragedy-of-the-commons a perUnit.trend',
   'tragedy-of-the-commons a sweep.strength',

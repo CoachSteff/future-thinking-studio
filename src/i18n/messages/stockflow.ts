@@ -7,10 +7,10 @@ export default defineMessages({
     'kind.auxiliary': 'Hulpvariabele',
     'kind.stock': 'Voorraad',
     'kind.level': 'Niveau',
-    'kind.level.hint': 'Beweegt geleidelijk naar waar haar oorzaken haar duwen, tussen 0 en 100.',
+    'kind.level.hint': 'Volgt meteen waar haar oorzaken haar duwen, tussen 0 en 100. Alleen voorraden en vertragingen (//) kosten tijd.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van het midden (50): zo ver als de oorzaak zelf van haar midden staat, maal het percentage van de pijl. Ze beweegt geleidelijk die kant op en blijft tussen 0 en 100. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus tot rust. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
+      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van het midden (50): zo ver als de oorzaak zelf van haar midden staat, maal het percentage van de pijl. Ze volgt die duw meteen en blijft tussen 0 en 100. Alleen voorraden en vertragingen (//) kosten tijd: in een lus zonder voorraad stapelt één niveau op. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus zonder vertraging rustig op haar doel. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
     'kind.auxiliary.hint': 'Volgt haar oorzaken: verandert een oorzaak, dan verandert zij mee.',
     'kind.stock.hint': 'Stapelt op: haar oorzaken laten er per tijdseenheid iets bij- of afstromen.',
     'fx.toggle': 'Exacte waarden',
@@ -86,7 +86,7 @@ export default defineMessages({
       'Rekent de waarde van een hulpvariabele uit haar oorzaken, in plaats van met de percentages op de pijlen. Gebruik de namen zoals op het canvas, tussen vierkante haken bij meerdere woorden: [Actieve klanten] * Verloopgraad. Rekenen kan met + - * / ^ en haakjes, vergelijken met < > = (uitkomst 1 of 0), met functies zoals min, max, round, if(voorwaarde; dan; anders), and, or en de testsignalen step, ramp en pulse, en met pi, e en de klok: time, dt en horizon. Een stroom maak je met een formule en een pijl van 100 % naar een voorraad.',
     'help.factor.kind.title': 'Niveau, voorraad of hulpvariabele',
     'help.factor.kind':
-      'Een gewone variabele is een niveau: ze beweegt geleidelijk naar waar haar oorzaken haar duwen, tussen 0 en 100. Een voorraad (stock) stapelt op en houdt bij wat erin stroomt: klanten, kas, kennis, voorraad. Geef je een variabele een eenheid of formule achter ƒx, dan wordt ze een exacte hulpvariabele die rechtstreeks haar oorzaken volgt, zoals in systeemdynamica.',
+      'Een gewone variabele is een niveau: ze volgt meteen waar haar oorzaken haar duwen, tussen 0 en 100; alleen voorraden en vertragingen (//) kosten tijd. Een voorraad (stock) stapelt op en houdt bij wat erin stroomt: klanten, kas, kennis, voorraad. Geef je een variabele een eenheid of formule achter ƒx, dan wordt ze een exacte hulpvariabele die rechtstreeks haar oorzaken volgt, zoals in systeemdynamica.',
     'help.kind.auxiliary.title': 'Hulpvariabele',
     'help.kind.auxiliary':
       'Begint op haar startwaarde en beweegt mee met de veranderingen in haar oorzaken. Ze houdt zelf niets bij: zakken de oorzaken terug, dan zakt zij mee terug.',
@@ -108,10 +108,10 @@ export default defineMessages({
     'kind.auxiliary': 'Auxiliary',
     'kind.stock': 'Stock',
     'kind.level': 'Level',
-    'kind.level.hint': 'Moves gradually towards where its causes push it, between 0 and 100.',
+    'kind.level.hint': 'Follows where its causes push it at once, between 0 and 100. Only stocks and delays (//) take time.',
     'help.kind.level.title': 'Level',
     'help.kind.level':
-      'A variable without a unit or formula. Every cause pushes it away from the middle (50): as far as the cause itself sits from its middle, times the arrow’s percentage. It moves gradually that way and stays between 0 and 100. So a reinforcing loop grows until it is full and a balancing loop settles. With a unit or formula behind ƒx it becomes an exact auxiliary.',
+      'A variable without a unit or formula. Every cause pushes it away from the middle (50): as far as the cause itself sits from its middle, times the arrow’s percentage. It follows that push at once and stays between 0 and 100. Only stocks and delays (//) take time: in a loop without a stock, one level accumulates. So a reinforcing loop grows until it is full and a balancing loop without a delay settles smoothly on its goal. With a unit or formula behind ƒx it becomes an exact auxiliary.',
     'kind.auxiliary.hint': 'Follows its causes: when a cause changes, it changes along.',
     'kind.stock.hint': 'Accumulates: its causes make something flow in or out per time unit.',
     'fx.toggle': 'Exact values',
@@ -187,7 +187,7 @@ export default defineMessages({
       'Computes an auxiliary’s value from its causes, in place of the percentages on the arrows. Use the names as on the canvas, in square brackets when they have several words: [Active clients] * Churn rate. Compute with + - * / ^ and brackets, compare with < > = (outcome 1 or 0), with functions such as min, max, round, if(condition, then, else), and, or and the test inputs step, ramp and pulse, and with pi, e and the clock: time, dt and horizon. A flow is a formula plus an arrow of 100 % into a stock.',
     'help.factor.kind.title': 'Level, stock or auxiliary',
     'help.factor.kind':
-      'A plain variable is a level: it moves gradually towards where its causes push it, between 0 and 100. A stock accumulates and keeps what flows into it: clients, cash, knowledge, inventory. Give a variable a unit or formula behind ƒx and it becomes an exact auxiliary that follows its causes directly, as in system dynamics.',
+      'A plain variable is a level: it follows where its causes push it at once, between 0 and 100; only stocks and delays (//) take time. A stock accumulates and keeps what flows into it: clients, cash, knowledge, inventory. Give a variable a unit or formula behind ƒx and it becomes an exact auxiliary that follows its causes directly, as in system dynamics.',
     'help.kind.auxiliary.title': 'Auxiliary',
     'help.kind.auxiliary':
       'Starts at its starting value and moves with the changes in its causes. It keeps nothing itself: when the causes fall back, it falls back with them.',
@@ -209,10 +209,10 @@ export default defineMessages({
     'kind.auxiliary': 'Variable auxiliaire',
     'kind.stock': 'Stock',
     'kind.level': 'Niveau',
-    'kind.level.hint': 'Évolue progressivement vers là où ses causes la poussent, entre 0 et 100.',
+    'kind.level.hint': 'Suit immédiatement là où ses causes la poussent, entre 0 et 100. Seuls les stocks et les délais (//) prennent du temps.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Une variable sans unité ni formule. Chaque cause l’écarte du milieu (50) : autant que la cause elle-même s’écarte de son milieu, multiplié par le pourcentage de la flèche. Elle évolue progressivement dans ce sens et reste entre 0 et 100. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage se stabilise. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
+      'Une variable sans unité ni formule. Chaque cause l’écarte du milieu (50) : autant que la cause elle-même s’écarte de son milieu, multiplié par le pourcentage de la flèche. Elle suit immédiatement cette poussée et reste entre 0 et 100. Seuls les stocks et les délais (//) prennent du temps : dans une boucle sans stock, un niveau s’accumule. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage sans délai rejoint calmement son objectif. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
     'kind.auxiliary.hint': 'Suit ses causes : quand une cause change, elle change avec.',
     'kind.stock.hint': 'S’accumule : ses causes font entrer ou sortir quelque chose à chaque unité de temps.',
     'fx.toggle': 'Valeurs exactes',
@@ -288,7 +288,7 @@ export default defineMessages({
       'Calcule la valeur d’une variable auxiliaire à partir de ses causes, à la place des pourcentages des flèches. Utilisez les noms comme sur le canevas, entre crochets s’ils ont plusieurs mots : [Clients actifs] * Taux de départ. Calculez avec + - * / ^ et des parenthèses, comparez avec < > = (résultat 1 ou 0), avec des fonctions comme min, max, round, if(condition ; alors ; sinon), and, or et les signaux de test step, ramp et pulse, et avec pi, e et l’horloge : time, dt et horizon. Un flux est une formule plus une flèche de 100 % vers un stock.',
     'help.factor.kind.title': 'Niveau, stock ou variable auxiliaire',
     'help.factor.kind':
-      'Une variable ordinaire est un niveau : elle évolue progressivement vers là où ses causes la poussent, entre 0 et 100. Un stock accumule et garde ce qui y entre : clients, trésorerie, savoir, inventaire. Donnez à une variable une unité ou une formule derrière ƒx et elle devient une variable auxiliaire exacte, qui suit directement ses causes, comme en dynamique des systèmes.',
+      'Une variable ordinaire est un niveau : elle suit immédiatement là où ses causes la poussent, entre 0 et 100 ; seuls les stocks et les délais (//) prennent du temps. Un stock accumule et garde ce qui y entre : clients, trésorerie, savoir, inventaire. Donnez à une variable une unité ou une formule derrière ƒx et elle devient une variable auxiliaire exacte, qui suit directement ses causes, comme en dynamique des systèmes.',
     'help.kind.auxiliary.title': 'Variable auxiliaire',
     'help.kind.auxiliary':
       'Part de sa valeur de départ et bouge avec les changements de ses causes. Elle ne garde rien elle-même : quand les causes reviennent, elle revient avec elles.',

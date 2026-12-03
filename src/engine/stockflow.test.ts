@@ -36,14 +36,15 @@ describe('plain variables: levels that fill and drain', () => {
     for (const id of ['a', 'b', 'c']) expect(r.values[id].every((v) => Math.abs(v - 50) < 1e-9)).toBe(true);
   });
 
-  it('lets a reinforcing loop fill up after a push, in an S-curve that stops at 100', () => {
+  it('lets a reinforcing loop fill up after a push, faster and faster, and stop at 100', () => {
     const r = runStockFlow(loop(1), { nudges: pulse });
     const a = (t: number) => at(r, 'a', t);
-    expect(a(36)).toBeGreaterThan(98);
+    expect(a(36)).toBeGreaterThan(99.9);
     expect(Math.max(...r.values.a)).toBeLessThanOrEqual(100);
-    // It speeds up first and slows down near the top.
-    expect(a(12) - a(6)).toBeGreaterThan(a(6) - a(2));
-    expect(a(36) - a(30)).toBeLessThan(a(12) - a(6));
+    // B-063: one level of the loop accumulates and the others follow at once, so it grows faster and faster
+    // until it reaches 100 (by month 4), instead of the old lagging S-curve. Growth is measured before the limit.
+    expect(a(3) - a(2)).toBeGreaterThan(a(2) - a(1));
+    expect(a(36) - a(30)).toBeLessThan(a(3) - a(2));
   });
 
   it('runs past 100 and below 0 without limits, and leaves the model as it was', () => {
@@ -56,12 +57,15 @@ describe('plain variables: levels that fill and drain', () => {
     expect(at(runStockFlow(stock, { noLimits: true }), 's', 24)).toBeGreaterThan(100);
   });
 
-  it('lets a balancing loop pull a push back to the middle, and swing for longer when it holds a delay', () => {
+  it('lets a balancing loop pull a push back to the middle without overshoot, and swing only when it holds a delay', () => {
     const swing = (r: ReturnType<typeof runStockFlow>) => Math.max(...r.values.a.slice(100).map((v) => Math.abs(v - 50)));
     const fast = runStockFlow(loop(-1), { nudges: pulse });
     expect(Math.abs(at(fast, 'a', 36) - 50)).toBeLessThan(1);
-    expect(Math.min(...fast.values.a)).toBeLessThan(50); // it overshoots a little
+    // B-063: without a // it no longer overshoots (it used to dip a little below 50); it returns monotonically.
+    expect(Math.min(...fast.values.a)).toBeGreaterThanOrEqual(50 - 1e-6);
+    expect(monotone(fast.values.a.slice(10), 'down')).toBe(true);
     const slow = runStockFlow(loop(-1, { delay: 'long' }), { nudges: pulse });
+    expect(Math.min(...slow.values.a)).toBeLessThan(48); // with a // it swings past the middle
     expect(swing(slow)).toBeGreaterThan(2 * swing(fast));
   });
 
@@ -215,7 +219,11 @@ describe('a delayed arrow starts empty', () => {
     const m = M([F('p', 80, { role: 'lever' }), F('x', 50)], [L('p', 'x', { id: 'd', delay: 'long' })], 60);
     const r = runStockFlow(m);
     expect(r.linkSignals.d[0]).toBe(0);
-    expect(at(r, 'x', 0.5)).toBeLessThan(51); // without the delay's empty start it would be near 58
+    // B-063: x follows its cause at once, so it moves by exactly the push that has come through the delay so far
+    // (it used to add a lag of its own and stay below 51 at month 0.5); without the empty start it would be at 89.
+    expect(at(r, 'x', 0)).toBe(50);
+    expect(at(r, 'x', 0.5)).toBeCloseTo(50 + r.linkSignals.d[5], 9);
+    expect(at(r, 'x', 0.5)).toBeLessThan(54);
     expect(at(r, 'x', 60)).toBeCloseTo(50 + 1.3 * 30, 0);
   });
 
