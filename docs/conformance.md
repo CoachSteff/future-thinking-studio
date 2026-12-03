@@ -20,7 +20,7 @@ Where the textbook structure is non-linear (S-shaped growth, overshoot and colla
 | Style | Pass | Total | Share |
 |---|---|---|---|
 | (a) | 94 | 94 | 100% |
-| (b) | 80 | 106 | 75% |
+| (b) | 85 | 106 | 80% |
 | (c) | 119 | 119 | 100% |
 
 Reference mode reproduced at the base run (every shape criterion of the case passes); in style (a), at rest:
@@ -28,10 +28,10 @@ Reference mode reproduced at the base run (every shape criterion of the case pas
 | Style | Basic modes | Archetypes |
 |---|---|---|
 | (a) | 5/5 | 10/10 |
-| (b) | 3/5 | 6/10 |
+| (b) | 3/5 | 7/10 |
 | (c) | 5/5 | 10/10 |
 
-Linear arrows only, reported, not scored, style (b): 0/4 reproduce their reference mode.
+Linear arrows only, reported, not scored, style (b): 0/5 reproduce their reference mode.
 
 ## Per case
 
@@ -45,7 +45,7 @@ Linear arrows only, reported, not scored, style (b): 0/4 reproduce their referen
 | [Limits to growth](#limits-to-growth) | 7/7 | 8/8 | 8/8 |
 | [Shifting the burden](#shifting-the-burden) | 7/7 | 7/7 | 8/8 |
 | [Eroding goals](#eroding-goals) | 7/7 | 3/7 | 8/8 |
-| [Escalation](#escalation) | 6/6 | 2/7 | 8/8 |
+| [Escalation](#escalation) | 6/6 | 7/7 | 8/8 |
 | [Success to the successful](#success-to-the-successful) | 6/6 | 7/7 | 8/8 |
 | [Tragedy of the commons](#tragedy-of-the-commons) | 7/7 | 7/7 | 7/7 |
 | [Fixes that fail](#fixes-that-fail) | 7/7 | 2/6 | 7/7 |
@@ -55,6 +55,7 @@ Linear arrows only, reported, not scored, style (b): 0/4 reproduce their referen
 | [S-shaped growth, linear arrows only](#s-shaped-growth-linear) | – | 3/7 (reported, not scored) | – |
 | [Overshoot and collapse, linear arrows only](#overshoot-and-collapse-linear) | – | 1/6 (reported, not scored) | – |
 | [Limits to growth, linear arrows only](#limits-to-growth-linear) | – | 5/9 (reported, not scored) | – |
+| [Escalation, linear arrows only](#escalation-linear) | – | 3/8 (reported, not scored) | – |
 | [Tragedy of the commons, linear arrows only](#tragedy-of-the-commons-linear) | – | 4/8 (reported, not scored) | – |
 
 <a id="exponential-growth"></a>
@@ -204,19 +205,19 @@ When performance falls short, the goal is lowered instead: the goal drifts down 
 <a id="escalation"></a>
 ### Escalation
 
-Each party answers the other's move to feel safe again: both activities climb, faster and faster. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation'; Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'. *Disturbance in (b):* actA +10 at time 1. A makes a move.
+Each party answers the other's move to feel safe again: both activities climb, faster and faster. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation' (each party's wish to be ahead); Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'; Sterman, Business Dynamics (2000), arms race (desired level = the other's plus a margin). *Disturbance in (b):* aheadA +10 at time 1. A decides it wants to be ahead, not level.
 
 | Criterion | (a) | (b) | (c) |
 |---|---|---|---|
-| `actA.trend` actA: ends above its start by ≥ 10% | – | **FAIL** · -8% | pass · 93% |
-| `actB.trend` actB: ends above its start by ≥ 10% | – | **FAIL** · 9% | pass · 94% |
+| `actA.trend` actA: ends above its start by ≥ 10% | – | pass · 49% | pass · 93% |
+| `actB.trend` actB: ends above its start by ≥ 10% | – | pass · 46% | pass · 94% |
 | `actB.monotone` actB: monotone up | – | pass · 0 turns | pass · 0 turns |
-| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | – | **FAIL** · 0.00× | pass · 5.70× |
+| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | – | pass · 2.61× | pass · 5.70× |
 | `equilibrium` at rest, every variable stays within 0.5 points of its start | pass · 0.00 points | – | – |
 | `detected` the studio recognises escalation in the diagram | pass · escalation | – | – |
-| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.accelerating | pass · all hold |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | pass · all hold | pass · all hold | pass · all hold |
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
-| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.accelerating | pass · all hold |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | pass · all hold | pass · all hold | pass · all hold |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | pass · 0.00% | pass · 0.00% | pass · 0.00% |
 | `extreme` every variable starting at 0, then at 100: all values finite and within their limits | pass · finite, in bounds | – | pass · finite, in bounds |
 
@@ -376,6 +377,23 @@ Corrective action that works with a delay overshoots the goal and swings back be
 | `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | **FAIL** · short delays: performance.inflection; long delays: performance.inflection | – |
 | `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: performance.inflection; dt 0.25: performance.inflection | – |
 | `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.01% | – |
+
+<a id="escalation-linear"></a>
+### Escalation, linear arrows only
+
+*Reported, not scored.* Senge's figure-eight through "A relative to B": both threats read that one variable, with a same and an opposite arrow of equal strength, so whatever pushes A up pushes B down as much. A's and B's activity keep their sum after the first move, under any linear rule and with activity as a stock as well (B-073), and settle on their average. *Source:* Senge, The Fifth Discipline (1990), Appendix 2, 'Escalation' (each party's wish to be ahead); Kim & Anderson, Systems Archetype Basics (1998), 'Escalation'; Sterman, Business Dynamics (2000), arms race (desired level = the other's plus a margin). *Disturbance in (b):* actA +10 at time 1. A makes a move.
+
+| Criterion | (a) | (b) | (c) |
+|---|---|---|---|
+| `actA.trend` actA: ends above its start by ≥ 10% | – | **FAIL** · -8% | – |
+| `actB.trend` actB: ends above its start by ≥ 10% | – | **FAIL** · 9% | – |
+| `actB.monotone` actB: monotone up | – | pass · 0 turns | – |
+| `actB.accelerating` actB: accelerating (last third ≥ 1.2× first) | – | **FAIL** · 0.00× | – |
+| `detected` the studio recognises escalation in the diagram | – | pass · escalation | – |
+| `sweep.strength` every criterion still holds with gentle and with strong arrows | – | **FAIL** · gentle: actA.trend; gentle: actB.trend; gentle: actB.accelerating; strong: actA.trend; strong: actB.trend; strong: actB.accelerating | – |
+| `sweep.delay` every criterion still holds with every delay short, and with every delay long | – | – | – |
+| `dt.shape` every criterion still holds at dt 0.05 and dt 0.25 | – | **FAIL** · dt 0.05: actA.trend; dt 0.05: actB.trend; dt 0.05: actB.accelerating; dt 0.25: actA.trend; dt 0.25: actB.trend; dt 0.25: actB.accelerating | – |
+| `dt.error` the carriers at dt 0.05 and 0.25 differ from dt 0.1 by < 1% of their size | – | pass · 0.00% | – |
 
 <a id="tragedy-of-the-commons-linear"></a>
 ### Tragedy of the commons, linear arrows only

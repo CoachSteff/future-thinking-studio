@@ -148,9 +148,9 @@ export function untilHeld(series: number[], f: Factor): { series: number[]; at: 
 /**
  * Scores one criterion on a run, from step `from` on. A curve that does not move has no shape, so it fails every shape
  * criterion. With the model's `factors`, acceleration and the absence of a plateau are measured only until the
- * variable is held at its limit (`untilHeld`): a hard ceiling is a limit, not a plateau.
+ * variable, or the first of `carriers`, is held at its limit (`untilHeld`): a hard ceiling is a limit, not a plateau.
  */
-export function measure(cr: Criterion, r: SimulationResult, from = 0, factors?: Factor[]): Measure {
+export function measure(cr: Criterion, r: SimulationResult, from = 0, factors?: Factor[], carriers: string[] = []): Measure {
   const series = (id: string) => {
     const s = r.values[id];
     if (!s) throw new Error(`no variable ${id}`);
@@ -167,7 +167,13 @@ export function measure(cr: Criterion, r: SimulationResult, from = 0, factors?: 
   const goal = (g: GoalRef) => (typeof g === 'number' ? g : series(g.variable).at(-1)!);
   const f = factors?.find((x) => x.id === cr.variable);
   if (f && (cr.kind === 'accelerating' || (cr.kind === 'plateau' && !cr.present))) {
-    const cut = untilHeld(s, f);
+    // B-073: in escalation B slows once A is capped at 100, so the cut falls where the first carrier is held.
+    let cut = untilHeld(s, f);
+    for (const id of carriers) {
+      const g = factors?.find((x) => x.id === id);
+      const other = g && id !== cr.variable ? untilHeld(series(id), g) : null;
+      if (other?.at != null && (cut.at === null || other.at < cut.at)) cut = { series: s.slice(0, other.series.length), at: other.at };
+    }
     if (cut.at !== null) {
       if (cut.series.length < 3) return { pass: false, value: 'held at its limit from the start' };
       const m = measure(cr, { ...r, values: { ...r.values, [cr.variable]: cut.series } });
@@ -323,12 +329,12 @@ export function scoreCase(c: ScoredCase): CaseResult {
   for (const style of styles) {
     const base = run(c, style);
     const from = fromStep(c, style, BASE.dt);
-    if (shaped(style)) c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from, base.model.factors)));
+    if (shaped(style)) c.criteria.forEach((cr, i) => (rows[i].cells[style] = measure(cr, base.result, from, base.model.factors, c.carriers)));
     if (atRest && style === 'a') atRest.cells.a = equilibrium(base.model, base.result);
     const allHold = (variant: Variant) => {
       const { model, result } = run(c, style, variant);
       if (!shaped(style)) return equilibrium(model, result).pass ? [] : ['equilibrium'];
-      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt), model.factors).pass).map(criterionId);
+      const failed = c.criteria.filter((cr) => !measure(cr, result, fromStep(c, style, variant.dt), model.factors, c.carriers).pass).map(criterionId);
       return failed;
     };
     const sweep = (variants: Variant[], name: (v: Variant) => string): Measure => {

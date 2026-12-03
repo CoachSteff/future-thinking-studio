@@ -28,12 +28,6 @@ const KNOWN_FAILING = new Set<string>([
   'eroding-goals b sweep.strength',
   'eroding-goals b sweep.delay',
   'eroding-goals b dt.shape',
-  // escalation (B-073)
-  'escalation b actA.trend',
-  'escalation b actB.trend',
-  'escalation b actB.accelerating',
-  'escalation b sweep.strength',
-  'escalation b dt.shape',
   // fixes-that-fail (B-076)
   'fixes-that-fail b symptom.dip',
   'fixes-that-fail b sweep.strength',
