@@ -13,6 +13,7 @@ last_groomed: 2026-11-30
 - Merge gate: merges to main only after B-071's first prediction round (Steff), so the baseline is measured on the old engine.
 - Started: 2026-12-03
 - Notes: 2026-12-03 lead review of 02d2c62: rule = only stocks and // carry time; one accumulator level per stock-free loop. (b) 35/106 -> 66/106, KNOWN_FAILING 162 -> 128; criteria 1-4, 6, 8 pass. Sent back: 3 regressed o&c/tragedy (b) cells (need stock or B-065) to be recorded, 3 engine unit tests to be updated to the new rule, level help text. 4 starter tests stay red for B-070.
+- Notes: 2026-12-03 attempt 2 (616721b) reviewed: conformance green, (b) 66/106, KNOWN_FAILING 131 (34 removed, 3 o&c/tragedy (b) cells added for B-065); engine tests updated to the new rule; level help NL/EN/FR. Only 4 starter tests fail. Open: (9) npm test passes, waits on B-070.
 - Sprint: 261203-steady-ocean · worker: 261203-tidy-dove · attempt: 2
 
 ### B-064 Keep a stock fed by an index variable at rest when its causes are at rest  `P1`
@@ -22,6 +23,7 @@ last_groomed: 2026-11-30
 - Merge gate: merges to main only after B-071's first prediction round (Steff). Touches the same `derivatives` loop as B-063: whichever lands second merges main and reruns the harness.
 - Started: 2026-12-03
 - Notes: 2026-12-03 lead review of 390bdd8: criteria 1-5 pass (no style (a) case has a stock, so (1) rests on unit tests; the matrix does not move). 5 starter tests fail (agency clients, freelancer x2, AI adoption x2), none loosened, so 'npm test passes' fails until starters are realigned: B-063 and B-064 merge to main together with B-070, after B-071 round 1. Help text updated in NL/EN/FR (0ec8244). Branch b064 is complete; only the 5 starter tests block (7).
+- Notes: 2026-12-03 combined with B-063 on branch `engine-fixes` (worktree future-thinking-studio-engine, conflict in linkSignals resolved): tsc clean, conformance unchanged and green, 7 starter tests fail (agency, freelancer x3, discount spiral, AI adoption x2, pinned-limit check). B-070 starts from `engine-fixes`; the three merge to main together after B-071 round 1.
 - Sprint: 261203-steady-ocean · worker: 261203-golden-marsh · attempt: 1
 
 ## Ready
@@ -42,6 +44,7 @@ last_groomed: 2026-11-30
 ### B-070 Realign the six starters with their archetype's reference mode  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge; after B-063, B-064, B-065
 - Done when: each starter's baseline run meets the B-062 reference mode of the archetype it teaches, or its walkthrough says in one sentence why it shows a named variant (for example agency = overshoot and collapse, not a plain S-curve); `starters.behaviour.test.ts` checks the reference mode in addition to each story; every strategy still tells its story; the starter-codes fixture is regenerated from main's own source (see project memory B-045); `qr.test.ts` passes; the user guide's starter numbers are rechecked; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: start from branch `engine-fixes` (B-063 + B-064 combined, 2026-12-03); failing there: engine.test agency and freelancer stories; starters.behaviour freelancer, discount spiral, AI adoption x2, and 'no variable sits at 0 or 100 for more than a third' (discount-death-spiral Healthy margin pinned 20.6 months).
 - Notes: today the starters pass because they are hand-tuned with units, stocks and ƒx, and tested against their own story only. Agency shows overshoot plus a damped wave; consultancy is labelled limits to growth but mostly drifts.
 
 ### B-072 Add a "Reading a simulation" chapter to the user guide  `P3`
