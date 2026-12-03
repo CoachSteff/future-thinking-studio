@@ -1,12 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 81
+next_id: 82
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-081 Show the folder cards above your own models on the Projects page  `P2`
+- Added: 2026-12-03 · source: Steff
+- Done when: on the Projects step the folder cards (Starters, and in the hosted edition the archetype folders) render above the own-models panel (`LocalProjects` / the edition's `projects.Panel`), checked in the browser in the community and hosted editions; `npm test`, `tsc` and build pass.
+- Notes: order is set in `src/steps/ProjectsStep.tsx` (`<Own />` comes before the folder grid; the grid's `border-t pt-6` divider moves with it). Inside the own panels folders already come before loose models.
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
 - Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
