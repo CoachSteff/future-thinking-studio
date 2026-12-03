@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-079 Make accidental adversaries rise, then fall, in a diagram drawn on the simple face  `P2`
-- Added: 2026-12-03 · source: split from B-076 attempt 2 (worker 261203-ready-sky)
-- Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
-- Notes: B-076 found two blockers: on the 0-100 index ambition and success meet at 100 so the fix switches off; with equal arrows the harm to the other never outweighs the help (expert uses rate 150 vs 50). The simple face does offer a strength per arrow; the harness did not.
-- Started: 2026-12-03
-- Notes: 2026-12-03 attempt 1 (279bf0d, merged): harness has per-arrow strength, `noCeiling`, `shiftStrength`; ~90k drawable variants searched, only a 2-3 point dip passes. Blocker: a no-ceiling index pours its absolute value into a stock. Lead decision: a no-ceiling index cause pours its distance from its own start (generalises B-064); attempt 2 implements and re-searches.
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-fair-beaver · attempt: 2
 
 ## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
@@ -103,6 +96,14 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-079 Make accidental adversaries rise, then fall, in a diagram drawn on the simple face  `P2`
+- Added: 2026-12-03 · source: split from B-076 attempt 2 (worker 261203-ready-sky)
+- Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
+- Notes: B-076 found two blockers: on the 0-100 index ambition and success meet at 100 so the fix switches off; with equal arrows the harm to the other never outweighs the help (expert uses rate 150 vs 50). The simple face does offer a strength per arrow; the harness did not.
+- Started: 2026-12-03
+- Notes: 2026-12-03 attempt 1 (279bf0d, merged): harness has per-arrow strength, `noCeiling`, `shiftStrength`; ~90k drawable variants searched, only a 2-3 point dip passes. Blocker: a no-ceiling index pours its absolute value into a stock. Lead decision: a no-ceiling index cause pours its distance from its own start (generalises B-064); attempt 2 implements and re-searches.
+- Done: 2026-12-03 · evidence: rule "an index with no ceiling pours (v − its start) into a stock" (stockflow.ts, model-rules.md, NL/EN/FR help, unit test); accidental adversaries scored on a simple-face diagram (success, ambition, fixes as stocks, per-arrow strength, no ƒx): both successes rise 50 -> 100 by month 12 and fall to 0 by month 27, all sweeps pass; KNOWN_FAILING empty; (a) 95/95, (b) 107/107, (c) 119/119, archetypes 10/10 in every style, step test 13/15; freelancer Living costs given unit "€" (same behaviour), 3 fixture hashes regenerated; lead re-run 420/420, tsc, conformance unchanged · worker 261203-fair-beaver · commits 279bf0d, c39b7d4
+
 ### B-076 Make eroding goals, fixes that fail and accidental adversaries reproduce in a plain diagram with one disturbance  `P1`
 - Done: 2026-12-03 (accidental adversaries split to B-079) · evidence: balancing-with-delay swings with a short // (DELAY_TIME.short 3, starters retuned, fixture regenerated); fixes that fail scored with symptom and consequence as stocks (back 249%, sweeps 143-270%); eroding goals scored with performance as a stock under a lasting pressure (goal -90%, monotone, sweeps pass); old diagrams kept as `linearOnly`; (b) 85 -> 102/107, archetypes 9/10, step test 12/15; lead re-run 419/419, tsc, build · worker 261203-ready-sky · commits 2f79edb, ccaf88b
 
