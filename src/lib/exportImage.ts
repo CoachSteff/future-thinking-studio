@@ -69,7 +69,11 @@ export function modelToSvg(
   notation: PolarityNotation = 'sd',
   style: ExportStyle = DEFAULT_EXPORT_STYLE,
   date = new Date().toISOString().slice(0, 10),
+  /** `hidden` leaves variables (and their arrows and loops) out while the frame stays that of the whole diagram. */
+  opts: { hidden?: Set<string>; title?: boolean } = {},
 ): { svg: string; width: number; height: number } {
+  const hidden = opts.hidden ?? new Set<string>();
+  const showTitle = opts.title ?? true;
   const C = PALETTES[style.theme];
   const shadow = style.shadows ? ' filter="url(#fts-shadow)"' : '';
   const byId = new Map(model.factors.map((f) => [f.id, f]));
@@ -82,6 +86,7 @@ export function modelToSvg(
   });
   const markers = engineFor(model)
     .loops(model)
+    .filter((loop) => loop.factorIds.every((id) => !hidden.has(id)))
     .flatMap((loop) => loopMarker(model, loop) ?? []);
   const notes = (model.notes ?? []).map((note) => {
     const lines = wrapText(plain(note.text), Math.max(12, Math.floor((note.width - 24) / 6.6)), 12);
@@ -116,7 +121,9 @@ export function modelToSvg(
     ...(style.shadows
       ? [`<defs><filter id="fts-shadow" x="-20%" y="-30%" width="140%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${C.shadow}"/></filter></defs>`]
       : []),
-    `<text x="${n(minX + PAD)}" y="${n(minY + PAD)}" font-size="22" font-weight="600" fill="${C.ink}">${esc(model.meta.title)}</text>`,
+    ...(showTitle
+      ? [`<text x="${n(minX + PAD)}" y="${n(minY + PAD)}" font-size="22" font-weight="600" fill="${C.ink}">${esc(model.meta.title)}</text>`]
+      : []),
   );
 
   for (const { note, lines, height: h } of notes) {
@@ -131,6 +138,7 @@ export function modelToSvg(
   }
 
   for (const f of model.factors) {
+    if (hidden.has(f.id)) continue;
     const tint = tintHex(f.tint, style.theme);
     const { x, y } = f.position;
     const lines = wrapText(f.label, 21, 2);
@@ -146,6 +154,7 @@ export function modelToSvg(
   }
 
   for (const { l, geo } of arcs) {
+    if (hidden.has(l.source) || hidden.has(l.target)) continue;
     const deg = (geo.arrowAngleRad * 180) / Math.PI;
     const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
     out.push(
@@ -179,10 +188,10 @@ export function modelToSvg(
   return { svg: out.join('\n'), width, height };
 }
 
-const fileName = (model: ScenarioModel, ext: string) =>
+export const fileName = (model: ScenarioModel, ext: string) =>
   `${model.meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'model'}.${ext}`;
 
-function save(blob: Blob, name: string) {
+export function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
