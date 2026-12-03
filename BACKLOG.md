@@ -11,7 +11,8 @@ last_groomed: 2026-11-30
 - Done when: accidental-adversaries (b) passes succA.riseThenFall and succB.riseThenFall with its strength, delay and dt sweeps, scored on a diagram a participant can draw on the simple face (per-arrow Weak/Moderate/Strong, stocks, levers, a variable's own maximum if the Inspector offers it; no ƒx); the harness can express per-arrow strength (CldLink strength), and the strength sweep shifts every arrow one step while keeping their relative order, documented in docs/conformance.md; its 5 KNOWN_FAILING entries are removed, the old diagram kept as `linearOnly`; no other cell regresses, no threshold changed; `npm test`, `npx tsc -b` pass.
 - Notes: B-076 found two blockers: on the 0-100 index ambition and success meet at 100 so the fix switches off; with equal arrows the harm to the other never outweighs the help (expert uses rate 150 vs 50). The simple face does offer a strength per arrow; the harness did not.
 - Started: 2026-12-03
-- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-fair-beaver · attempt: 1
+- Notes: 2026-12-03 attempt 1 (279bf0d, merged): harness has per-arrow strength, `noCeiling`, `shiftStrength`; ~90k drawable variants searched, only a 2-3 point dip passes. Blocker: a no-ceiling index pours its absolute value into a stock. Lead decision: a no-ceiling index cause pours its distance from its own start (generalises B-064); attempt 2 implements and re-searches.
+- Sprint: 261203-steady-ocean (sprint 3) · worker: 261203-fair-beaver · attempt: 2
 
 ## Ready
 ### B-069 Show the expected archetype curve next to the simulation  `P2`
