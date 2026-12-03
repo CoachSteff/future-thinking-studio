@@ -18,13 +18,6 @@ last_groomed: 2026-11-30
 - Done when (sharpened 2026-12-03): `pdftotext` on one starter's PDF prints every step title and the model title; no network request while exporting (CDP); PDF code lazy-loaded, main entry chunk grows < 5 kB; new deps verified on npm with no open GitHub advisory.
 - Started: 2026-12-03
 - Sprint: 261203-deft-beaver · worker: 261203-refined-clay · attempt: 1
-### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
-- Added: 2026-12-02 · source: B-047 worker 261202-lean-canyon
-- Done when: the hosted index.html loads the theme from `./theme.js` instead of an inline script and the hosted build carries a CSP that allows only its own scripts and the coachsteff.live API it calls (no `unsafe-eval`, no inline script); in the hosted mock every step, Mijn modellen and the assistant run with zero CSP violations in the console (CDP check); hosted `npm test`, `npx tsc -b`, `npm run build` pass; deployed only on Steff's go.
-- Notes: the assistant/a2ui code was not reviewed for injection in B-047; include it here.
-- Done when (sharpened 2026-12-03): connect-src lists only the API origins the code calls; CDP log of zero `securitypolicyviolation` events kept in notes/b060/; every DOM sink of assistant/a2ui/API text listed with its escaping, unsafe ones fixed with a test; no deploy in this sprint.
-- Started: 2026-12-03
-- Sprint: 261203-deft-beaver · worker: 261203-first-surge · attempt: 1
 ### B-044 Add a lookup (graph) function for non-linear effects  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
 - Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -95,6 +88,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
+- Done: 2026-12-03 · evidence: hosted dist/index.html loads ./theme.js, no inline script, CSP meta (script-src 'self', connect-src 'self' https://coachsteff.live, no unsafe-*); lead re-ran the CDP tour on a fresh mock build: 0 securitypolicyviolation, 0 console CSP errors, XSS probe inert; 13 DOM sinks reviewed (notes/b060/review.md), avatar host restricted with test; hosted `npm test` 105/105, `tsc -b`, build pass · hosted commit 95634d8 (merged locally into hosted main, not pushed, not deployed)
+- Notes: deploy waits on Steff's go.
 ### B-081 Show the folder cards above your own models on the Projects page  `P2`
 - Done: 2026-12-03 · evidence: CDP 1440x900, folder cards at y=84 and "My models" at y=399 in the community dev server and in the hosted mock running v0.13.0 with the patched ProjectsStep (screenshots notes/b081/); `npm test` 448/448, `npx tsc -b`, `npm run build` pass · commit d05d90a
 - Notes: reaches the hosted edition with its next studio pin.
