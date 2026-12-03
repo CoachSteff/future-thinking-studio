@@ -11,155 +11,42 @@ import { REFERENCE_CASES } from './referenceModes';
  * (`npm run conformance -- --failing` prints the failing cells in this format).
  */
 const KNOWN_FAILING = new Set<string>([
-  // exponential-growth
-  'exponential-growth a population.moves',
-  'exponential-growth a population.monotone',
-  'exponential-growth a population.accelerating',
-  'exponential-growth b population.accelerating',
-  'exponential-growth a population.plateau',
-  'exponential-growth b population.plateau',
-  'exponential-growth a sweep.strength',
-  'exponential-growth b sweep.strength',
-  'exponential-growth a dt.shape',
-  'exponential-growth b dt.shape',
-  // goal-seeking
-  'goal-seeking a state.moves',
-  'goal-seeking a state.monotone',
-  'goal-seeking a state.overshoot',
-  'goal-seeking a state.finalNearGoal',
-  'goal-seeking a state.plateau',
-  'goal-seeking a sweep.strength',
-  'goal-seeking a dt.shape',
-  // s-shaped-growth
-  's-shaped-growth a population.moves',
-  's-shaped-growth a population.monotone',
-  's-shaped-growth b population.monotone',
-  's-shaped-growth a population.inflection',
+  // s-shaped-growth: the limit arrow brakes growth into a plateau, but crowding starts at the middle of its index,
+  // so the brake bites from the first step and growth never speeds up first: no inflection.
   's-shaped-growth b population.inflection',
-  's-shaped-growth a population.plateau',
-  's-shaped-growth a sweep.strength',
   's-shaped-growth b sweep.strength',
-  's-shaped-growth a dt.shape',
   's-shaped-growth b dt.shape',
-  // overshoot-and-collapse
-  'overshoot-and-collapse a population.riseThenFall',
-  'overshoot-and-collapse a resource.monotone',
-  'overshoot-and-collapse b resource.monotone',
-  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
+  // overshoot-and-collapse: consumption fills a used-up stock left by a limit arrow (B-077), so the resource only
+  // declines, but the instant crowding loop (population -> adequacy O) pulls the population down from the first step:
+  // it falls without peaking first (peak at 0.00), and the resource ends only 8% lower.
   'overshoot-and-collapse b population.riseThenFall',
-  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
   'overshoot-and-collapse b resource.trend',
-  'overshoot-and-collapse a resource.trend',
-  'overshoot-and-collapse a sweep.strength',
   'overshoot-and-collapse b sweep.strength',
-  'overshoot-and-collapse a dt.shape',
   'overshoot-and-collapse b dt.shape',
-  // oscillation
-  'oscillation a state.moves',
-  'oscillation a state.turningPoints',
-  'oscillation a state.overshoot',
-  'oscillation a sweep.strength',
-  'oscillation a sweep.delay',
-  'oscillation a dt.shape',
-  // limits-to-growth
-  'limits-to-growth a performance.moves',
-  'limits-to-growth a performance.monotone',
-  'limits-to-growth a performance.inflection',
-  'limits-to-growth b performance.inflection',
-  'limits-to-growth a performance.plateau',
-  'limits-to-growth a sweep.strength',
-  'limits-to-growth b sweep.strength',
-  'limits-to-growth a sweep.delay',
-  'limits-to-growth b sweep.delay',
-  'limits-to-growth a dt.shape',
-  'limits-to-growth b dt.shape',
-  // shifting-the-burden
-  'shifting-the-burden a symptom.dip',
-  'shifting-the-burden a side.trend',
-  'shifting-the-burden a fundamental.trend',
-  'shifting-the-burden a sweep.strength',
-  'shifting-the-burden a sweep.delay',
-  'shifting-the-burden a dt.shape',
-  // eroding-goals
-  'eroding-goals a goal.trend',
-  'eroding-goals a goal.monotone',
+  // eroding-goals (B-076)
   'eroding-goals b goal.monotone',
-  'eroding-goals a state.endsBelow',
-  'eroding-goals a sweep.strength',
   'eroding-goals b sweep.strength',
-  'eroding-goals a sweep.delay',
   'eroding-goals b sweep.delay',
-  'eroding-goals a dt.shape',
   'eroding-goals b dt.shape',
-  // escalation
-  'escalation a actA.trend',
+  // escalation (B-073)
   'escalation b actA.trend',
-  'escalation a actB.trend',
   'escalation b actB.trend',
-  'escalation a actB.monotone',
-  'escalation a actB.accelerating',
   'escalation b actB.accelerating',
-  'escalation a sweep.strength',
   'escalation b sweep.strength',
-  'escalation a dt.shape',
   'escalation b dt.shape',
-  // success-to-the-successful
-  'success-to-the-successful a succA.trend',
-  'success-to-the-successful a succB.trend',
-  'success-to-the-successful a succA.monotone',
-  'success-to-the-successful a succB.monotone',
-  'success-to-the-successful a sweep.strength',
-  'success-to-the-successful a dt.shape',
-  // tragedy-of-the-commons
-  'tragedy-of-the-commons a total.riseThenFall',
-  // B-063: a pure CLD without a stock cannot deplete; needs a stock or the limit arrow (B-065). The earlier pass came from the false oscillation.
-  'tragedy-of-the-commons b total.riseThenFall',
-  'tragedy-of-the-commons a gainA.riseThenFall',
-  'tragedy-of-the-commons a perUnit.trend',
-  'tragedy-of-the-commons a sweep.strength',
-  'tragedy-of-the-commons b sweep.strength',
-  'tragedy-of-the-commons a sweep.delay',
-  'tragedy-of-the-commons b sweep.delay',
-  'tragedy-of-the-commons a dt.shape',
-  'tragedy-of-the-commons b dt.shape',
-  // fixes-that-fail
-  'fixes-that-fail a symptom.dip',
+  // fixes-that-fail (B-076)
   'fixes-that-fail b symptom.dip',
-  'fixes-that-fail a symptom.turningPoints',
-  'fixes-that-fail a sweep.strength',
   'fixes-that-fail b sweep.strength',
-  'fixes-that-fail a sweep.delay',
   'fixes-that-fail b sweep.delay',
-  'fixes-that-fail a dt.shape',
   'fixes-that-fail b dt.shape',
-  // growth-and-underinvestment
-  'growth-and-underinvestment a demand.trend',
-  'growth-and-underinvestment a demand.stalls',
-  'growth-and-underinvestment a performance.trend',
-  'growth-and-underinvestment a capacity.trend',
-  'growth-and-underinvestment a sweep.strength',
-  'growth-and-underinvestment a sweep.delay',
-  'growth-and-underinvestment a dt.shape',
-  // accidental-adversaries
-  'accidental-adversaries a succA.riseThenFall',
+  // accidental-adversaries (B-076)
   'accidental-adversaries b succA.riseThenFall',
-  'accidental-adversaries a succB.riseThenFall',
   'accidental-adversaries b succB.riseThenFall',
-  'accidental-adversaries a sweep.strength',
   'accidental-adversaries b sweep.strength',
-  'accidental-adversaries a sweep.delay',
   'accidental-adversaries b sweep.delay',
-  'accidental-adversaries a dt.shape',
   'accidental-adversaries b dt.shape',
-  // balancing-loop-with-delay
-  'balancing-loop-with-delay a state.moves',
-  'balancing-loop-with-delay a state.overshoot',
-  'balancing-loop-with-delay a state.turningPoints',
-  'balancing-loop-with-delay a state.finalNearGoal',
-  'balancing-loop-with-delay a sweep.strength',
-  'balancing-loop-with-delay a sweep.delay',
+  // balancing-loop-with-delay (B-076, short-delay oscillation)
   'balancing-loop-with-delay b sweep.delay',
-  'balancing-loop-with-delay a dt.shape',
 ]);
 
 const results = runConformance();
@@ -191,7 +78,8 @@ describe('the reference cases', () => {
 });
 
 describe('the conformance matrix', () => {
-  for (const { case: c, rows } of results)
+  const scored = results.filter((x) => x.case.scored !== false);
+  for (const { case: c, rows } of scored)
     for (const style of STYLES)
       it(`${c.id} (${style}) fails only where KNOWN_FAILING says`, () => {
         const surprises: string[] = [];
@@ -206,7 +94,7 @@ describe('the conformance matrix', () => {
       });
 
   it('lists only cells that exist in KNOWN_FAILING', () => {
-    const cells = new Set(results.flatMap(({ rows }) => rows.flatMap((row) => STYLES.filter((s) => row.cells[s]).map((s) => cellKey(row.caseId, s, row.criterion)))));
+    const cells = new Set(scored.flatMap(({ rows }) => rows.flatMap((row) => STYLES.filter((s) => row.cells[s]).map((s) => cellKey(row.caseId, s, row.criterion)))));
     expect([...KNOWN_FAILING].filter((key) => !cells.has(key))).toEqual([]);
     expect(failing(results).length).toBe(KNOWN_FAILING.size);
   });
