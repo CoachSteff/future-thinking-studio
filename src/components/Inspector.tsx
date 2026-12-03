@@ -639,13 +639,15 @@ function LinkPanel({ link }: { link: CausalLink }) {
           {a} <span className="text-fg-faint">→</span> {b}
         </div>
         <p className="m-0 rounded-[var(--radius-md)] bg-brand-soft px-3 py-2 text-sm text-fg">
-          {t('inspector.link.sentence', {
-            a,
-            b,
-            dir: link.polarity === 1 ? 'same' : 'opposite',
-            strength: link.strength,
-            delay: link.delay,
-          })}
+          {link.limit
+            ? t('inspector.link.sentence.limit', { a, b, delay: link.delay })
+            : t('inspector.link.sentence', {
+                a,
+                b,
+                dir: link.polarity === 1 ? 'same' : 'opposite',
+                strength: link.strength,
+                delay: link.delay,
+              })}
         </p>
       </div>
       <Choice<1 | -1>
@@ -661,6 +663,17 @@ function LinkPanel({ link }: { link: CausalLink }) {
       <p className="-mt-3 m-0 text-xs text-fg-faint">
         {link.polarity === 1 ? t('link.same.hint') : t('link.opposite.hint')}
       </p>
+      <Choice<'push' | 'limit'>
+        label={t('inspector.link.effect')}
+        value={link.limit ? 'limit' : 'push'}
+        onChange={(effect) => update(link.id, { limit: effect === 'limit' || undefined })}
+        help="link.effect"
+        options={[
+          { value: 'push', label: t('link.push'), help: 'link.push' },
+          { value: 'limit', label: <>⊣ {t('link.limit')}</>, help: 'link.limit' },
+        ]}
+      />
+      <p className="-mt-3 m-0 text-xs text-fg-faint">{link.limit ? t('link.limit.hint') : t('link.push.hint')}</p>
       <Choice<LinkStrength>
         label={t('inspector.link.strength')}
         value={link.strength}

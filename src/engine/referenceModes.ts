@@ -19,8 +19,8 @@ export interface CldVariable {
   role?: 'lever' | 'external';
 }
 
-/** An arrow of the causal loop diagram: from, to, polarity, and a // delay. */
-export type CldLink = [from: string, to: string, polarity: Sign, delay?: 'short' | 'long'];
+/** An arrow of the causal loop diagram: from, to, polarity, a // delay, and 'limit' for a limit arrow (B-065). */
+export type CldLink = [from: string, to: string, polarity: Sign, delay?: 'short' | 'long', kind?: 'limit'];
 
 /** A goal: a fixed number, or the last value of a variable (the goal as it stands at the end). */
 export type GoalRef = number | { variable: string };
@@ -101,6 +101,11 @@ export interface ReferenceCase {
   /** Style (b): the one disturbance added to the diagram, as a nudge (the studio's live push). */
   disturbance: { factorId: string; time: number; delta: number; why: string };
   criteria: Criterion[];
+  /**
+   * The same diagram with the arrow that brakes growth drawn as a limit arrow (B-065), the way a participant marks
+   * it on the simple face. Scored as its own case, in style (b) only, with the same disturbance and criteria.
+   */
+  limitVariant?: { links: CldLink[]; why: string };
   /**
    * Style (c): the expert version. `k` scales every rate (not the delays): 1 normal, 0.5 gentle, 2 strong. The
    * carriers and goal variables keep their ids.
@@ -321,6 +326,16 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     },
     carriers: ['performance'],
     disturbance: { factorId: 'effort', time: 1, delta: 10, why: 'The growing action gets a first push.' },
+    limitVariant: {
+      why: 'The slowing action is the limit: as it nears its maximum, it leaves performance ever less room to grow.',
+      links: [
+        ['effort', 'performance', 'S'],
+        ['performance', 'effort', 'S'],
+        ['performance', 'slowing', 'S', 'short'],
+        ['slowing', 'performance', 'O', undefined, 'limit'],
+        ['constraint', 'slowing', 'O'],
+      ],
+    },
     criteria: [
       { kind: 'moves', variable: 'performance' },
       { kind: 'monotone', variable: 'performance', dir: 'up' },
@@ -593,6 +608,23 @@ export const REFERENCE_CASES: ReferenceCase[] = [
     },
     carriers: ['total', 'perUnit', 'gainA'],
     disturbance: { factorId: 'actA', time: 1, delta: 10, why: 'A steps up its use of the resource.' },
+    limitVariant: {
+      why: 'Total activity is the limit on each party\'s gains: as it nears its maximum, neither party\'s gains can grow.',
+      links: [
+        ['actA', 'gainA', 'S'],
+        ['gainA', 'actA', 'S'],
+        ['actB', 'gainB', 'S'],
+        ['gainB', 'actB', 'S'],
+        ['actA', 'total', 'S'],
+        ['actB', 'total', 'S'],
+        ['total', 'perUnit', 'O', 'long'],
+        ['limit', 'perUnit', 'S'],
+        ['perUnit', 'gainA', 'S'],
+        ['perUnit', 'gainB', 'S'],
+        ['total', 'gainA', 'O', undefined, 'limit'],
+        ['total', 'gainB', 'O', undefined, 'limit'],
+      ],
+    },
     criteria: [
       { kind: 'riseThenFall', variable: 'total', window: [0.1, 0.8], fallBack: 0.2 },
       { kind: 'riseThenFall', variable: 'gainA', window: [0.05, 0.7], fallBack: 0.3 },

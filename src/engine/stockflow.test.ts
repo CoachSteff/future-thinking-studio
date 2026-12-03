@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dominanceSegments } from './dominance';
 import { detectLoops } from './loops';
-import { monotone, overshoot, turningPoints } from './features';
+import { inflection, monotone, overshoot, plateau, turningPoints } from './features';
 import { accumulators, dominantLoop, dominantLoops, kindOf, runStockFlow } from './stockflow';
 import type { CausalLink, DetectedLoop, Factor, ScenarioModel } from './types';
 
@@ -468,5 +468,69 @@ describe('a causal loop diagram carries time only in stocks and // arrows (B-063
     // A goal raised by a pulse moves the gap at once.
     const r = runStockFlow(m, { nudges: [{ time: 1, factorId: 'goal', delta: 20 }] });
     expect(at(r, 'gap', 1.1)).toBeGreaterThan(70);
+  });
+});
+
+describe('a limit arrow (B-065)', () => {
+  // Limits to growth as a participant draws it: effort <-> performance grows; performance -> slowing (//) brakes it.
+  const ltg = (limit: boolean, extra: Partial<CausalLink> = {}) =>
+    M(
+      [F('effort', 50), F('performance', 50), F('slowing', 50), F('constraint', 50, { role: 'lever' })],
+      [
+        L('effort', 'performance'), L('performance', 'effort'), L('performance', 'slowing', { delay: 'short' }),
+        L('slowing', 'performance', { polarity: -1, ...(limit ? { limit: true } : {}), ...extra }), L('constraint', 'slowing', { polarity: -1 }),
+      ],
+      60,
+    );
+  const push = [{ time: 1, factorId: 'effort', delta: 10 }];
+
+  it('turns the reinforcing growth into an S-curve that levels off below the top, without decline', () => {
+    const s = runStockFlow(ltg(true), { nudges: push }).values.performance.slice(10);
+    expect(monotone(s, 'up')).toBe(true);
+    expect(inflection(s)).not.toBeNull();
+    expect(plateau(s)).toBe(true);
+    expect(s.at(-1)!).toBeGreaterThan(80);
+    expect(s.at(-1)!).toBeLessThan(95);
+  });
+
+  it('means the same whichever direction it has, and rests when everything rests', () => {
+    const a = runStockFlow(ltg(true, { polarity: -1 }), { nudges: push }).values.performance;
+    const b = runStockFlow(ltg(true, { polarity: 1 }), { nudges: push }).values.performance;
+    expect(b).toEqual(a);
+    for (const v of runStockFlow(ltg(true)).values.performance) expect(v).toBe(50);
+  });
+
+  it('multiplies growth by the room left, 1 - x/K, and lets a decline through', () => {
+    // A stock with a unit fed by a constant 10 a month, with a limit from an index cause.
+    const fed = (cause: number, inflow = 10) =>
+      runStockFlow(M([F('feed', inflow, { unit: 'x', role: 'lever' }), F('stock', 0, { kind: 'stock', unit: 'x', min: null }), F('cap', cause, { role: 'lever' })], [
+        L('feed', 'stock', { rate: 100, polarity: inflow < 0 ? -1 : 1 }), L('cap', 'stock', { limit: true }),
+      ], 10));
+    expect(at(fed(0), 'stock', 10)).toBeCloseTo(100, 6);
+    expect(at(fed(50), 'stock', 10)).toBeCloseTo(50, 6);
+    expect(at(fed(80), 'stock', 10)).toBeCloseTo(20, 6);
+    expect(at(fed(100), 'stock', 10)).toBeCloseTo(0, 6);
+    // An outflow is not braked: a limit stops growth, it does not push down or hold up.
+    const drained = runStockFlow(M([F('drain', 10, { unit: 'x', role: 'lever' }), F('stock', 200, { kind: 'stock', unit: 'x' }), F('cap', 100, { role: 'lever' })], [
+      L('drain', 'stock', { rate: 100, polarity: -1 }), L('cap', 'stock', { limit: true }),
+    ], 10));
+    expect(at(drained, 'stock', 10)).toBeCloseTo(100, 6);
+  });
+
+  it('counts as opposite in loops, and makes the level it brakes the one that accumulates', () => {
+    const m = ltg(true, { polarity: 1 });
+    const types = detectLoops(m).map((l) => l.type).sort();
+    expect(types).toEqual(['B', 'R']);
+    const kind = m.factors.map((f) => kindOf(f, m.links.some((l) => l.target === f.id)));
+    const index = new Map(m.factors.map((f, i) => [f.id, i]));
+    expect(accumulators(m.factors, m.links, kind, index)).toEqual([false, true, false, false]);
+  });
+
+  it('gives a signal that is the growth it holds back, so dominance reads it as a brake', () => {
+    const m = ltg(true);
+    const r = runStockFlow(m, { nudges: push, loops: detectLoops(m) });
+    const brake = m.links[3].id;
+    expect(Math.min(...r.linkSignals[brake].slice(20, 200))).toBeLessThan(0);
+    expect(new Set(r.dominantLoopByStep.slice(-50)).size).toBeGreaterThan(0);
   });
 });

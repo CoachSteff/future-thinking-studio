@@ -121,6 +121,29 @@ starting value in the model: the formula starts from the model's own numbers. A 
 sets the cause differently reaches the effect only after the delay, through any kind of arrow. The delay of
 1 time unit that closes a loop of auxiliaries (see Feedback loops) is technical and starts full.
 
+**Limit arrows.** Any arrow can be set to *limit* instead of *push*. A limit arrow does not push its effect up
+or down; it leaves the effect less and less room to grow as the cause approaches its maximum. Whatever else
+makes the effect grow is multiplied by the room that is left:
+
+> room = 1 − (cause − cause's minimum) / (cause's maximum − cause's minimum), between 0 and 1
+
+For an index that is 1 − cause / 100: at 0 the effect grows freely, at 50 it grows at half speed, at 100 it
+stops growing. This is the logistic brake of S-shaped growth (Sterman, *Business Dynamics*, ch. 9): a
+reinforcing loop with a limit arrow on it grows ever faster at first, then ever more slowly, and levels off
+below the top, an S-curve. The limit only brakes growth: a decline passes untouched, so a limit on its own
+never makes the effect fall. Several limits into one effect multiply. The direction (+ or −) plays no part
+in what a limit does; in loops a limit always counts as opposite, because it always brakes, so a loop through
+it is balancing. In such a balancing loop without a stock, the effect of the limit is the level that
+accumulates (see Feedback loops). A limit whose cause has no maximum (a unit without a set maximum) leaves
+full room; behind ƒx a formula reads the cause by name, so there the formula decides.
+
+Growth with a limit overshoots only when something else pushes it past the plateau: a limit behind a long
+delay is felt late, so the effect runs further before it stops, and only a limit that **erodes**, through
+another arrow that pushes the effect down while the limit holds growth back, turns the S-curve into overshoot
+and collapse. In a diagram without stocks nothing is used up for good: the conformance matrix
+(docs/conformance.md) shows limits to growth with a limit arrow as an S-curve, and tragedy of the commons still
+without its collapse until the shared resource is drawn as a stock.
+
 ## Limits
 
 By default a variable cannot go below zero. An index (no unit) cannot go above 100; a variable with a unit has
@@ -251,8 +274,9 @@ accelerating. A loop with an odd number of opposite arrows is **balancing (B)**:
 pulls towards a level.
 
 **A loop without a stock** needs something that holds time, because only stocks and delays do. In every
-such loop that has a level in it, one level accumulates: in a balancing loop the first level an opposite arrow
-of the loop starts from (the state a gap compares with its goal), in a reinforcing loop the level that lies on
+such loop that has a level in it, one level accumulates: in a balancing loop the level a limit arrow of the loop
+points at (the growth it brakes), otherwise the first level an opposite arrow of the loop starts from (the state
+a gap compares with its goal), in a reinforcing loop the level that lies on
 the most such loops (the first in the model on a tie). Balancing loops are served first, shorter loops before
 longer ones, and a loop that already has an accumulating level needs no other. With one accumulating level, a
 balancing loop without a delay closes its gap smoothly; with a delay in it, it overshoots and swings.

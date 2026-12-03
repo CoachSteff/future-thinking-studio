@@ -86,3 +86,30 @@ describe('Share codes and random draws', () => {
     expect(runStockFlow({ ...opened, meta: { ...opened.meta, seed: 1 } }).values).not.toEqual(runStockFlow(model).values);
   });
 });
+
+describe('Limit arrows (B-065)', () => {
+  const limited = (): ScenarioModel => {
+    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    return { ...base, links: base.links.map((l, i) => (i === 0 ? { ...l, limit: true } : l)) };
+  };
+
+  it('survive a share code', async () => {
+    const model = limited();
+    const back = (await decodeModel(await encodeModel(model)))!;
+    expect(back.links[0].limit).toBe(true);
+    expect(back).toEqual(model);
+  });
+
+  it('survive a model file, and only a real true counts', () => {
+    const model = limited();
+    expect(normalizeModel(JSON.parse(JSON.stringify(model, null, 2)))).toEqual(model);
+    const odd = { ...model, links: model.links.map((l, i) => (i === 0 ? { ...l, limit: 'yes' } : i === 1 ? { ...l, limit: false } : l)) };
+    const read = normalizeModel(JSON.parse(JSON.stringify(odd)))!;
+    expect('limit' in read.links[0]).toBe(false);
+    expect('limit' in read.links[1]).toBe(false);
+  });
+
+  it('leave a model without them as it was, so no starter code changes', () => {
+    for (const base of BUILTIN_TEMPLATES) for (const l of normalizeModel(base)!.links) expect('limit' in l, base.meta.id).toBe(false);
+  });
+});
