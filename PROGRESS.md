@@ -311,3 +311,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Conformance, style (b): 35/106 → 66/106 with the fixes; archetypes reproduced 0/10 → 4/10; style (c) 119/119.
 - Next: B-070 realigns the starters on `engine-fixes` (7 starter tests fail there), then merge; B-065 limit arrow;
   B-066 "nothing moves" message and step test.
+
+## 2026-12-03 — v0.13.0: curves that match the textbook, expected curve, limit marker
+- Done: B-062..B-070, B-073..B-079 (engine: only stocks and // carry time, index causes pour their distance from 50 or from their start, ⊣ limit links, depletable stocks, fixed-point formula init, short delay 3), B-067 limit marker, B-068 nine prediction shapes, B-069 expected archetype curve. Every conformance cell passes: (a) 95/95, (b) 107/107, (c) 119/119; step test 13/15.
+- Verified: 448 tests, tsc, build, `npm run conformance` unchanged.
+- Guide: "Reading a simulation" chapter (B-072) deployed with this release.
