@@ -1,12 +1,15 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 94
+next_id: 95
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-094 Describe "Slow down time" and the model's pace in the user guide  `P2`
+- Added: 2026-12-04 · source: B-090 (session 261204-airy-glacier)
+- Done when: the guide's "Reading a simulation" chapter explains why a reinforcing loop can hit the top early and what Slow down time, Show without limits and Normal speed do, with one screenshot of the notice and one of the slowed curve on studio v0.15.0 or later; the model panel's Pace row and its ƒx value are mentioned in the model chapter; the guide builds; deployed only on Steff's go.
 ### B-092 Let a participant give a resting loop a push straight from the chart  `P2`
 - Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
 - Done when: on a run where nothing moves, the participant can push one variable up or down in one action (a "Give it a push" button per loop or dragging a chart line) without knowing the words "disturbance" or "pulse"; the push appears as the existing step/nudge mark and Start over clears it; NL/FR/EN; mouse and touch checked; `npm test`, `npx tsc -b`, `npm run build` pass.
