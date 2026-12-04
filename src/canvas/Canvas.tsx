@@ -1,8 +1,9 @@
-import { Cloud, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
+import { Cloud, Database, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { readFactor } from '../engine/quantity';
+import { isDataVariable, lacksSeries } from '../engine/series';
 import { polaritySymbol, TEXT_SCALE, usePreferences } from '../lib/preferences';
 import { useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
@@ -1124,6 +1125,28 @@ export function ToolButton({
   );
 }
 
+/** A data variable (B-048) shows an icon; one whose series was left out of this copy says so in words. */
+function DataBadge({ factor }: { factor: Factor }) {
+  const { t } = useT();
+  if (lacksSeries(factor)) {
+    return (
+      <span
+        data-data-variable="missing"
+        title={t('data.card.missing.long')}
+        className="mt-0.5 flex shrink-0 items-center gap-0.5 rounded-full bg-warn/12 px-1.5 text-[10.5px] font-semibold leading-4 text-warn"
+      >
+        <Database className="size-3" aria-hidden />
+        {t('data.card.missing')}
+      </span>
+    );
+  }
+  return (
+    <span data-data-variable="series" title={t('data.card.follows')} className="mt-0.5 shrink-0 text-fg-faint">
+      <Database className="size-3.5" aria-label={t('data.card.follows')} />
+    </span>
+  );
+}
+
 function FactorCard({
   factor,
   x,
@@ -1202,6 +1225,7 @@ function FactorCard({
         ) : (
           <span className="line-clamp-2 flex-1 text-[13.5px] font-semibold leading-[1.2] text-fg">{factor.label}</span>
         )}
+        {isDataVariable(factor) && <DataBadge factor={factor} />}
         {RoleIcon && (
           <RoleIcon className={`mt-0.5 size-3.5 shrink-0 ${factor.role === 'lever' ? 'text-brand' : 'text-fg-faint'}`} aria-hidden />
         )}

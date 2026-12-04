@@ -1,4 +1,5 @@
 import { normalizeModel, parseJson } from '../engine/model';
+import { withoutSeries } from '../engine/series';
 import { type CriticalUncertainty, QUADRANTS, type ScenarioModel } from '../engine/types';
 
 /** Share links carry the whole model in the address, compressed. Nothing is sent to a server. */
@@ -128,9 +129,9 @@ function unpack(p: unknown[]): unknown {
   };
 }
 
-/** The model as a short code: packed, as JSON, deflated, base64url. */
+/** The model as a short code: packed, as JSON, deflated, base64url. Uploaded data series stay behind (B-048). */
 export async function encodeModel(model: ScenarioModel): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(pack(model)));
+  const json = new TextEncoder().encode(JSON.stringify(pack(withoutSeries(model))));
   return toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
 }
 
@@ -156,16 +157,20 @@ export function starterUrl(id: string): string {
   return `${location.origin}${location.pathname}?${STARTER_PARAM}=${encodeURIComponent(id)}#/frame`;
 }
 
-/** Saves the model as a readable .scenario.json file. */
+/** Saves the model as a readable .scenario.json file, without uploaded data series (B-048). */
 export function downloadModel(model: ScenarioModel) {
+  const json = modelFileText(model);
   const slug = model.meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'model';
-  const url = URL.createObjectURL(new Blob([`${JSON.stringify(model, null, 2)}\n`], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
   a.download = `${slug}.scenario.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** The text of an exported model file. */
+export const modelFileText = (model: ScenarioModel) => `${JSON.stringify(withoutSeries(model), null, 2)}\n`;
 
 /** Reads a chosen file; null when it is not a model. */
 export async function readModelFile(file: File): Promise<ScenarioModel | null> {

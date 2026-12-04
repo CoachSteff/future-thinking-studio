@@ -6,6 +6,15 @@ import type { ScenarioModel } from '../engine/types';
  * Only what changes the behaviour. Moving a card, renaming a variable or reshaping an arrow keeps the run going;
  * changing a starting level, a polarity or a delay starts it over.
  */
+/** A number per series, so a new upload changes the key without writing thousands of points into it. */
+const seriesIds = new WeakMap<object, number>();
+let nextSeries = 1;
+const seriesId = (points: object | undefined) => {
+  if (!points) return 0;
+  if (!seriesIds.has(points)) seriesIds.set(points, nextSeries++);
+  return seriesIds.get(points);
+};
+
 export function behaviourKey(m: ScenarioModel): string {
   return JSON.stringify([
     m.meta.horizon,
@@ -13,7 +22,7 @@ export function behaviourKey(m: ScenarioModel): string {
     m.meta.engine,
     m.meta.seed,
     m.meta.paceHorizon,
-    m.factors.map((f) => [f.id, f.label, f.role, f.initial, f.kind, f.min, f.max, f.formula]),
+    m.factors.map((f) => [f.id, f.label, f.role, f.initial, f.kind, f.min, f.max, f.formula, f.data?.mode, seriesId(f.data?.points)]),
     m.links.map((l) => [l.id, l.source, l.target, l.polarity, l.strength, l.delay, l.rate, l.delayTime]),
   ]);
 }

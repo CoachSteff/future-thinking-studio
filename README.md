@@ -114,6 +114,7 @@ mount({
   settingsSections: [{ id: 'account', group: 'x.group', label: 'x.account', description: 'x.account.about', render: AccountSettings }],
   useExportStyling: () => isPaidMember(), // lets this person style exported images
   actions: libraryActions,            // assistant actions of its own, next to the studio's
+  FactorData: DataUpload,             // a section in a variable's panel: turn it into a data variable (factor.data)
   messages: { nl: { 'x.archetypes': 'Archetypes' }, en: { 'x.archetypes': 'Archetypes' }, fr: { 'x.archetypes': 'Archétypes' } },
 });
 ```

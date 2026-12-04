@@ -1,4 +1,5 @@
 import { normalizeModel, parseJson } from '../engine/model';
+import { withoutSeries } from '../engine/series';
 import type { ScenarioModel } from '../engine/types';
 
 /**
@@ -1975,7 +1976,7 @@ const storeCustomTemplates = (models: ScenarioModel[]) => {
 export function saveCustomTemplate(model: ScenarioModel): ScenarioModel[] {
   const existing = loadCustomTemplates();
   const copy: ScenarioModel = {
-    ...structuredClone(model),
+    ...structuredClone(withoutSeries(model)),
     meta: {
       ...model.meta,
       id: `custom-${Date.now()}`,

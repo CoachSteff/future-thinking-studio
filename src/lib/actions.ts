@@ -132,6 +132,10 @@ export function describeModel(m: ScenarioModel = model()) {
       ...(f.min === null ? { min: null } : f.min !== undefined ? { min: f.min } : {}),
       ...(f.max != null ? { max: f.max } : {}),
       ...(f.formula ? { formula: f.formula } : {}),
+      // An uploaded series (B-048): only what it does and its size, never the file's own text.
+      ...(f.data
+        ? { data: { use: f.data.mode === 'follow' ? 'follows-uploaded-series' : 'compared-with-uploaded-series', rows: f.data.points?.length ?? 0 } }
+        : {}),
       indicator: INDICATOR_OUT(f.desirability),
       colour: f.tint,
       ...(f.note ? { note: f.note } : {}),

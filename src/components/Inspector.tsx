@@ -4,6 +4,7 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { bindFormula, FUNCTIONS, insertFormulaName, isFormulaError, parseFormula, writeLookupPoints } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
+import { lacksSeries } from '../engine/series';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, paceOf, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { ARCHETYPE_ROLES } from '../engine/types';
@@ -15,6 +16,7 @@ import { useSlider } from '../lib/useSlider';
 import { pillStyle, tintFill, tintLine, TINTS } from '../lib/tints';
 import { factorForName, formulaNameSpans } from '../lib/formulaPills';
 import { useStudio } from '../store/useStudio';
+import { getEdition } from '../edition';
 import { useCoarsePointer } from '../lib/touch';
 import { Choice } from './Choice';
 import { selectionTopic } from '../lib/help';
@@ -429,7 +431,13 @@ function FormulaField({ factor, large = false }: { factor: Factor; large?: boole
   );
 }
 
-function FactorPanel({ factor }: { factor: Factor }) {
+/** The edition's own section for a variable (`Edition.FactorData`); nothing in the community edition. */
+export function EditionFactorData({ factor }: { factor: Factor }) {
+  const Section = getEdition().FactorData;
+  return Section ? <Section factor={factor} /> : null;
+}
+
+export function FactorPanel({ factor }: { factor: Factor }) {
   const { t } = useT();
   const reading = useReading();
   const update = useStudio((s) => s.updateFactor);
@@ -581,6 +589,12 @@ function FactorPanel({ factor }: { factor: Factor }) {
         />
         {t('inspector.factor.chart')}
       </label>
+      {lacksSeries(factor) && (
+        <p data-data-missing className="m-0 rounded-[var(--radius-md)] border border-warn/40 bg-warn/8 p-2.5 text-xs leading-relaxed text-fg-soft">
+          {t('data.card.missing.long')}
+        </p>
+      )}
+      <EditionFactorData factor={factor} />
       <label data-help="factor.note" className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-fg-soft">{t('inspector.factor.note')}</span>
         <textarea
