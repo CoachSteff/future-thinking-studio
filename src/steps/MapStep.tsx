@@ -43,6 +43,38 @@ export function MapStep() {
       }
     : undefined;
 
+  // Below the wide layout the selection's panel is a bottom sheet: pan the map so the selected card and the cards
+  // it links to sit above it, clear of the map tools.
+  const map = useRef<HTMLDivElement>(null);
+  const selKey = s.selection ? `${s.selection.kind}:${s.selection.id}` : '';
+  useEffect(() => {
+    const sel = useStudio.getState().selection;
+    if (!sel) return;
+    const frame = requestAnimationFrame(() => {
+      const root = map.current;
+      const sheet = root?.querySelector<HTMLElement>(':scope > aside[data-sheet]');
+      const canvas = root?.querySelector<HTMLElement>('[data-canvas-area]');
+      if (!sheet || !canvas || getComputedStyle(sheet).position !== 'absolute') return;
+      const m = useStudio.getState().model;
+      const factors =
+        sel.kind === 'factor'
+          ? [sel.id, ...m.links.flatMap((l) => (l.source === sel.id ? [l.target] : l.target === sel.id ? [l.source] : []))]
+          : sel.kind === 'link'
+            ? m.links.filter((l) => l.id === sel.id).flatMap((l) => [l.source, l.target])
+            : sel.kind === 'loop'
+              ? (loops.find((l) => l.key === sel.id)?.factorIds ?? [])
+              : [];
+      const area = canvas.getBoundingClientRect();
+      const tools = root!.querySelector<HTMLElement>('[data-map-tools]')?.getBoundingClientRect();
+      api.current?.reveal(
+        { factors, notes: sel.kind === 'note' ? [sel.id] : [] },
+        { top: tools ? tools.bottom - area.top + 8 : 8, bottom: Math.max(0, area.bottom - sheet.getBoundingClientRect().top) + 8 },
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+    // Only a new selection moves the map; editing it must not.
+  }, [selKey]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e) || onClipboardKey(e)) return;
@@ -178,9 +210,9 @@ export function MapStep() {
   };
 
   return (
-    <div data-map className="relative flex h-full" style={{ '--run-height': `${runHeight}px` } as React.CSSProperties}>
+    <div ref={map} data-map className="relative flex h-full" style={{ '--run-height': `${runHeight}px` } as React.CSSProperties}>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="relative min-h-0 flex-1">
+        <div data-canvas-area className="relative min-h-0 flex-1">
           <Canvas
             model={s.model}
             mode="edit"

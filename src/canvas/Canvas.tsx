@@ -33,6 +33,11 @@ export interface CanvasApi {
   /** The world point at the centre of the visible canvas, for "add factor" from a toolbar. */
   centerWorld: () => Point;
   fit: () => void;
+  /**
+   * Pans, and zooms out if it must, so these cards lie in the canvas minus `inset` (screen pixels covered at each
+   * edge, such as a bottom sheet). Cards already in view stay where they are.
+   */
+  reveal: (ids: { factors: string[]; notes: string[] }, inset: { top: number; bottom: number }) => void;
 }
 
 /** Where a dragged connection was dropped: a card, and the bullet if it landed on one. */
@@ -213,16 +218,52 @@ export function Canvas(props: Props) {
 
   useLayoutEffect(() => fit(), [fitKey, props.reserveRight, fit]);
 
+  const reveal = useCallback<CanvasApi['reveal']>((ids, inset) => {
+    const el = ref.current;
+    if (!el) return;
+    const m = propsRef.current.model;
+    const boxes = [
+      ...m.factors.filter((f) => ids.factors.includes(f.id)).map((f) => ({ ...f.position, w: CARD_W, h: CARD_H })),
+      ...(m.notes ?? [])
+        .filter((n) => ids.notes.includes(n.id))
+        .map((n) => ({ ...n.position, w: n.width, h: el.querySelector<HTMLElement>(`[data-note-id="${n.id}"]`)?.offsetHeight ?? 60 })),
+    ];
+    if (boxes.length === 0) return;
+    const pad = 16;
+    const minX = Math.min(...boxes.map((b) => b.x)) - pad;
+    const minY = Math.min(...boxes.map((b) => b.y)) - pad;
+    const maxX = Math.max(...boxes.map((b) => b.x + b.w)) + pad;
+    const maxY = Math.max(...boxes.map((b) => b.y + b.h)) + pad;
+    const left = 8;
+    const right = el.clientWidth - 8;
+    const top = inset.top;
+    const bottom = el.clientHeight - inset.bottom;
+    if (right - left < 80 || bottom - top < 80) return;
+    const v = vpRef.current;
+    const k = Math.max(ZOOM_MIN, Math.min(v.k, (right - left) / (maxX - minX), (bottom - top) / (maxY - minY)));
+    // Keep the point at the centre of the cards where it was when zooming out, then move only as far as needed.
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    let x = v.x + cx * (v.k - k);
+    let y = v.y + cy * (v.k - k);
+    const shift = (lo: number, hi: number, from: number, to: number) =>
+      hi - lo > to - from ? (from + to) / 2 - (lo + hi) / 2 : lo < from ? from - lo : hi > to ? to - hi : 0;
+    x += shift(x + minX * k, x + maxX * k, left, right);
+    y += shift(y + minY * k, y + maxY * k, top, bottom);
+    if (x !== v.x || y !== v.y || k !== v.k) setVp({ x, y, k });
+  }, []);
+
   useEffect(() => {
     if (!props.apiRef) return;
     props.apiRef.current = {
       fit,
+      reveal,
       centerWorld: () => {
         const r = ref.current?.getBoundingClientRect();
         return toWorld((r?.left ?? 0) + (r?.width ?? 0) / 2, (r?.top ?? 0) + (r?.height ?? 0) / 2);
       },
     };
-  }, [props.apiRef, fit, toWorld]);
+  }, [props.apiRef, fit, reveal, toWorld]);
 
   // Trackpad: two-finger scroll pans, pinch (ctrl + wheel) zooms around the pointer.
   useEffect(() => {
