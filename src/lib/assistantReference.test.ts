@@ -31,6 +31,18 @@ describe('assistant reference', () => {
     expect(bytes(assistantReference())).toBeLessThan(54 * 1024);
   });
 
+  // B-106: a model handed over at 50 everywhere runs flat, so the assistant pushes something and says what.
+  it('tells the assistant never to hand over a flat model', () => {
+    const ref = assistantReference();
+    expect(ref).toContain('## When the assistant builds a model');
+    expect(ref).toContain('A model with every variable at 50 and no pulse stays flat');
+    expect(ref).toMatch(/After building or extending a model, the assistant therefore always pushes something/);
+    expect(ref).toMatch(/policy variable[^.]*off 50/);
+    expect(ref).toContain('`update_variable` with\n`{"variable": "Promotion", "start": 70}`');
+    expect(ref).toMatch(/says in one sentence what it pushed and why/);
+    expect(bytes(assistantReference())).toBeLessThan(54 * 1024);
+  });
+
   it('keeps the guide in house style', () => {
     expect(STUDIO_GUIDE).not.toMatch(/[–—]/);
   });
