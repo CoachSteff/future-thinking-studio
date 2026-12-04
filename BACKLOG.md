@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-106 Have the assistant end every model it builds with a push  `P1`
-- Added: 2026-12-04 · source: Steff (Pub 2, built with the assistant, ran flat)
-- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) docs/model-rules.md (and so assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse and says in one sentence what it pushed and why; (2) a studio test asserts that rule is in assistantReference() and the studio share stays < 54 KB; (3) offline eval: the full reference plus the prompts "build a small model of a pub", "...of a school", "...of a webshop" sent to an LLM (call_llm), the returned actions applied to an empty model and run through the engine: 3 of 3 first runs are not flat (`isFlatRun` false), transcripts and script in notes/b106/; (4) `npm test` passes. The live check against the deployed assistant is Steff's, after release.
-- Notes: the hosted mock (`?mock=assistant`) is an in-memory API, not a real model, so it cannot prove (3).
-- Sprint: 261204-sleek-tulip · worker: 261204-amber-pulsar · attempt: 1
-- Started: 2026-12-04
 ## Ready
 ### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
 - Added: 2026-12-04 · source: session 261204-fit-pulsar
@@ -83,6 +77,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-106 Have the assistant end every model it builds with a push  `P1`
+- Done: 2026-12-04 · evidence: (1) docs/model-rules.md "When the assistant builds a model": flat at 50, push a policy variable off 50 or a pulse, say what and why; (2) assistantReference.test asserts the rule and < 54 KB; (3) lead ran the offline eval (Sonnet via call_llm, full 73 KB reference): pub, school, webshop each set a policy variable to 70 and said so; studio engine first runs flat=false 3/3, no action errors (notes/b106/eval-*.json, result-*.txt); (4) vitest 517/517, tsc, build on main · worker 261204-amber-pulsar stalled at 12:34 after its eval calls; lead committed its work (844fb5f) and finished the eval
 ### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
 - Done: 2026-12-04 · evidence: (1) elementFromPoint grid 429 points + rect test: 0 covering/intersecting, flat and moving, panel and Enlarge dialog, 1440x900, 820x1180, 1180x820; (2) PushControl in run controls, Tab/Enter/Space/touch (Space-to-play exempted on [data-push]); (3) data-flat ring + one line (lead viewed EN 1440 and NL 820 flat shots); (4) close X, stays closed per docId after reload (push.test.ts); (5) PushControl preselectId for B-108; (6) run.push and [data-push*] hooks kept; (7) NL/EN/FR; (8) notes/b104/ 21 PNGs; (9) lead reran on main after merge: vitest 516/516, tsc, build OK · worker 261204-airy-rapids · commits 03168c9, 6601342
 ### B-105 Let the simulation be viewed larger from where it runs  `P1`
