@@ -1,12 +1,21 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 83
+next_id: 86
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-083 Put the positive option of every Settings toggle on the right  `P2`
+- Added: 2026-12-04 · source: Steff
+- Done when: every two-way choice in Settings (and the edition's own sections) shows the negative option (Off, inactive, No) on the left and the positive one (On, active, Yes) on the right, in NL, EN and FR; the stored values and defaults are unchanged; checked in the browser in light and dark.
+### B-084 Make the Language setting a dropdown  `P2`
+- Added: 2026-12-04 · source: Steff
+- Done when: Settings > Language offers NL, EN and FR in a native select instead of a segmented control; picking one still changes the studio live and survives a reload; 44 px tall under `(pointer: coarse)`; checked in the browser in all three languages.
+### B-085 Align every Settings control on the right of its row  `P2`
+- Added: 2026-12-04 · source: Steff (screenshots: Exporting images had Colours and Copyright line controls under the text but Shadows on the right; About had the AGPL link under the text but CC BY-SA and GitHub on the right)
+- Done when: in every Settings section (General, Modelling, Exporting images, About, and the hosted edition's own) each row's toggle, select or link sits right of its title and description, top-aligned, whatever the length of the description; on a phone width (402 px) rows may stack but consistently; checked in the browser in NL, EN and FR at 1440x900 and 820x1180.
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
 - Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
 - Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
