@@ -1,7 +1,8 @@
-import { Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { CheckSquare, Folder, FolderPlus, Pencil, Trash2, X } from 'lucide-react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useT } from '../i18n';
-import { deleteModel, type LibraryFolder, type SavedModel, useLibrary } from '../store/useLibrary';
+import { selectRange } from '../lib/selection';
+import { deleteModel, deleteModels, type LibraryFolder, type SavedModel, useLibrary } from '../store/useLibrary';
 import { useStudio } from '../store/useStudio';
 import { MiniMap } from './MiniMap';
 
@@ -9,6 +10,13 @@ const input = 'min-w-0 flex-1 rounded-md border border-line bg-canvas px-2.5 py-
 const pill =
   'inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-fg hover:border-line-strong';
 const iconButton = 'flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg';
+
+/** The models picked for deleting together; while any are picked, a card toggles instead of opening. */
+interface Selection {
+  selected: ReadonlySet<string>;
+  toggle: (id: string, range: boolean) => void;
+}
+const SelectionContext = createContext<Selection>({ selected: new Set(), toggle: () => {} });
 
 /** "My models" for the community edition: what this browser keeps, in one level of folders. */
 export function LocalProjects() {
@@ -18,21 +26,83 @@ export function LocalProjects() {
   const createFolder = useLibrary((s) => s.createFolder);
   const [creating, setCreating] = useState(false);
   const loose = models.filter((m) => !m.folderId || !folders.some((f) => f.id === m.folderId));
+  // The order on screen, folder by folder and then the loose ones, so Shift-click takes what lies in between.
+  const order = [...folders.flatMap((f) => models.filter((m) => m.folderId === f.id)), ...loose].map((m) => m.id);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [anchor, setAnchor] = useState<string | null>(null);
+  // A model deleted elsewhere (the sidebar menu) drops out of the selection by itself.
+  const selected = new Set(order.filter((id) => picked.has(id)));
+  const selecting = selected.size > 0;
+  const cancel = () => {
+    setPicked(new Set());
+    setAnchor(null);
+  };
+  const toggle = (id: string, range: boolean) => {
+    setPicked(selectRange(selected, order, id, range ? anchor : null));
+    setAnchor(id);
+  };
+  const removeSelected = () => {
+    if (!window.confirm(t('projects.select.deleteConfirm', { n: selected.size }))) return;
+    deleteModels([...selected]);
+    cancel();
+  };
+
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) cancel();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selecting]);
 
   return (
-    <section className="flex flex-col gap-4">
+    <SelectionContext.Provider value={{ selected, toggle }}>
+    <section className="flex flex-col gap-4" data-own-models>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t('projects.mine.title')}</h2>
           <p className="m-0 text-fg-soft">{t('projects.mine.intro')}</p>
         </div>
-        {!creating && (
-          <button type="button" className={pill} onClick={() => setCreating(true)}>
-            <FolderPlus className="size-4" aria-hidden />
-            {t('projects.folder.new')}
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {models.length > 1 && selected.size < models.length && (
+            <button type="button" className={pill} data-select-all onClick={() => setPicked(new Set(order))}>
+              <CheckSquare className="size-4" aria-hidden />
+              {t('projects.select.all')}
+            </button>
+          )}
+          {!creating && (
+            <button type="button" className={pill} onClick={() => setCreating(true)}>
+              <FolderPlus className="size-4" aria-hidden />
+              {t('projects.folder.new')}
+            </button>
+          )}
+        </div>
       </div>
+      <p aria-live="polite" className="sr-only" data-selection-live>
+        {selecting ? t('projects.select.count', { n: selected.size }) : ''}
+      </p>
+      {selecting && (
+        <div
+          data-selection-bar
+          className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-brand bg-card p-2 pl-4 shadow-[var(--shadow-md)]"
+        >
+          <span className="flex-1 text-sm font-semibold tabular">{t('projects.select.count', { n: selected.size })}</span>
+          <button
+            type="button"
+            data-selection-delete
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-crimson)] px-3 py-1.5 text-sm font-semibold text-white"
+            onClick={removeSelected}
+          >
+            <Trash2 className="size-3.5" aria-hidden />
+            {t('projects.select.delete')}
+          </button>
+          <button type="button" className={pill} data-selection-cancel onClick={cancel}>
+            <X className="size-3.5" aria-hidden />
+            {t('projects.select.cancel')}
+          </button>
+        </div>
+      )}
       {creating && (
         <NameForm
           initial=""
@@ -55,6 +125,7 @@ export function LocalProjects() {
         </div>
       )}
     </section>
+    </SelectionContext.Provider>
   );
 }
 
@@ -141,7 +212,7 @@ function FolderSection({ folder, models }: { folder: LibraryFolder; models: Save
 
 function ModelGrid({ models }: { models: SavedModel[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
       {models.map((m) => (
         <ModelCard key={m.id} saved={m} />
       ))}
@@ -154,6 +225,8 @@ function ModelCard({ saved }: { saved: SavedModel }) {
   const folders = useLibrary((s) => s.folders);
   const moveTo = useLibrary((s) => s.moveTo);
   const docId = useStudio((s) => s.docId);
+  const { selected, toggle } = useContext(SelectionContext);
+  const checked = selected.has(saved.id);
   const open = docId === saved.id;
   const title = saved.model.meta.title || t('frame.blank.untitled');
 
@@ -170,10 +243,24 @@ function ModelCard({ saved }: { saved: SavedModel }) {
     <div
       className={[
         'flex overflow-hidden rounded-[var(--radius-lg)] border bg-card shadow-[var(--shadow-sm)]',
-        open ? 'border-brand ring-1 ring-brand' : 'border-line',
+        checked ? 'border-brand ring-2 ring-brand' : open ? 'border-brand ring-1 ring-brand' : 'border-line',
       ].join(' ')}
+      data-model-card={saved.id}
     >
-      <button type="button" onClick={openModel} className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left hover:bg-canvas-alt/60">
+      <label className="flex w-9 shrink-0 cursor-pointer items-center justify-center border-r border-line hover:bg-canvas-alt/60 pointer-coarse:w-11">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => toggle(saved.id, 'shiftKey' in e.nativeEvent && (e.nativeEvent as MouseEvent).shiftKey)}
+          aria-label={t('projects.select.model', { name: title })}
+          className="size-4 cursor-pointer accent-brand pointer-coarse:size-5"
+        />
+      </label>
+      <button
+        type="button"
+        onClick={(e) => (selected.size > 0 ? toggle(saved.id, e.shiftKey) : openModel())}
+        className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left hover:bg-canvas-alt/60"
+      >
         <MiniMap model={saved.model} className="block h-14 w-20 shrink-0 rounded-md border border-line bg-canvas-alt" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate font-semibold">{title}</span>
