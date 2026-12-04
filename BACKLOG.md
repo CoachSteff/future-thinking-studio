@@ -6,25 +6,30 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-095 Keep an own model's title readable on its Projects card  `P3`
 - Added: 2026-12-04 · source: B-082 review (guide image projects-my-models.png, 1280x800 viewport at scale 1.5)
-- Done when: at 1280x800 and 1440x900 an own model's card on Projects shows at least the first 20 characters of its title ("Agency growth & burn" for the agency starter) next to the checkbox and folder menu, measured over CDP; 820x1180 unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: today the checkbox, thumbnail and folder select squeeze the title to "Age..."; B-086 made own-model cards one column below lg.
+- Done when: at 1024x768, 1280x800 and 1440x900 an own model's card on Projects shows at least the first 20 characters of its title ("Agency growth & burn" for the agency starter) next to the checkbox and folder menu, measured over CDP as rendered glyph width (Range.getClientRects), not box width; a longer title truncates with an ellipsis and the full title is in a `title` attribute; 820x1180 unchanged (screenshot before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-sunny-moon · attempt: 1
 ### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
 - Added: 2026-12-04 · source: B-082 worker 261204-plain-hawk
-- Done when: 02-projects.md describes the checkboxes and deleting several models at once (B-086); the formula chapter's function table lists random() and normal() with one example each, matching src/engine/formula.ts; the guide builds and check-links passes; deployed only on Steff's go.
+- Done when: 02-projects.md describes the checkboxes, shift-click range select and deleting several models at once (B-086, src/lib/selection.ts, useLibrary deleteModels); the formula chapter's function table lists random() and normal() with signature and one example each, matching src/engine/formula.ts exactly (argument names, defaults, seeding); `npm run build` and `node scripts/check-links.mjs` pass in the docs repo; deployed with the sprint's release.
+- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-fit-lotus · attempt: 1
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
 - Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
-- Done when: a short guided walkthrough (starter or Present walkthrough) has a newcomer draw two variables, close a reinforcing loop, push it and read the curve, then add a balancing arrow and see it level off; NL/FR/EN; its share link fits the QR margin test; mentioned in the user guide.
 - Notes: after B-090, so the curve it promises is visible.
-### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
-- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
-- Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
+- Done when: a guided "first model" walkthrough (a new starter with walkthrough steps, opened from the template picker) has a newcomer draw two variables, close a reinforcing loop, push it and read the curve, then add a balancing arrow and see it level off; every step text exists in EN, NL and FR (i18n completeness test passes); an engine test builds the model each stage describes and asserts stage 1 rises monotonically with no earlyLimitHit (src/engine/pace.ts) and stage 2 levels off (last quarter of the run changes less than 5 % of the range); `qr.test.ts` passes for the new starter's share link in all three languages; the user guide mentions it (docs branch b093, build + check-links pass); `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser with a screenshot per step.
+- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-crisp-copper · attempt: 1
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
 - Notes: since B-032 the panel is full width on a phone and covers the whole map; a bottom sheet here should cover phones too (2026-12-02).
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
-- Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
+- Done when: at 820x1180 and at 402x874 (phone) with a variable selected, its panel opens as a bottom sheet and the selected card plus every card it links to are not covered by the panel (bounding boxes measured over CDP with touch emulation, map may pan to achieve it); the sheet can be dismissed by touch and by Escape; at 1440x900 the panel position and size are unchanged (measured before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-smart-harbor · attempt: 1
+### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
+- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
+- Done when: in real iPhone Safari (iOS sim via safaridriver, 402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped (each control's rect inside its card and the viewport), and `scrollWidth <= clientWidth` on the Scenarios step, for a starter with four scenarios in EN, NL and FR; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged (screenshot before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-agile-vine · attempt: 1
+## Ready
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
 - Notes: models-framing.png predates the Pace row (v0.15.0), found by B-094 (2026-12-04).
 - Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
