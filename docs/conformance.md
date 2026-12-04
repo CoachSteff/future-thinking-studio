@@ -9,7 +9,7 @@ Every case is built through the studio's model format (`normalizeModel`) and sim
 - **(b)** (a) plus one documented disturbance (a nudge)
 - **(c)** expert version with stocks and ƒx formulas
 
-Style (a) is an equilibrium test, not a shape test: with every variable at the middle of its index the diagram pushes nothing, and a system in equilibrium stays there until something disturbs it (Sterman, Business Dynamics, ch. 4), so each case must stay within 0.5 points of its start and be recognised as its archetype; its shape is scored in (b).
+Style (a) is an equilibrium test, not a shape test: with every variable at 50 on its index, as today, the diagram pushes nothing, and a system in equilibrium stays there until something disturbs it (Sterman, Business Dynamics, ch. 4), so each case must stay within 0.5 points of its start and be recognised as its archetype; its shape is scored in (b).
 
 A cell reads `pass` or `FAIL`, then what was measured at the base run (normal strength, delays as drawn, dt 0.1). Shape is measured from the disturbance on in style (b). A curve that does not move fails every shape criterion. Acceleration and "no plateau" are measured only until the variable is held at its limit (the chart's limit marker), because a hard ceiling is a limit, not a plateau. The sweeps rerun the case at gentle and strong strength (in style (c) every rate × 0.7 and × 1.4), with every delay short and long, and at dt 0.05 and 0.25. `–`: does not apply.
 

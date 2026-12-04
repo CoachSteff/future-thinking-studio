@@ -33,7 +33,7 @@ variable with causes.
 A variable with causes is of one of three **kinds**:
 
 - A **level** is a plain variable: no unit and no formula. It is how a causal loop diagram reads, and a new
-  variable is a level. It sits between 0 and 100, with 50 in the middle, and follows where its causes push
+  variable is a level. It sits between 0 and 100, with 50 as today, and follows where its causes push
   it at once. In a causal loop diagram only stocks and delays (//) hold time, so one level in every loop
   without a stock accumulates instead: it fills and drains like a stock (see Feedback loops).
 - A **stock** accumulates. Clients, cash, knowledge, inventory. It changes through what flows in and out per
@@ -46,7 +46,7 @@ A variable with causes is of one of three **kinds**:
 ## Values
 
 A value is a real number in the variable's own **unit** (clients, EUR, hours). A variable without a unit is
-an **index** from 0 to 100: 50 is the middle, 100 is high. An index stays between 0 and 100 unless it is
+an **index** from 0 to 100: 50 is the current situation, *as today*, 100 is high. An index stays between 0 and 100 unless it is
 allowed to grow above 100 behind ƒx ("May grow above 100"). The slider covers 0 to 100; ƒx takes any number.
 
 A variable's **scale** is where its bar on the card is full and its value reads "very high": its maximum if
@@ -62,18 +62,18 @@ choose which marks the arrows show.
 
 What an arrow does depends on the kind of variable it points at.
 
-**Into a level**, the arrow reads how far its cause sits above or below the middle, and pushes the level that
-far from its starting value, times its percentage. A cause at the middle pushes nothing; a policy variable at
+**Into a level**, the arrow reads how far its cause sits above or below 50, as today, and pushes the level that
+far from its starting value, times its percentage. A cause at 50, as today, pushes nothing; a policy variable at
 80 pushes its effects up from the very first moment, one at 20 pushes them down. Through a delayed arrow that
 push arrives only after the delay (see Delays).
 
-> level = its starting value + Σ (± percentage × (cause − cause's middle))
+> level = its starting value + Σ (± percentage × (cause − cause as today))
 
 The level that **accumulates** in a loop without a stock (see Feedback loops) does not jump there: it moves
 by the same push per time unit, divided by 4, and keeps what it has gathered. In a model whose time runs
 slower (see Pace) that 4 is stretched with it.
 
-> change of an accumulating level per time unit = Σ (± percentage × (cause − cause's middle)) / 4
+> change of an accumulating level per time unit = Σ (± percentage × (cause − cause as today)) / 4
 
 A cause with a unit counts by how far it moved from its starting value, as a share of its scale. A level stays
 between 0 and 100.
@@ -92,15 +92,15 @@ opposite arrow).
 
 **Into a stock**, a share of the cause flows in per time unit, or flows out for an opposite arrow. A cause
 with a unit pours in its own value: at 10 %, 70 clients a month add 7 clients every time unit, for as long as
-it stays at 70. A cause that is an index pours in its distance from the middle, like it pushes a level: at
+it stays at 70. A cause that is an index pours in its distance from 50, as today, like it pushes a level: at
 50 it pours nothing, so a stock fed by causes at rest stays at rest; at 70 it adds 2 every time unit, and at
-30 it drains 2. An index with "no ceiling" ticked has no middle, so it pours in its distance from its own
+30 it drains 2. An index with "no ceiling" ticked has no fixed 50, so it pours in its distance from its own
 starting value instead, the way a level reads it: at its start it pours nothing, above it fills, below it
 drains (B-079). One exception: a stock that a limit arrow leaves is a resource that gets used up (see Limit
-arrows). Into it an index cause pours only while it sits above the middle; below the middle it pours nothing,
+arrows). Into it an index cause pours only while it sits above 50; below 50 it pours nothing,
 so the stock never drains back by itself.
 
-> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from its middle (cause − 50), or from its starting value when it has no ceiling; into a stock that a limit arrow leaves, max(0, cause − 50)
+> change of the stock per time unit = Σ (± percentage × cause), with an index cause counted from 50, as today (cause − 50), or from its starting value when it has no ceiling; into a stock that a limit arrow leaves, max(0, cause − 50)
 
 The simple strengths stand for these percentages:
 
@@ -132,7 +132,7 @@ sets the cause differently reaches the effect only after the delay, through any 
 per time unit that flows into a stock are the model's clock. A new model runs that clock as written: it is the
 pace at which a balancing loop settles, a delay makes a loop swing and the archetypes show their shape within a
 run of a few years. A reinforcing loop has little room on that clock. Two variables at normal strength double
-their distance from the middle in less than two time units, so a push of 10 fills the scale by month 5 of a
+their distance from 50 in less than two time units, so a push of 10 fills the scale by month 5 of a
 24-month run, and a variable started at 75 by month 2: the chart shows a wall at 100, not a curve that
 accelerates.
 
@@ -172,12 +172,12 @@ Draw it as what has been used up (*Resource used up*), fed by the activity that 
 cause of the limit arrows on that activity: the more is used up, the less room is left.
 
 **A stock that a limit arrow leaves is used up and does not refill by itself.** Into such a stock an index
-cause pours only its distance above the middle; at or below the middle it pours nothing, where into any other
+cause pours only its distance above 50; at or below 50 it pours nothing, where into any other
 stock it would drain it. Use of a non-renewable resource only ever adds to what has been used up (Sterman,
 *Business Dynamics*, ch. 9: the resource has an outflow driven by use and no inflow; Hardin, 1968). Without
-this rule a commons recovers as soon as its users have collapsed below the middle, and boom follows bust in
+this rule a commons recovers as soon as its users have collapsed below 50, and boom follows bust in
 an endless cycle. Regrowth, where a resource does renew, is an arrow of its own: an opposite arrow from a
-regrowth variable into *Resource used up* still drains it, while regrowth sits above the middle. A cause
+regrowth variable into *Resource used up* still drains it, while regrowth sits above 50. A cause
 with a unit keeps the plain rule. The conformance matrix (docs/conformance.md) shows limits to growth with
 a limit arrow as an S-curve, and tragedy of the commons with the resource drawn this way as a rise, a
 collapse and a lasting low.
@@ -441,8 +441,8 @@ level for good, as on an auxiliary. On an auxiliary it shifts the auxiliary's le
 nothing of its own. On an auxiliary with a formula it does the same: it adds to the formula's outcome, for
 the rest of the run. On a constant it changes the constant.
 
-A **strategy** sets policy variables; a **scenario** sets exogenous variables. A level reads them against the
-middle, an auxiliary against the model's own values; either way a strategy that sets marketing higher moves
+A **strategy** sets policy variables; a **scenario** sets exogenous variables. A level reads them against 50,
+as today, an auxiliary against the model's own values; either way a strategy that sets marketing higher moves
 everything downstream from the very start, except through a delayed arrow, where it arrives after the delay.
 
 Every card shows its value as a share of its scale: a stock as a ring, every other variable as a bar.
@@ -457,7 +457,7 @@ Every card shows its value as a share of its scale: a stock as a ring, every oth
 - **Full** puts all lines on one axis from zero to high, and beyond when a line grows past high.
 
 **No limits**, beside the chart, lets every variable run past its limits during a simulation: an index past
-0 and 100, a variable with a minimum or maximum past those. Causes are still read against the same middle
+0 and 100, a variable with a minimum or maximum past those. Causes are still read against the same 50, as today,
 and scale, so it shows where each variable would go if nothing stopped it. The model itself does not change,
 and the wind tunnel keeps the limits.
 
@@ -474,7 +474,7 @@ one or two, and **not robust** in three or four.
 A pub with four plain variables in one reinforcing loop: *Revenue* → *Promotion* → *Customers* →
 *Consumption* → *Revenue*, all arrows in the same direction, two of them with a short delay.
 
-1. **Everything at the middle.** Nothing moves: every variable sits at 50, so no arrow pushes anything.
+1. **Everything as today.** Nothing moves: every variable sits at 50, so no arrow pushes anything.
 2. **A push.** A pulse on *Customers*, or *Promotion* set to 70 as a policy, sets the loop going. Each arrow
    passes on a little more than it got, so the pub grows faster and faster until the cards are full at 100.
    The dominance strip shows the reinforcing loop. When the cards are full within the first months, the
