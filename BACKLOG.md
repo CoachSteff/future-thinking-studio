@@ -47,6 +47,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 with a variable selected, its panel and the variables it links to are visible at the same time (for example as a bottom sheet), checked in iPad emulation and in desktop at 1440x900 unchanged.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
+- Notes: models-framing.png predates the Pace row (v0.15.0), found by B-094 (2026-12-04).
 - Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
 - Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
 - Done when: every screenshot in the user guide that shows a starter run, the simulate chart or the loop panel is retaken on v0.8.0 (or later) at the same size and theme; no image shows a value the text contradicts; the guide builds; deployed only on Steff's go.
