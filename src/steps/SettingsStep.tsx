@@ -1,12 +1,11 @@
 import { ExternalLink } from 'lucide-react';
-import { type ComponentType, type ReactNode, useState } from 'react';
+import { type ComponentType, type ReactNode, useId, useState } from 'react';
 import logoUrl from '../assets/coachsteff.svg';
 import pkg from '../../package.json?raw';
-import { LanguageSwitch } from '../components/LanguageSwitch';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { getEdition, useCanStyleExports } from '../edition';
-import { type MessageKey, useT } from '../i18n';
+import { type Locale, LOCALE_NAMES, LOCALES, type MessageKey, useLocale, useT } from '../i18n';
 import { COPYRIGHT } from '../lib/exportImage';
 import { polaritySymbol, type TextSize, usePreferences } from '../lib/preferences';
 
@@ -22,27 +21,43 @@ interface Section {
   render: ComponentType;
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/**
+ * One setting: its title and description on the left, its control on the right, both from the top. The rows of
+ * a card share its two columns, so every control on a section starts at the same edge, however long a
+ * description runs. Where the section is narrower than 28rem the control goes under its text. `htmlFor` makes the title a field's label.
+ */
+function Row({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-4 last:border-b-0">
+    <div data-settings-row className="col-span-full grid grid-cols-subgrid items-start gap-y-3 border-b border-line py-4 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-semibold">{label}</span>
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="text-sm font-semibold">
+            {label}
+          </label>
+        ) : (
+          <span className="text-sm font-semibold">{label}</span>
+        )}
         {hint && <span className="text-sm text-fg-soft">{hint}</span>}
       </div>
-      {children}
+      <div data-settings-control className="flex justify-self-start">
+        {children}
+      </div>
     </div>
   );
 }
 
 const Card = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-[var(--radius-lg)] border border-line bg-card px-4">{children}</div>
+  <div className="grid grid-cols-1 gap-x-6 rounded-[var(--radius-lg)] border border-line bg-card px-4 @md:grid-cols-[minmax(0,1fr)_auto]">
+    {children}
+  </div>
 );
 
+/** Off on the left, On on the right, as in every two-way choice in Settings. */
 function OnOff({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const { t } = useT();
   return (
     <Segmented label={label}>
-      {[true, false].map((v) => (
+      {[false, true].map((v) => (
         <SegmentedOption key={String(v)} pressed={value === v} title={t(v ? 'settings.on' : 'settings.off')} onClick={() => onChange(v)}>
           {t(v ? 'settings.on' : 'settings.off')}
         </SegmentedOption>
@@ -77,10 +92,24 @@ function Appearance() {
 
 function Language() {
   const { t } = useT();
+  const { locale, setLocale } = useLocale();
+  const id = useId();
   return (
     <Card>
-      <Row label={t('shell.language.label')} hint={t('settings.language.hint')}>
-        <LanguageSwitch />
+      <Row label={t('shell.language.label')} hint={t('settings.language.hint')} htmlFor={id}>
+        {/* Each language in its own name; the top bar keeps its NL / EN / FR switch. */}
+        <select
+          id={id}
+          value={locale}
+          onChange={(e) => setLocale(e.currentTarget.value as Locale)}
+          className="rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg"
+        >
+          {LOCALES.map((value) => (
+            <option key={value} value={value} lang={value}>
+              {LOCALE_NAMES[value]}
+            </option>
+          ))}
+        </select>
       </Row>
     </Card>
   );
@@ -215,7 +244,8 @@ function About() {
 
 /**
  * The settings panel: a list of sections on the left, grouped under headings, each with a one-line description;
- * the chosen section on the right. The studio's own sections come first, then any the edition adds, then About.
+ * the chosen section on the right (below it on a narrower screen). The studio's own sections come first, then
+ * any the edition adds, then About.
  */
 export function SettingsStep() {
   const { t } = useT();
@@ -241,8 +271,8 @@ export function SettingsStep() {
   const Content = active.render;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-6 md:flex-row md:gap-8 lg:py-8">
-      <nav aria-label={t('steps.settings.label')} className="flex shrink-0 flex-col gap-4 md:w-64">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-6 lg:flex-row lg:gap-8 lg:py-8">
+      <nav aria-label={t('steps.settings.label')} className="flex shrink-0 flex-col gap-4 lg:w-64">
         {groups.map((group) => (
           <div key={group} className="flex flex-col gap-0.5">
             <h2 className="m-0 px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-faint">{t(group as MessageKey)}</h2>
@@ -266,7 +296,7 @@ export function SettingsStep() {
           </div>
         ))}
       </nav>
-      <section className="flex min-w-0 flex-1 flex-col gap-4">
+      <section className="@container flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 font-serif text-2xl font-semibold tracking-tight">{t(active.label as MessageKey)}</h1>
           <p className="m-0 text-sm text-fg-soft">{t(active.description as MessageKey)}</p>
