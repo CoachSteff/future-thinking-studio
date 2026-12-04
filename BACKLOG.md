@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 98
+next_id: 102
 last_groomed: 2026-11-30
 ---
 
@@ -16,11 +16,19 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: B-020 worker 261130-awake-carbon
 - Done when: at 820x1180 and at 402x874 (phone) with a variable selected, its panel opens as a bottom sheet and the selected card plus every card it links to are not covered by the panel (bounding boxes measured over CDP with touch emulation, map may pan to achieve it); the sheet can be dismissed by touch and by Escape; at 1440x900 the panel position and size are unchanged (measured before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
 - Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-smart-harbor · attempt: 1
-### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
-- Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
-- Done when: in real iPhone Safari (iOS sim via safaridriver, 402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped (each control's rect inside its card and the viewport), and `scrollWidth <= clientWidth` on the Scenarios step, for a starter with four scenarios in EN, NL and FR; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged (screenshot before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-agile-vine · attempt: 1
 ## Ready
+### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: in iPhone landscape (750x338) the rail's Presentation, guide and settings icons are all visible or reachable by scrolling the rail, measured as rects inside the viewport or a scrollable rail; portrait, iPad and desktop unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: in iPhone landscape (750x338) on a starter's map after fit, no card's rect intersects the top-left toolbar's rect; portrait, iPad and desktop unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-101 Show a scenario's whole narrative on a phone  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: on a phone (402 pt portrait) a scenario narrative of 400 characters shows in full without scrolling inside the field (it grows with its text), in EN/NL/FR; desktop 1440x900 unchanged (screenshot); also consider the truncated variable names next to the scenario sparklines; `npm test`, `npx tsc -b`, `npm run build` pass.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
 - Notes: models-framing.png predates the Pace row (v0.15.0), found by B-094 (2026-12-04).
 - Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
@@ -74,6 +82,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
+- Done: 2026-12-04 · evidence: real Mobile Safari, iPhone 17 Pro sim 402 pt, consultancy-2x2-windtunnel: below a 32rem container the cards stack, axes hidden, pole line wraps; every title input scrollWidth = clientWidth (272) in EN/NL/FR (was 116 px, cut); 0 controls outside card/viewport; page scrollWidth = clientWidth (402); landscape checked on 6 steps (findings became B-098..B-101); desktop 1440x900 byte-identical to main; tsc, 505/505 tests, build · commit d2fda62, worker 261204-agile-vine
 ### B-095 Keep an own model's title readable on its Projects card  `P3`
 - Done: 2026-12-04 · evidence: own-model grid auto-fills by width (minmax 29rem), title attribute on the title; CDP glyph measure shows full "Agency growth & burnout" at 1024/1280/1440 (was "Agency growt"/"Agency "/"Agency gro"), 74-char title ellipsised with title attr, 820x1180 screenshot byte-identical; tsc clean, 505/505 tests, build · commit 777ba28, worker 261204-sunny-moon. Side effect accepted: 1 column at 1024, 2 at 1280/1440 (was 2/3).
 ### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
