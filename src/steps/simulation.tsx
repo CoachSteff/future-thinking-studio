@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CircleCheck, Dices, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Scale, X, Zap } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, CircleCheck, Dices, Lightbulb, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Scale, X, Zap } from 'lucide-react';
 import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChartDialog } from '../components/ChartDialog';
@@ -15,6 +15,7 @@ import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../
 import type { Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../lib/preferences';
+import { pushSize, pushTarget } from '../lib/push';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
@@ -27,6 +28,7 @@ const RUN_SECONDS = 12;
 
 const primary =
   'inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-fg hover:text-canvas disabled:opacity-40 disabled:hover:bg-brand disabled:hover:text-white';
+const field = 'rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1 text-sm text-fg';
 const secondary =
   'inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-fg-soft transition-colors hover:border-line-strong hover:text-fg disabled:opacity-40';
 
@@ -196,6 +198,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   });
   const notice = sim.flat && !testing ? (
     <FlatNotice
+      sim={sim}
       onTest={() => {
         run.setPlaying(false);
         setTesting(true);
@@ -361,7 +364,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
           <div className="relative size-full">
             <Timeline {...chart} fill />
-            {sim.flat && <FlatNotice />}
+            {sim.flat && <FlatNotice sim={sim} />}
           </div>
         </ChartDialog>
       )}
@@ -485,25 +488,65 @@ function ExpectedNote({ sim }: { sim: Simulation }) {
   );
 }
 
-/** Over a run in which nothing moves: why the lines are flat, and what to do about it. */
-function FlatNotice({ onTest }: { onTest?: () => void }) {
+/**
+ * Over a run in which nothing moves: why the lines are flat, and what to do about it. The push (B-092) moves one
+ * variable up or down in one click, with no variable chosen first: it offers one in a loop, and the list changes it.
+ */
+function FlatNotice({ sim, onTest }: { sim: Simulation; onTest?: () => void }) {
   const { t } = useT();
+  const { model, run } = sim;
+  const offered = pushTarget(model, sim.loops);
+  const [chosenId, setChosenId] = useState<string>();
+  const target = model.factors.find((f) => f.id === chosenId) ?? offered;
+  const push = (sign: 1 | -1) => target && run.push(target.id, sign * pushSize(target), model.meta.horizon);
   return (
     <div data-flat-notice className="pointer-events-none absolute inset-x-0 top-1 flex justify-center px-10">
-      <div role="status" className="pointer-events-auto flex max-w-2xl items-center gap-3 rounded-[var(--radius-md)] border border-line bg-card/95 px-3 py-2 shadow-[var(--shadow-sm)] max-sm:flex-col max-sm:items-start">
+      <div role="status" className="pointer-events-auto flex max-w-2xl flex-col gap-2 rounded-[var(--radius-md)] border border-line bg-card/95 px-3 py-2 shadow-[var(--shadow-sm)]">
         <div className="flex min-w-0 items-start gap-2.5">
           <Scale className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
           <p className="m-0 text-xs text-fg-soft">
             <strong className="text-sm font-semibold text-fg">{t('run.flat.title')}.</strong> {t('run.flat.body')}{' '}
-            <span className="text-fg-faint">{t('run.flat.why')}</span>
+            <span className="text-fg-faint max-lg:hidden">{t('run.flat.why')}</span>
           </p>
         </div>
-        {onTest && (
-          <button type="button" className={`${secondary} shrink-0 whitespace-nowrap`} onClick={onTest}>
-            <Zap className="size-3.5" aria-hidden />
-            {t('run.test.open')}
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6.5">
+          {target && (
+            <div data-push role="group" aria-label={t('run.push.title')} className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-fg">{t('run.push.title')}</span>
+              {model.factors.length > 1 ? (
+                <select
+                  data-push-variable
+                  aria-label={t('run.push.variable')}
+                  value={target.id}
+                  onChange={(e) => setChosenId(e.currentTarget.value)}
+                  className={`${field} max-w-40`}
+                >
+                  {model.factors.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="max-w-40 truncate text-xs">{target.label}</span>
+              )}
+              <button type="button" data-push-up className={secondary} onClick={() => push(1)} title={t('run.push.upHint', { name: target.label, n: STEP_POINTS })}>
+                <ArrowUp className="size-3.5" aria-hidden />
+                {t('run.push.up')}
+              </button>
+              <button type="button" data-push-down className={secondary} onClick={() => push(-1)} title={t('run.push.downHint', { name: target.label, n: STEP_POINTS })}>
+                <ArrowDown className="size-3.5" aria-hidden />
+                {t('run.push.down')}
+              </button>
+            </div>
+          )}
+          {onTest && (
+            <button type="button" className={`${secondary} shrink-0 whitespace-nowrap max-lg:hidden`} onClick={onTest}>
+              <Zap className="size-3.5" aria-hidden />
+              {t('run.test.open')}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -532,7 +575,6 @@ function DisturbanceForm({
   const delta = Number(change.replace(',', '.'));
   const time = Number(at.replace(',', '.'));
   const valid = !!f && Number.isFinite(delta) && delta !== 0 && Number.isFinite(time) && time >= 0 && time <= model.meta.horizon;
-  const field = 'rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1 text-sm text-fg';
   return (
     <form
       id="disturbance-test"

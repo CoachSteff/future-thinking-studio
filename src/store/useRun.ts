@@ -26,6 +26,11 @@ interface RunState {
    * nudge it lives only in the run, so the model, its share code and the undo history stay as they were.
    */
   disturb: (factorId: string, delta: number, at: number) => void;
+  /**
+   * A push from the flat-run notice (B-092): one nudge now (from the start if the run has ended) and play. Like any
+   * nudge it lives only in the run.
+   */
+  push: (factorId: string, delta: number, horizon: number) => void;
   predict: (prediction: Prediction) => void;
   setOpen: (open: boolean) => void;
   setPredicting: (predicting: boolean) => void;
@@ -48,6 +53,11 @@ export const useRun = create<RunState>()((set, get) => ({
   nudge: (factorId, delta) => set({ nudges: [...get().nudges, { time: get().time, factorId, delta }] }),
   disturb: (factorId, delta, at) =>
     set({ nudges: [{ time: Math.max(0, at), factorId, delta }], time: 0, playing: true, open: true, predicting: false }),
+  push: (factorId, delta, horizon) => {
+    if (get().time >= horizon - 1e-6) set({ time: 0 });
+    get().nudge(factorId, delta);
+    set({ open: true, playing: true, predicting: false });
+  },
   predict: (prediction) => set({ prediction, predicting: false, playing: true }),
   setOpen: (open) => set({ open }),
   setPredicting: (predicting) => set({ predicting }),
