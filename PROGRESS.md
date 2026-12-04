@@ -339,3 +339,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: 482 tests, tsc, build; conformance unchanged ((a) 95/95, (b) 107/107, (c) 119/119, step test 13/15); no starter share code changed.
 - Not done: not pushed, tagged or deployed (Steff decides). The user guide does not yet describe Slow down time; the hosted assistant cannot set the pace.
 
+
+## 2026-12-04 07:20 — v0.15.0 live
+- Done: v0.15.0 tagged and pushed; hosted edition pinned to v0.15.0 (107/107 tests, tsc), pushed and deployed live with `npm run deploy -- --live` on Steff's go.
+- Verified: live bundle `index-zoCqfBM1.js` matches the local hosted build and contains "Slow down time"; /docs/ answers 200.
+- Next: B-094 (guide text for Slow down time).
