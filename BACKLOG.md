@@ -75,6 +75,7 @@ last_groomed: 2026-11-30
 ### B-102 Give the assistant the full briefing: how the studio works and which actions it has  `P1`
 - Added: 2026-12-04 · source: Steff
 - Done when: every question to the hosted assistant carries the studio guide (docs/studio-guide.md), a list of the edition's actions grouped by step, the calculation rules, a hosted part (what it receives, rounds, undo, library and archetypes, conversations, what is out of reach) and the button rules, under the server's 64 KB (tests in both repos).
+- Live 2026-12-04: sitebridge #248 (8bf9d9c) and coachsteff.live 679decc deployed, studio v0.18.0, hosted 2cc621c deployed, guide 1bf1bc6 deployed.
 - Notes: model (Steff 2026-12-04, "capable model, big memory"): sitebridge branch feat/app-assistant-model (40fe95c: per-app thinkingBudget/maxTokens, limits context 512 KB, rules 256 KB, 240 messages), coachsteff-live branch studio-assistant-neon (c77a084: gemini-4-neon, thinking 8192, answer 4096), hosted b102 097a2a4 keeps 200 messages. Order: sitebridge release, then site.yaml publish, then hosted. User guide 11-assistant.md still says 60 messages.
 - Notes: studio merged locally (3898f99); hosted branch b102 (b74eb66) waits for a studio tag exporting `assistantReference`, then pin, deploy on Steff's go.
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
