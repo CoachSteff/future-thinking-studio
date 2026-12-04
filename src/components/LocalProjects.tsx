@@ -212,7 +212,8 @@ function FolderSection({ folder, models }: { folder: LibraryFolder; models: Save
 
 function ModelGrid({ models }: { models: SavedModel[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
+    // A card needs ~29rem to show 20 title characters beside the checkbox, thumbnail and folder menu.
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,29rem),1fr))] gap-3">
       {models.map((m) => (
         <ModelCard key={m.id} saved={m} />
       ))}
@@ -263,7 +264,9 @@ function ModelCard({ saved }: { saved: SavedModel }) {
       >
         <MiniMap model={saved.model} className="block h-14 w-20 shrink-0 rounded-md border border-line bg-canvas-alt" />
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate font-semibold">{title}</span>
+          <span className="truncate font-semibold" title={title}>
+            {title}
+          </span>
           <span className="text-xs tabular text-fg-faint">
             {open ? t('shell.recent.active') : t('frame.starters.factors', { n: saved.model.factors.length })}
           </span>
