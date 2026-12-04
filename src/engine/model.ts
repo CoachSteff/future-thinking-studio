@@ -12,6 +12,7 @@ import {
   type WalkthroughStep,
 } from './types';
 import { MAX_FORMULA } from './formula';
+import { MAX_SERIES_LABEL, normalizeSeries } from './series';
 
 type Loose = Record<string, unknown>;
 const TINT_IDS: FactorTint[] = ['none', 'blue', 'teal', 'green', 'yellow', 'amber', 'coral', 'pink', 'purple'];
@@ -163,6 +164,16 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
     if (!v1 && f.max === null) factor.max = null;
     else if (!v1 && finite(f.max)) factor.max = f.max;
     if (!v1 && typeof f.formula === 'string' && f.formula.trim()) factor.formula = f.formula.trim().slice(0, MAX_FORMULA);
+    if (!v1 && isObj(f.data)) {
+      const d = f.data;
+      const label = (v: unknown) => str(v, '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_SERIES_LABEL);
+      factor.data = { mode: d.mode === 'compare' ? 'compare' : 'follow', source: label(d.source), column: label(d.column) };
+      if (d.showOnChart === true) factor.data.showOnChart = true;
+      if (Array.isArray(d.points)) {
+        const points = normalizeSeries(d.points.filter((p) => Array.isArray(p) && finite(p[0]) && finite(p[1])));
+        if (points.length) factor.data.points = points;
+      }
+    }
     // A starting value outside its own limits starts at the limit.
     factor.initial = Math.min(factor.max ?? Infinity, Math.max(factor.min === null ? -Infinity : factor.min ?? 0, factor.initial));
     return [factor];

@@ -39,6 +39,24 @@ export interface Factor {
    * percentages on its arrows (see `formula.ts`). Ignored on a stock.
    */
   formula?: string;
+  /**
+   * An uploaded data series (B-048, hosted edition). With mode 'follow' the variable is a data variable: its value
+   * at each time unit is the series, interpolated (see `seriesAt`), and its causes play no part. With 'compare' it
+   * runs as modelled and the chart shows the series beside it. Share links and exported files leave `points` out
+   * (`withoutSeries`); a data variable without them runs at its starting value.
+   */
+  data?: FactorData;
+}
+
+export interface FactorData {
+  mode: 'follow' | 'compare';
+  /** The file's name and the value column's header, as plain text from the file: shown, never interpreted. */
+  source: string;
+  column: string;
+  /** Show the series as reference dots on the chart "Behaviour over time". */
+  showOnChart?: boolean;
+  /** [time, value] pairs, rising in time with no repeats (`normalizeSeries`). Absent once shared or exported. */
+  points?: [number, number][];
 }
 
 export type FactorKind = 'stock' | 'auxiliary';

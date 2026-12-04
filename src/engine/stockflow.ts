@@ -1,6 +1,7 @@
 import { bindFormula, evaluate, type Clock, type Node } from './formula';
 import { scaleOf } from './quantity';
 import { streamOf } from './random';
+import { isDataVariable, seriesAt } from './series';
 import { signOf, type CausalLink, type DetectedLoop, type Factor, type LinkDelay, type LinkStrength, type LiveNudge, type ScenarioModel, type ScenarioOverride, type SimulationResult } from './types';
 
 /**
@@ -223,10 +224,13 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const n = factors.length;
   const index = new Map(factors.map((f, i) => [f.id, i]));
 
-  const links = model.links.filter((l) => index.has(l.source) && index.has(l.target) && l.source !== l.target);
+  // A data variable (B-048) is its uploaded series, or its starting value without one: its causes play no part.
+  const data = factors.map((f) => (isDataVariable(f) ? (f.data?.points ?? []) : null));
+  const valid = model.links.filter((l) => index.has(l.source) && index.has(l.target) && l.source !== l.target);
+  const links = valid.filter((l) => !data[index.get(l.target)!]);
   const incoming: CausalLink[][] = factors.map(() => []);
   for (const l of links) incoming[index.get(l.target)!].push(l);
-  const kind = factors.map((f, i) => kindOf(f, incoming[i].length > 0));
+  const kind = factors.map((f, i): Kind => (data[i] ? 'auxiliary' : kindOf(f, incoming[i].length > 0)));
   // Levels that hold their loop's time accumulate; every other level follows its causes at once (see `kindOf`).
   const accumulating = accumulators(factors, links, kind, index);
 
@@ -241,8 +245,9 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   // A hard clamp, kept on purpose (B-067): a soft saturation would reshape every curve before the prediction
   // baseline of B-071. The chart marks a variable held at its limit instead (`heldSpans` in limits.ts), so a
   // reinforcing loop that hits 100 is not read as a balancing plateau.
-  const lo = Float64Array.from(factors, (f) => (noLimits ? -RUNAWAY : Math.max(-RUNAWAY, lower(f))));
-  const hi = Float64Array.from(factors, (f) => (noLimits ? RUNAWAY : Math.min(RUNAWAY, upper(f))));
+  // A series is read as it is, outside the variable's own limits too.
+  const lo = Float64Array.from(factors, (f, i) => (noLimits || data[i]?.length ? -RUNAWAY : Math.max(-RUNAWAY, lower(f))));
+  const hi = Float64Array.from(factors, (f, i) => (noLimits || data[i]?.length ? RUNAWAY : Math.min(RUNAWAY, upper(f))));
   // An index has a middle and a range; a cause is read against them by a level. A variable with a unit is
   // read as its change from its model value, as a share of its scale. Without limits they are read the same way.
   const index01 = factors.map((f) => isIndex(f) && Number.isFinite(lower(f)) && Number.isFinite(upper(f)));
@@ -325,7 +330,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
 
   // An auxiliary with a valid formula computes from it; each name reads the cause as its arrow passes it on.
   const formulas: ({ ast: Node; slots: number[] } | null)[] = factors.map((f, i) => {
-    if (kind[i] !== 'auxiliary') return null;
+    if (kind[i] !== 'auxiliary' || data[i]) return null;
     const bound = bindFormula(model, f.id);
     if (!bound || !('ast' in bound)) return null;
     return { ast: bound.ast, slots: bound.sources.map((id) => incoming[i].findIndex((l) => l.source === id)) };
@@ -363,7 +368,11 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       let x: number;
       const formula = formulas[i];
-      if (formula) {
+      const series = data[i];
+      if (series) {
+        // A pulse shifts a data variable for good, as it shifts an auxiliary's own level.
+        x = (seriesAt(series, clock.time) ?? start[i]) + base[i] - reference[i];
+      } else if (formula) {
         clock.stream = streams[i];
         // A pulse shifts the formula's result for good, as it shifts an auxiliary's own level.
         x = evaluate(formula.ast, (k) => seen(inputs[i][formula.slots[k]]), clock) + base[i] - reference[i];
@@ -424,7 +433,10 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
 
   const times: number[] = new Array(steps + 1);
   const values: Record<string, number[]> = Object.fromEntries(factors.map((f) => [f.id, new Array(steps + 1)]));
-  const linkSignals: Record<string, number[]> = Object.fromEntries(links.map((l) => [l.id, new Array(steps + 1)]));
+  // An arrow into a data variable carries nothing.
+  const linkSignals: Record<string, number[]> = Object.fromEntries(
+    valid.map((l) => [l.id, data[index.get(l.target)!] ? new Array(steps + 1).fill(0) : new Array(steps + 1)]),
+  );
   const sorted = [...nudges].sort((a, b) => a.time - b.time);
   let cursor = 0;
 

@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { communityEdition, getEdition, setEdition } from './edition';
 import { translate } from './i18n';
 import type { MessageKey } from './i18n';
+import type { Factor } from './engine/types';
+import { createElement } from 'react';
 
 describe('Editions', () => {
   afterEach(() => setEdition(communityEdition));
@@ -40,5 +42,43 @@ describe('Mounting an edition after the store exists', () => {
     useStudio.getState().syncAddress();
     expect(useStudio.getState().model.meta.title).toBe('In this tab');
     expect(useStudio.getState().screen).toBe('settings');
+  });
+});
+
+describe('The data upload hook (B-048)', () => {
+  const sales = { id: 'sales', label: 'Sales', role: 'dynamic', tint: 'none', initial: 50, inertia: 2, position: { x: 0, y: 0 }, pinnedToChart: false } as const;
+  const panel = async () => {
+    if (typeof window === 'undefined') {
+      const fake = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } as Storage; };
+      Object.assign(globalThis, { localStorage: fake(), sessionStorage: fake(), window: { location: { hash: '' }, addEventListener: () => undefined } });
+    }
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { FactorPanel } = await import('./components/Inspector');
+    return (factor: Factor) => renderToStaticMarkup(createElement(FactorPanel, { factor }));
+  };
+  afterEach(() => setEdition(communityEdition));
+
+  it('renders no upload control in the community edition', async () => {
+    const render = await panel();
+    expect(getEdition().FactorData).toBeUndefined();
+    const html = render(sales);
+    expect(html).toContain('Sales');
+    expect(html).not.toContain('type="file"');
+    expect(html).not.toContain('data-factor-data');
+  });
+
+  it('renders the edition’s own section in the variable’s panel', async () => {
+    const render = await panel();
+    setEdition({
+      id: 'hosted',
+      FactorData: ({ factor }) => createElement('input', { type: 'file', 'data-factor-data': factor.id }),
+    });
+    expect(render(sales)).toContain('data-factor-data="sales"');
+  });
+
+  it('says on a data variable without its series that it runs at its starting value', async () => {
+    const render = await panel();
+    const html = render({ ...sales, data: { mode: 'follow', source: 'a.csv', column: 'A' } });
+    expect(html).toContain('data-data-missing');
   });
 });

@@ -27,6 +27,9 @@ const PAD = { left: 44, right: 96, top: 10, bottom: 22 };
  * Behaviour over time. Lines draw as time passes. The watched factor is the accent line, the others are quiet
  * and labelled at their tip. The prediction, when there is one, is a dashed ghost across the whole horizon.
  */
+/** The most reference dots drawn per uploaded series; a longer series shows every n-th row. */
+const REFERENCE_DOTS = 160;
+
 export function Timeline({
   model,
   result,
@@ -98,7 +101,18 @@ export function Timeline({
   const H = plotH + (bands ? BAND_H + 6 : 0);
   const innerH = plotH - PAD.top - PAD.bottom;
   const sx = (time: number) => PAD.left + (time / horizon) * innerW;
-  const shown = model.factors.filter((f) => f.pinnedToChart || f.id === watchId || f.id === selectedId || f.id === expected?.factorId);
+  // Uploaded series shown as reference data (B-048): the rows inside the run, at most REFERENCE_DOTS per variable.
+  const references = new Map(
+    model.factors.flatMap((f) => {
+      const points = f.data?.showOnChart ? f.data.points?.filter(([time]) => time >= 0 && time <= horizon) : undefined;
+      if (!points?.length) return [];
+      const every = Math.ceil(points.length / REFERENCE_DOTS);
+      return [[f.id, points.filter((_, i) => i % every === 0)] as const];
+    }),
+  );
+  const shown = model.factors.filter(
+    (f) => f.pinnedToChart || f.id === watchId || f.id === selectedId || f.id === expected?.factorId || references.has(f.id),
+  );
   const carrier = expected && model.factors.find((f) => f.id === expected.factorId);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const focusId = hoverId ?? selectedId;
@@ -114,7 +128,7 @@ export function Timeline({
   const toAxis: Record<string, ((v: number) => number) | undefined> = Object.fromEntries(
     shown.map((f) => {
       const raw = result.values[f.id];
-      const extra = f === carrier ? expected!.curve.map(([, v]) => v * scaleOf(f)) : [];
+      const extra = [...(f === carrier ? expected!.curve.map(([, v]) => v * scaleOf(f)) : []), ...(references.get(f.id) ?? []).map(([, v]) => v)];
       return [f.id, raw && (range === 'auto' ? own(raw, extra) : (v: number) => v / scaleOf(f))];
     }),
   );
@@ -127,7 +141,14 @@ export function Timeline({
       ? [0, 1]
       : range === 'full'
       ? [Math.min(0, ...series.map((v) => Math.floor(v))), Math.max(1, ...series.map((v) => Math.ceil(v)))]
-      : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), [...(ghost ?? []), ...(carrier ? expected!.curve : [])]);
+      : fitRange(shown.flatMap((f) => (values[f.id] ? [values[f.id]!] : [])), [
+          ...(ghost ?? []),
+          ...(carrier ? expected!.curve : []),
+          ...[...references].flatMap(([id, points]) => {
+            const f = model.factors.find((x) => x.id === id)!;
+            return points.map(([time, v]): [number, number] => [time / horizon, v / scaleOf(f)]);
+          }),
+        ]);
   const sy = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH;
   const mid = (lo + hi) / 2;
   // The watched line is drawn on top, and the selected or hovered one above that.
@@ -255,6 +276,21 @@ export function Timeline({
             {expected!.title && <title>{expected!.title}</title>}
           </polyline>
         )}
+
+        {[...references].map(([id, points]) => {
+          const f = model.factors.find((x) => x.id === id)!;
+          const axis = toAxis[id];
+          if (!axis) return null;
+          const name = t('data.chart.reference', { name: f.data!.column || f.label });
+          return (
+            <g key={id} data-reference={id} fill="var(--color-surface)" stroke={tintLine(f.tint) ?? 'var(--color-ink-soft)'} strokeWidth={1.5}>
+              <title>{name}</title>
+              {points.map(([time, v]) => (
+                <circle key={time} cx={sx(time).toFixed(1)} cy={sy(axis(v)).toFixed(1)} r={2.5} />
+              ))}
+            </g>
+          );
+        })}
 
         {last > 0 &&
           shown.map((f) => {

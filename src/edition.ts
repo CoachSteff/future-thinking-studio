@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
-import type { ScenarioModel } from './engine/types';
+import type { Factor, ScenarioModel } from './engine/types';
 import type { Locale } from './i18n/locale';
 import type { StudioAction } from './lib/actions';
 
@@ -50,6 +50,12 @@ export interface Edition {
    * edition's library, say. Each one does what a person can do in the edition's own interface.
    */
   actions?: StudioAction[];
+  /**
+   * A section in the selected variable's panel, after "Show in chart": an upload that turns the variable into a data
+   * variable (B-048), say. It sets `factor.data` with `useStudio.getState().updateFactor`; the studio runs, draws and
+   * strips the series from share links and exported files itself.
+   */
+  FactorData?: ComponentType<{ factor: Factor }>;
   /** Extra screens in the sidebar, below the method steps. */
   screens?: ExtraScreen[];
   /** Extra interface text, per language, for the edition's own keys. NL is the fallback. */
