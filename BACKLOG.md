@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 102
+next_id: 103
 last_groomed: 2026-11-30
 ---
 
@@ -72,6 +72,10 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-102 Give the assistant the full briefing: how the studio works and which actions it has  `P1`
+- Added: 2026-12-04 · source: Steff
+- Done when: every question to the hosted assistant carries the studio guide (docs/studio-guide.md), a list of the edition's actions grouped by step, the calculation rules, a hosted part (what it receives, rounds, undo, library and archetypes, conversations, what is out of reach) and the button rules, under the server's 64 KB (tests in both repos).
+- Notes: studio merged locally (3898f99); hosted branch b102 (b74eb66) waits for a studio tag exporting `assistantReference`, then pin, deploy on Steff's go.
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
 - Done: 2026-12-04 · evidence: new starter first-model ("Your first model", Getting started, paceHorizon 6, 4 walkthrough steps) EN/NL/FR, opens from Starter models; firstModel.test.ts: stage 1 drawn on a blank canvas rises monotonically, no earlyLimitHit (Word of mouth 100 at month 12.8/24), stage 2 with a limit arrow levels near 69, last quarter moves 1.3 points; qr margins EN 1712 / NL 1640 / FR 1537; modelKeys now include link.limit (loop and run refresh when an arrow becomes Limits); guide "Your first model" section + 2 shots, projects-starters.png retaken by the lead (e197291); main after merge: tsc, 508/508 tests, build; docs build, 223 links · studio 4b95e6d, docs e64d63f, worker 261204-crisp-copper. Note: stage 2 levels off gently, not as a sharp S-curve (a limit cannot outpace the loop's own growth at this pace).
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
