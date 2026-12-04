@@ -11,10 +11,6 @@ last_groomed: 2026-11-30
 - Notes: today the checkbox, thumbnail and folder select squeeze the title to "Age..."; B-086 made own-model cards one column below lg.
 - Done when: at 1024x768, 1280x800 and 1440x900 an own model's card on Projects shows at least the first 20 characters of its title ("Agency growth & burn" for the agency starter) next to the checkbox and folder menu, measured over CDP as rendered glyph width (Range.getClientRects), not box width; a longer title truncates with an ellipsis and the full title is in a `title` attribute; 820x1180 unchanged (screenshot before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
 - Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-sunny-moon · attempt: 1
-### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
-- Added: 2026-12-04 · source: B-082 worker 261204-plain-hawk
-- Done when: 02-projects.md describes the checkboxes, shift-click range select and deleting several models at once (B-086, src/lib/selection.ts, useLibrary deleteModels); the formula chapter's function table lists random() and normal() with signature and one example each, matching src/engine/formula.ts exactly (argument names, defaults, seeding); `npm run build` and `node scripts/check-links.mjs` pass in the docs repo; deployed with the sprint's release.
-- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-fit-lotus · attempt: 1
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
 - Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
 - Notes: after B-090, so the curve it promises is visible.
@@ -83,6 +79,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
+- Done: 2026-12-04 · evidence: docs b096 c4e28de merged into docs main; 02-projects.md section "Deleting several models at once", 03-models.md table rows + "Chance: random and normal" match formula.ts (seeded, held per time unit, New draw); docs build 0, check-links 218/218 · worker 261204-fit-lotus
 ### B-097 Release studio v0.16.0 and bring hosted's data upload (b048) and guide updates live  `P1`
 - Done: 2026-12-04 · evidence: studio v0.16.0 tagged and pushed (87d5959, 505/505 tests, tsc, build); hosted merged b048, pinned v0.16.0 (119/119, tsc, build, audit 0), pushed bc3dac6, deployed live; live bundle index-BpEtil2y.js = local build, contains "Give it a push" and "Follow the data", live CSP has worker-src blob:; guide main 6d6957c pushed and deployed, /docs/ 200, live pages show "When a loop hits the top early" and "Download as PDF" · Steff's go 2026-12-04 09:04
 ### B-048 Let a variable follow an uploaded data series (hosted edition)  `P2`
