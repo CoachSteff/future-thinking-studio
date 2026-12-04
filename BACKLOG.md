@@ -14,13 +14,6 @@ last_groomed: 2026-11-30
 - Also done when (sprint 261204-high-rose): the studio part is an `Edition` hook exported from src/index.ts, and edition.test.ts proves the community edition renders no upload control; the hosted part lives on hosted branch b048 and is tested against a /tmp copy of hosted with the patched studio package until a studio tag exists (no tag, no push, no merge into hosted main); package-lock pins `read-excel-file` 9.3.20 exactly and `npm audit --omit=dev` lists no high or critical; vitest covers the interpolation (before the first row, between rows, after the last row, duplicate times) and that a share link of a model with a data variable holds no series; one vitest per injection case named above.
 - Started: 2026-12-04
 - Sprint: 261204-high-rose · worker: 261204-strong-bamboo · attempt: 1
-### B-092 Let a participant give a resting loop a push straight from the chart  `P2`
-- Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
-- Done when: on a run where nothing moves, the participant can push one variable up or down in one action (a "Give it a push" button per loop or dragging a chart line) without knowing the words "disturbance" or "pulse"; the push appears as the existing step/nudge mark and Start over clears it; NL/FR/EN; mouse and touch checked; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: builds on FlatNotice in src/steps/simulation.tsx and the step test in src/engine/flat.ts (STEP_POINTS, STEP_TIME).
-- Also done when (sprint 261204-high-rose): the push needs no variable selected first; it uses the existing `run.nudge` mechanism, so the saved model and its share link are unchanged by a push (vitest: model JSON identical before and after); a vitest shows a resting two-variable reinforcing loop moves after one push; the new NL/FR/EN labels contain none of disturbance, pulse, nudge, verstoring, puls, perturbation, impulsion (grep in src/i18n); the control is reachable and usable by keyboard.
-- Started: 2026-12-04
-- Sprint: 261204-high-rose · worker: 261204-lucid-spray · attempt: 1
 ## Ready
 ### B-095 Keep an own model's title readable on its Projects card  `P3`
 - Added: 2026-12-04 · source: B-082 review (guide image projects-my-models.png, 1280x800 viewport at scale 1.5)
@@ -93,6 +86,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-092 Let a participant give a resting loop a push straight from the chart  `P2`
+- Done: 2026-12-04 · evidence: "Give it a push" row (variable list + Up/Down) in the flat-run notice, no selection needed; uses run.nudge via useRun.push, mark at the push time, Start over clears; push.test.ts proves model JSON and share code unchanged and a resting R loop moves; grep of run.push.* labels for disturbance/pulse/nudge/verstoring/puls/perturbation/impulsion is empty; mouse 1440, touch 1180 and 820, keyboard checked (notes/b092); after merge with b089 vitest 489/489, tsc clean, build OK · commit 3c106a2, merged 2871678 (not pushed) · worker 261204-lucid-spray
 ### B-089 Draw the arrow being dragged as the same curve it becomes  `P2`
 - Done: 2026-12-04 · evidence: `linkPreview`/`newLink` in src/canvas/geometry.ts, one path for preview and created link; src/canvas/preview.test.ts 4/4 (card, bullet, return-arrow lens, free end); notes/b089 drag vs released screenshots match (desktop 1440x900, iPad 820x1180 touch); vitest 486/486, tsc clean, build OK · commit 893c59c, merged 53ce4ea (not pushed) · worker 261204-silver-wave
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
