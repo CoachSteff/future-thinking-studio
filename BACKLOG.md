@@ -6,24 +6,36 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-103 Show the number on the initial-value slider  `P1`
 - Added: 2026-12-04 · source: Steff (screenshot: dragging "Initial value" shows only "Very high", no number)
-- Done when: while dragging and at rest, the Inspector's initial-value slider shows the exact value (e.g. "72 · Very high") next to the word, in the variable's unit when it has one; the same for every other slider in the Inspector; works by mouse, keyboard and touch (iPad); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser.
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) while dragging and at rest, every slider in the Inspector shows its exact value next to the word (e.g. "72 · Very high"), in the variable's unit when it has one, with the locale's decimal sign; (2) each slider's `aria-valuetext` contains the number and the word; (3) works by mouse drag, arrow keys and touch (iPad viewport), shown in screenshots in notes/b103/; (4) NL/EN/FR strings present (messages test passes); (5) a unit test covers the label for an index, a stock with a unit, and a decimal value; (6) `npm test`, `npx tsc -b`, `npm run build` pass.
+- Sprint: 261204-sleek-tulip · worker: 261204-aware-clay · attempt: 1
+- Started: 2026-12-04
 ### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
 - Added: 2026-12-04 · source: Steff (Pub 2: the box covers the simulation, cannot be closed, needs too much text)
-- Done when: no text box covers the chart; a Push control (variable picker + up/down) sits in the run controls, always available, and is highlighted (one short line at most) when the run is at rest; any hint left over can be closed and stays closed for that model; pushing still works as in B-092 (`[data-push]` hooks kept or updated with their tests); mouse, keyboard, touch; NL/EN/FR; desktop and iPad screenshots in notes/b104/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: replaces FlatNotice in src/steps/simulation.tsx (B-092).
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) no element overlaps the chart's plot area in any run state (rects measured on desktop 1440x900 and iPad 820x1180, flat and moving runs); (2) a Push control (variable picker + up/down) sits in the run controls, always available, reachable by Tab, operable by Enter/Space and touch; (3) when the run is at rest it is highlighted with at most one short line; (4) any hint left over has a close button and stays closed for that model after reload; (5) the control takes an optional preselected variable (prop or store field) so B-108 can point it at a resting loop; (6) pushing behaves as in B-092 (`useRun.push`), `[data-push*]` hooks kept or their tests updated, new store methods mapped in actions.test.ts; (7) NL/EN/FR; (8) desktop and iPad screenshots of flat and moving runs in notes/b104/; (9) `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: replaces FlatNotice in src/steps/simulation.tsx (B-092). B-105 edits the same file in parallel.
+- Sprint: 261204-sleek-tulip · worker: 261204-airy-rapids · attempt: 1
+- Started: 2026-12-04
 ### B-105 Let the simulation be viewed larger from where it runs  `P1`
 - Added: 2026-12-04 · source: Steff ("we need the ability to expand the simulation")
-- Done when: from the simulation panel on the map, one visible control enlarges the chart (full screen per B-023, or a resizable/expandable panel) and back; Steff can find it without being told (button with label/tooltip, not hidden in a menu); check first why the existing B-023 full-screen button was missed in Pub 2 and record it in Notes; NL/EN/FR; desktop and iPad; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-023 added a full-screen chart dialog on 2026-12-01.
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) Notes record why the B-023 full-screen button was missed in Pub 2 (its size, place, label and visibility measured at 1440x900); (2) the simulation panel shows one enlarge control with a visible text label at desktop width (icon plus tooltip and aria-label where space is short), inside the viewport without scrolling at 1440x900 and on iPad 820x1180 (rect measured); (3) it opens the larger view and one control or Escape returns, focus returns to the button; (4) NL/EN/FR; (5) desktop and iPad screenshots in notes/b105/; (6) `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: B-023 added a full-screen chart dialog on 2026-12-01 (simulation.tsx `fullScreen`). B-104 edits the same file in parallel.
+- Sprint: 261204-sleek-tulip · worker: 261204-alert-thistle · attempt: 1
+- Started: 2026-12-04
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Added: 2026-12-04 · source: Steff (Pub 2, built with the assistant, ran flat)
-- Done when: the assistant briefing (docs/model-rules.md / assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse, and says in one sentence what it pushed and why; tested in the hosted mock (`?mock=assistant`) by asking it to build a small pub model: the first run moves; the briefing stays under the 54 KB studio share (test passes); `npm test` passes.
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) docs/model-rules.md (and so assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse and says in one sentence what it pushed and why; (2) a studio test asserts that rule is in assistantReference() and the studio share stays < 54 KB; (3) offline eval: the full reference plus the prompts "build a small model of a pub", "...of a school", "...of a webshop" sent to an LLM (call_llm), the returned actions applied to an empty model and run through the engine: 3 of 3 first runs are not flat (`isFlatRun` false), transcripts and script in notes/b106/; (4) `npm test` passes. The live check against the deployed assistant is Steff's, after release.
+- Notes: the hosted mock (`?mock=assistant`) is an in-memory API, not a real model, so it cannot prove (3).
+- Sprint: 261204-sleek-tulip · worker: 261204-amber-pulsar · attempt: 1
+- Started: 2026-12-04
 ### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
 - Added: 2026-12-04 · source: session 261204-fit-pulsar (Steff agreed)
-- Done when: the slider, card and help texts name 50 as the normal/current situation ("as today" / "zoals vandaag" / "comme aujourd'hui"), so "nothing changes until something changes" reads naturally; the user guide and model rules use the same words; NL/EN/FR; `npm test` passes.
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) the slider, card and help texts name 50 as the current situation ("as today" / "zoals vandaag" / "comme aujourd'hui"); a grep for "middle"/"midden"/"milieu" in src/i18n and docs/model-rules.md finds no use for the value 50 (list kept hits in notes/b107/); (2) the user guide (future-thinking-studio-docs, own branch b107) uses the same words; (3) NL/EN/FR; (4) studio `npm test`, `npx tsc -b`, `npm run build` and the docs build pass.
+- Notes: B-103 changes the same slider label and B-106 edits docs/model-rules.md in parallel; keep wording edits minimal to merge cleanly.
+- Sprint: 261204-sleek-tulip · worker: 261204-rapid-poplar · attempt: 1
+- Started: 2026-12-04
+## Ready
 ### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
 - Added: 2026-12-04 · source: session 261204-fit-pulsar
 - Done when: when a run moves but every variable of a feedback loop stays within FLAT_POINTS, that loop is marked (on the map and/or dominance strip) with a one-line hint and the Push control of B-104 preselects one of its variables; unit test on a model with one moving and one resting loop; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
