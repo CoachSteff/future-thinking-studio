@@ -165,10 +165,24 @@ export function accumulators(factors: Factor[], links: CausalLink[], kind: Kind[
   return acc;
 }
 
-export const linkRate = (link: CausalLink, targetKind: Kind): number =>
-  link.rate ?? (targetKind === 'stock' ? STOCK_RATE : targetKind === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
+/**
+ * A simple choice's rate. Into a stock it is a share per time unit, so it slows with the model's pace (B-090); into a
+ * level or auxiliary it is a share of a push and has no time in it. A rate set behind ƒx is exact and never scaled.
+ */
+export const linkRate = (link: CausalLink, targetKind: Kind, pace = 1): number =>
+  link.rate ?? (targetKind === 'stock' ? STOCK_RATE[link.strength] / pace : (targetKind === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength]);
 
-export const linkDelay = (link: CausalLink): number => Math.max(0, link.delayTime ?? DELAY_TIME[link.delay]);
+/** A delay in time units: the simple choice stretched by the model's pace (B-090), or the exact time set behind ƒx. */
+export const linkDelay = (link: CausalLink, pace = 1): number => Math.max(0, link.delayTime ?? DELAY_TIME[link.delay] * pace);
+
+/**
+ * How many times slower than the constants above a model's clock runs (B-090): its horizon over the horizon its pace
+ * is set for, `meta.paceHorizon`; 1 when it states none (experiment, B-090 stopped). Every simple time constant scales with it
+ * (`LEVEL_TIME`, `DELAY_TIME`, `LOOP_CLOSURE_DELAY`, and `STOCK_RATE` inversely), so the whole clock stretches with
+ * the run and a loop keeps its proportions on the chart whatever the horizon.
+ */
+export const paceOf = (meta: ScenarioModel['meta']): number => (meta.paceHorizon ? clampHorizon(meta.horizon) / meta.paceHorizon : 1);
+const clampHorizon = (h: number) => Math.max(4, Math.min(120, h || 24));
 
 /** Beyond this a value only means "runs away"; capping it keeps the numbers (and the chart) finite. */
 export const RUNAWAY = 1e9;
@@ -198,7 +212,8 @@ export const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isInd
 export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {}): SimulationResult {
   const { overrides = {}, nudges = [], loops = [], noLimits = false } = options;
   const dt = Math.max(0.05, Math.min(0.5, model.meta.dt || 0.1));
-  const horizon = Math.max(4, Math.min(120, model.meta.horizon || 24));
+  const horizon = clampHorizon(model.meta.horizon);
+  const pace = paceOf(model.meta);
   const steps = Math.round(horizon / dt);
   const factors = model.factors;
   const n = factors.length;
@@ -263,10 +278,10 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const delayed: { src: number; tau: number; into: Kind | 'loop' | 'limit' }[] = [];
   const inputs: In[][] = incoming.map((list, i) =>
     list.map((l) => {
-      const tau = linkDelay(l);
+      const tau = linkDelay(l, pace);
       const limit = l.limit === true;
       const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau, into: limit ? 'limit' : kind[i] }) - 1 : -1;
-      return { src: index.get(l.source)!, gain: limit ? 0 : (l.polarity * linkRate(l, kind[i])) / 100, slot, limit };
+      return { src: index.get(l.source)!, gain: limit ? 0 : (l.polarity * linkRate(l, kind[i], pace)) / 100, slot, limit };
     }),
   );
   /**
@@ -295,7 +310,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       state[i] = 1;
       for (const inp of inputs[i]) {
         if (inp.slot >= 0 || kind[inp.src] !== 'auxiliary') continue;
-        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY, into: 'loop' }) - 1;
+        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY * pace, into: 'loop' }) - 1;
         else if (state[inp.src] === 0) visit(inp.src);
       }
       state[i] = 2;
@@ -373,7 +388,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       if (kind[i] === 'level') {
         for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * push(inp.src, seen(inp)) * span[i];
-        flow /= LEVEL_TIME;
+        flow /= LEVEL_TIME * pace;
       } else {
         for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * pourInto(i, inp.src, seen(inp));
       }
