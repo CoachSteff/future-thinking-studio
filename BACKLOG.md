@@ -6,26 +6,44 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
-### B-088 Give dropdown menus and popovers a shadow  `P3`
-- Added: 2026-12-04 · source: Steff (screenshot: the hosted avatar menu over the framing panel, no shadow in dark mode)
-- Done when: every floating menu and popover (avatar menu, Share menu, the sidebar's "…" menus, context menus, select-like popovers) casts one shared soft shadow (a token in tokens.css) that is visible in light and dark; it is a menu shadow, independent of the Card shadows setting; browser-checked in the community edition and the hosted mock, light and dark.
 ### B-087 Link to the user guide from the sidebar and the user menu  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: the sidebar (in full and as the icon rail, with a tooltip) and the hosted edition's avatar menu each have a "Documentation" item (NL/EN/FR labels) that opens the deployed user guide in a new tab (`rel="noopener"`), on the guide's language page where one exists, else the English one; the URL is one constant, allowed by the hosted CSP if it needs to be; reachable by keyboard and by touch (44 px); i18n key test passes; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in the community edition and the hosted mock.
 - Notes: the guide's URL is not in the studio source yet; take it from the docs repo's deploy config.
+- Sharpened (sprint 261204-noble-nova): the guide exists in English only (VitePress base `/docs/`), so every language opens `https://futurethinkingstudio.coachsteff.live/docs/`, held in one exported constant; the item is an `<a target="_blank" rel="noopener">` whose accessible name says it opens in a new tab; a unit test asserts the constant, `target` and `rel` on the rendered link; the hosted CSP needs no change for a top-level navigation, and the worker states it checked that; hosted `npm test`, `npx tsc -b` pass against the patched studio (copy-to-/tmp method); screenshots of the sidebar (full and rail) and the avatar menu in the worker's notes/b087/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-vast-titanium · attempt: 1
 ### B-086 Select several models on Projects and delete them at once  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: on Projects you can select several of your own models (a checkbox per card, plus Shift-click for a range and Select all), a bar shows "N selected" with Delete and Cancel; Delete asks one confirmation naming the count, then removes them all through `deleteModel` (also in the edition's own projects list, e.g. hosted Mijn modellen via `projects.actions`); starters and folders cannot be selected for deletion; deleting the open model leaves an empty model with no console error; works by touch with 44 px targets; labels in NL, EN and FR (i18n key test passes); a unit test deletes several models in one call; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
+- Sharpened (sprint 261204-noble-nova): while selecting, a click on a card toggles it instead of opening it, Escape cancels, Space toggles the focused checkbox, and the "N selected" count is announced (`aria-live="polite"`); the confirmation names the count in NL/EN/FR; the unit test deletes three models in one call and checks the library holds the rest; hosted Mijn modellen checked in the mock only (no real account touched); screenshots in notes/b086/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-refined-blossom · attempt: 1
 ### B-083 Put the positive option of every Settings toggle on the right  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: every two-way choice in Settings (and the edition's own sections) shows the negative option (Off, inactive, No) on the left and the positive one (On, active, Yes) on the right, in NL, EN and FR; the stored values and defaults are unchanged; checked in the browser in light and dark.
+- Sharpened (sprint 261204-noble-nova): a render test walks every two-way control in SettingsStep and asserts the first option is the negative one; stored preference values and defaults unchanged (existing preference tests pass untouched); light and dark screenshots in notes/b083/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
 ### B-084 Make the Language setting a dropdown  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: Settings > Language offers NL, EN and FR in a native select instead of a segmented control; picking one still changes the studio live and survives a reload; 44 px tall under `(pointer: coarse)`; checked in the browser in all three languages.
+- Sharpened (sprint 261204-noble-nova): only the Settings row changes, the top-bar LanguageSwitch stays; the select has a visible label tied to it (`<label for>`), names each language in its own language (Nederlands, English, Français); a test changes the select and asserts the language changed; screenshots in notes/b083/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
 ### B-085 Align every Settings control on the right of its row  `P2`
 - Added: 2026-12-04 · source: Steff (screenshots: Exporting images had Colours and Copyright line controls under the text but Shadows on the right; About had the AGPL link under the text but CC BY-SA and GitHub on the right)
 - Done when: in every Settings section (General, Modelling, Exporting images, About, and the hosted edition's own) each row's toggle, select or link sits right of its title and description, top-aligned, whatever the length of the description; on a phone width (402 px) rows may stack but consistently; checked in the browser in NL, EN and FR at 1440x900 and 820x1180.
+- Sharpened (sprint 261204-noble-nova): one shared row layout (title and description left, control right, top-aligned) used by every Settings row including the hosted edition's sections; checked by measuring each control's left edge per section over CDP (all equal within 1 px at 1440x900 and 820x1180) and screenshots in notes/b083/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
+### B-088 Give dropdown menus and popovers a shadow  `P3`
+- Added: 2026-12-04 · source: Steff (screenshot: the hosted avatar menu over the framing panel, no shadow in dark mode)
+- Done when: every floating menu and popover (avatar menu, Share menu, the sidebar's "…" menus, context menus, select-like popovers) casts one shared soft shadow (a token in tokens.css) that is visible in light and dark; it is a menu shadow, independent of the Card shadows setting; browser-checked in the community edition and the hosted mock, light and dark.
+- Sharpened (sprint 261204-noble-nova): one token `--shadow-menu` defined for light and dark in tokens.css (dark needs a darker, larger shadow plus a 1 px border-colour edge, since a dark shadow on a dark page is invisible); every floating menu found by grepping `role="menu"`, popovers and the hosted AccountButton uses it; a test reads tokens.css and asserts the token in both themes; computed `box-shadow` of each menu read over CDP is non-`none` in light and dark; screenshots in notes/b088/.
+- Started: 2026-12-04
+- Sprint: 261204-noble-nova · worker: 261204-apt-inlet · attempt: 1
+## Ready
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
 - Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
 - Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
