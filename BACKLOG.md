@@ -6,11 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
-- Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
-- Notes: after B-090, so the curve it promises is visible.
-- Done when: a guided "first model" walkthrough (a new starter with walkthrough steps, opened from the template picker) has a newcomer draw two variables, close a reinforcing loop, push it and read the curve, then add a balancing arrow and see it level off; every step text exists in EN, NL and FR (i18n completeness test passes); an engine test builds the model each stage describes and asserts stage 1 rises monotonically with no earlyLimitHit (src/engine/pace.ts) and stage 2 levels off (last quarter of the run changes less than 5 % of the range); `qr.test.ts` passes for the new starter's share link in all three languages; the user guide mentions it (docs branch b093, build + check-links pass); `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser with a screenshot per step.
-- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-crisp-copper · attempt: 1
 ## Ready
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
@@ -77,6 +72,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
+- Done: 2026-12-04 · evidence: new starter first-model ("Your first model", Getting started, paceHorizon 6, 4 walkthrough steps) EN/NL/FR, opens from Starter models; firstModel.test.ts: stage 1 drawn on a blank canvas rises monotonically, no earlyLimitHit (Word of mouth 100 at month 12.8/24), stage 2 with a limit arrow levels near 69, last quarter moves 1.3 points; qr margins EN 1712 / NL 1640 / FR 1537; modelKeys now include link.limit (loop and run refresh when an arrow becomes Limits); guide "Your first model" section + 2 shots, projects-starters.png retaken by the lead (e197291); main after merge: tsc, 508/508 tests, build; docs build, 223 links · studio 4b95e6d, docs e64d63f, worker 261204-crisp-copper. Note: stage 2 levels off gently, not as a sharp S-curve (a limit cannot outpace the loop's own growth at this pace).
 ### B-028 Keep the variable panel from hiding the map in iPad portrait  `P3`
 - Done: 2026-12-04 · evidence: below 64rem the panel is a bottom sheet (45 % of map height, grab handle), the map pans via new CanvasApi.reveal so the selection and linked cards sit between tools and sheet; agency starter, CDP touch, 820x1180 and 402x874, Active clients (7 links), Team workload, Marketing push: 0 px² overlap, also after pre-panning under sheet/tools; dismiss by swipe, close button, empty-map tap, Escape; 1440x900 panel rect 1136,52,304x848 identical to main; tsc, 505/505 tests, build · commit b044376, worker 261204-smart-harbor
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
