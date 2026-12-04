@@ -38,11 +38,12 @@ const Card = ({ children }: { children: ReactNode }) => (
   <div className="rounded-[var(--radius-lg)] border border-line bg-card px-4">{children}</div>
 );
 
+/** Off on the left, On on the right, as in every two-way choice in Settings. */
 function OnOff({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const { t } = useT();
   return (
     <Segmented label={label}>
-      {[true, false].map((v) => (
+      {[false, true].map((v) => (
         <SegmentedOption key={String(v)} pressed={value === v} title={t(v ? 'settings.on' : 'settings.off')} onClick={() => onChange(v)}>
           {t(v ? 'settings.on' : 'settings.off')}
         </SegmentedOption>
