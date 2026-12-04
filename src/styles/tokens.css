@@ -113,6 +113,13 @@
   --shadow-md: 0 4px 16px rgba(27, 26, 23, 0.08);
   --shadow-lg: 0 12px 32px rgba(27, 26, 23, 0.10);
 
+  /* Studio addition: every floating menu and popover. Not the Card shadows
+     setting (--card-shadow), which only styles cards on the canvas. Dark
+     overrides it below: a warm-grey shadow vanishes on a dark page. */
+  --shadow-menu: 0 2px 6px rgba(27, 26, 23, 0.08), 0 12px 32px rgba(27, 26, 23, 0.14);
+  --shadow-menu-dark: 0 0 0 1px var(--color-border-strong), 0 4px 12px rgba(0, 0, 0, 0.4),
+    0 16px 48px rgba(0, 0, 0, 0.6);
+
   /* --- Layout ------------------------------------------------------------ */
   --measure:        68ch;   /* readable line length                         */
   --container-max:  1100px; /* page content width                           */
@@ -127,4 +134,10 @@
      3:1 (WCAG 2.2): #00BFFF does on dark (5.4:1) but not on light (2.0:1), so
      the light-mode ring adds a 1px ink edge inside the blue to stay visible. */
   --focus-ring: 0 0 0 1px var(--color-ink), 0 0 0 4px var(--color-signature);
+}
+
+/* Dark menus: the darker, larger shadow plus a 1px edge in the border colour. */
+:root[data-theme="dark"] { --shadow-menu: var(--shadow-menu-dark); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --shadow-menu: var(--shadow-menu-dark); }
 }

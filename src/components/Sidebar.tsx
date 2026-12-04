@@ -200,7 +200,7 @@ export function Sidebar() {
 // Roomy rows on a rounded card, as in the reference; the focused row carries the studio's own focus ring.
 const menuItem =
   'flex w-full items-center gap-3 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-2 text-left text-sm text-fg hover:bg-canvas-alt focus-visible:bg-canvas-alt';
-const menuBox = 'z-30 w-max min-w-52 rounded-[var(--radius-lg)] border border-line bg-card p-1.5 shadow-[var(--shadow-lg)]';
+const menuBox = 'z-30 w-max min-w-52 rounded-[var(--radius-lg)] border border-line bg-card p-1.5 shadow-[var(--shadow-menu)]';
 
 /** A folder with a small round arrow badge: "Move to project". */
 const FolderMove = () => (
