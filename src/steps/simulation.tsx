@@ -182,6 +182,11 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const [fullScreen, setFullScreen] = useState(false);
+  const enlargeButton = useRef<HTMLButtonElement>(null);
+  const shrink = () => {
+    setFullScreen(false);
+    requestAnimationFrame(() => enlargeButton.current?.focus({ preventScroll: true }));
+  };
   const patchModel = useStudio((s) => s.patchModel);
   const random = useMemo(() => usesRandom(model), [model.factors]);
   const [testing, setTesting] = useState(false);
@@ -240,14 +245,18 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           <ChevronDown className="size-4" aria-hidden />
         </button>
         <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+        {/* B-105: a word on it from lg up; below that the same pill as an icon, with tooltip and aria-label. */}
         <button
+          ref={enlargeButton}
           type="button"
-          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+          data-enlarge
+          className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 py-1.5 text-sm font-semibold text-fg transition-colors hover:bg-canvas-alt max-lg:px-2"
           onClick={() => setFullScreen(true)}
           title={t('run.chart.fullscreen')}
           aria-label={t('run.chart.fullscreen')}
         >
           <Maximize2 className="size-3.5" aria-hidden />
+          <span className="hidden lg:inline">{t('run.chart.enlarge')}</span>
         </button>
         <Segmented label={t('run.chart.range')}>
           {(['auto', 'fit', 'full'] as const).map((value) => (
@@ -361,7 +370,11 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
       <PaceNote sim={sim} onNoLimits={() => setNoLimits(true)} />
       {expected && <ExpectedNote sim={sim} />}
       {fullScreen && (
-        <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
+        <ChartDialog
+          title={t('run.chart.title')}
+          onClose={shrink}
+          back={{ label: t('run.chart.shrink'), title: t('run.chart.shrinkHint') }}
+        >
           <div className="relative size-full">
             <Timeline {...chart} fill />
             {sim.flat && <FlatNotice sim={sim} />}
