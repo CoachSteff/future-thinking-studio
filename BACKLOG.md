@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 90
+next_id: 94
 last_groomed: 2026-11-30
 ---
 
@@ -38,6 +38,23 @@ last_groomed: 2026-11-30
 - Started: 2026-12-04
 - Sprint: 261204-noble-nova · worker: 261204-apt-inlet · attempt: 1
 ## Ready
+### B-090 Pace loops to the run's horizon, so a push shows a visible curve instead of a wall at 100  `P1`
+- Added: 2026-12-04 · source: Steff, playing a first-time participant (session 261204-coral-maple)
+- Problem: on a new model (24 months, normal arrows, no delay) a two-variable reinforcing loop with one variable at 75 is full at 100 by month 5 and flat for the other 19; at 60 with gentle arrows still full by month 6. The loop doubles its distance from 50 every ~1.7 months, so the exponential part fills a fifth of the chart and reads as "jumps to the top", not as accelerating growth.
+- Done when: `LEVEL_TIME`, `DELAY_TIME` (and `LOOP_CLOSURE_DELAY` if needed) scale with the model's horizon from a reference horizon, so every time constant stretches together and archetype shapes keep their proportions; on the default 24-month model a +10 push or a variable at 75 in a two-variable normal R loop bends visibly upward and reaches 100 no earlier than ~60 % of the run (numbers in the commit); conformance (a)/(b)/(c) all pass with KNOWN_FAILING empty and the step test no worse than 13/15 (each case states the horizon it was tuned at); starters behave as before by eye, share-code hash changes listed; docs/model-rules.md updated (the "divided by 4" rule and delay times); hosted archetypes re-checked (they run on the exact rule, see B-080); `npm test`, `npx tsc -b`, `npm run build` pass. Minor release.
+- Notes: probe in session 261204-coral-maple: A at 75 gives B 82.5 at t0 and both at 100 by t5; all at 50 stays flat (correct, handled by FlatNotice). Constants in src/engine/stockflow.ts lines 10-37. Alternative if scaling is rejected: a fixed slower LEVEL_TIME, but that breaks the B-076/B-078 tuning, so scaling the whole clock is preferred.
+### B-091 Say in plain words when a variable hits the top or bottom of its scale, with one click to see it without limits  `P2`
+- Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
+- Done when: when an index sits at 0 or 100 for part of the run, the Simulate step shows one plain sentence per run naming the variable and the moment ("Customers reach the top of the scale in month 9"), with a button that shows the run without limits (the existing `noLimits` option) and a way back; NL/FR/EN texts; not shown on a flat run or while a disturbance test runs; checked in the browser on desktop and iPad emulation; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: best after B-090, which makes hitting the ceiling rarer and later.
+### B-092 Let a participant give a resting loop a push straight from the chart  `P2`
+- Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
+- Done when: on a run where nothing moves, the participant can push one variable up or down in one action (a "Give it a push" button per loop or dragging a chart line) without knowing the words "disturbance" or "pulse"; the push appears as the existing step/nudge mark and Start over clears it; NL/FR/EN; mouse and touch checked; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: builds on FlatNotice in src/steps/simulation.tsx and the step test in src/engine/flat.ts (STEP_POINTS, STEP_TIME).
+### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
+- Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
+- Done when: a short guided walkthrough (starter or Present walkthrough) has a newcomer draw two variables, close a reinforcing loop, push it and read the curve, then add a balancing arrow and see it level off; NL/FR/EN; its share link fits the QR margin test; mentioned in the user guide.
+- Notes: after B-090, so the curve it promises is visible.
 ### B-089 Draw the arrow being dragged as the same curve it becomes  `P2`
 - Added: 2026-12-04 · source: Steff (screenshot: the dashed preview from Promotie runs straight, while the finished Omzet → Promotie arrow is curved)
 - Done when: while dragging a new arrow (mouse and touch), the dashed preview bows with the same `DEFAULT_CURVATURE` and side as the arrow that is created on release (including the lens a return arrow gets), ending in the pointer and snapping to the target card's edge as the real arrow does; the arrow created on release sits exactly where the preview was; desktop and iPad emulation checked in the browser; `npm test`, `npx tsc -b`, `npm run build` pass.
