@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-088 Give dropdown menus and popovers a shadow  `P3`
-- Added: 2026-12-04 · source: Steff (screenshot: the hosted avatar menu over the framing panel, no shadow in dark mode)
-- Done when: every floating menu and popover (avatar menu, Share menu, the sidebar's "…" menus, context menus, select-like popovers) casts one shared soft shadow (a token in tokens.css) that is visible in light and dark; it is a menu shadow, independent of the Card shadows setting; browser-checked in the community edition and the hosted mock, light and dark.
-- Sharpened (sprint 261204-noble-nova): one token `--shadow-menu` defined for light and dark in tokens.css (dark needs a darker, larger shadow plus a 1 px border-colour edge, since a dark shadow on a dark page is invisible); every floating menu found by grepping `role="menu"`, popovers and the hosted AccountButton uses it; a test reads tokens.css and asserts the token in both themes; computed `box-shadow` of each menu read over CDP is non-`none` in light and dark; screenshots in notes/b088/.
-- Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-apt-inlet · attempt: 1
 ## Ready
 ### B-090 Pace loops to the run's horizon, so a push shows a visible curve instead of a wall at 100  `P1`
 - Added: 2026-12-04 · source: Steff, playing a first-time participant (session 261204-coral-maple)
@@ -99,6 +93,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-088 Give dropdown menus and popovers a shadow  `P3`
+- Done: 2026-12-04 · evidence: --shadow-menu in tokens.css (dark: 1 px border-strong edge + larger black shadow, also under system dark); used by Share menu, sidebar "…"/context/move menus, predict and compare cards, held-at-limit popover, hosted avatar menu (fallback to --shadow-lg on the v0.14.0 pin); menuShadow.test.ts 3/3; worker CDP: computed box-shadow non-none 36/36 studio and 42/42 hosted, Card shadows on and off; lead checked screenshots notes/b088/ (share dark, hosted avatar dark) and re-ran studio `npm test` 474/474, `tsc -b`, build, hosted `npm test` 107/107 + `tsc -b` on both mains after merge · studio 02b52c0 merge 6fdd3bf; hosted 6b87952 merge a42b0f1
+- Notes: the worker's own hosted run showed 23/23 but 5 test files failed to load (Vite denies files through a symlinked node_modules); lead's run on hosted main is the evidence.
 ### B-083 Put the positive option of every Settings toggle on the right  `P2`
 - Done: 2026-12-04 · evidence: Off|On (Uit|Aan, Désactivé|Activé) for card shadows, export shadows, copyright line; Light|Dark and polarity are not yes/no and keep their order; SettingsStep.test.tsx walks every two-option control in NL/EN/FR (fails on old order per worker); stored values unchanged · commit 85f10ab; lead checked screenshots notes/b083/ (studio NL light, EN dark, FR light, EN About; hosted EN export, NL dark charts) and re-ran `npm test` 471/471, `tsc -b`, build on main after merge e97019f
 ### B-084 Make the Language setting a dropdown  `P2`
