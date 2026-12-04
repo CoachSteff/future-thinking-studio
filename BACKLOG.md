@@ -1,12 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 87
+next_id: 88
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-087 Link to the user guide from the sidebar and the user menu  `P2`
+- Added: 2026-12-04 · source: Steff
+- Done when: the sidebar (in full and as the icon rail, with a tooltip) and the hosted edition's avatar menu each have a "Documentation" item (NL/EN/FR labels) that opens the deployed user guide in a new tab (`rel="noopener"`), on the guide's language page where one exists, else the English one; the URL is one constant, allowed by the hosted CSP if it needs to be; reachable by keyboard and by touch (44 px); i18n key test passes; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in the community edition and the hosted mock.
+- Notes: the guide's URL is not in the studio source yet; take it from the docs repo's deploy config.
 ### B-086 Select several models on Projects and delete them at once  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: on Projects you can select several of your own models (a checkbox per card, plus Shift-click for a range and Select all), a bar shows "N selected" with Delete and Cancel; Delete asks one confirmation naming the count, then removes them all through `deleteModel` (also in the edition's own projects list, e.g. hosted Mijn modellen via `projects.actions`); starters and folders cannot be selected for deletion; deleting the open model leaves an empty model with no console error; works by touch with 44 px targets; labels in NL, EN and FR (i18n key test passes); a unit test deletes several models in one call; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
