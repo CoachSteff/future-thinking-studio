@@ -11,7 +11,8 @@ last_groomed: 2026-11-30
 - Done when: on Projects you can select several of your own models (a checkbox per card, plus Shift-click for a range and Select all), a bar shows "N selected" with Delete and Cancel; Delete asks one confirmation naming the count, then removes them all through `deleteModel` (also in the edition's own projects list, e.g. hosted Mijn modellen via `projects.actions`); starters and folders cannot be selected for deletion; deleting the open model leaves an empty model with no console error; works by touch with 44 px targets; labels in NL, EN and FR (i18n key test passes); a unit test deletes several models in one call; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
 - Sharpened (sprint 261204-noble-nova): while selecting, a click on a card toggles it instead of opening it, Escape cancels, Space toggles the focused checkbox, and the "N selected" count is announced (`aria-live="polite"`); the confirmation names the count in NL/EN/FR; the unit test deletes three models in one call and checks the library holds the rest; hosted Mijn modellen checked in the mock only (no real account touched); screenshots in notes/b086/.
 - Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-refined-blossom · attempt: 1
+- Sprint: 261204-noble-nova · worker: 261204-refined-blossom · attempt: 2
+- Notes: attempt 1 (studio d5bfbbc, hosted 1d9acef) passes every line except 5 in hosted: deleting the open model left it on the canvas; sent back (hosted single and bulk delete must leave an empty model).
 ### B-083 Put the positive option of every Settings toggle on the right  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: every two-way choice in Settings (and the edition's own sections) shows the negative option (Off, inactive, No) on the left and the positive one (On, active, Yes) on the right, in NL, EN and FR; the stored values and defaults are unchanged; checked in the browser in light and dark.
