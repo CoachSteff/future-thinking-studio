@@ -503,3 +503,13 @@ the wind tunnel (`stress`) it gives every strategy's rating per scenario, on the
 (-), -2 (--), with its verdict (robust, fragile, not robust) and the performance indicators the ratings are
 based on. In Present (`present`) it gives the slide number and title. A question such as "why is this one
 red?" or "what does this loop do?" is about what the view names.
+
+## When the assistant builds a model
+
+A model with every variable at 50 and no pulse stays flat: nothing pushes, so the chart shows straight lines.
+After building or extending a model, the assistant therefore always pushes something before it hands the model
+over: it sets at least one policy variable that has an arrow out of it off 50 (`update_variable` with
+`{"variable": "Promotion", "start": 70}`), or runs it with a pulse on a variable in a loop (`simulate` with
+`{"pulses": [{"variable": "Customers", "change": 10}]}`). It then says in one sentence what it pushed and why,
+such as "I set Promotion to 70, so you can see the loop take off." The member can undo it or push something
+else.
