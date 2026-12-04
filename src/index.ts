@@ -23,7 +23,8 @@ export { type Locale, LOCALES, type MessageKey, translate, useLocale, useT } fro
 export { type ChartRange, usePreferences } from './lib/preferences';
 export { decodeModel, downloadModel, encodeModel, modelFileText, readModelFile, shareUrl } from './lib/share';
 export { useStudio } from './store/useStudio';
-export { MODEL_RULES } from './lib/modelRules';
+export { MODEL_RULES, STUDIO_GUIDE } from './lib/modelRules';
+export { actionCatalogue, assistantReference } from './lib/assistantReference';
 export { GUIDE_URL } from './lib/guide';
 export { currentView, type StudioView } from './lib/view';
 export {
