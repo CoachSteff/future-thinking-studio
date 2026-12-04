@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 95
+next_id: 97
 last_groomed: 2026-11-30
 ---
 
@@ -28,13 +28,14 @@ last_groomed: 2026-11-30
 - Also done when (sprint 261204-high-rose): the preview's path comes from the same geometry function as a finished link (one code path); a vitest compares the preview path `d` with the created link's path `d` for the same endpoints, including a return arrow beside an existing one; mid-drag and after-release screenshots at the same zoom are kept in notes/b089/.
 - Started: 2026-12-04
 - Sprint: 261204-high-rose · worker: 261204-silver-wave · attempt: 1
-### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
-- Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
-- Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
-- Also done when (sprint 261204-high-rose): screenshots taken on studio main (v0.15.0) at the width and theme of the guide's existing images; `npm run build` in the docs repo passes with no dead links; the work sits on docs branch b082, not merged, not deployed.
-- Started: 2026-12-04
-- Sprint: 261204-high-rose · worker: 261204-plain-hawk · attempt: 1
 ## Ready
+### B-095 Keep an own model's title readable on its Projects card  `P3`
+- Added: 2026-12-04 · source: B-082 review (guide image projects-my-models.png, 1280x800 viewport at scale 1.5)
+- Done when: at 1280x800 and 1440x900 an own model's card on Projects shows at least the first 20 characters of its title ("Agency growth & burn" for the agency starter) next to the checkbox and folder menu, measured over CDP; 820x1180 unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today the checkbox, thumbnail and folder select squeeze the title to "Age..."; B-086 made own-model cards one column below lg.
+### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
+- Added: 2026-12-04 · source: B-082 worker 261204-plain-hawk
+- Done when: 02-projects.md describes the checkboxes and deleting several models at once (B-086); the formula chapter's function table lists random() and normal() with one example each, matching src/engine/formula.ts; the guide builds and check-links passes; deployed only on Steff's go.
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
 - Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
 - Done when: a short guided walkthrough (starter or Present walkthrough) has a newcomer draw two variables, close a reinforcing loop, push it and read the curve, then add a balancing arrow and see it level off; NL/FR/EN; its share link fits the QR margin test; mentioned in the user guide.
@@ -99,6 +100,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
+- Done: 2026-12-04 · evidence: 08-presentation.md Steps panel + Download as PDF sections with presentation.png (1920x1200, panel visible) and presentation-pdf.png (page 3 of a v0.15.0 PDF); 03-models.md lookup() row + "Curves: lookup" with models-formula-lookup.png; projects-my-models.png shows Starter models above My models with a folder; docs `npm run build` OK, check-links OK after merge; not deployed · docs commit 567b666, merged locally (not pushed) · worker 261204-plain-hawk
 ### B-094 Describe "Slow down time" and the model's pace in the user guide  `P2`
 - Done: 2026-12-04 · evidence: reading-a-simulation.md "When a loop hits the top early" covers Slow down time, Show without limits, Normal speed with reading-pace-notice.png (1920x1350) and reading-pace-slowed.png (1650x930) from v0.15.0; 03-models.md Pace row + ƒx paragraph; docs `npm run build` OK, check-links 217/217; not deployed · docs commit 84653c6, merged locally 7f25b05 (not pushed) · worker 261204-clear-amber
 ### B-090 Offer "Slow down time" when a loop hits the top of its scale early, with the exact pace behind ƒx  `P1`
