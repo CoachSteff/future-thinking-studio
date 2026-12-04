@@ -6,24 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-083 Put the positive option of every Settings toggle on the right  `P2`
-- Added: 2026-12-04 · source: Steff
-- Done when: every two-way choice in Settings (and the edition's own sections) shows the negative option (Off, inactive, No) on the left and the positive one (On, active, Yes) on the right, in NL, EN and FR; the stored values and defaults are unchanged; checked in the browser in light and dark.
-- Sharpened (sprint 261204-noble-nova): a render test walks every two-way control in SettingsStep and asserts the first option is the negative one; stored preference values and defaults unchanged (existing preference tests pass untouched); light and dark screenshots in notes/b083/.
-- Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
-### B-084 Make the Language setting a dropdown  `P2`
-- Added: 2026-12-04 · source: Steff
-- Done when: Settings > Language offers NL, EN and FR in a native select instead of a segmented control; picking one still changes the studio live and survives a reload; 44 px tall under `(pointer: coarse)`; checked in the browser in all three languages.
-- Sharpened (sprint 261204-noble-nova): only the Settings row changes, the top-bar LanguageSwitch stays; the select has a visible label tied to it (`<label for>`), names each language in its own language (Nederlands, English, Français); a test changes the select and asserts the language changed; screenshots in notes/b083/.
-- Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
-### B-085 Align every Settings control on the right of its row  `P2`
-- Added: 2026-12-04 · source: Steff (screenshots: Exporting images had Colours and Copyright line controls under the text but Shadows on the right; About had the AGPL link under the text but CC BY-SA and GitHub on the right)
-- Done when: in every Settings section (General, Modelling, Exporting images, About, and the hosted edition's own) each row's toggle, select or link sits right of its title and description, top-aligned, whatever the length of the description; on a phone width (402 px) rows may stack but consistently; checked in the browser in NL, EN and FR at 1440x900 and 820x1180.
-- Sharpened (sprint 261204-noble-nova): one shared row layout (title and description left, control right, top-aligned) used by every Settings row including the hosted edition's sections; checked by measuring each control's left edge per section over CDP (all equal within 1 px at 1440x900 and 820x1180) and screenshots in notes/b083/.
-- Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-fresh-rainbow · attempt: 1
 ### B-088 Give dropdown menus and popovers a shadow  `P3`
 - Added: 2026-12-04 · source: Steff (screenshot: the hosted avatar menu over the framing panel, no shadow in dark mode)
 - Done when: every floating menu and popover (avatar menu, Share menu, the sidebar's "…" menus, context menus, select-like popovers) casts one shared soft shadow (a token in tokens.css) that is visible in light and dark; it is a menu shadow, independent of the Card shadows setting; browser-checked in the community edition and the hosted mock, light and dark.
@@ -117,6 +99,12 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-083 Put the positive option of every Settings toggle on the right  `P2`
+- Done: 2026-12-04 · evidence: Off|On (Uit|Aan, Désactivé|Activé) for card shadows, export shadows, copyright line; Light|Dark and polarity are not yes/no and keep their order; SettingsStep.test.tsx walks every two-option control in NL/EN/FR (fails on old order per worker); stored values unchanged · commit 85f10ab; lead checked screenshots notes/b083/ (studio NL light, EN dark, FR light, EN About; hosted EN export, NL dark charts) and re-ran `npm test` 471/471, `tsc -b`, build on main after merge e97019f
+### B-084 Make the Language setting a dropdown  `P2`
+- Done: 2026-12-04 · evidence: native <select> with <label for>, options Nederlands/English/Français, top-bar switch unchanged; test asserts locale and stored fts-locale change; 44 px under coarse pointer (worker CDP) · commit 3ea75b0; lead checked screenshots notes/b083/ (studio NL light, EN dark, FR light, EN About; hosted EN export, NL dark charts) and re-ran `npm test` 471/471, `tsc -b`, build on main after merge e97019f
+### B-085 Align every Settings control on the right of its row  `P2`
+- Done: 2026-12-04 · evidence: one shared Row (subgrid, top-aligned) in General, Modelling, Exporting images, About (hosted Profile is a card with no setting rows); worker CDP notes/b083/check.mjs: left-edge spread 0 px per section at 1440x900 and 820x1180 (60 studio + 84 hosted cells), stacked at 402 · commit 31b15cd; lead checked screenshots notes/b083/ (studio NL light, EN dark, FR light, EN About; hosted EN export, NL dark charts) and re-ran `npm test` 471/471, `tsc -b`, build on main after merge e97019f
 ### B-086 Select several models on Projects and delete them at once  `P2`
 - Done: 2026-12-04 · evidence: checkbox per own model, Shift-range, Select all, "N selected" bar with aria-live, Escape/Space, one confirmation naming the count (NL/EN/FR), deleteModels() via projects.actions.remove; hosted Mijn modellen has the same with removeModels(); deleting the open model leaves an empty model in studio and (attempt 2) hosted, single and bulk, tested in store.test.ts; lead re-ran studio `npm test` 466/466 + `tsc -b` after merge, build on branch, hosted `npm test` 107/107 + `tsc -b` on hosted main after merge; lead checked screenshots notes/b086/ (en-three, hosted-nl-confirm, hosted-nl-single-open-deleted-map); worker's CDP: 44 px under coarse pointer, no console errors · studio d5bfbbc merge 1cdb13a; hosted 1d9acef + 4201da0 merge f27cd73
 ### B-087 Link to the user guide from the sidebar and the user menu  `P2`
