@@ -69,10 +69,6 @@ last_groomed: 2026-11-30
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
 
 ## Blocked
-### B-097 Release studio v0.16.0 and bring hosted's data upload (b048) and guide updates live  `P1`
-- Added: 2026-12-04 · source: sprint 261204-high-rose
-- Done when: studio main (B-048 studio part, B-089, B-092) tagged v0.16.0 and pushed; hosted pins v0.16.0, merges branch b048 (a1f12e8), `npm test`, `npx tsc -b`, `npm run build` pass, deployed with `npm run deploy -- --live`; live bundle matches the local build; guide main (B-094 7f25b05, B-082 6d6957c) pushed and deployed, /docs/ answers 200 and shows "When a loop hits the top early".
-- Waiting on: Steff, go-ahead to release the studio and put the data upload, the push button and the new guide pages live.
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
@@ -82,6 +78,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-097 Release studio v0.16.0 and bring hosted's data upload (b048) and guide updates live  `P1`
+- Done: 2026-12-04 · evidence: studio v0.16.0 tagged and pushed (87d5959, 505/505 tests, tsc, build); hosted merged b048, pinned v0.16.0 (119/119, tsc, build, audit 0), pushed bc3dac6, deployed live; live bundle index-BpEtil2y.js = local build, contains "Give it a push" and "Follow the data", live CSP has worker-src blob:; guide main 6d6957c pushed and deployed, /docs/ 200, live pages show "When a loop hits the top early" and "Download as PDF" · Steff's go 2026-12-04 09:04
 ### B-048 Let a variable follow an uploaded data series (hosted edition)  `P2`
 - Done: 2026-12-04 · evidence: studio `factor.data` + src/engine/series.ts, `Edition.FactorData` hook exported, edition.test.ts (no upload in community); hosted src/data/table.ts parser, DataUpload.tsx, assistant.ts (file text only as marked data); one test per injection case (`__proto__`, =HYPERLINK, HTML labels, 50 MB refused unread); read-excel-file 9.3.20 exact in package.json and lock, `npm audit --omit=dev` 0; studio main after merge vitest 505/505, tsc, build; hosted /tmp copy on studio main 119/119, tsc, build; CSV/JSON/XLSX, 5 000x20 XLSX in CSP build, chart dots, missing-series card and NL/FR checked in the mock (notes/b048). CSP gains `worker-src blob:` (fflate unzips large sheets in a blob worker; script-src stays 'self'; pinned by security.test.ts) · studio 071a28a merged 7f1affe; hosted branch b048 a1f12e8 NOT merged (needs a studio tag with Edition.FactorData) · worker 261204-strong-bamboo
 ### B-092 Let a participant give a resting loop a push straight from the chart  `P2`
