@@ -253,6 +253,40 @@ const nl: Record<string, StarterText> = {
       },
     },
   },
+  'first-model': {
+    title: 'Je eerste model',
+    description: 'Teken een versterkende lus, geef ze een duwtje, voeg dan een rem toe en kijk hoe ze afvlakt.',
+    category: 'Aan de slag',
+    factors: {
+      customers: { label: 'Klanten', note: 'Mensen die bij je kopen. 50 is het niveau van vandaag.' },
+      wom: { label: 'Mond-tot-mondreclame', note: 'Wat klanten aan anderen over je vertellen.' },
+      saturation: { label: 'Marktverzadiging', note: 'Hoeveel van de markt je al bereikt hebt. Ze stijgt mee met je klanten.' },
+    },
+    loops: {
+      'customers>wom': 'Groei door mond-tot-mondreclame',
+    },
+    strategies: {
+      baseline: { name: 'Basis' },
+    },
+    walkthrough: {
+      'fm-1': {
+        title: '1. Twee variabelen, één lus',
+        note: 'Dubbelklik op het canvas om een variabele toe te voegen en sleep van haar bolletje naar een andere variabele om een pijl te tekenen. Klanten brengen mond-tot-mondreclame en mond-tot-mondreclame brengt klanten: die kring is een versterkende lus, R.',
+      },
+      'fm-2': {
+        title: '2. Geef een duwtje',
+        note: 'Klik op Simuleren. Beide starten op 50, waar niets duwt, dus de lijnen blijven vlak. Duw onder de grafiek Klanten omhoog en kijk hoe de lus vertrekt.',
+      },
+      'fm-3': {
+        title: '3. Lees de curve',
+        note: 'Elke maand komt er meer bij dan de maand ervoor: de curve buigt omhoog, steeds steiler. Dat is exponentiële groei, het kenmerk van een versterkende lus.',
+      },
+      'fm-4': {
+        title: '4. Voeg een rem toe',
+        note: 'Klanten vullen de markt. Teken een pijl van Marktverzadiging naar Klanten en zet de werking op Begrenst (⊣). Duw opnieuw: de groei vertraagt en vlakt af. Een balancerende lus, B, neemt het over.',
+      },
+    },
+  },
 };
 
 const fr: Record<string, StarterText> = {
@@ -488,6 +522,40 @@ const fr: Record<string, StarterText> = {
       'cw-4': {
         title: '4. Votre choix stratégique',
         note: 'L’effort de standardisation est la variable de décision. Le conseil standardisé creuse un fossé pendant environ six mois, puis les imitateurs prennent le dessus. La facturation à l’heure n’en creuse jamais.',
+      },
+    },
+  },
+  'first-model': {
+    title: 'Votre premier modèle',
+    description: 'Dessinez une boucle de renforcement, donnez-lui un coup de pouce, puis ajoutez un frein et regardez-la se stabiliser.',
+    category: 'Pour commencer',
+    factors: {
+      customers: { label: 'Clients', note: 'Les personnes qui achètent chez vous. 50 est le niveau d’aujourd’hui.' },
+      wom: { label: 'Bouche-à-oreille', note: 'Ce que vos clients disent de vous à d’autres.' },
+      saturation: { label: 'Saturation du marché', note: 'La part du marché que vous avez déjà atteinte. Elle monte avec vos clients.' },
+    },
+    loops: {
+      'customers>wom': 'Croissance par le bouche-à-oreille',
+    },
+    strategies: {
+      baseline: { name: 'Référence' },
+    },
+    walkthrough: {
+      'fm-1': {
+        title: '1. Deux variables, une boucle',
+        note: 'Double-cliquez sur le canevas pour ajouter une variable, puis faites glisser son point vers une autre variable pour tracer une flèche. Les clients amènent le bouche-à-oreille et le bouche-à-oreille amène des clients : ce cercle est une boucle de renforcement, R.',
+      },
+      'fm-2': {
+        title: '2. Donnez un coup de pouce',
+        note: 'Cliquez sur Simuler. Les deux partent de 50, où rien ne pousse : les lignes restent plates. Sous le graphique, poussez Clients vers le haut et regardez la boucle démarrer.',
+      },
+      'fm-3': {
+        title: '3. Lisez la courbe',
+        note: 'Chaque mois ajoute plus que le précédent : la courbe s’incurve vers le haut, de plus en plus raide. C’est la croissance exponentielle, la signature d’une boucle de renforcement.',
+      },
+      'fm-4': {
+        title: '4. Ajoutez un frein',
+        note: 'Les clients remplissent le marché. Tracez une flèche de Saturation du marché vers Clients et réglez son action sur Limite (⊣). Poussez à nouveau : la croissance ralentit et se stabilise. Une boucle d’équilibrage, B, a pris le relais.',
       },
     },
   },
