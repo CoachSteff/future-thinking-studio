@@ -28,12 +28,6 @@ last_groomed: 2026-11-30
 - Also done when (sprint 261204-high-rose): the preview's path comes from the same geometry function as a finished link (one code path); a vitest compares the preview path `d` with the created link's path `d` for the same endpoints, including a return arrow beside an existing one; mid-drag and after-release screenshots at the same zoom are kept in notes/b089/.
 - Started: 2026-12-04
 - Sprint: 261204-high-rose · worker: 261204-silver-wave · attempt: 1
-### B-094 Describe "Slow down time" and the model's pace in the user guide  `P2`
-- Added: 2026-12-04 · source: B-090 (session 261204-airy-glacier)
-- Done when: the guide's "Reading a simulation" chapter explains why a reinforcing loop can hit the top early and what Slow down time, Show without limits and Normal speed do, with one screenshot of the notice and one of the slowed curve on studio v0.15.0 or later; the model panel's Pace row and its ƒx value are mentioned in the model chapter; the guide builds; deployed only on Steff's go.
-- Also done when (sprint 261204-high-rose): screenshots taken on studio main (v0.15.0) at the width and theme of the guide's existing images, stored where the guide keeps its images; `npm run build` in the docs repo passes with no dead links; the work sits on docs branch b094, not merged, not deployed.
-- Started: 2026-12-04
-- Sprint: 261204-high-rose · worker: 261204-clear-amber · attempt: 1
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
 - Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
 - Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
@@ -104,6 +98,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-094 Describe "Slow down time" and the model's pace in the user guide  `P2`
+- Done: 2026-12-04 · evidence: reading-a-simulation.md "When a loop hits the top early" covers Slow down time, Show without limits, Normal speed with reading-pace-notice.png (1920x1350) and reading-pace-slowed.png (1650x930) from v0.15.0; 03-models.md Pace row + ƒx paragraph; docs `npm run build` OK, check-links 217/217; not deployed · docs commit 84653c6, merged locally 7f25b05 (not pushed) · worker 261204-clear-amber
 ### B-090 Offer "Slow down time" when a loop hits the top of its scale early, with the exact pace behind ƒx  `P1`
 - Done: 2026-12-04 · evidence: `npm test` 482/482, `npx tsc -b`, `npm run build`; conformance (a) 95/95 (b) 107/107 (c) 119/119, step test 13/15, no starter share code changed; A at 75 needs 14x slower and a +10 push 4.2x slower, both then reach 100 at 60 % of the run (numbers in bb8c6bc); browser-checked desktop 1440x900 and iPad 820x1180 emulation, NL/FR/EN · commits 93bd93f, bb8c6bc, merge 979f5f2 · v0.15.0
 ### B-088 Give dropdown menus and popovers a shadow  `P3`
