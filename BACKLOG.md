@@ -1,12 +1,15 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 88
+next_id: 89
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-088 Give dropdown menus and popovers a shadow  `P3`
+- Added: 2026-12-04 · source: Steff (screenshot: the hosted avatar menu over the framing panel, no shadow in dark mode)
+- Done when: every floating menu and popover (avatar menu, Share menu, the sidebar's "…" menus, context menus, select-like popovers) casts one shared soft shadow (a token in tokens.css) that is visible in light and dark; it is a menu shadow, independent of the Card shadows setting; browser-checked in the community edition and the hosted mock, light and dark.
 ### B-087 Link to the user guide from the sidebar and the user menu  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: the sidebar (in full and as the icon rail, with a tooltip) and the hosted edition's avatar menu each have a "Documentation" item (NL/EN/FR labels) that opens the deployed user guide in a new tab (`rel="noopener"`), on the guide's language page where one exists, else the English one; the URL is one constant, allowed by the hosted CSP if it needs to be; reachable by keyboard and by touch (44 px); i18n key test passes; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in the community edition and the hosted mock.
