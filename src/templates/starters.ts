@@ -1950,6 +1950,137 @@ export const BUILTIN_TEMPLATES: ScenarioModel[] = [
       }
     }
   },
+  // A newcomer's first model (B-093): draw a reinforcing loop, push it, then add a limit and watch it level off
+  {
+    schemaVersion: "2.0.0",
+    meta: {
+      id: "first-model",
+      title: "Your first model",
+      description: "Draw a reinforcing loop, give it a push, then add a brake and watch it level off.",
+      category: "Getting started",
+      author: "Future Thinking Studio",
+      timeUnit: "Months",
+      horizon: 24,
+      dt: 0.1,
+      engine: "stock-flow",
+      // Four times slower than written, so a pushed loop climbs for half the chart before it reaches 100.
+      paceHorizon: 6
+    },
+    factors: [
+      {
+        id: "customers",
+        label: "Customers",
+        role: "dynamic",
+        tint: "blue",
+        initial: 50,
+        inertia: 2,
+        position: {
+          x: 80,
+          y: 120
+        },
+        pinnedToChart: true,
+        note: "People who buy from you. 50 is today's level."
+      },
+      {
+        id: "wom",
+        label: "Word of mouth",
+        role: "dynamic",
+        tint: "teal",
+        initial: 50,
+        inertia: 2,
+        position: {
+          x: 420,
+          y: 120
+        },
+        pinnedToChart: true,
+        note: "What customers tell others about you."
+      },
+      {
+        id: "saturation",
+        label: "Market saturation",
+        role: "dynamic",
+        tint: "amber",
+        initial: 5,
+        inertia: 2,
+        position: {
+          x: 250,
+          y: 320
+        },
+        pinnedToChart: false,
+        note: "How much of the market you have already reached. It rises with your customers.",
+        unit: "%",
+        max: 100
+      }
+    ],
+    links: [
+      {
+        id: "customers-wom",
+        source: "customers",
+        target: "wom",
+        polarity: 1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.25
+      },
+      {
+        id: "wom-customers",
+        source: "wom",
+        target: "customers",
+        polarity: 1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.25
+      },
+      {
+        // From 5 % today, every customer point above today's level fills 4.5 % more: the market is full at about 71 customers.
+        id: "customers-saturation",
+        source: "customers",
+        target: "saturation",
+        polarity: 1,
+        strength: "normal",
+        delay: "instant",
+        curvature: 0.3,
+        rate: 450
+      }
+    ],
+    loopLabels: {
+      "customers>wom": "Word-of-mouth growth"
+    },
+    scenarios: [
+      {
+        id: "baseline",
+        name: "Baseline",
+        colorIndex: 0,
+        overrides: {}
+      }
+    ],
+    walkthrough: [
+      {
+        id: "fm-1",
+        title: "1. Two variables, one loop",
+        note: "Double-click the canvas to add a variable, then drag from its bullet to another variable to draw an arrow. Customers bring word of mouth and word of mouth brings customers: that circle is a reinforcing loop, R.",
+        visibleFactorIds: ["customers", "wom"]
+      },
+      {
+        id: "fm-2",
+        title: "2. Give it a push",
+        note: "Press Simulate. Both start at 50, where nothing pushes, so the lines stay flat. Under the chart, push Customers up and watch the loop take off.",
+        visibleFactorIds: ["customers", "wom"]
+      },
+      {
+        id: "fm-3",
+        title: "3. Read the curve",
+        note: "Each month adds more than the month before: the curve bends upward, ever steeper. That is exponential growth, the signature of a reinforcing loop.",
+        visibleFactorIds: ["customers", "wom"]
+      },
+      {
+        id: "fm-4",
+        title: "4. Add a brake",
+        note: "Customers fill up the market. Draw an arrow from Market saturation to Customers and set its effect to Limits (⊣). Push again: growth slows and levels off. A balancing loop, B, has taken over.",
+        visibleFactorIds: ["customers", "wom", "saturation"]
+      }
+    ]
+  },
 ];
 
 const CUSTOM_TEMPLATES_KEY = 'fts:custom-templates:v1';
