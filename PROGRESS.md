@@ -359,3 +359,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: v0.16.0 tagged and pushed; hosted merged b048 (data upload), pinned v0.16.0, pushed and deployed live; guide (Slow down time, Steps panel, PDF, lookup()) pushed and deployed. All on Steff's go.
 - Verified: studio 505/505, hosted 119/119, tsc, builds; live bundle `index-BpEtil2y.js` matches the local hosted build; /docs/ 200 with the new sections.
 - Next: B-095, B-096, B-093.
+
+## 2026-12-04 11:25 — Sprint 261204-bold-seal, v0.17.0 live
+- Done: B-095 readable own-model titles on Projects (grid fills by width), B-096 guide on multi-select delete and random()/normal(), B-093 "Your first model" starter with a four-step walkthrough (EN/NL/FR) plus guide section, B-028 variable panel as a bottom sheet below 64rem with the map panning to keep the selection and its links visible, B-061 Scenarios step stacks on an iPhone. Fix found by B-093: an arrow set to Limits now refreshes loops and the run (modelKeys include link.limit).
+- Verified: studio main 508/508, tsc, build; hosted pinned v0.17.0, 119/119, tsc, build, audit 0; live bundle `index-Bwzs2IHa.js` matches the local build and contains "Your first model"; /docs/ 200 with "Your first model" and "Deleting several models". Tagged, pushed and deployed on Steff's go ("deploy when finished").
+- New in backlog: B-098..B-101 (phone landscape: help panel height, sidebar rail, map toolbar; scenario narrative on a phone).
