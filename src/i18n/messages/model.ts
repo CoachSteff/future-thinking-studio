@@ -8,7 +8,7 @@ export default defineMessages({
   nl: {
     'level.very-low': 'Zeer laag',
     'level.low': 'Laag',
-    'level.medium': 'Gemiddeld',
+    'level.medium': 'Zoals vandaag',
     'level.high': 'Hoog',
     'level.very-high': 'Zeer hoog',
     'role.dynamic': 'Endogeen',
@@ -44,7 +44,7 @@ export default defineMessages({
   en: {
     'level.very-low': 'Very low',
     'level.low': 'Low',
-    'level.medium': 'Medium',
+    'level.medium': 'As today',
     'level.high': 'High',
     'level.very-high': 'Very high',
     'role.dynamic': 'Endogenous',
@@ -80,7 +80,7 @@ export default defineMessages({
   fr: {
     'level.very-low': 'Très bas',
     'level.low': 'Bas',
-    'level.medium': 'Moyen',
+    'level.medium': 'Comme aujourd’hui',
     'level.high': 'Élevé',
     'level.very-high': 'Très élevé',
     'role.dynamic': 'Endogène',

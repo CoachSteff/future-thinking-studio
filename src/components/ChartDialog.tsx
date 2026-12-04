@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Minimize2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useT } from '../i18n';
 
@@ -7,8 +7,19 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 /**
  * A chart over the whole viewport, as a modal dialog. Focus moves in, Tab stays inside, and on close focus goes back
  * to whatever opened it. Keys stop here, so the canvas shortcuts (Escape clears the selection) stay untouched.
+ * With `back`, the way out is a labelled button (B-105) instead of a bare cross.
  */
-export function ChartDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function ChartDialog({
+  title,
+  onClose,
+  back,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  back?: { label: string; title: string };
+  children: ReactNode;
+}) {
   const { t } = useT();
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -54,16 +65,30 @@ export function ChartDialog({ title, onClose, children }: { title: string; onClo
       >
         <div className="flex items-center gap-2">
           <h2 className="m-0 flex-1 text-sm font-semibold">{title}</h2>
-          <button
-            ref={close}
-            type="button"
-            onClick={onClose}
-            title={t('inspector.close')}
-            aria-label={t('inspector.close')}
-            className="flex size-8 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
+          {back ? (
+            <button
+              ref={close}
+              type="button"
+              data-shrink
+              onClick={onClose}
+              title={back.title}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 py-1.5 text-sm font-semibold text-fg transition-colors hover:bg-canvas-alt"
+            >
+              <Minimize2 className="size-4" aria-hidden />
+              {back.label}
+            </button>
+          ) : (
+            <button
+              ref={close}
+              type="button"
+              onClick={onClose}
+              title={t('inspector.close')}
+              aria-label={t('inspector.close')}
+              className="flex size-8 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
         </div>
         <div className="min-h-0 flex-1">{children}</div>
       </div>

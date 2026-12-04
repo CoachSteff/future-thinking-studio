@@ -8,9 +8,9 @@ describe('the documented rules', () => {
       expect(MODEL_RULES).toContain(`| ${label} | ${LEVEL_RATE[strength]} % | ${AUX_RATE[strength]} % | ${STOCK_RATE[strength]} % |`);
     expect(MODEL_RULES).toContain(`Short is ${DELAY_TIME.short} time units, long is ${DELAY_TIME.long}`);
     expect(MODEL_RULES).toContain(`a delay of ${LOOP_CLOSURE_DELAY} time unit`);
-    expect(MODEL_RULES).toContain(`(cause − cause's middle)) / ${LEVEL_TIME}`);
+    expect(MODEL_RULES).toContain(`(cause − cause as today)) / ${LEVEL_TIME}`);
     expect(MODEL_RULES).toContain(`divided by ${LEVEL_TIME}`);
-    expect(MODEL_RULES).toContain(`with ${INDEX_MIDDLE} in the middle`);
+    expect(MODEL_RULES).toContain(`with ${INDEX_MIDDLE} as today`);
     expect(MODEL_RULES).toContain(`cannot go above ${INDEX_TOP}`);
   });
 
