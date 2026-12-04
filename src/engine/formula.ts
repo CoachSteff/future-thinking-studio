@@ -13,6 +13,11 @@ import type { ScenarioModel } from './types';
  * run's clock time, dt and horizon. A name in square brackets is always a variable; a bare word is a variable
  * when the model has one by that name, and only otherwise a constant, so older models keep their results.
  * Decimals use a point; arguments are separated by a comma or a semicolon.
+ *
+ *   lookup(x; 0,0; 50,40; 100,100)           a table function: x, then the points as (x, y) pairs
+ *
+ * Both separators are the same to the reader, so a lookup's numbers after x simply alternate x and y. A comma
+ * inside a point and a semicolon between points is the convention people read, and what the editor writes.
  */
 
 export type Node =
@@ -35,7 +40,12 @@ export type FormulaErrorKind =
   | 'weighPairs'
   | 'negativeWeight'
   | 'zeroWeights'
-  | 'sameBounds';
+  | 'sameBounds'
+  // lookup: its points are plain numbers, in (x, y) pairs, at least two, rising strictly in x.
+  | 'lookupPairs'
+  | 'lookupTooFew'
+  | 'lookupOrder'
+  | 'lookupNumbers';
 
 export interface FormulaError {
   kind: FormulaErrorKind;
@@ -53,6 +63,15 @@ export interface ParsedFormula {
   spans: { i: number; from: number; to: number }[];
   /** Per name: whether it was ever written in square brackets, which makes it a variable for certain. */
   bracketed: boolean[];
+  /** Every `lookup` in the formula, in order of position: its points, and where they stand in the text. */
+  lookups: LookupTable[];
+}
+
+/** The points of one `lookup`, and the text `from`..`to` they are written in, from the first point to the last. */
+export interface LookupTable {
+  from: number;
+  to: number;
+  points: [number, number][];
 }
 
 const ARITY: Record<string, [number, number]> = {
@@ -81,6 +100,8 @@ const ARITY: Record<string, [number, number]> = {
   weigh: [2, 98],
   score: [3, 3],
   threshold: [2, 2],
+  // A table function: x, then the points as (x, y) pairs; see `lookup` below.
+  lookup: [1, 99],
   // Seeded random draws, held for a whole time unit: see ./random.
   random: [2, 2],
   normal: [2, 2],
@@ -129,6 +150,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
   let sites = 0;
   const spans: ParsedFormula['spans'] = [];
   const bracketed: boolean[] = [];
+  const lookups: LookupTable[] = [];
   const nameIndex = (raw: string, inBrackets: boolean) => {
     const name = raw.trim().replace(/\s+/g, ' ');
     let k = names.findIndex((n) => n.toLowerCase() === name.toLowerCase());
@@ -217,11 +239,15 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
       take('(');
       const args: Node[] = [];
       const argStarts: number[] = [];
+      let lastEnd = pos;
       if (!peek(')')) {
         do {
           skip();
           argStarts.push(pos);
           args.push(comparison());
+          // Reading on may already have skipped spaces after the argument.
+          lastEnd = pos;
+          while (lastEnd > argStarts[argStarts.length - 1] && /\s/.test(src[lastEnd - 1])) lastEnd--;
         } while (take(',') || take(';'));
       }
       if (!take(')')) fail();
@@ -229,10 +255,16 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
         pos = start;
         fail('arguments', fn);
       }
-      const problem = decisionProblem(fn, args);
+      const problem = decisionProblem(fn, args) ?? lookupProblem(fn, args);
       if (problem) {
         pos = problem.arg === undefined ? start : argStarts[problem.arg];
         fail(problem.kind, fn);
+      }
+      if (fn === 'lookup') {
+        const v = args.slice(1).map((a) => plainNumber(a)!);
+        const points: [number, number][] = [];
+        for (let k = 0; k < v.length; k += 2) points.push([v[k], v[k + 1]]);
+        lookups.push({ from: argStarts[1], to: lastEnd, points });
       }
       return RANDOM_FUNCTIONS.includes(fn) ? { t: 'call', fn, args, site: sites++ } : { t: 'call', fn, args };
     }
@@ -248,7 +280,7 @@ export function parseFormula(text: string): ParsedFormula | FormulaError {
     const ast = comparison();
     skip();
     if (pos < src.length) fail();
-    return { ast, names, spans, bracketed };
+    return { ast, names, spans, bracketed, lookups: lookups.sort((a, b) => a.from - b.from) };
   } catch (e) {
     if (e instanceof Fail) return e.detail;
     throw e;
@@ -277,7 +309,51 @@ function decisionProblem(fn: string, args: Node[]): { kind: FormulaErrorKind; ar
   return null;
 }
 
-export const isFormulaError = (r: ParsedFormula | FormulaError): r is FormulaError => 'kind' in r;
+/**
+ * What is wrong with a lookup's points, and at which argument. Its points must be plain numbers, so the editor can
+ * draw them as a curve and every run reads the same table.
+ */
+function lookupProblem(fn: string, args: Node[]): { kind: FormulaErrorKind; arg?: number } | null {
+  if (fn !== 'lookup') return null;
+  const v = args.slice(1).map(plainNumber);
+  const loose = v.findIndex((x) => x === undefined);
+  if (loose >= 0) return { kind: 'lookupNumbers', arg: loose + 1 };
+  if (v.length % 2) return { kind: 'lookupPairs' };
+  if (v.length < 4) return { kind: 'lookupTooFew' };
+  for (let k = 2; k < v.length; k += 2) if (v[k]! <= v[k - 2]!) return { kind: 'lookupOrder', arg: k + 1 };
+  return null;
+}
+
+/**
+ * A table function, as in system dynamics: straight lines between the points (x1, y1), (x2, y2), …, which rise
+ * in x, and flat beyond the first and the last. `v` is x followed by the points' numbers.
+ */
+function lookup(v: number[]): number {
+  const x = v[0];
+  const n = (v.length - 1) / 2;
+  const px = (k: number) => v[1 + 2 * k];
+  const py = (k: number) => v[2 + 2 * k];
+  if (!(x > px(0))) return py(0);
+  if (x >= px(n - 1)) return py(n - 1);
+  let k = 1;
+  while (px(k) < x) k++;
+  const f = (x - px(k - 1)) / (px(k) - px(k - 1));
+  return py(k - 1) + f * (py(k) - py(k - 1));
+}
+
+/** A number as a lookup point writes it: at most two decimals, no trailing zeros. */
+const pointNumber = (x: number) => String(Math.round(x * 100) / 100 || 0);
+
+/**
+ * `text` with the points of `table` (one of `ParsedFormula.lookups`) replaced: a comma inside each point and a
+ * semicolon between points, as in `lookup(x; 0,0; 50,40; 100,100)`.
+ */
+export function writeLookupPoints(text: string, table: LookupTable, points: [number, number][]): string {
+  const written = points.map(([x, y]) => `${pointNumber(x)},${pointNumber(y)}`).join('; ');
+  return text.slice(0, table.from) + written + text.slice(table.to);
+}
+
+export const isFormulaError =(r: ParsedFormula | FormulaError): r is FormulaError => 'kind' in r;
 
 /**
  * Runs a parsed formula; `ref(i)` gives the value of `names[i]`, `clock` where the run is. Never NaN: an
@@ -370,6 +446,7 @@ function run(n: Node, ref: (i: number) => number, c: Clock): number {
         // Where x lies between worst (0) and best (100), held inside 0–100; worst above best scores in reverse.
         case 'score': return v[1] === v[2] ? 0 : Math.min(100, Math.max(0, ((v[0] - v[1]) / (v[2] - v[1])) * 100));
         case 'threshold': return v[0] >= v[1] ? 1 : 0;
+        case 'lookup': return lookup(v);
         case 'random': return v[0] + (v[1] - v[0]) * generator(n, c)();
         case 'normal': {
           // Box-Muller; 1 - u keeps the logarithm away from 0.

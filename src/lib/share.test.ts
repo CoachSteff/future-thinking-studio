@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bindFormula } from '../engine/formula';
 import { normalizeModel } from '../engine/model';
 import { runStockFlow } from '../engine/stockflow';
 import type { ScenarioModel } from '../engine/types';
@@ -111,5 +112,22 @@ describe('Limit arrows (B-065)', () => {
 
   it('leave a model without them as it was, so no starter code changes', () => {
     for (const base of BUILTIN_TEMPLATES) for (const l of normalizeModel(base)!.links) expect('limit' in l, base.meta.id).toBe(false);
+  });
+});
+
+describe('Lookup tables (B-044)', () => {
+  it('survive a share code, points and all, and run the same', async () => {
+    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    const target = base.factors.find((f) => f.role === 'dynamic' && f.kind !== 'stock')!;
+    const formula = 'lookup(time; 0,10; 6,40; 12.5,85; 24,90)';
+    const model: ScenarioModel = { ...base, factors: base.factors.map((f) => (f.id === target.id ? { ...f, formula } : f)) };
+    expect(bindFormula(model, target.id)).toMatchObject({ builtins: ['lookup', 'time'] });
+    const back = (await decodeModel(await encodeModel(model)))!;
+    expect(back.factors.find((f) => f.id === target.id)!.formula).toBe(formula);
+    expect(back).toEqual(model);
+    const run = runStockFlow(back);
+    expect(run.values).toEqual(runStockFlow(model).values);
+    // Halfway between month 0 and 6 the table gives 25.
+    expect(run.values[target.id][Math.round(3 / back.meta.dt)]).toBeCloseTo(25, 6);
   });
 });

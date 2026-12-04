@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindFormula, type Clock, evaluate, insertFormulaName, isFormulaError, parseFormula, renameInFormula, resolveConstants } from './formula';
+import { bindFormula, type Clock, evaluate, insertFormulaName, isFormulaError, parseFormula, renameInFormula, resolveConstants, writeLookupPoints } from './formula';
 import { detectLoops } from './loops';
 import { runStockFlow } from './stockflow';
 import type { CausalLink, Factor, ScenarioModel } from './types';
@@ -227,6 +227,58 @@ describe('formulas', () => {
       // Weights or bounds from variables are checked during the run instead.
       expect(isFormulaError(parseFormula('weigh(W, 80, 0, 60)'))).toBe(false);
       expect(isFormulaError(parseFormula('score(X, Lo, 50)'))).toBe(false);
+    });
+  });
+
+  describe('lookup (table function)', () => {
+    const table = 'lookup(X; 0,0; 50,40; 100,100)';
+    it('interpolates in a straight line between the points', () => {
+      // Between (0,0) and (50,40): 25 is halfway, 20.
+      expect(calc(table, { x: 25 })).toBe(20);
+      // Between (50,40) and (100,100): 75 is halfway, 40 + 60/2 = 70.
+      expect(calc(table, { x: 75 })).toBe(70);
+      // 10 is a fifth of the way to 50: 8.
+      expect(calc(table, { x: 10 })).toBeCloseTo(8, 12);
+    });
+
+    it('gives the point itself exactly on a point', () => {
+      expect(calc(table, { x: 0 })).toBe(0);
+      expect(calc(table, { x: 50 })).toBe(40);
+      expect(calc(table, { x: 100 })).toBe(100);
+    });
+
+    it('stays flat below the first point and above the last', () => {
+      expect(calc(table, { x: -20 })).toBe(0);
+      expect(calc(table, { x: 130 })).toBe(100);
+      expect(calc('lookup(X, 10, 5, 20, -5)', { x: 0 })).toBe(5);
+      expect(calc('lookup(X, 10, 5, 20, -5)', { x: 99 })).toBe(-5);
+    });
+
+    it('reads a comma or a semicolon anywhere, and negative and decimal points', () => {
+      expect(calc('lookup(X, 0, 0, 50, 40, 100, 100)', { x: 25 })).toBe(20);
+      expect(calc('lookup(X; -1,2.5; 1,0.5)', { x: 0 })).toBeCloseTo(1.5, 12);
+      expect(calc('lookup(time; 0,10; 10,20)', {}, clock(5))).toBe(15);
+    });
+
+    it('lists where its points stand, so the editor can rewrite them', () => {
+      const p = parseFormula(`2 * ${table}`);
+      if (isFormulaError(p)) throw new Error(p.kind);
+      expect(p.lookups).toEqual([{ from: 14, to: 33, points: [[0, 0], [50, 40], [100, 100]] }]);
+      expect(`2 * ${table}`.slice(14, 33)).toBe('0,0; 50,40; 100,100');
+      expect(writeLookupPoints(`2 * ${table} + 1`, p.lookups[0], [[0, 10], [60.123, 40], [100, 100]])).toBe(
+        '2 * lookup(X; 0,10; 60.12,40; 100,100) + 1',
+      );
+    });
+
+    it('names what is wrong with the points', () => {
+      expect(parseFormula('lookup(X; 0,0; 50)')).toMatchObject({ kind: 'lookupPairs', name: 'lookup', at: 0 });
+      expect(parseFormula('lookup(X; 0,0)')).toMatchObject({ kind: 'lookupTooFew', name: 'lookup' });
+      expect(parseFormula('lookup(X)')).toMatchObject({ kind: 'lookupTooFew', name: 'lookup' });
+      // The second point's x is not above the first: points rise strictly in x. `at` points at it.
+      expect(parseFormula('lookup(X; 0,0; 0,40)')).toMatchObject({ kind: 'lookupOrder', name: 'lookup', at: 15 });
+      expect(parseFormula('lookup(X; 0,0; 50,40; 30,100)')).toMatchObject({ kind: 'lookupOrder', at: 22 });
+      expect(parseFormula('lookup(X; 0,0; Y,40)')).toMatchObject({ kind: 'lookupNumbers', name: 'lookup', at: 15 });
+      expect(parseFormula('lookup()')).toMatchObject({ kind: 'arguments', name: 'lookup' });
     });
   });
 

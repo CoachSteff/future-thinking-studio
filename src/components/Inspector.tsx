@@ -2,7 +2,7 @@ import { Lightbulb, Maximize2, SlidersHorizontal, Timer, Trash2, Wand2, X } from
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
-import { bindFormula, FUNCTIONS, insertFormulaName } from '../engine/formula';
+import { bindFormula, FUNCTIONS, insertFormulaName, isFormulaError, parseFormula, writeLookupPoints } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
@@ -23,6 +23,7 @@ import { ModelPanel } from './ModelPanel';
 import { CollapsedPanel, PanelCollapseButton } from './SidePanel';
 import { ChartDialog } from './ChartDialog';
 import { FormulaPalette, insertSnippet } from './FormulaPalette';
+import { LookupCurve } from './LookupCurve';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
@@ -369,6 +370,17 @@ function FormulaField({ factor, large = false }: { factor: Factor; large?: boole
     const shownCauses = hits(causes);
     const shownOthers = hits(others);
     const first = shownCauses[0] ?? shownOthers[0];
+    // Each lookup in the formula as a curve; moving its points rewrites them in the text. The text is read again
+    // from the latest value, so quick moves never build on an older version of it.
+    const read = parseFormula(text);
+    const tables = isFormulaError(read) ? [] : read.lookups;
+    const reshape = (k: number, points: [number, number][]) => {
+      const now = parseFormula(latest.current);
+      if (isFormulaError(now) || !now.lookups[k]) return;
+      const next = writeLookupPoints(latest.current, now.lookups[k], points);
+      latest.current = next;
+      setText(next);
+    };
     return (
       <div
         data-help="factor.formula"
@@ -380,6 +392,14 @@ function FormulaField({ factor, large = false }: { factor: Factor; large?: boole
           <div aria-live="polite" className="flex flex-col gap-1">
             {verdict}
           </div>
+          {tables.map((table, k) => (
+            <LookupCurve
+              key={k}
+              name={tables.length > 1 ? `lookup ${k + 1}` : 'lookup'}
+              points={table.points}
+              onChange={(points) => reshape(k, points)}
+            />
+          ))}
           <FormulaPalette onInsert={(snippet) => edit((text, from, to) => insertSnippet(text, from, to, snippet))} />
         </div>
         <div className="flex min-h-0 flex-col gap-1.5 text-[11px] text-fg-faint">
