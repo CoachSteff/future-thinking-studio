@@ -58,10 +58,11 @@ export function ScenariosStep() {
   return (
     <div className="flex h-full flex-col overflow-y-auto lg:flex-row lg:overflow-hidden" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
       <div className="px-5 py-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-        <div className="mx-auto flex max-w-4xl flex-col gap-4">
+        <div className="@container mx-auto flex max-w-4xl flex-col gap-4">
           <p className="m-0 text-sm text-fg-soft">{t('futures.note')}</p>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-3">
-            <div className="row-span-2 flex flex-col items-center justify-between py-1 text-xs text-fg-soft">
+          {/* A phone has no room for the 2x2: the cards stack and each names its own poles. */}
+          <div className="grid grid-cols-1 gap-3 @lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="row-span-2 hidden flex-col items-center justify-between py-1 text-xs text-fg-soft @lg:flex">
               <span className="font-semibold">{m.y.highLabel}</span>
               <span className="rotate-180 font-semibold text-fg [writing-mode:vertical-rl]">{label(m.y.factorId)}</span>
               <span className="font-semibold">{m.y.lowLabel}</span>
@@ -72,7 +73,7 @@ export function ScenariosStep() {
                 <div key={q} data-help="scenario.quadrant" className="flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]">
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand-strong">Q{i + 1}</span>
-                    <span className="min-w-0 truncate text-[11px] text-fg-faint">
+                    <span className="min-w-0 text-[11px] text-fg-faint @lg:truncate">
                       {label(m.y.factorId)}: {pole('y', q)} · {label(m.x.factorId)}: {pole('x', q)}
                     </span>
                   </div>
@@ -122,8 +123,8 @@ export function ScenariosStep() {
                 </div>
               );
             })}
-            <div />
-            <div className="col-span-2 flex items-center justify-between text-xs text-fg-soft">
+            <div className="hidden @lg:block" />
+            <div className="col-span-2 hidden items-center justify-between text-xs text-fg-soft @lg:flex">
               <span className="font-semibold">{m.x.lowLabel}</span>
               <span className="font-semibold text-fg">{label(m.x.factorId)}</span>
               <span className="font-semibold">{m.x.highLabel}</span>
