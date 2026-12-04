@@ -7,7 +7,7 @@ const storage = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: st
 vi.stubGlobal('localStorage', storage);
 vi.stubGlobal('window', { location: { hash: '' }, addEventListener: () => {}, localStorage: storage });
 const { useStudio } = await import('./useStudio');
-const { deleteModel, pinnedModels, recentModels, renameModel, useLibrary } = await import('./useLibrary');
+const { deleteModel, deleteModels, pinnedModels, recentModels, renameModel, useLibrary } = await import('./useLibrary');
 
 describe('Deleting a model from the library', () => {
   it('removes the open model from the library and Recent, and leaves an empty model open', () => {
@@ -34,6 +34,23 @@ describe('Deleting a model from the library', () => {
     deleteModel('m-other');
     expect(useStudio.getState().docId).toBe('m-keep');
     expect(useLibrary.getState().models.map((m) => m.id)).toEqual(['m-keep']);
+  });
+});
+
+describe('Deleting several models at once', () => {
+  it('deletes three models in one call, the open one among them, and keeps the rest', () => {
+    useLibrary.setState({ models: [], folders: [] });
+    const [a, b, c] = BUILTIN_TEMPLATES;
+    for (const id of ['s-1', 's-2', 's-3', 's-4', 's-5']) useLibrary.getState().save(id, a);
+    useLibrary.getState().save('s-2', b);
+    useStudio.getState().loadModel(c, 's-3');
+
+    deleteModels(['s-1', 's-3', 's-5']);
+
+    expect(useLibrary.getState().models.map((m) => m.id).sort()).toEqual(['s-2', 's-4']);
+    const studio = useStudio.getState();
+    expect(studio.docId).not.toBe('s-3');
+    expect(studio.model.factors).toHaveLength(0);
   });
 });
 

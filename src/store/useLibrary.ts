@@ -129,6 +129,15 @@ export function deleteModel(id: string) {
   useLibrary.getState().remove(id);
 }
 
+/**
+ * Deletes several models in one go, from the selection on Projects: each through `deleteModel`, or through the
+ * edition's own `remove` when it keeps the models itself.
+ */
+export function deleteModels(ids: readonly string[]) {
+  const remove = getEdition().projects?.actions?.remove ?? deleteModel;
+  for (const id of new Set(ids)) remove(id);
+}
+
 /** Worth keeping: a blank canvas nobody touched would only clutter the list. */
 const hasContent = (m: ScenarioModel) => m.factors.length > 0 || (m.notes?.length ?? 0) > 0;
 
