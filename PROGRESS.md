@@ -344,3 +344,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: v0.15.0 tagged and pushed; hosted edition pinned to v0.15.0 (107/107 tests, tsc), pushed and deployed live with `npm run deploy -- --live` on Steff's go.
 - Verified: live bundle `index-zoCqfBM1.js` matches the local hosted build and contains "Slow down time"; /docs/ answers 200.
 - Next: B-094 (guide text for Slow down time).
+
+## 2026-12-04 08:20 — hosted B-087 avatar menu link live
+- Done: hosted branch b087 merged (fc360f9) on the v0.15.0 pin, 107/107 tests, tsc, build; pushed and deployed with `npm run deploy -- --live` on Steff's go.
+- Verified: live bundle `index-TCNjqlcN.js` matches the local build and contains the guide URL; /docs/ answers 200.
+- Next: B-048 can start once Steff approves `read-excel-file` (vetting in its backlog notes).
