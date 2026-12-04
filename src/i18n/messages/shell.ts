@@ -18,6 +18,8 @@ export default defineMessages({
     'shell.link.close': 'Sluiten',
     'shell.title.rename': 'Naam van het model',
     'shell.title.rename.hint': 'Klik om de naam te wijzigen',
+    'shell.docs': 'Documentatie',
+    'shell.docs.newTab': 'Documentatie (opent in een nieuw tabblad)',
   },
   en: {
     'shell.brand.top': 'Future Thinking',
@@ -36,6 +38,8 @@ export default defineMessages({
     'shell.link.close': 'Close',
     'shell.title.rename': 'Model name',
     'shell.title.rename.hint': 'Click to rename',
+    'shell.docs': 'Documentation',
+    'shell.docs.newTab': 'Documentation (opens in a new tab)',
   },
   fr: {
     'shell.brand.top': 'Future Thinking',
@@ -54,5 +58,7 @@ export default defineMessages({
     'shell.link.close': 'Fermer',
     'shell.title.rename': 'Nom du modèle',
     'shell.title.rename.hint': 'Cliquez pour renommer',
+    'shell.docs': 'Documentation',
+    'shell.docs.newTab': 'Documentation (s’ouvre dans un nouvel onglet)',
   },
 });

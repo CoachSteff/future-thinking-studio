@@ -1,8 +1,9 @@
-import { ArrowRight, Check, ChevronRight, Ellipsis, Folder, PanelLeft, Pin, PinOff, Plus, TextCursorInput, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Ellipsis, Folder, PanelLeft, Pin, PinOff, Plus, TextCursorInput, Trash2 } from 'lucide-react';
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import logo from '../../public/favicon.svg';
 import { getEdition, type ModelActions, type RecentModel } from '../edition';
 import { type MessageKey, useT } from '../i18n';
+import { GUIDE_URL } from '../lib/guide';
 import { usePreferences } from '../lib/preferences';
 import { STEPS, type StepDef, stepHint, stepLabel } from '../lib/steps';
 import { deleteModel, pinnedModels, recentModels, renameModel, useLibrary } from '../store/useLibrary';
@@ -189,11 +190,35 @@ export function Sidebar() {
                 </li>
               );
             })}
+            <li>
+              <GuideLink label={label} />
+            </li>
             {renderStep(STEPS.find((s) => s.id === 'settings')!)}
           </ul>
         </li>
       </ul>
     </nav>
+  );
+}
+
+/** "Documentation": the user guide in a new tab. `label` hides the text on the icon rail, where the tooltip names it. */
+export function GuideLink({ label = 'flex-1' }: { label?: string }) {
+  const { t } = useT();
+  return (
+    <a
+      href={GUIDE_URL}
+      target="_blank"
+      rel="noopener"
+      aria-label={t('shell.docs.newTab')}
+      title={t('shell.docs.newTab')}
+      className={`${item(false)} no-underline`}
+    >
+      <BookOpen className="size-4 shrink-0" aria-hidden />
+      <span className={label}>
+        {t('shell.docs')}
+        <ArrowUpRight className="ml-1 inline size-3.5 align-[-0.125rem] text-fg-faint" aria-hidden />
+      </span>
+    </a>
   );
 }
 
