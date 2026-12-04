@@ -6,11 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-095 Keep an own model's title readable on its Projects card  `P3`
-- Added: 2026-12-04 · source: B-082 review (guide image projects-my-models.png, 1280x800 viewport at scale 1.5)
-- Notes: today the checkbox, thumbnail and folder select squeeze the title to "Age..."; B-086 made own-model cards one column below lg.
-- Done when: at 1024x768, 1280x800 and 1440x900 an own model's card on Projects shows at least the first 20 characters of its title ("Agency growth & burn" for the agency starter) next to the checkbox and folder menu, measured over CDP as rendered glyph width (Range.getClientRects), not box width; a longer title truncates with an ellipsis and the full title is in a `title` attribute; 820x1180 unchanged (screenshot before/after); `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-04 · Sprint: 261204-bold-seal · worker: 261204-sunny-moon · attempt: 1
 ### B-093 Add a "first model" walkthrough: two variables, one loop, one push, one curve  `P3`
 - Added: 2026-12-04 · source: Steff (session 261204-coral-maple)
 - Notes: after B-090, so the curve it promises is visible.
@@ -79,6 +74,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-095 Keep an own model's title readable on its Projects card  `P3`
+- Done: 2026-12-04 · evidence: own-model grid auto-fills by width (minmax 29rem), title attribute on the title; CDP glyph measure shows full "Agency growth & burnout" at 1024/1280/1440 (was "Agency growt"/"Agency "/"Agency gro"), 74-char title ellipsised with title attr, 820x1180 screenshot byte-identical; tsc clean, 505/505 tests, build · commit 777ba28, worker 261204-sunny-moon. Side effect accepted: 1 column at 1024, 2 at 1280/1440 (was 2/3).
 ### B-096 Mention multi-select delete and random()/normal() in the user guide  `P3`
 - Done: 2026-12-04 · evidence: docs b096 c4e28de merged into docs main; 02-projects.md section "Deleting several models at once", 03-models.md table rows + "Chance: random and normal" match formula.ts (seeded, held per time unit, New draw); docs build 0, check-links 218/218 · worker 261204-fit-lotus
 ### B-097 Release studio v0.16.0 and bring hosted's data upload (b048) and guide updates live  `P1`
