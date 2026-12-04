@@ -29,7 +29,7 @@ describe('exactReading', () => {
 
   it('shows a stock with a unit in that unit', () => {
     const stock = factor({ kind: 'stock', unit: 'clients', initial: 40 });
-    expect(read(stock, 40, 'en')).toBe('40 clients · Medium');
+    expect(read(stock, 40, 'en')).toBe('40 clients · As today');
     expect(read(stock, 1200, 'en')).toBe('1,200 clients · Very high');
   });
 
