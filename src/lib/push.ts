@@ -15,3 +15,25 @@ export function pushTarget(model: ScenarioModel, loops: DetectedLoop[]): Factor 
 
 /** How far one push moves a variable: the step test's STEP_POINTS, on the variable's own scale. */
 export const pushSize = (f: Factor) => (STEP_POINTS / 100) * scaleOf(f);
+
+const HINT_KEY = 'fts-flat-hint-closed';
+
+function closedIds(): string[] {
+  try {
+    const ids = JSON.parse(localStorage.getItem(HINT_KEY) ?? '[]');
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Whether the "nothing moves" hint was closed for this model (B-104). Remembered in this browser. */
+export const flatHintClosed = (modelId: string) => closedIds().includes(modelId);
+
+export function closeFlatHint(modelId: string) {
+  try {
+    localStorage.setItem(HINT_KEY, JSON.stringify([...closedIds().filter((id) => id !== modelId), modelId].slice(-200)));
+  } catch {
+    // Storage full or blocked: the hint simply comes back next time.
+  }
+}
