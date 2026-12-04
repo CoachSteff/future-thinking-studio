@@ -63,6 +63,21 @@ export function Inspector() {
   // What the help box explains: the field last clicked in the panel, else what is selected, else the step.
   const topic = help ?? selectionTopic(model, selection, loops) ?? 'step.map';
   const collapsed = usePreferences((s) => s.inspectorCollapsed);
+  // A swipe down on the sheet's handle or header closes it, as on a phone's own sheets.
+  const swipeFrom = useRef<{ id: number; y: number } | null>(null);
+  const swipe = {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (window.matchMedia('(width >= 64rem)').matches || (e.target as HTMLElement).closest('button')) return;
+      swipeFrom.current = { id: e.pointerId, y: e.clientY };
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const from = swipeFrom.current;
+      swipeFrom.current = null;
+      if (from?.id === e.pointerId && e.clientY - from.y > 40) select(null);
+    },
+    onPointerCancel: () => (swipeFrom.current = null),
+    style: { touchAction: 'none' },
+  };
   const title = factor
     ? t('inspector.factor.title')
     : link
@@ -89,13 +104,24 @@ export function Inspector() {
       {collapsed && <CollapsedPanel title={title} className="hidden" />}
       <aside
         data-ui
+        data-inspector
+        data-sheet={framing ? undefined : ''}
         className={[
-          'absolute inset-y-0 bottom-[var(--run-height,0px)] right-0 z-10 w-[19rem] max-w-full flex-col max-sm:w-full border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none',
+          framing
+            ? 'absolute inset-y-0 bottom-[var(--run-height,0px)] right-0 z-10 w-[19rem] max-w-full flex-col max-sm:w-full border-l border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:shadow-none'
+            : // Below the wide layout a selection opens as a bottom sheet, so the map above it stays in view
+              // (MapStep pans the selected card and its neighbours clear of it).
+              'absolute inset-x-0 bottom-[var(--run-height,0px)] z-10 h-[45%] max-w-full flex-col rounded-t-[var(--radius-lg)] border-t border-line bg-card shadow-[var(--shadow-lg)] lg:static lg:h-auto lg:w-[19rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none',
           framing && !framingOpen ? 'hidden' : 'flex',
           collapsed ? 'lg:hidden' : 'lg:flex',
         ].join(' ')}
       >
-        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+        {!framing && (
+          <div aria-hidden className="flex justify-center pt-1.5 lg:hidden" {...swipe}>
+            <span className="h-1 w-10 rounded-full bg-line-strong" />
+          </div>
+        )}
+        <div className={`flex items-center gap-2 border-b border-line px-4 py-3 ${framing ? '' : 'max-lg:pt-1.5'}`} {...(framing ? {} : swipe)}>
           <h2 className="m-0 flex-1 truncate text-sm font-semibold">{framing ? t('frame.model.title') : title}</h2>
           {(factor || link || note) && (
             <button
@@ -129,7 +155,7 @@ export function Inspector() {
           {framing && <ModelPanel />}
           {framing && <LoopOverview loops={loops} />}
         </div>
-        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className="max-h-[40%] shrink-0 max-sm:max-h-[25%]" />
+        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className={`max-h-[40%] shrink-0 ${framing ? 'max-sm:max-h-[25%]' : 'max-lg:max-h-[30%]'}`} />
     </aside>
     </>
   );
