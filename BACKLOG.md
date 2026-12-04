@@ -24,12 +24,6 @@ last_groomed: 2026-11-30
 - Notes: the hosted mock (`?mock=assistant`) is an in-memory API, not a real model, so it cannot prove (3).
 - Sprint: 261204-sleek-tulip · worker: 261204-amber-pulsar · attempt: 1
 - Started: 2026-12-04
-### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
-- Added: 2026-12-04 · source: session 261204-fit-pulsar (Steff agreed)
-- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) the slider, card and help texts name 50 as the current situation ("as today" / "zoals vandaag" / "comme aujourd'hui"); a grep for "middle"/"midden"/"milieu" in src/i18n and docs/model-rules.md finds no use for the value 50 (list kept hits in notes/b107/); (2) the user guide (future-thinking-studio-docs, own branch b107) uses the same words; (3) NL/EN/FR; (4) studio `npm test`, `npx tsc -b`, `npm run build` and the docs build pass.
-- Notes: B-103 changes the same slider label and B-106 edits docs/model-rules.md in parallel; keep wording edits minimal to merge cleanly.
-- Sprint: 261204-sleek-tulip · worker: 261204-rapid-poplar · attempt: 1
-- Started: 2026-12-04
 ## Ready
 ### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
 - Added: 2026-12-04 · source: session 261204-fit-pulsar
@@ -48,6 +42,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: on a phone (402 pt portrait) a scenario narrative of 400 characters shows in full without scrolling inside the field (it grows with its text), in EN/NL/FR; desktop 1440x900 unchanged (screenshot); also consider the truncated variable names next to the scenario sparklines; `npm test`, `npx tsc -b`, `npm run build` pass.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
+- Notes: cards now read "As today" for 40-59 instead of "Medium" (B-107, 2026-12-04): reading-at-rest.png and other shots showing "Medium" need a retake.
 - Notes: models-framing.png predates the Pace row (v0.15.0), found by B-094 (2026-12-04).
 - Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
 - Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
@@ -100,6 +95,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
+- Done: 2026-12-04 · evidence: (1) level.medium = As today / Zoals vandaag / Comme aujourd'hui; lead grep in src/i18n + docs/model-rules.md: only link-arc "middle" and zustand/middleware left (kept hits notes/b107/hits.md); (2) guide pages + glossary row updated, docs build OK; (3) same phrasing EN/NL/FR; (4) after merge with B-103 (one test expectation updated, 3d97e52) vitest 515/515, tsc, build OK · worker 261204-rapid-poplar · studio 4185f74 merge 50c912c, docs 469b5e3
 ### B-103 Show the number on the initial-value slider  `P1`
 - Done: 2026-12-04 · evidence: (1) label "75 · High" dragging/at rest, unit+decimal "2,5 kg · Gemiddeld" (the Inspector has one slider; unit variables have none, their label shows the number too); (2) aria-valuetext = label; (3) mouse, ArrowLeft, iPad touch screenshots notes/b103/ (lead viewed ipad-touch-dragging: "85 · Very high"); (4) startReading in NL/EN/FR; (5) src/lib/reading.test.ts; (6) lead reran: vitest 515/515, tsc clean, build OK on main · worker 261204-aware-clay · commit 21a1658, merge 1a907d5
 ### B-102 Give the assistant the full briefing: how the studio works and which actions it has  `P1`
