@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-087 Link to the user guide from the sidebar and the user menu  `P2`
-- Added: 2026-12-04 · source: Steff
-- Done when: the sidebar (in full and as the icon rail, with a tooltip) and the hosted edition's avatar menu each have a "Documentation" item (NL/EN/FR labels) that opens the deployed user guide in a new tab (`rel="noopener"`), on the guide's language page where one exists, else the English one; the URL is one constant, allowed by the hosted CSP if it needs to be; reachable by keyboard and by touch (44 px); i18n key test passes; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in the community edition and the hosted mock.
-- Notes: the guide's URL is not in the studio source yet; take it from the docs repo's deploy config.
-- Sharpened (sprint 261204-noble-nova): the guide exists in English only (VitePress base `/docs/`), so every language opens `https://futurethinkingstudio.coachsteff.live/docs/`, held in one exported constant; the item is an `<a target="_blank" rel="noopener">` whose accessible name says it opens in a new tab; a unit test asserts the constant, `target` and `rel` on the rendered link; the hosted CSP needs no change for a top-level navigation, and the worker states it checked that; hosted `npm test`, `npx tsc -b` pass against the patched studio (copy-to-/tmp method); screenshots of the sidebar (full and rail) and the avatar menu in the worker's notes/b087/.
-- Started: 2026-12-04
-- Sprint: 261204-noble-nova · worker: 261204-vast-titanium · attempt: 1
 ### B-086 Select several models on Projects and delete them at once  `P2`
 - Added: 2026-12-04 · source: Steff
 - Done when: on Projects you can select several of your own models (a checkbox per card, plus Shift-click for a range and Select all), a bar shows "N selected" with Delete and Cancel; Delete asks one confirmation naming the count, then removes them all through `deleteModel` (also in the edition's own projects list, e.g. hosted Mijn modellen via `projects.actions`); starters and folders cannot be selected for deletion; deleting the open model leaves an empty model with no console error; works by touch with 44 px targets; labels in NL, EN and FR (i18n key test passes); a unit test deletes several models in one call; `npm test`, `npx tsc -b` and `npm run build` pass; browser-checked in EN and NL.
@@ -113,6 +106,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-087 Link to the user guide from the sidebar and the user menu  `P2`
+- Done: 2026-12-04 · evidence: "Documentation" link (GUIDE_URL in src/lib/guide.ts, exported) in sidebar full and rail and hosted avatar menu; Sidebar.test.tsx asserts href, target=_blank, rel=noopener, aria-label; lead re-ran studio `npm test` 461/461, `tsc -b`, build, and hosted (patched studio, /tmp/b087-hosted) `npm test` 105/105 + `tsc -b`; lead checked screenshots notes/b087/ (avatar menu, rail); worker's CDP: 44 px under coarse pointer, Tab+Enter opens the guide, no CSP violation in the hosted mock build · commit c2fb482, merge 6fe2e45; hosted b087 a0c8c16 (unmerged)
+- Notes: hosted branch b087 imports GUIDE_URL, which only exists from the next studio tag; merge it into hosted main together with that pin.
 ### B-044 Add a lookup (graph) function for non-linear effects  `P3`
 - Done: 2026-12-04 · evidence: `lookup(x; x1,y1; ...)` interpolates, flat beyond the ends, named errors for non-rising x, odd values, < 2 points (formula.test.ts); LookupCurve in the B-042 window drags/adds/removes points and rewrites the text (notes/b044 screenshots, checked by lead); NL/EN/FR help; share round trip test; security.test.ts hostile run gets its own 30 s timeout (50 ms per-string guard unchanged); `npm test` 459/459 after merge, `tsc -b`, build pass · commits 6f3713a d1cef2c 8d48e9b, merge 382a253
 ### B-055 Download a presentation as a PDF  `P2`
