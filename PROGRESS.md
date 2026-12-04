@@ -349,3 +349,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Done: hosted branch b087 merged (fc360f9) on the v0.15.0 pin, 107/107 tests, tsc, build; pushed and deployed with `npm run deploy -- --live` on Steff's go.
 - Verified: live bundle `index-TCNjqlcN.js` matches the local build and contains the guide URL; /docs/ answers 200.
 - Next: B-048 can start once Steff approves `read-excel-file` (vetting in its backlog notes).
+
+## 2026-12-04 08:45 — sprint 261204-high-rose: data series, push, arrow preview, guide
+- Done: B-048 data variables (studio `factor.data`, `Edition.FactorData`; hosted upload of CSV/XLSX/JSON with read-excel-file 9.3.20, CSP `worker-src blob:`), B-092 "Give it a push" in the flat-run notice, B-089 the dragged arrow's preview bows like the created arrow, B-094 and B-082 guide pages (Slow down time and pace; Steps panel, PDF, lookup(), folders).
+- Verified: studio main 505/505 tests, tsc, build; hosted b048 on a /tmp copy with studio main 119/119, tsc, build; guide build and 218 links OK.
+- Not done: nothing pushed, tagged or deployed. Hosted b048 stays unmerged until a studio tag exports `Edition.FactorData` (B-097 waits on Steff's go).
