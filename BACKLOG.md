@@ -1,12 +1,33 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 103
+next_id: 109
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-103 Show the number on the initial-value slider  `P1`
+- Added: 2026-12-04 · source: Steff (screenshot: dragging "Initial value" shows only "Very high", no number)
+- Done when: while dragging and at rest, the Inspector's initial-value slider shows the exact value (e.g. "72 · Very high") next to the word, in the variable's unit when it has one; the same for every other slider in the Inspector; works by mouse, keyboard and touch (iPad); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser.
+### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
+- Added: 2026-12-04 · source: Steff (Pub 2: the box covers the simulation, cannot be closed, needs too much text)
+- Done when: no text box covers the chart; a Push control (variable picker + up/down) sits in the run controls, always available, and is highlighted (one short line at most) when the run is at rest; any hint left over can be closed and stays closed for that model; pushing still works as in B-092 (`[data-push]` hooks kept or updated with their tests); mouse, keyboard, touch; NL/EN/FR; desktop and iPad screenshots in notes/b104/; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: replaces FlatNotice in src/steps/simulation.tsx (B-092).
+### B-105 Let the simulation be viewed larger from where it runs  `P1`
+- Added: 2026-12-04 · source: Steff ("we need the ability to expand the simulation")
+- Done when: from the simulation panel on the map, one visible control enlarges the chart (full screen per B-023, or a resizable/expandable panel) and back; Steff can find it without being told (button with label/tooltip, not hidden in a menu); check first why the existing B-023 full-screen button was missed in Pub 2 and record it in Notes; NL/EN/FR; desktop and iPad; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: B-023 added a full-screen chart dialog on 2026-12-01.
+### B-106 Have the assistant end every model it builds with a push  `P1`
+- Added: 2026-12-04 · source: Steff (Pub 2, built with the assistant, ran flat)
+- Done when: the assistant briefing (docs/model-rules.md / assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse, and says in one sentence what it pushed and why; tested in the hosted mock (`?mock=assistant`) by asking it to build a small pub model: the first run moves; the briefing stays under the 54 KB studio share (test passes); `npm test` passes.
+### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
+- Added: 2026-12-04 · source: session 261204-fit-pulsar (Steff agreed)
+- Done when: the slider, card and help texts name 50 as the normal/current situation ("as today" / "zoals vandaag" / "comme aujourd'hui"), so "nothing changes until something changes" reads naturally; the user guide and model rules use the same words; NL/EN/FR; `npm test` passes.
+### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
+- Added: 2026-12-04 · source: session 261204-fit-pulsar
+- Done when: when a run moves but every variable of a feedback loop stays within FLAT_POINTS, that loop is marked (on the map and/or dominance strip) with a one-line hint and the Push control of B-104 preselects one of its variables; unit test on a model with one moving and one resting loop; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: isFlatRun (src/engine/flat.ts) only fires when every variable is flat.
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
