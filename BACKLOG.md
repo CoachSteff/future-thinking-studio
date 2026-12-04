@@ -6,11 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-103 Show the number on the initial-value slider  `P1`
-- Added: 2026-12-04 · source: Steff (screenshot: dragging "Initial value" shows only "Very high", no number)
-- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) while dragging and at rest, every slider in the Inspector shows its exact value next to the word (e.g. "72 · Very high"), in the variable's unit when it has one, with the locale's decimal sign; (2) each slider's `aria-valuetext` contains the number and the word; (3) works by mouse drag, arrow keys and touch (iPad viewport), shown in screenshots in notes/b103/; (4) NL/EN/FR strings present (messages test passes); (5) a unit test covers the label for an index, a stock with a unit, and a decimal value; (6) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Sprint: 261204-sleek-tulip · worker: 261204-aware-clay · attempt: 1
-- Started: 2026-12-04
 ### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
 - Added: 2026-12-04 · source: Steff (Pub 2: the box covers the simulation, cannot be closed, needs too much text)
 - Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) no element overlaps the chart's plot area in any run state (rects measured on desktop 1440x900 and iPad 820x1180, flat and moving runs); (2) a Push control (variable picker + up/down) sits in the run controls, always available, reachable by Tab, operable by Enter/Space and touch; (3) when the run is at rest it is highlighted with at most one short line; (4) any hint left over has a close button and stays closed for that model after reload; (5) the control takes an optional preselected variable (prop or store field) so B-108 can point it at a resting loop; (6) pushing behaves as in B-092 (`useRun.push`), `[data-push*]` hooks kept or their tests updated, new store methods mapped in actions.test.ts; (7) NL/EN/FR; (8) desktop and iPad screenshots of flat and moving runs in notes/b104/; (9) `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -105,6 +100,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-103 Show the number on the initial-value slider  `P1`
+- Done: 2026-12-04 · evidence: (1) label "75 · High" dragging/at rest, unit+decimal "2,5 kg · Gemiddeld" (the Inspector has one slider; unit variables have none, their label shows the number too); (2) aria-valuetext = label; (3) mouse, ArrowLeft, iPad touch screenshots notes/b103/ (lead viewed ipad-touch-dragging: "85 · Very high"); (4) startReading in NL/EN/FR; (5) src/lib/reading.test.ts; (6) lead reran: vitest 515/515, tsc clean, build OK on main · worker 261204-aware-clay · commit 21a1658, merge 1a907d5
 ### B-102 Give the assistant the full briefing: how the studio works and which actions it has  `P1`
 - Added: 2026-12-04 · source: Steff
 - Done when: every question to the hosted assistant carries the studio guide (docs/studio-guide.md), a list of the edition's actions grouped by step, the calculation rules, a hosted part (what it receives, rounds, undo, library and archetypes, conversations, what is out of reach) and the button rules, under the server's 64 KB (tests in both repos).
