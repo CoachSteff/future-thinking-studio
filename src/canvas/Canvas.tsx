@@ -1,6 +1,6 @@
 import { Cloud, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CanvasNote, Factor, ScenarioModel } from '../engine/types';
+import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { readFactor } from '../engine/quantity';
 import { polaritySymbol, TEXT_SCALE, usePreferences } from '../lib/preferences';
@@ -16,7 +16,9 @@ import {
   CARD_W,
   edgePort,
   type LinkPorts,
+  linkPreview,
   type LoopMarker,
+  newLink,
   type Point,
   PORTS,
   portOffset,
@@ -132,7 +134,8 @@ export function Canvas(props: Props) {
   const textScaleRef = useRef(textScale);
   const ref = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useState({ x: 0, y: 0, k: 1 });
-  const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
+  // The dashed preview of an arrow being drawn or redocked: the path it will have on release.
+  const [ghost, setGhost] = useState<string | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [editingFactor, setEditingFactor] = useState<string | null>(null);
@@ -289,6 +292,43 @@ export function Canvas(props: Props) {
     zoomBy(ratio);
   }, [textScale]);
 
+  // What a drop here would draw: over a card that takes the arrow, the finished arrow; elsewhere it ends at the pointer.
+  const previewPath = useCallback(
+    (g: Extract<Gesture, { kind: 'connect' | 'redock' }>, clientX: number, clientY: number) => {
+      const { model } = propsRef.current;
+      const at = toWorld(clientX, clientY);
+      const drop = dropAt(clientX, clientY);
+      let link: CausalLink;
+      let fixedPort: string | undefined;
+      let end: 'source' | 'target' = 'target';
+      if (g.kind === 'connect') {
+        fixedPort = g.port;
+        if (drop) link = newLink('preview', g.id, drop.factorId, { sourcePort: g.port, targetPort: drop.port });
+        else link = newLink('preview', g.id, '');
+      } else {
+        const current = model.links.find((l) => l.id === g.id);
+        if (!current) return null;
+        end = g.end;
+        fixedPort = portsRef.current.get(g.id)?.[g.end === 'source' ? 'target' : 'source'];
+        const f = drop && model.factors.find((x) => x.id === drop.factorId);
+        const port = f ? (drop.port ?? edgePort(f, at)) : undefined;
+        link = f
+          ? g.end === 'source'
+            ? { ...current, source: f.id, sourcePort: port }
+            : { ...current, target: f.id, targetPort: port }
+          : current;
+      }
+      // The same checks as the store: no arrow onto its own card, no second arrow between the same two cards.
+      const takes =
+        drop &&
+        link.source !== link.target &&
+        !model.links.some((l) => l.id !== link.id && l.source === link.source && l.target === link.target);
+      if (takes) return linkPreview(model, link, lastPorts.current);
+      return fixedPort ? linkPreview(model, link, lastPorts.current, { end, at, port: fixedPort }) : null;
+    },
+    [toWorld],
+  );
+
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
       const g = gesture.current;
@@ -338,10 +378,10 @@ export function Canvas(props: Props) {
         const lp = portsRef.current.get(g.id);
         if (s && tg && lp) p.onCurve?.(g.id, shapeFromPointer(s, tg, lp, toWorld(e.clientX, e.clientY)));
       } else {
-        setGhost({ from: g.from, to: toWorld(e.clientX, e.clientY) });
+        setGhost(previewPath(g, e.clientX, e.clientY));
       }
     },
-    [toWorld],
+    [toWorld, previewPath],
   );
 
   const onPointerUp = useCallback(
@@ -819,15 +859,7 @@ export function Canvas(props: Props) {
             />
           ))}
           {ghost && (
-            <line
-              x1={ghost.from.x}
-              y1={ghost.from.y}
-              x2={ghost.to.x}
-              y2={ghost.to.y}
-              stroke="var(--color-signature)"
-              strokeWidth={2}
-              strokeDasharray="5 5"
-            />
+            <path data-link-preview d={ghost} fill="none" stroke="var(--color-signature)" strokeWidth={2} strokeDasharray="5 5" />
           )}
         </svg>
 
