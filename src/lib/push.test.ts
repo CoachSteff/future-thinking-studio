@@ -10,7 +10,7 @@ const { useRun } = await import('../store/useRun');
 const { encodeModel } = await import('./share');
 const { engineFor } = await import('../engine/engine');
 const { isFlatRun, STEP_POINTS } = await import('../engine/flat');
-const { pushSize, pushTarget } = await import('./push');
+const { closeFlatHint, flatHintClosed, pushSize, pushTarget } = await import('./push');
 
 /** What a newcomer draws: two new variables and one reinforcing loop, every value at rest. */
 function drawLoop() {
@@ -82,5 +82,16 @@ describe('Give it a push (B-092)', () => {
     useRun.getState().setTime(model.meta.horizon);
     useRun.getState().push(f.id, pushSize(f), model.meta.horizon);
     expect(useRun.getState().nudges).toEqual([{ time: 0, factorId: f.id, delta: STEP_POINTS }]);
+  });
+});
+
+describe('the flat-run hint (B-104)', () => {
+  it('stays closed for the model it was closed on, and only that one', () => {
+    expect(flatHintClosed('model-a')).toBe(false);
+    closeFlatHint('model-a');
+    closeFlatHint('model-a');
+    expect(flatHintClosed('model-a')).toBe(true);
+    expect(flatHintClosed('model-b')).toBe(false);
+    expect(JSON.parse(memory.get('fts-flat-hint-closed')!)).toEqual(['model-a']);
   });
 });
