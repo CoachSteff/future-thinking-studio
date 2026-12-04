@@ -1,12 +1,15 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 82
+next_id: 83
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
+- Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
+- Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
 - Done when: in real iPhone Safari (402 pt portrait) every scenario card's title shows in full or wraps, no control is clipped, and `scrollWidth <= clientWidth` on the Scenarios step; iPhone landscape checked once on every step with screenshots; desktop 1440x900 unchanged.
@@ -79,7 +82,7 @@ last_groomed: 2026-11-30
 - Notes: the security.test.ts 50 ms budget times out under heavy machine load (parallel workers); passes when load drops.
 ### B-060 Give the hosted edition the studio's Content-Security-Policy  `P2`
 - Done: 2026-12-03 · evidence: hosted dist/index.html loads ./theme.js, no inline script, CSP meta (script-src 'self', connect-src 'self' https://coachsteff.live, no unsafe-*); lead re-ran the CDP tour on a fresh mock build: 0 securitypolicyviolation, 0 console CSP errors, XSS probe inert; 13 DOM sinks reviewed (notes/b060/review.md), avatar host restricted with test; hosted `npm test` 105/105, `tsc -b`, build pass · hosted commit 95634d8 (merged locally into hosted main, not pushed, not deployed)
-- Notes: deploy waits on Steff's go.
+- Notes: deployed live 2026-12-04 with studio v0.14.0 (hosted 'chore: pin studio v0.14.0'); live check 0 CSP violations.
 ### B-081 Show the folder cards above your own models on the Projects page  `P2`
 - Done: 2026-12-03 · evidence: CDP 1440x900, folder cards at y=84 and "My models" at y=399 in the community dev server and in the hosted mock running v0.13.0 with the patched ProjectsStep (screenshots notes/b081/); `npm test` 448/448, `npx tsc -b`, `npm run build` pass · commit d05d90a
 - Notes: reaches the hosted edition with its next studio pin.
