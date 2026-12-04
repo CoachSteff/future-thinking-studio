@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-044 Add a lookup (graph) function for non-linear effects  `P3`
-- Added: 2026-12-01 · source: ::chief enrichment of Steff's "more complex functions"
-- Done when: `lookup(x; 0,0; 50,40; 100,100)` returns the straight-line interpolation between the given points, flat beyond the first and last; points must rise in x or the check names the error; unit tests for inside, on a point and outside; the big formula editor (B-042) can draw the points as a small editable curve; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the table (graphical) function is how system dynamics expresses saturation and thresholds; it fits the studio's teaching aim better than nested `if`s.
-- Done when (sharpened 2026-12-03): also errors for an odd number of point values or fewer than two points; editing the curve rewrites the formula text; lookup listed in the formula help NL/EN/FR; a model using lookup survives a share-link round trip (test).
-- Started: 2026-12-03
-- Sprint: 261203-deft-beaver · worker: 261203-polished-laurel · attempt: 1
 ## Ready
 ### B-061 Make the Scenarios step readable on an iPhone in portrait  `P3`
 - Added: 2026-12-02 · source: B-032 worker 261202-early-tulip
@@ -76,6 +69,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-044 Add a lookup (graph) function for non-linear effects  `P3`
+- Done: 2026-12-04 · evidence: `lookup(x; x1,y1; ...)` interpolates, flat beyond the ends, named errors for non-rising x, odd values, < 2 points (formula.test.ts); LookupCurve in the B-042 window drags/adds/removes points and rewrites the text (notes/b044 screenshots, checked by lead); NL/EN/FR help; share round trip test; security.test.ts hostile run gets its own 30 s timeout (50 ms per-string guard unchanged); `npm test` 459/459 after merge, `tsc -b`, build pass · commits 6f3713a d1cef2c 8d48e9b, merge 382a253
 ### B-055 Download a presentation as a PDF  `P2`
 - Done: 2026-12-03 · evidence: "Download as PDF" on the Presentation tab (src/lib/exportPdf.ts, jsPDF 4.2.1 + svg2pdf.js 2.9.0, lazy chunk 481 kB; entry chunk +0.25 kB); lead ran `pdf-tool extract` on the agency PDF: model title and all 4 step titles as text; page images checked (notes/b055/build/pages); `npm audit` 0 vulnerabilities; after merging with B-054 both the Steps panel and the PDF button show (CDP screenshot notes/b081/merged-present.png); `npm test` 452/452, `tsc -b`, build pass · commit 80588e9, merge 7fbc874
 - Notes: built-in PDF font is Windows-1252 only (− becomes –, ⊣ drawn as lines).

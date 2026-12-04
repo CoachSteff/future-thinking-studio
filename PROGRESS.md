@@ -329,3 +329,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Verified: hosted 94/94 tests, tsc, build; preview and live checked by CDP; live bundle hash matches the build.
 - Open: the hosted assistant's prompt lives on the coachsteff.live server, not in either repo; not checked against
   the v0.13.0 rules.
+
+## 2026-12-04 — v0.14.0: presentation panel and PDF, lookup curves, Projects order
+- Done: B-081 folder cards above your own models, B-054 Steps panel on the Presentation tab, B-055 download the presentation as a PDF (jsPDF + svg2pdf.js, lazy chunk), B-044 `lookup()` table function with an editable curve in the formula window. Hosted: B-060 strict CSP and assistant injection review.
+- Verified: 459 tests, tsc, build.
