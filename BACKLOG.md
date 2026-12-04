@@ -12,12 +12,6 @@ last_groomed: 2026-11-30
 - Notes: replaces FlatNotice in src/steps/simulation.tsx (B-092). B-105 edits the same file in parallel.
 - Sprint: 261204-sleek-tulip · worker: 261204-airy-rapids · attempt: 1
 - Started: 2026-12-04
-### B-105 Let the simulation be viewed larger from where it runs  `P1`
-- Added: 2026-12-04 · source: Steff ("we need the ability to expand the simulation")
-- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) Notes record why the B-023 full-screen button was missed in Pub 2 (its size, place, label and visibility measured at 1440x900); (2) the simulation panel shows one enlarge control with a visible text label at desktop width (icon plus tooltip and aria-label where space is short), inside the viewport without scrolling at 1440x900 and on iPad 820x1180 (rect measured); (3) it opens the larger view and one control or Escape returns, focus returns to the button; (4) NL/EN/FR; (5) desktop and iPad screenshots in notes/b105/; (6) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-023 added a full-screen chart dialog on 2026-12-01 (simulation.tsx `fullScreen`). B-104 edits the same file in parallel.
-- Sprint: 261204-sleek-tulip · worker: 261204-alert-thistle · attempt: 1
-- Started: 2026-12-04
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Added: 2026-12-04 · source: Steff (Pub 2, built with the assistant, ran flat)
 - Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) docs/model-rules.md (and so assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse and says in one sentence what it pushed and why; (2) a studio test asserts that rule is in assistantReference() and the studio share stays < 54 KB; (3) offline eval: the full reference plus the prompts "build a small model of a pub", "...of a school", "...of a webshop" sent to an LLM (call_llm), the returned actions applied to an empty model and run through the engine: 3 of 3 first runs are not flat (`isFlatRun` false), transcripts and script in notes/b106/; (4) `npm test` passes. The live check against the deployed assistant is Steff's, after release.
@@ -95,6 +89,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-105 Let the simulation be viewed larger from where it runs  `P1`
+- Done: 2026-12-04 · evidence: (1) why missed (notes/b105/why.md): 14 px faint icon with no word, next to a range option called "Full", tooltip only (none on touch); (2) bordered "Enlarge"/"Vergroten"/"Agrandir" button 97x34 at 1440x900, icon-only 44x44 on iPad 820x1180, both in viewport (lead viewed screenshots); (3) Back button or Escape returns, focus back on Enlarge; (4) NL/EN/FR measured; (5) screenshots notes/b105/; (6) lead reran vitest 515/515 on main after merge, tsc, build OK · worker 261204-alert-thistle · commit 5caba51
 ### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
 - Done: 2026-12-04 · evidence: (1) level.medium = As today / Zoals vandaag / Comme aujourd'hui; lead grep in src/i18n + docs/model-rules.md: only link-arc "middle" and zustand/middleware left (kept hits notes/b107/hits.md); (2) guide pages + glossary row updated, docs build OK; (3) same phrasing EN/NL/FR; (4) after merge with B-103 (one test expectation updated, 3d97e52) vitest 515/515, tsc, build OK · worker 261204-rapid-poplar · studio 4185f74 merge 50c912c, docs 469b5e3
 ### B-103 Show the number on the initial-value slider  `P1`
