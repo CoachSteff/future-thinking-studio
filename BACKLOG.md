@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 89
+next_id: 90
 last_groomed: 2026-11-30
 ---
 
@@ -44,6 +44,10 @@ last_groomed: 2026-11-30
 - Started: 2026-12-04
 - Sprint: 261204-noble-nova · worker: 261204-apt-inlet · attempt: 1
 ## Ready
+### B-089 Draw the arrow being dragged as the same curve it becomes  `P2`
+- Added: 2026-12-04 · source: Steff (screenshot: the dashed preview from Promotie runs straight, while the finished Omzet → Promotie arrow is curved)
+- Done when: while dragging a new arrow (mouse and touch), the dashed preview bows with the same `DEFAULT_CURVATURE` and side as the arrow that is created on release (including the lens a return arrow gets), ending in the pointer and snapping to the target card's edge as the real arrow does; the arrow created on release sits exactly where the preview was; desktop and iPad emulation checked in the browser; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the preview is the straight `<line>` for `ghost` in src/canvas/Canvas.tsx (~line 822); new links already get `curvature: DEFAULT_CURVATURE` in src/store/useStudio.ts (~line 303).
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
 - Added: 2026-12-04 · source: sprint 261203-deft-beaver (v0.14.0)
 - Done when: the guide's Presentation chapter describes the Steps panel and "Download as PDF" with one screenshot each, the formula chapter lists `lookup()` with the point syntax and the curve editor, the Projects screenshot shows folders above "My models"; the guide builds; deployed only on Steff's go.
