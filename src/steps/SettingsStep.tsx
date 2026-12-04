@@ -1,12 +1,11 @@
 import { ExternalLink } from 'lucide-react';
-import { type ComponentType, type ReactNode, useState } from 'react';
+import { type ComponentType, type ReactNode, useId, useState } from 'react';
 import logoUrl from '../assets/coachsteff.svg';
 import pkg from '../../package.json?raw';
-import { LanguageSwitch } from '../components/LanguageSwitch';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { getEdition, useCanStyleExports } from '../edition';
-import { type MessageKey, useT } from '../i18n';
+import { type Locale, LOCALE_NAMES, LOCALES, type MessageKey, useLocale, useT } from '../i18n';
 import { COPYRIGHT } from '../lib/exportImage';
 import { polaritySymbol, type TextSize, usePreferences } from '../lib/preferences';
 
@@ -22,11 +21,18 @@ interface Section {
   render: ComponentType;
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** One setting: its title and description, then its control. `htmlFor` makes the title the label of a field. */
+function Row({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-4 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-semibold">{label}</span>
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="text-sm font-semibold">
+            {label}
+          </label>
+        ) : (
+          <span className="text-sm font-semibold">{label}</span>
+        )}
         {hint && <span className="text-sm text-fg-soft">{hint}</span>}
       </div>
       {children}
@@ -78,10 +84,24 @@ function Appearance() {
 
 function Language() {
   const { t } = useT();
+  const { locale, setLocale } = useLocale();
+  const id = useId();
   return (
     <Card>
-      <Row label={t('shell.language.label')} hint={t('settings.language.hint')}>
-        <LanguageSwitch />
+      <Row label={t('shell.language.label')} hint={t('settings.language.hint')} htmlFor={id}>
+        {/* Each language in its own name; the top bar keeps its NL / EN / FR switch. */}
+        <select
+          id={id}
+          value={locale}
+          onChange={(e) => setLocale(e.currentTarget.value as Locale)}
+          className="rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg"
+        >
+          {LOCALES.map((value) => (
+            <option key={value} value={value} lang={value}>
+              {LOCALE_NAMES[value]}
+            </option>
+          ))}
+        </select>
       </Row>
     </Card>
   );

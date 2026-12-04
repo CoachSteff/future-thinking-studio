@@ -1,3 +1,4 @@
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -81,4 +82,52 @@ describe('Two-way choices in Settings', () => {
       expect(seen).toBe(5);
     });
   }
+});
+
+/** Unfolds a component's output into plain elements, calling every function component in place, so a test can
+ * find a field and call its handlers as the browser would. Call it while React renders, as hooks need. */
+function unfold(node: ReactNode, found: ReactElement[] = []): ReactElement[] {
+  if (Array.isArray(node)) node.forEach((n) => unfold(n, found));
+  else if (isValidElement(node)) {
+    const { type, props } = node as ReactElement<{ children?: ReactNode }>;
+    if (typeof type === 'function') unfold((type as (p: unknown) => ReactNode)(props), found);
+    else {
+      found.push(node);
+      unfold(props.children, found);
+    }
+  }
+  return found;
+}
+
+describe('The Language setting', () => {
+  it('is a labelled native select with each language in its own name', () => {
+    useLocale.setState({ locale: 'en' });
+    sessionStorage.setItem('fts-settings-section', 'language');
+    const html = renderToStaticMarkup(<SettingsStep />);
+    const id = html.match(/<label for="([^"]+)"[^>]*>Language<\/label>/)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`<select id="${id}"`);
+    expect([...html.matchAll(/<option value="(\w+)" lang="\w+"[^>]*>([^<]+)<\/option>/g)].map((m) => [m[1], m[2]])).toEqual([
+      ['nl', 'Nederlands'],
+      ['en', 'English'],
+      ['fr', 'Français'],
+    ]);
+    expect(html).not.toContain('<fieldset');
+  });
+
+  it('changes the interface language when another one is picked', () => {
+    useLocale.setState({ locale: 'en' });
+    sessionStorage.setItem('fts-settings-section', 'language');
+    let select: ReactElement<{ onChange: (e: unknown) => void; value: string }> | undefined;
+    const Probe = () => {
+      select = unfold(<SettingsStep />).find((e) => e.type === 'select') as typeof select;
+      return null;
+    };
+    renderToStaticMarkup(<Probe />);
+    expect(select?.props.value).toBe('en');
+    select?.props.onChange({ currentTarget: { value: 'fr' } });
+    expect(useLocale.getState().locale).toBe('fr');
+    // The choice is kept in the browser, so a reload opens in French.
+    expect(JSON.parse(localStorage.getItem('fts-locale') ?? '{}').state?.locale).toBe('fr');
+  });
 });
