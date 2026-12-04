@@ -21,13 +21,6 @@ last_groomed: 2026-11-30
 - Also done when (sprint 261204-high-rose): the push needs no variable selected first; it uses the existing `run.nudge` mechanism, so the saved model and its share link are unchanged by a push (vitest: model JSON identical before and after); a vitest shows a resting two-variable reinforcing loop moves after one push; the new NL/FR/EN labels contain none of disturbance, pulse, nudge, verstoring, puls, perturbation, impulsion (grep in src/i18n); the control is reachable and usable by keyboard.
 - Started: 2026-12-04
 - Sprint: 261204-high-rose · worker: 261204-lucid-spray · attempt: 1
-### B-089 Draw the arrow being dragged as the same curve it becomes  `P2`
-- Added: 2026-12-04 · source: Steff (screenshot: the dashed preview from Promotie runs straight, while the finished Omzet → Promotie arrow is curved)
-- Done when: while dragging a new arrow (mouse and touch), the dashed preview bows with the same `DEFAULT_CURVATURE` and side as the arrow that is created on release (including the lens a return arrow gets), ending in the pointer and snapping to the target card's edge as the real arrow does; the arrow created on release sits exactly where the preview was; desktop and iPad emulation checked in the browser; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: the preview is the straight `<line>` for `ghost` in src/canvas/Canvas.tsx (~line 822); new links already get `curvature: DEFAULT_CURVATURE` in src/store/useStudio.ts (~line 303).
-- Also done when (sprint 261204-high-rose): the preview's path comes from the same geometry function as a finished link (one code path); a vitest compares the preview path `d` with the created link's path `d` for the same endpoints, including a return arrow beside an existing one; mid-drag and after-release screenshots at the same zoom are kept in notes/b089/.
-- Started: 2026-12-04
-- Sprint: 261204-high-rose · worker: 261204-silver-wave · attempt: 1
 ## Ready
 ### B-095 Keep an own model's title readable on its Projects card  `P3`
 - Added: 2026-12-04 · source: B-082 review (guide image projects-my-models.png, 1280x800 viewport at scale 1.5)
@@ -100,6 +93,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-089 Draw the arrow being dragged as the same curve it becomes  `P2`
+- Done: 2026-12-04 · evidence: `linkPreview`/`newLink` in src/canvas/geometry.ts, one path for preview and created link; src/canvas/preview.test.ts 4/4 (card, bullet, return-arrow lens, free end); notes/b089 drag vs released screenshots match (desktop 1440x900, iPad 820x1180 touch); vitest 486/486, tsc clean, build OK · commit 893c59c, merged 53ce4ea (not pushed) · worker 261204-silver-wave
 ### B-082 Describe the Steps panel, the PDF download and lookup() in the user guide  `P3`
 - Done: 2026-12-04 · evidence: 08-presentation.md Steps panel + Download as PDF sections with presentation.png (1920x1200, panel visible) and presentation-pdf.png (page 3 of a v0.15.0 PDF); 03-models.md lookup() row + "Curves: lookup" with models-formula-lookup.png; projects-my-models.png shows Starter models above My models with a folder; docs `npm run build` OK, check-links OK after merge; not deployed · docs commit 567b666, merged locally (not pushed) · worker 261204-plain-hawk
 ### B-094 Describe "Slow down time" and the model's pace in the user guide  `P2`
