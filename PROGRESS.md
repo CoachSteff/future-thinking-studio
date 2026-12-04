@@ -333,3 +333,9 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-04 — v0.14.0: presentation panel and PDF, lookup curves, Projects order
 - Done: B-081 folder cards above your own models, B-054 Steps panel on the Presentation tab, B-055 download the presentation as a PDF (jsPDF + svg2pdf.js, lazy chunk), B-044 `lookup()` table function with an editable curve in the formula window. Hosted: B-060 strict CSP and assistant injection review.
 - Verified: 459 tests, tsc, build.
+
+## 2026-12-04 — v0.15.0: Slow down time, tidy Settings, multi-delete, guide links
+- Done: B-090 "Slow down time" (per-model pace `meta.paceHorizon`: when a variable reaches 0 or 100 in the first 40 % of a run, one sentence with Slow down time / Show without limits; the whole simple clock stretches together, exact ƒx values do not). Scaling every model's clock was measured first and rejected: it drops fresh-model archetypes from 10/15 to 2/15. Also on main since v0.14.0: B-083..B-085 Settings layout, B-086 multi-select delete, B-087 guide links, B-088 menu shadow. B-091 merged into B-090.
+- Verified: 482 tests, tsc, build; conformance unchanged ((a) 95/95, (b) 107/107, (c) 119/119, step test 13/15); no starter share code changed.
+- Not done: not pushed, tagged or deployed (Steff decides). The user guide does not yet describe Slow down time; the hosted assistant cannot set the pace.
+
