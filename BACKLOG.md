@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 109
+next_id: 111
 last_groomed: 2026-11-30
 ---
 
@@ -50,6 +50,14 @@ last_groomed: 2026-11-30
 - Notes: sharing a dashboard by link comes later (Steff: not yet).
 
 ## Open
+### B-109 Keep the chart's end labels whole on the iPad  `P3`
+- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
+- Done when: (not yet defined)
+- Checked: 2026-12-04, end label "Word of mouth Zoals vandaag" cut at 820x1180 NL.
+### B-110 Bring the guide README's studio version up to date  `P3`
+- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (future-thinking-studio-docs README says 0.13.0, studio is 0.19.0)
+- Done when: (not yet defined)
+- Checked: 2026-12-04.
 ### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
 - Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
