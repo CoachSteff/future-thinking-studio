@@ -271,6 +271,7 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
       engine: 'stock-flow',
       ...optional('question'),
       ...optional('boundary'),
+      ...(typeof meta.paceHorizon === 'number' && Number.isFinite(meta.paceHorizon) ? { paceHorizon: Math.max(0.1, Math.min(MAX_HORIZON, meta.paceHorizon)) } : {}),
       ...(Number.isInteger(meta.seed) && (meta.seed as number) >= 0 && (meta.seed as number) < 2 ** 32 ? { seed: meta.seed as number } : {}),
     },
     factors,

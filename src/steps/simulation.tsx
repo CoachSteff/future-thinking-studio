@@ -8,6 +8,7 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { expectedFor } from '../engine/expected';
 import { isFlatRun, STEP_POINTS, STEP_TIME } from '../engine/flat';
+import { earlyLimitHit, MAX_SLOWDOWN, slowdownOf, slowdownToFit, withSlowdown } from '../engine/pace';
 import { usesRandom } from '../engine/formula';
 import { newSeed } from '../engine/random';
 import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../engine/shape';
@@ -61,8 +62,10 @@ export function useSimulation() {
   }, [key, run.nudges, noLimits]);
   const segments = useMemo(() => dominanceSegments(result), [result]);
 
-  // A model that behaves differently makes the old run meaningless.
-  useEffect(() => useRun.getState().reset(), [key]);
+  // A model that behaves differently makes the old run meaningless. A new pace keeps the run's pushes (B-090):
+  // slowing time is how a participant reads the push they just gave.
+  const resetKey = behaviourKey({ ...model, meta: { ...model.meta, paceHorizon: undefined } });
+  useEffect(() => useRun.getState().reset(), [resetKey]);
 
   const horizon = model.meta.horizon;
   useEffect(() => {
@@ -94,6 +97,8 @@ export function useSimulation() {
   const actual = watchSeries ? classifyShape(watchSeries.map((v) => v / scale)) : 'flat';
   const done = run.time >= horizon - 1e-6;
   const flat = useMemo(() => isFlatRun(modelRef.current, result), [result]);
+  // A variable carried to the edge of its scale early in the run (B-090): with no limits shown there is no edge.
+  const earlyHit = useMemo(() => (noLimits || flat ? null : earlyLimitHit(modelRef.current, result)), [result, flat, noLimits]);
 
   // The textbook curve of a recognised archetype: the one of the selected loop, else the first one found.
   const selection = useStudio((s) => s.selection);
@@ -115,7 +120,7 @@ export function useSimulation() {
   // The loop that drives the behaviour at the end of the run, for the comparison card.
   const finalLoop = segments.at(-1)?.key ?? undefined;
 
-  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected };
+  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected, earlyHit };
 }
 
 /** Space plays and pauses while the simulation panel is open. */
@@ -350,6 +355,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         <Timeline {...chart} />
         {notice}
       </div>
+      <PaceNote sim={sim} onNoLimits={() => setNoLimits(true)} />
       {expected && <ExpectedNote sim={sim} />}
       {fullScreen && (
         <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
@@ -360,6 +366,67 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         </ChartDialog>
       )}
     </section>
+  );
+}
+
+/**
+ * Under the chart (B-090): when a variable reaches the edge of its scale early, one sentence that says so and offers
+ * to slow time down so the loop shows its curve, or to show the run without limits; once slowed, how much, with the
+ * way back. Appears when the run reaches that moment.
+ */
+function PaceNote({ sim, onNoLimits }: { sim: Simulation; onNoLimits: () => void }) {
+  const { t, fmt } = useT();
+  const patchModel = useStudio((s) => s.patchModel);
+  const { model, run, earlyHit } = sim;
+  const slowdown = slowdownOf(model.meta);
+  const unit = unitKey(model.meta.timeUnit);
+  const slowed = slowdown !== 1;
+  const show = earlyHit && run.open && (run.time >= earlyHit.time || sim.done);
+  if (!show && !slowed) return null;
+  const setSlowdown = (n: number) => patchModel({ meta: withSlowdown(model, n).meta });
+  const normal = (
+    <button type="button" data-pace-normal className={`${secondary} whitespace-nowrap`} onClick={() => setSlowdown(1)}>
+      {t('run.pace.normal')}
+    </button>
+  );
+  const name = earlyHit ? (model.factors.find((f) => f.id === earlyHit.factorId)?.label ?? '') : '';
+  return (
+    <div data-pace-note className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-fg-soft">
+      {show && (
+        <>
+          <p className="m-0 min-w-0">
+            <strong data-limit-hit={earlyHit.factorId} className="font-semibold text-fg">
+              {t('run.limit.hit', { name, side: earlyHit.side, unit, t: Math.max(1, Math.round(earlyHit.time)) })}
+            </strong>{' '}
+            {t('run.limit.why')}
+          </p>
+          <span className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-pace-slow
+              className={`${secondary} whitespace-nowrap`}
+              title={t('run.limit.slowHint')}
+              disabled={slowdown >= MAX_SLOWDOWN}
+              onClick={() => setSlowdown(slowdownToFit(model, run.nudges))}
+            >
+              {t('run.limit.slow')}
+            </button>
+            <button type="button" data-pace-nolimits className={`${secondary} whitespace-nowrap`} onClick={onNoLimits}>
+              {t('run.limit.noLimits')}
+            </button>
+            {slowed && normal}
+          </span>
+        </>
+      )}
+      {slowed && !show && (
+        <>
+          <p className="m-0 min-w-0" data-pace-slowed={slowdown}>
+            {t('run.pace.slowed', { n: fmt.number(Math.round(slowdown * 10) / 10) })}
+          </p>
+          {normal}
+        </>
+      )}
+    </div>
   );
 }
 

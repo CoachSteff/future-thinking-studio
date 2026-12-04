@@ -5,7 +5,8 @@ import { signOf, type CausalLink, type DetectedLoop, type Factor, type LinkDelay
 
 /**
  * What the simple choices mean, so the simple face and ƒx share one rule. Into a stock: percent of the cause
- * that flows in per time unit; an index cause counts from its middle, so at 50 it moves nothing. Into an auxiliary: percent of each change in the cause that the effect follows.
+ * that flows in per time unit (divided by the model's pace, `paceOf`); an index cause counts from its middle, so at
+ * 50 it moves nothing. Into an auxiliary: percent of each change in the cause that the effect follows.
  */
 export const STOCK_RATE: Record<LinkStrength, number> = { gentle: 5, normal: 10, strong: 20 };
 /**
@@ -17,7 +18,8 @@ export const LEVEL_RATE: Record<LinkStrength, number> = { gentle: 110, normal: 1
 export const INDEX_MIDDLE = 50;
 /**
  * The level that holds a loop's time moves by the push of its causes divided by this, per time unit: a cause
- * 10 above the middle through a normal arrow (130 %) moves it 13 points in this many time units.
+ * 10 above the middle through a normal arrow (130 %) moves it 13 points in this many time units. Stretched by the
+ * model's pace (`paceOf`, B-090), like every other simple time constant here.
  */
 export const LEVEL_TIME = 4;
 /** An index without its own maximum lives between 0 and this. */
@@ -27,12 +29,13 @@ export const AUX_RATE: Record<LinkStrength, number> = { gentle: 50, normal: 100,
  * Short and long, in time units. Short is 3 (B-076): a balancing loop through an accumulating level (`LEVEL_TIME`)
  * with a short delay then still swings, overshooting and coming back below its goal, as Sterman (Business Dynamics,
  * ch. 4 and 11) shows for a delay in a loop with enough gain. At 2 the loop was nearly critically damped: one
- * overshoot and no visible swing back.
+ * overshoot and no visible swing back. Stretched by the model's pace (`paceOf`); a delay time behind ƒx is exact.
  */
 export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 3, long: 6 };
 /**
  * A loop of auxiliaries without a stock or a delay has no time in it. Where such a loop closes, the effect
- * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one.
+ * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one. Stretched by the
+ * model's pace (`paceOf`).
  */
 export const LOOP_CLOSURE_DELAY = 1;
 /** At most this many passes to settle the starting values of a loop of formulas. */
@@ -165,10 +168,25 @@ export function accumulators(factors: Factor[], links: CausalLink[], kind: Kind[
   return acc;
 }
 
-export const linkRate = (link: CausalLink, targetKind: Kind): number =>
-  link.rate ?? (targetKind === 'stock' ? STOCK_RATE : targetKind === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
+/**
+ * A simple choice's rate. Into a stock it is a share per time unit, so it slows with the model's pace (B-090); into a
+ * level or auxiliary it is a share of a push and has no time in it. A rate set behind ƒx is exact and never scaled.
+ */
+export const linkRate = (link: CausalLink, targetKind: Kind, pace = 1): number =>
+  link.rate ?? (targetKind === 'stock' ? STOCK_RATE[link.strength] / pace : (targetKind === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength]);
 
-export const linkDelay = (link: CausalLink): number => Math.max(0, link.delayTime ?? DELAY_TIME[link.delay]);
+/** A delay in time units: the simple choice stretched by the model's pace (B-090), or the exact time set behind ƒx. */
+export const linkDelay = (link: CausalLink, pace = 1): number => Math.max(0, link.delayTime ?? DELAY_TIME[link.delay] * pace);
+
+/**
+ * How many times slower than the constants above a model's clock runs (B-090): its horizon over the horizon its pace
+ * is set for, `meta.paceHorizon`; 1 when it states none, so new models, starters and reference cases run the clock
+ * as written. "Slow down time" sets it when a loop reaches the edge of its scale early (`slowdownToFit` in pace.ts).
+ * Every simple time constant scales with it (`LEVEL_TIME`, `DELAY_TIME`, `LOOP_CLOSURE_DELAY`, and `STOCK_RATE`
+ * inversely), so the whole clock stretches together and a loop keeps its proportions.
+ */
+export const paceOf = (meta: ScenarioModel['meta']): number => (meta.paceHorizon ? clampHorizon(meta.horizon) / meta.paceHorizon : 1);
+const clampHorizon = (h: number) => Math.max(4, Math.min(120, h || 24));
 
 /** Beyond this a value only means "runs away"; capping it keeps the numbers (and the chart) finite. */
 export const RUNAWAY = 1e9;
@@ -198,7 +216,8 @@ export const upper = (f: Factor) => (f.max === null ? Infinity : f.max ?? (isInd
 export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {}): SimulationResult {
   const { overrides = {}, nudges = [], loops = [], noLimits = false } = options;
   const dt = Math.max(0.05, Math.min(0.5, model.meta.dt || 0.1));
-  const horizon = Math.max(4, Math.min(120, model.meta.horizon || 24));
+  const horizon = clampHorizon(model.meta.horizon);
+  const pace = paceOf(model.meta);
   const steps = Math.round(horizon / dt);
   const factors = model.factors;
   const n = factors.length;
@@ -263,10 +282,10 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
   const delayed: { src: number; tau: number; into: Kind | 'loop' | 'limit' }[] = [];
   const inputs: In[][] = incoming.map((list, i) =>
     list.map((l) => {
-      const tau = linkDelay(l);
+      const tau = linkDelay(l, pace);
       const limit = l.limit === true;
       const slot = tau > 0 ? delayed.push({ src: index.get(l.source)!, tau, into: limit ? 'limit' : kind[i] }) - 1 : -1;
-      return { src: index.get(l.source)!, gain: limit ? 0 : (l.polarity * linkRate(l, kind[i])) / 100, slot, limit };
+      return { src: index.get(l.source)!, gain: limit ? 0 : (l.polarity * linkRate(l, kind[i], pace)) / 100, slot, limit };
     }),
   );
   /**
@@ -295,7 +314,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       state[i] = 1;
       for (const inp of inputs[i]) {
         if (inp.slot >= 0 || kind[inp.src] !== 'auxiliary') continue;
-        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY, into: 'loop' }) - 1;
+        if (state[inp.src] === 1) inp.slot = delayed.push({ src: inp.src, tau: LOOP_CLOSURE_DELAY * pace, into: 'loop' }) - 1;
         else if (state[inp.src] === 0) visit(inp.src);
       }
       state[i] = 2;
@@ -373,7 +392,7 @@ export function runStockFlow(model: ScenarioModel, options: StockFlowOptions = {
       const seen = (inp: In) => (inp.slot >= 0 ? d[inp.slot] : v[inp.src]);
       if (kind[i] === 'level') {
         for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * push(inp.src, seen(inp)) * span[i];
-        flow /= LEVEL_TIME;
+        flow /= LEVEL_TIME * pace;
       } else {
         for (const inp of inputs[i]) if (!inp.limit) flow += inp.gain * pourInto(i, inp.src, seen(inp));
       }

@@ -12,6 +12,7 @@ export function behaviourKey(m: ScenarioModel): string {
     m.meta.dt,
     m.meta.engine,
     m.meta.seed,
+    m.meta.paceHorizon,
     m.factors.map((f) => [f.id, f.label, f.role, f.initial, f.kind, f.min, f.max, f.formula]),
     m.links.map((l) => [l.id, l.source, l.target, l.polarity, l.strength, l.delay, l.rate, l.delayTime]),
   ]);

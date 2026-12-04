@@ -160,6 +160,11 @@ export interface ScenarioModel {
     boundary?: string;
     /** Seed for `random` and `normal` in formulas, set by "New draw"; a model without one draws with seed 0. */
     seed?: number;
+    /**
+     * The horizon the model's pace is set for (B-090): at this horizon the simple time constants run as written, at
+     * twice it twice as slow. Absent: the constants run as written. Set by "Slow down time" (B-090) or exactly behind ƒx.
+     */
+    paceHorizon?: number;
   };
   factors: Factor[];
   links: CausalLink[];
