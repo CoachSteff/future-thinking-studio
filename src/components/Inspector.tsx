@@ -4,7 +4,7 @@ import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { bindFormula, FUNCTIONS, insertFormulaName, isFormulaError, parseFormula, writeLookupPoints } from '../engine/formula';
 import { scaleOf } from '../engine/quantity';
-import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, STOCK_RATE } from '../engine/stockflow';
+import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, paceOf, STOCK_RATE } from '../engine/stockflow';
 import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
 import { ARCHETYPE_ROLES } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
@@ -19,6 +19,7 @@ import { useCoarsePointer } from '../lib/touch';
 import { Choice } from './Choice';
 import { selectionTopic } from '../lib/help';
 import { HelpBox, helpTarget } from './HelpBox';
+import { FxToggle, NumberField } from './FxFields';
 import { ModelPanel } from './ModelPanel';
 import { CollapsedPanel, PanelCollapseButton } from './SidePanel';
 import { ChartDialog } from './ChartDialog';
@@ -135,51 +136,6 @@ export function Inspector() {
 /** Exact values are open by default for a variable that already has some. */
 const hasExact = (f: Factor) =>
   f.unit !== undefined || f.min !== undefined || f.max !== undefined || Boolean(f.formula);
-
-/** The ƒx switch: opens the exact values behind a simple choice. */
-function FxToggle({ open, onClick, help }: { open: boolean; onClick: () => void; help: string }) {
-  const { t } = useT();
-  return (
-    <button
-      type="button"
-      data-help={help}
-      onClick={onClick}
-      aria-pressed={open}
-      title={t('fx.toggle')}
-      className={[
-        'rounded-md border px-1.5 py-0.5 font-serif text-xs italic leading-none',
-        open ? 'border-brand bg-brand-soft text-fg' : 'border-line text-fg-soft hover:border-line-strong hover:text-fg',
-      ].join(' ')}
-    >
-      ƒx<span className="sr-only"> {t('fx.toggle')}</span>
-    </button>
-  );
-}
-
-/** A number typed exactly; empty means "not set". Commits on blur or Enter. */
-function NumberField(props: { label: string; value: number | undefined; placeholder?: string; disabled?: boolean; onCommit: (v: number | undefined) => void }) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-[11px] font-semibold text-fg-soft">{props.label}</span>
-      <input
-        key={`${props.value}`}
-        type="number"
-        step="any"
-        defaultValue={props.value ?? ''}
-        placeholder={props.placeholder}
-        disabled={props.disabled}
-        className={`${field} disabled:opacity-50`}
-        onBlur={(e) => {
-          const raw = e.currentTarget.value.trim();
-          const n = raw === '' ? undefined : Number(raw);
-          if (n !== undefined && !Number.isFinite(n)) return;
-          if (n !== props.value) props.onCommit(n);
-        }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      />
-    </label>
-  );
-}
 
 /** Compares names the way a person searches: without case or accents. */
 const folded = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -642,6 +598,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
   const { t, fmt } = useT();
   const notation = usePreferences((s) => s.polarityNotation);
   const factors = useStudio((s) => s.model.factors);
+  const pace = useStudio((s) => paceOf(s.model.meta));
   const update = useStudio((s) => s.updateLink);
   const [fx, setFx] = useState(link.rate !== undefined || link.delayTime !== undefined);
   useEffect(() => setFx(link.rate !== undefined || link.delayTime !== undefined), [link.id]);
@@ -649,7 +606,8 @@ function LinkPanel({ link }: { link: CausalLink }) {
   const into = target ? kindOf(target, true) : 'auxiliary';
   const intoStock = into === 'stock';
   const byFormula = !intoStock && Boolean(target?.formula?.trim());
-  const simpleRate = (intoStock ? STOCK_RATE : into === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
+  // The defaults as this model's pace runs them (B-090): a stock's rate per time unit and a delay scale with it.
+  const simpleRate = intoStock ? STOCK_RATE[link.strength] / pace : (into === 'level' ? LEVEL_RATE : AUX_RATE)[link.strength];
   const a = factors.find((f) => f.id === link.source)?.label ?? '';
   const b = factors.find((f) => f.id === link.target)?.label ?? '';
   return (
@@ -741,7 +699,7 @@ function LinkPanel({ link }: { link: CausalLink }) {
               <NumberField
                 label={t('inspector.link.delayTime')}
                 value={link.delayTime}
-                placeholder={t('fx.default', { n: fmt.number(DELAY_TIME[link.delay]) })}
+                placeholder={t('fx.default', { n: fmt.number(DELAY_TIME[link.delay] * pace) })}
                 onCommit={(delayTime) => update(link.id, { delayTime: delayTime === undefined ? undefined : Math.max(0, delayTime) })}
               />
             </div>

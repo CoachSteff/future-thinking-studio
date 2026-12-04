@@ -70,7 +70,8 @@ push arrives only after the delay (see Delays).
 > level = its starting value + Σ (± percentage × (cause − cause's middle))
 
 The level that **accumulates** in a loop without a stock (see Feedback loops) does not jump there: it moves
-by the same push per time unit, divided by 4, and keeps what it has gathered.
+by the same push per time unit, divided by 4, and keeps what it has gathered. In a model whose time runs
+slower (see Pace) that 4 is stretched with it.
 
 > change of an accumulating level per time unit = Σ (± percentage × (cause − cause's middle)) / 4
 
@@ -126,6 +127,26 @@ A formula has no value that means "nothing", so a delayed arrow into a formula a
 starting value in the model: the formula starts from the model's own numbers. A strategy or scenario that
 sets the cause differently reaches the effect only after the delay, through any kind of arrow. The delay of
 1 time unit that closes a loop of auxiliaries (see Feedback loops) is technical and starts full.
+
+**Pace.** The 4 above, the short and long delays, the delay of 1 that closes a loop of auxiliaries and the share
+per time unit that flows into a stock are the model's clock. A new model runs that clock as written: it is the
+pace at which a balancing loop settles, a delay makes a loop swing and the archetypes show their shape within a
+run of a few years. A reinforcing loop has little room on that clock. Two variables at normal strength double
+their distance from the middle in less than two time units, so a push of 10 fills the scale by month 5 of a
+24-month run, and a variable started at 75 by month 2: the chart shows a wall at 100, not a curve that
+accelerates.
+
+When a variable reaches 0 or 100 within the first 40 % of a run, the Simulate step says so in one sentence and
+offers **Slow down time**. That sets the model's pace so the first variable reaches its edge at about 60 % of
+the run (at most 20 times slower), with the same pushes, and every time constant above stretches together:
+4 times slower turns the 4 into 16, a short delay into 12 time units and 10 % into a stock into 2.5 % per time
+unit. The arrows and strengths do not change, so the loop keeps its proportions; it only gets room. On a new
+24-month model a push of 10 then needs 4.2 times slower and a variable at 75 14 times slower. **Normal speed**
+undoes it, and the model panel shows the pace next to the horizon. Behind ƒx the pace is exact: "pace set for a
+run of *n* time units" means the clock runs as written at that horizon and proportionally slower at a longer
+one, so a longer horizon then stretches the whole clock with it. A delay time or a percentage typed behind ƒx on
+an arrow is exact and never stretched. Slowing time is a choice for one model; the starters and the reference
+cases run on the clock as written.
 
 **Limit arrows.** Any arrow can be set to *limit* instead of *push*. A limit arrow does not push its effect up
 or down; it leaves the effect less and less room to grow as the cause approaches its maximum. Whatever else
@@ -456,7 +477,9 @@ A pub with four plain variables in one reinforcing loop: *Revenue* → *Promotio
 1. **Everything at the middle.** Nothing moves: every variable sits at 50, so no arrow pushes anything.
 2. **A push.** A pulse on *Customers*, or *Promotion* set to 70 as a policy, sets the loop going. Each arrow
    passes on a little more than it got, so the pub grows faster and faster until the cards are full at 100.
-   The dominance strip shows the reinforcing loop.
+   The dominance strip shows the reinforcing loop. When the cards are full within the first months, the
+   loop outruns the chart: **Slow down time** (see Pace) gives it room, and the curve bends upward before it
+   reaches the top.
 3. **A real limit.** The ceiling of 100 only says "as high as this index goes". To discuss why the pub stops
    growing, draw it: add *Crowding* and an opposite arrow from *Crowding* to *Customers* (customers leave when
    it gets too crowded). Now the balancing loop stops the pub below the top, and the dominance strip shows it

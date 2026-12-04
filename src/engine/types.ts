@@ -162,7 +162,7 @@ export interface ScenarioModel {
     seed?: number;
     /**
      * The horizon the model's pace is set for (B-090): at this horizon the simple time constants run as written, at
-     * twice it twice as slow. Absent: the constants run as written. Experimental (B-090 stopped, see BACKLOG.md).
+     * twice it twice as slow. Absent: the constants run as written. Set by "Slow down time" (B-090) or exactly behind ƒx.
      */
     paceHorizon?: number;
   };

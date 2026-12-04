@@ -5,7 +5,8 @@ import { signOf, type CausalLink, type DetectedLoop, type Factor, type LinkDelay
 
 /**
  * What the simple choices mean, so the simple face and ƒx share one rule. Into a stock: percent of the cause
- * that flows in per time unit; an index cause counts from its middle, so at 50 it moves nothing. Into an auxiliary: percent of each change in the cause that the effect follows.
+ * that flows in per time unit (divided by the model's pace, `paceOf`); an index cause counts from its middle, so at
+ * 50 it moves nothing. Into an auxiliary: percent of each change in the cause that the effect follows.
  */
 export const STOCK_RATE: Record<LinkStrength, number> = { gentle: 5, normal: 10, strong: 20 };
 /**
@@ -17,7 +18,8 @@ export const LEVEL_RATE: Record<LinkStrength, number> = { gentle: 110, normal: 1
 export const INDEX_MIDDLE = 50;
 /**
  * The level that holds a loop's time moves by the push of its causes divided by this, per time unit: a cause
- * 10 above the middle through a normal arrow (130 %) moves it 13 points in this many time units.
+ * 10 above the middle through a normal arrow (130 %) moves it 13 points in this many time units. Stretched by the
+ * model's pace (`paceOf`, B-090), like every other simple time constant here.
  */
 export const LEVEL_TIME = 4;
 /** An index without its own maximum lives between 0 and this. */
@@ -27,12 +29,13 @@ export const AUX_RATE: Record<LinkStrength, number> = { gentle: 50, normal: 100,
  * Short and long, in time units. Short is 3 (B-076): a balancing loop through an accumulating level (`LEVEL_TIME`)
  * with a short delay then still swings, overshooting and coming back below its goal, as Sterman (Business Dynamics,
  * ch. 4 and 11) shows for a delay in a loop with enough gain. At 2 the loop was nearly critically damped: one
- * overshoot and no visible swing back.
+ * overshoot and no visible swing back. Stretched by the model's pace (`paceOf`); a delay time behind ƒx is exact.
  */
 export const DELAY_TIME: Record<LinkDelay, number> = { instant: 0, short: 3, long: 6 };
 /**
  * A loop of auxiliaries without a stock or a delay has no time in it. Where such a loop closes, the effect
- * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one.
+ * sees its cause with this delay (in time units), as system dynamics requires a loop to hold one. Stretched by the
+ * model's pace (`paceOf`).
  */
 export const LOOP_CLOSURE_DELAY = 1;
 /** At most this many passes to settle the starting values of a loop of formulas. */
@@ -177,9 +180,10 @@ export const linkDelay = (link: CausalLink, pace = 1): number => Math.max(0, lin
 
 /**
  * How many times slower than the constants above a model's clock runs (B-090): its horizon over the horizon its pace
- * is set for, `meta.paceHorizon`; 1 when it states none (experiment, B-090 stopped). Every simple time constant scales with it
- * (`LEVEL_TIME`, `DELAY_TIME`, `LOOP_CLOSURE_DELAY`, and `STOCK_RATE` inversely), so the whole clock stretches with
- * the run and a loop keeps its proportions on the chart whatever the horizon.
+ * is set for, `meta.paceHorizon`; 1 when it states none, so new models, starters and reference cases run the clock
+ * as written. "Slow down time" sets it when a loop reaches the edge of its scale early (`slowdownToFit` in pace.ts).
+ * Every simple time constant scales with it (`LEVEL_TIME`, `DELAY_TIME`, `LOOP_CLOSURE_DELAY`, and `STOCK_RATE`
+ * inversely), so the whole clock stretches together and a loop keeps its proportions.
  */
 export const paceOf = (meta: ScenarioModel['meta']): number => (meta.paceHorizon ? clampHorizon(meta.horizon) / meta.paceHorizon : 1);
 const clampHorizon = (h: number) => Math.max(4, Math.min(120, h || 24));
