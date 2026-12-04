@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
-import { DEFAULT_CURVATURE } from '../canvas/geometry';
+import { newLink } from '../canvas/geometry';
 import { renameInFormula, sameName } from '../engine/formula';
 import { normalizeModel, tidyReferences } from '../engine/model';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
@@ -288,24 +288,7 @@ export const useStudio = create<StudioState>()(
             return;
           }
           const id = newId('l');
-          // A link back along an existing one has its chord reversed, so the same curvature bows it to the other side: a lens.
-          edit((m) => ({
-            ...m,
-            links: [
-              ...m.links,
-              {
-                id,
-                source,
-                target,
-                polarity: 1,
-                strength: 'normal',
-                delay: 'instant',
-                curvature: DEFAULT_CURVATURE,
-                ...(ports.sourcePort ? { sourcePort: ports.sourcePort } : {}),
-                ...(ports.targetPort ? { targetPort: ports.targetPort } : {}),
-              },
-            ],
-          }));
+          edit((m) => ({ ...m, links: [...m.links, newLink(id, source, target, ports)] }));
           set({ group: null, selection: { kind: 'link', id } });
         },
         redockLink: (id, end, factorId, port) => {

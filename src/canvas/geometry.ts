@@ -13,6 +13,24 @@ export const MAX_CURVATURE = 6;
 export const MAX_SKEW = 6;
 export const DEFAULT_CURVATURE = 0.12;
 
+/**
+ * A new arrow as it is created on release, and as its dashed preview is drawn while dragging. A link back along
+ * an existing one has its chord reversed, so the same curvature bows it to the other side: a lens.
+ */
+export function newLink(id: string, source: string, target: string, ports: { sourcePort?: string; targetPort?: string } = {}): CausalLink {
+  return {
+    id,
+    source,
+    target,
+    polarity: 1,
+    strength: 'normal',
+    delay: 'instant',
+    curvature: DEFAULT_CURVATURE,
+    ...(ports.sourcePort ? { sourcePort: ports.sourcePort } : {}),
+    ...(ports.targetPort ? { targetPort: ports.targetPort } : {}),
+  };
+}
+
 /** How far the arrow tip stops before the target bullet's centre, so the tip touches the bullet. */
 const TIP_GAP = 6;
 
@@ -208,10 +226,13 @@ export const clampSkew = (s: number | undefined) => Math.max(-MAX_SKEW, Math.min
 
 /** The raw curve between two bullets for a given bow and skew (not clamped), plus what reshaping needs. */
 function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: number, skewShare = 0) {
-  const a = portPoint(source, ports.source);
-  const b = portPoint(target, ports.target);
+  return curveBetween(portPoint(source, ports.source), portPoint(target, ports.target), TIP_GAP, bowShare, skewShare);
+}
+
+/** The curve between two docking points, each with the direction the arrow leaves or enters it. */
+function curveBetween(a: Point & { n: Point }, b: Point & { n: Point }, tipGap: number, bowShare: number, skewShare = 0) {
   const start = { x: a.x, y: a.y };
-  const end = { x: b.x + b.n.x * TIP_GAP, y: b.y + b.n.y * TIP_GAP };
+  const end = { x: b.x + b.n.x * tipGap, y: b.y + b.n.y * tipGap };
   const dist = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   const chordN = { x: -(end.y - start.y) / dist, y: (end.x - start.x) / dist };
   // Arrows leave and arrive at a right angle to the card edge, reaching out further on longer arrows.
@@ -225,12 +246,16 @@ function curve(source: Factor, target: Factor, ports: LinkPorts, bowShare: numbe
   return { a, b, start, end, c1, c2, dist, chordN, chordT };
 }
 
+const pathOf = (start: Point, c1: Point, c2: Point, end: Point) => {
+  const f = (n: number) => n.toFixed(1);
+  return `M ${f(start.x)} ${f(start.y)} C ${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(end.x)} ${f(end.y)}`;
+};
+
 /** A flowing arrow from bullet to bullet, with positions for the badge, the delay mark and the handle. */
 export function arcGeometry(link: CausalLink, source: Factor, target: Factor, ports: LinkPorts): ArcGeometry {
   const share = clampCurvature(link.curvature);
   const { a, b, start, end, c1, c2 } = curve(source, target, ports, share, clampSkew(link.skew));
-  const f = (n: number) => n.toFixed(1);
-  const pathD = `M ${f(start.x)} ${f(start.y)} C ${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(end.x)} ${f(end.y)}`;
+  const pathD = pathOf(start, c1, c2, end);
 
   const endTan = cubicTangent(start, c1, c2, end, 1);
   const delayPos = cubic(start, c1, c2, end, 0.32);
@@ -252,6 +277,38 @@ export function arcGeometry(link: CausalLink, source: Factor, target: Factor, po
     sourcePort: { x: a.x, y: a.y },
     targetPort: { x: b.x, y: b.y },
   };
+}
+
+/**
+ * The dashed preview of an arrow being drawn or redocked: `link` as it will be on release. Over a card the
+ * preview is the finished arrow itself, bullets picked by assignPorts exactly as after the drop. Without a card
+ * under the pointer, the `free` end follows the pointer, with the same bow, so nothing jumps on release.
+ */
+export function linkPreview(
+  model: ScenarioModel,
+  link: CausalLink,
+  previous: Map<string, LinkPorts> | undefined,
+  free?: { end: 'source' | 'target'; at: Point; port: string },
+): string | null {
+  const s = model.factors.find((f) => f.id === link.source);
+  const t = model.factors.find((f) => f.id === link.target);
+  if (!free) {
+    if (!s || !t) return null;
+    const exists = model.links.some((l) => l.id === link.id);
+    const m = { ...model, links: exists ? model.links.map((l) => (l.id === link.id ? link : l)) : [...model.links, link] };
+    const lp = assignPorts(m, previous).get(link.id);
+    return lp ? arcGeometry(link, s, t, lp).pathD : null;
+  }
+  // `free.port` is the bullet on the fixed end, the card that stays.
+  const fixed = free.end === 'target' ? s : t;
+  if (!fixed) return null;
+  const dock = portPoint(fixed, free.port);
+  const d = Math.hypot(dock.x - free.at.x, dock.y - free.at.y) || 1;
+  // The free end points back at the fixed bullet, as if a card faced it there.
+  const loose = { x: free.at.x, y: free.at.y, n: { x: (dock.x - free.at.x) / d, y: (dock.y - free.at.y) / d } };
+  const [a, b] = free.end === 'target' ? [dock, loose] : [loose, dock];
+  const { start, end, c1, c2 } = curveBetween(a, b, free.end === 'target' ? 0 : TIP_GAP, clampCurvature(link.curvature), clampSkew(link.skew));
+  return pathOf(start, c1, c2, end);
 }
 
 /**
