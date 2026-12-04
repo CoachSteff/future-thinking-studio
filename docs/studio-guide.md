@@ -28,7 +28,7 @@ Frame in Your model: Title, Research question, Time horizon (4 to 120 weeks, mon
 - Data variables, hosted edition, Leverage and Leap members: an upload section in the variable's panel (after Show in chart) turns the variable into a data variable from a CSV, JSON or XLSX series, to follow or compare against the model. Reference dots are drawn on the chart. The series is not included in share links or files.
 
 ## Simulate
-Press Simulate under the canvas. The panel opens and runs. Dots travel along links, stocks show a ring, other variables a bar, the clock reads e.g. Month 29 of 36, the chart draws every variable ticked for the graph (full screen button, Esc returns).
+Press Simulate under the canvas. The panel opens and runs. Dots travel along links, stocks show a ring, other variables a bar, the clock reads e.g. Month 29 of 36, the chart draws every variable ticked for the graph (the Enlarge button next to the chart title opens it large; Back or Esc returns).
 - Controls: Run / Pause (space bar too), Speed (1x or 2x), Start over, range Automatic / Zoomed / Full (also in Settings > Charts), No limits switch (this run only, not saved), Close the simulation. You can keep editing while it runs.
 - Pulse: click a variable on the canvas while the panel is open, then Decrease or Increase. Not possible at the end of the run; press Start over.
 - Predict first: before a run, choose the variable, then Growth, Decline, Equilibrium, Overshoot and collapse or Decline and recovery, then Simulate (or Skip). Afterwards a card says Correctly predicted or Not what you predicted, and Show the dominant loop.
