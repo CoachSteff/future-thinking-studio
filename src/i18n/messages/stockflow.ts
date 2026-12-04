@@ -10,7 +10,7 @@ export default defineMessages({
     'kind.level.hint': 'Volgt meteen waar haar oorzaken haar duwen, tussen 0 en 100. Alleen voorraden en vertragingen (//) kosten tijd.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van het midden (50): zo ver als de oorzaak zelf van haar midden staat, maal het percentage van de pijl. Ze volgt die duw meteen en blijft tussen 0 en 100. Alleen voorraden en vertragingen (//) kosten tijd: in een lus zonder voorraad stapelt één niveau op. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus zonder vertraging rustig op haar doel. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
+      'Een variabele zonder eenheid of formule. Elke oorzaak duwt haar weg van 50, zoals vandaag: zo ver als de oorzaak zelf van haar waarde van vandaag staat, maal het percentage van de pijl. Ze volgt die duw meteen en blijft tussen 0 en 100. Alleen voorraden en vertragingen (//) kosten tijd: in een lus zonder voorraad stapelt één niveau op. Zo groeit een versterkende lus tot ze vol zit en komt een balancerende lus zonder vertraging rustig op haar doel. Met een eenheid of formule achter ƒx wordt ze een exacte hulpvariabele.',
     'kind.auxiliary.hint': 'Volgt haar oorzaken: verandert een oorzaak, dan verandert zij mee.',
     'kind.stock.hint': 'Stapelt op: haar oorzaken laten er per tijdseenheid iets bij- of afstromen.',
     'fx.toggle': 'Exacte waarden',
@@ -26,7 +26,7 @@ export default defineMessages({
     'inspector.link.rate': 'Effect in %',
     'inspector.link.rate.stock': 'Zoveel % van de oorzaak stroomt per tijdseenheid bij, of af bij een tegengestelde relatie. Een oorzaak met een eenheid telt met haar volle waarde; een oorzaak zonder eenheid met haar afstand tot 50, of zonder plafond tot haar startwaarde.',
     'inspector.link.rate.aux': 'Het gevolg beweegt zoveel % van elke verandering in de oorzaak.',
-    'inspector.link.rate.level': 'Staat de oorzaak 10 boven het midden (50), dan duwt ze het gevolg zoveel % daarvan boven het midden.',
+    'inspector.link.rate.level': 'Staat de oorzaak 10 boven 50 (zoals vandaag), dan duwt ze het gevolg zoveel % daarvan boven 50.',
     'inspector.link.delayTime': 'Vertraging in tijdseenheden',
     'loops.noStock.short': 'geen voorraad',
     'loops.noStock':
@@ -100,7 +100,7 @@ export default defineMessages({
       'Begint op haar startwaarde en verandert door wat er per tijdseenheid in- en uitstroomt: elke gelijke relatie laat een deel van de oorzaak binnenstromen, elke tegengestelde laat een deel wegstromen. Een oorzaak met een eenheid telt met haar volle waarde; een oorzaak zonder eenheid met haar afstand tot 50, dus op 50 verandert er niets en onder 50 loopt de voorraad leeg. Wat erin zit blijft, ook als de oorzaken terugvallen.',
     'help.factor.fx.title': 'Exacte waarden (ƒx)',
     'help.factor.fx':
-      'Voor wie verder wil dan hoog en laag: een eenheid, een exacte startwaarde en grenzen. Zonder eenheid is de waarde een index van 0 tot 100 met 50 in het midden; onder de schuifregelaar vink je aan dat ze 100% mag overschrijden. Met een eenheid kan een variabele standaard niet onder nul en heeft ze geen bovengrens: wil je een plafond, dan zet je het hier, of je tekent het als remmende lus in het model.',
+      'Voor wie verder wil dan hoog en laag: een eenheid, een exacte startwaarde en grenzen. Zonder eenheid is de waarde een index van 0 tot 100 waarin 50 de huidige situatie is, zoals vandaag; onder de schuifregelaar vink je aan dat ze 100% mag overschrijden. Met een eenheid kan een variabele standaard niet onder nul en heeft ze geen bovengrens: wil je een plafond, dan zet je het hier, of je tekent het als remmende lus in het model.',
     'help.link.rate.title': 'Effect in %',
     'help.link.rate':
       'Het exacte effect van de relatie, in plaats van zwak, normaal of sterk. Naar een voorraad: het deel van de oorzaak dat per tijdseenheid binnenstroomt (of wegstroomt bij een tegengestelde relatie); bij een oorzaak zonder eenheid het deel van haar afstand tot 50. Naar een hulpvariabele: hoeveel het gevolg meebeweegt met elke verandering van de oorzaak; 100 % is één op één.',
@@ -116,7 +116,7 @@ export default defineMessages({
     'kind.level.hint': 'Follows where its causes push it at once, between 0 and 100. Only stocks and delays (//) take time.',
     'help.kind.level.title': 'Level',
     'help.kind.level':
-      'A variable without a unit or formula. Every cause pushes it away from the middle (50): as far as the cause itself sits from its middle, times the arrow’s percentage. It follows that push at once and stays between 0 and 100. Only stocks and delays (//) take time: in a loop without a stock, one level accumulates. So a reinforcing loop grows until it is full and a balancing loop without a delay settles smoothly on its goal. With a unit or formula behind ƒx it becomes an exact auxiliary.',
+      'A variable without a unit or formula. Every cause pushes it away from 50, as today: as far as the cause itself sits from its own value of today, times the arrow’s percentage. It follows that push at once and stays between 0 and 100. Only stocks and delays (//) take time: in a loop without a stock, one level accumulates. So a reinforcing loop grows until it is full and a balancing loop without a delay settles smoothly on its goal. With a unit or formula behind ƒx it becomes an exact auxiliary.',
     'kind.auxiliary.hint': 'Follows its causes: when a cause changes, it changes along.',
     'kind.stock.hint': 'Accumulates: its causes make something flow in or out per time unit.',
     'fx.toggle': 'Exact values',
@@ -132,7 +132,7 @@ export default defineMessages({
     'inspector.link.rate': 'Effect in %',
     'inspector.link.rate.stock': 'This % of the cause flows in per time unit, or out for an opposite link. A cause with a unit counts in full; a cause without a unit counts by its distance from 50, or, without a ceiling, from its starting value.',
     'inspector.link.rate.aux': 'The effect moves this % of every change in the cause.',
-    'inspector.link.rate.level': 'When the cause sits 10 above the middle (50), it pushes the effect this % of that above the middle.',
+    'inspector.link.rate.level': 'When the cause sits 10 above 50 (as today), it pushes the effect this % of that above 50.',
     'inspector.link.delayTime': 'Delay in time units',
     'loops.noStock.short': 'no stock',
     'loops.noStock':
@@ -206,7 +206,7 @@ export default defineMessages({
       'Starts at its starting value and changes through what flows in and out per time unit: every same-direction link lets a share of the cause flow in, every opposite link lets a share flow out. A cause with a unit counts in full; a cause without a unit counts by its distance from 50, so at 50 nothing changes and below 50 the stock drains. What is in it stays, even when the causes fall back.',
     'help.factor.fx.title': 'Exact values (ƒx)',
     'help.factor.fx':
-      'For those who want to go beyond high and low: a unit, an exact starting value and limits. Without a unit the value is an index from 0 to 100 with 50 in the middle; under the slider you can tick that it may exceed 100%. With a unit a variable cannot go below zero by default and has no upper limit: if you want a ceiling, set it here, or draw it as a balancing loop in the model.',
+      'For those who want to go beyond high and low: a unit, an exact starting value and limits. Without a unit the value is an index from 0 to 100 where 50 is the current situation, as today; under the slider you can tick that it may exceed 100%. With a unit a variable cannot go below zero by default and has no upper limit: if you want a ceiling, set it here, or draw it as a balancing loop in the model.',
     'help.link.rate.title': 'Effect in %',
     'help.link.rate':
       'The exact effect of the link, in place of weak, normal or strong. Into a stock: the share of the cause that flows in per time unit (or out, for an opposite link); for a cause without a unit, the share of its distance from 50. Into an auxiliary: how much the effect moves with every change of the cause; 100 % is one to one.',
@@ -222,7 +222,7 @@ export default defineMessages({
     'kind.level.hint': 'Suit immédiatement là où ses causes la poussent, entre 0 et 100. Seuls les stocks et les délais (//) prennent du temps.',
     'help.kind.level.title': 'Niveau',
     'help.kind.level':
-      'Une variable sans unité ni formule. Chaque cause l’écarte du milieu (50) : autant que la cause elle-même s’écarte de son milieu, multiplié par le pourcentage de la flèche. Elle suit immédiatement cette poussée et reste entre 0 et 100. Seuls les stocks et les délais (//) prennent du temps : dans une boucle sans stock, un niveau s’accumule. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage sans délai rejoint calmement son objectif. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
+      'Une variable sans unité ni formule. Chaque cause l’écarte de 50, comme aujourd’hui : autant que la cause elle-même s’écarte de sa valeur d’aujourd’hui, multiplié par le pourcentage de la flèche. Elle suit immédiatement cette poussée et reste entre 0 et 100. Seuls les stocks et les délais (//) prennent du temps : dans une boucle sans stock, un niveau s’accumule. Ainsi une boucle de renforcement croît jusqu’à être pleine et une boucle d’équilibrage sans délai rejoint calmement son objectif. Avec une unité ou une formule derrière ƒx, elle devient une variable auxiliaire exacte.',
     'kind.auxiliary.hint': 'Suit ses causes : quand une cause change, elle change avec.',
     'kind.stock.hint': 'S’accumule : ses causes font entrer ou sortir quelque chose à chaque unité de temps.',
     'fx.toggle': 'Valeurs exactes',
@@ -238,7 +238,7 @@ export default defineMessages({
     'inspector.link.rate': 'Effet en %',
     'inspector.link.rate.stock': 'Ce % de la cause entre à chaque unité de temps, ou sort pour un lien de sens opposé. Une cause avec une unité compte en entier ; une cause sans unité compte par son écart à 50, ou, sans plafond, à sa valeur de départ.',
     'inspector.link.rate.aux': 'L’effet suit ce % de chaque changement de la cause.',
-    'inspector.link.rate.level': 'Quand la cause est 10 au-dessus du milieu (50), elle pousse l’effet de ce % de cet écart au-dessus du milieu.',
+    'inspector.link.rate.level': 'Quand la cause est 10 au-dessus de 50 (comme aujourd’hui), elle pousse l’effet de ce % de cet écart au-dessus de 50.',
     'inspector.link.delayTime': 'Retard en unités de temps',
     'loops.noStock.short': 'sans stock',
     'loops.noStock':
@@ -312,7 +312,7 @@ export default defineMessages({
       'Part de sa valeur de départ et change par ce qui entre et sort à chaque unité de temps : chaque lien de même sens fait entrer une part de la cause, chaque lien de sens opposé en fait sortir une part. Une cause avec une unité compte en entier ; une cause sans unité compte par son écart à 50 : à 50 rien ne change, en dessous de 50 le stock se vide. Ce qui y est reste, même quand les causes reviennent.',
     'help.factor.fx.title': 'Valeurs exactes (ƒx)',
     'help.factor.fx':
-      'Pour qui veut aller au-delà de haut et bas : une unité, une valeur de départ exacte et des limites. Sans unité, la valeur est un indice de 0 à 100 avec 50 au milieu ; sous le curseur, cochez qu’elle peut dépasser 100 %. Avec une unité, une variable ne peut pas passer sous zéro par défaut et n’a pas de limite haute : pour un plafond, fixez-le ici, ou dessinez-le comme boucle d’équilibrage dans le modèle.',
+      'Pour qui veut aller au-delà de haut et bas : une unité, une valeur de départ exacte et des limites. Sans unité, la valeur est un indice de 0 à 100 où 50 est la situation actuelle, comme aujourd’hui ; sous le curseur, cochez qu’elle peut dépasser 100 %. Avec une unité, une variable ne peut pas passer sous zéro par défaut et n’a pas de limite haute : pour un plafond, fixez-le ici, ou dessinez-le comme boucle d’équilibrage dans le modèle.',
     'help.link.rate.title': 'Effet en %',
     'help.link.rate':
       'L’effet exact du lien, à la place de faible, normal ou fort. Vers un stock : la part de la cause qui entre à chaque unité de temps (ou sort, pour un lien de sens opposé) ; pour une cause sans unité, la part de son écart à 50. Vers une variable auxiliaire : combien l’effet suit chaque changement de la cause ; 100 % est un pour un.',

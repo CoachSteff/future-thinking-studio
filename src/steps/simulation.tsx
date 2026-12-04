@@ -15,7 +15,7 @@ import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../
 import type { Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../lib/preferences';
-import { pushSize, pushTarget } from '../lib/push';
+import { closeFlatHint, flatHintClosed, pushSize, pushTarget } from '../lib/push';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
@@ -132,6 +132,8 @@ export function useSimulationKeys(sim: Simulation) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e) || e.key !== ' ' || !useRun.getState().open) return;
+      // Space presses a focused Push button, as on any button (B-104).
+      if ((e.target as HTMLElement | null)?.closest?.('[data-push]')) return;
       e.preventDefault();
       toggle.current();
     };
@@ -182,6 +184,11 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
   const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const [fullScreen, setFullScreen] = useState(false);
+  const enlargeButton = useRef<HTMLButtonElement>(null);
+  const shrink = () => {
+    setFullScreen(false);
+    requestAnimationFrame(() => enlargeButton.current?.focus({ preventScroll: true }));
+  };
   const patchModel = useStudio((s) => s.patchModel);
   const random = useMemo(() => usesRandom(model), [model.factors]);
   const [testing, setTesting] = useState(false);
@@ -196,15 +203,6 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
     const change = `${n.delta > 0 ? '+' : ''}${Number(n.delta.toPrecision(4))}${f.unit ? ` ${f.unit}` : ''}`;
     return [{ time: n.time, title: t('run.test.mark', { name: f.label, change, unit, t: Number(n.time.toFixed(1)) }) }];
   });
-  const notice = sim.flat && !testing ? (
-    <FlatNotice
-      sim={sim}
-      onTest={() => {
-        run.setPlaying(false);
-        setTesting(true);
-      }}
-    />
-  ) : null;
   const expected = expectedCurve ? sim.expected : undefined;
   const chart = {
     marks,
@@ -240,14 +238,18 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           <ChevronDown className="size-4" aria-hidden />
         </button>
         <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+        {/* B-105: a word on it from lg up; below that the same pill as an icon, with tooltip and aria-label. */}
         <button
+          ref={enlargeButton}
           type="button"
-          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+          data-enlarge
+          className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 py-1.5 text-sm font-semibold text-fg transition-colors hover:bg-canvas-alt max-lg:px-2"
           onClick={() => setFullScreen(true)}
           title={t('run.chart.fullscreen')}
           aria-label={t('run.chart.fullscreen')}
         >
           <Maximize2 className="size-3.5" aria-hidden />
+          <span className="hidden lg:inline">{t('run.chart.enlarge')}</span>
         </button>
         <Segmented label={t('run.chart.range')}>
           {(['auto', 'fit', 'full'] as const).map((value) => (
@@ -293,6 +295,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         ) : (
           <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
         )}
+        <PushControl sim={sim} />
         <button
           ref={testButton}
           type="button"
@@ -343,6 +346,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           {run.playing ? t('run.pause') : t('run.play')}
         </button>
       </div>
+      {sim.flat && !testing && <FlatHint />}
       {testing && (
         <DisturbanceForm
           model={model}
@@ -356,15 +360,17 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
       )}
       <div className="relative">
         <Timeline {...chart} />
-        {notice}
       </div>
       <PaceNote sim={sim} onNoLimits={() => setNoLimits(true)} />
       {expected && <ExpectedNote sim={sim} />}
       {fullScreen && (
-        <ChartDialog title={t('run.chart.title')} onClose={() => setFullScreen(false)}>
+        <ChartDialog
+          title={t('run.chart.title')}
+          onClose={shrink}
+          back={{ label: t('run.chart.shrink'), title: t('run.chart.shrinkHint') }}
+        >
           <div className="relative size-full">
             <Timeline {...chart} fill />
-            {sim.flat && <FlatNotice sim={sim} />}
           </div>
         </ChartDialog>
       )}
@@ -489,65 +495,100 @@ function ExpectedNote({ sim }: { sim: Simulation }) {
 }
 
 /**
- * Over a run in which nothing moves: why the lines are flat, and what to do about it. The push (B-092) moves one
- * variable up or down in one click, with no variable chosen first: it offers one in a loop, and the list changes it.
+ * The push (B-092, B-104): one variable up or down by STEP_POINTS, now, in one click. It lives in the run controls
+ * and is always there; when nothing moves it lights up. It offers a variable in a loop; `preselectId` lets the panel
+ * point it at another one (B-108), and the list changes it.
  */
-function FlatNotice({ sim, onTest }: { sim: Simulation; onTest?: () => void }) {
+export function PushControl({ sim, preselectId }: { sim: Simulation; preselectId?: string }) {
   const { t } = useT();
   const { model, run } = sim;
-  const offered = pushTarget(model, sim.loops);
   const [chosenId, setChosenId] = useState<string>();
-  const target = model.factors.find((f) => f.id === chosenId) ?? offered;
-  const push = (sign: 1 | -1) => target && run.push(target.id, sign * pushSize(target), model.meta.horizon);
+  useEffect(() => setChosenId(undefined), [preselectId]);
+  const target =
+    model.factors.find((f) => f.id === chosenId) ?? model.factors.find((f) => f.id === preselectId) ?? pushTarget(model, sim.loops);
+  if (!target) return null;
+  const push = (sign: 1 | -1) => run.push(target.id, sign * pushSize(target), model.meta.horizon);
+  const icon = 'inline-flex size-7 items-center justify-center rounded-full border border-line bg-card text-fg-soft transition-colors hover:border-line-strong hover:text-fg';
   return (
-    <div data-flat-notice className="pointer-events-none absolute inset-x-0 top-1 flex justify-center px-10">
-      <div role="status" className="pointer-events-auto flex max-w-2xl flex-col gap-2 rounded-[var(--radius-md)] border border-line bg-card/95 px-3 py-2 shadow-[var(--shadow-sm)]">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <Scale className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-          <p className="m-0 text-xs text-fg-soft">
-            <strong className="text-sm font-semibold text-fg">{t('run.flat.title')}.</strong> {t('run.flat.body')}{' '}
-            <span className="text-fg-faint max-lg:hidden">{t('run.flat.why')}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pl-6.5">
-          {target && (
-            <div data-push role="group" aria-label={t('run.push.title')} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-fg">{t('run.push.title')}</span>
-              {model.factors.length > 1 ? (
-                <select
-                  data-push-variable
-                  aria-label={t('run.push.variable')}
-                  value={target.id}
-                  onChange={(e) => setChosenId(e.currentTarget.value)}
-                  className={`${field} max-w-40`}
-                >
-                  {model.factors.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <span className="max-w-40 truncate text-xs">{target.label}</span>
-              )}
-              <button type="button" data-push-up className={secondary} onClick={() => push(1)} title={t('run.push.upHint', { name: target.label, n: STEP_POINTS })}>
-                <ArrowUp className="size-3.5" aria-hidden />
-                {t('run.push.up')}
-              </button>
-              <button type="button" data-push-down className={secondary} onClick={() => push(-1)} title={t('run.push.downHint', { name: target.label, n: STEP_POINTS })}>
-                <ArrowDown className="size-3.5" aria-hidden />
-                {t('run.push.down')}
-              </button>
-            </div>
-          )}
-          {onTest && (
-            <button type="button" className={`${secondary} shrink-0 whitespace-nowrap max-lg:hidden`} onClick={onTest}>
-              <Zap className="size-3.5" aria-hidden />
-              {t('run.test.open')}
-            </button>
-          )}
-        </div>
-      </div>
+    <div
+      data-push
+      data-flat={sim.flat || undefined}
+      role="group"
+      aria-label={t('run.push.title')}
+      className={`flex items-center gap-1 rounded-full py-0.5 pl-2.5 pr-0.5 transition-colors ${
+        sim.flat ? 'bg-brand/10 ring-2 ring-brand' : 'ring-1 ring-line'
+      }`}
+    >
+      <span className="text-xs font-semibold text-fg">{t('run.push.short')}</span>
+      {model.factors.length > 1 ? (
+        <select
+          data-push-variable
+          aria-label={t('run.push.variable')}
+          value={target.id}
+          onChange={(e) => setChosenId(e.currentTarget.value)}
+          className={`${field} max-w-36 py-0.5`}
+        >
+          {model.factors.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <span className="max-w-36 truncate text-xs">{target.label}</span>
+      )}
+      <button
+        type="button"
+        data-push-up
+        className={icon}
+        onClick={() => push(1)}
+        title={t('run.push.upHint', { name: target.label, n: STEP_POINTS })}
+        aria-label={t('run.push.upHint', { name: target.label, n: STEP_POINTS })}
+      >
+        <ArrowUp className="size-3.5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        data-push-down
+        className={icon}
+        onClick={() => push(-1)}
+        title={t('run.push.downHint', { name: target.label, n: STEP_POINTS })}
+        aria-label={t('run.push.downHint', { name: target.label, n: STEP_POINTS })}
+      >
+        <ArrowDown className="size-3.5" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/** One line under the run controls while nothing moves, pointing at the push. Closed once, it stays closed for the model. */
+function FlatHint() {
+  const { t } = useT();
+  const modelId = useStudio((s) => s.docId);
+  const [closed, setClosed] = useState(() => flatHintClosed(modelId));
+  useEffect(() => setClosed(flatHintClosed(modelId)), [modelId]);
+  if (closed) return null;
+  return (
+    <div data-flat-hint role="status" className="mt-1.5 flex min-w-0 items-center gap-2 text-xs text-fg-soft">
+      <Scale className="size-3.5 shrink-0 text-brand" aria-hidden />
+      <span className="min-w-0 truncate" title={t('run.flat.hint')}>
+        {t('run.flat.hint')}
+      </span>
+      <button
+        type="button"
+        data-flat-hint-close
+        className="flex size-6 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+        onClick={() => {
+          closeFlatHint(modelId);
+          setClosed(true);
+          // The button goes away with the line; focus moves on to what the line pointed at.
+          document.querySelector<HTMLElement>('[data-push-variable], [data-push-up]')?.focus();
+        }}
+        title={t('run.flat.close')}
+        aria-label={t('run.flat.close')}
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
     </div>
   );
 }

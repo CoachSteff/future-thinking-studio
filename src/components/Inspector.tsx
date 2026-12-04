@@ -11,7 +11,7 @@ import { ARCHETYPE_ROLES } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { polaritySymbol, usePreferences } from '../lib/preferences';
-import { useReading } from '../lib/reading';
+import { exactReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { pillStyle, tintFill, tintLine, TINTS } from '../lib/tints';
 import { factorForName, formulaNameSpans } from '../lib/formulaPills';
@@ -464,8 +464,7 @@ export function EditionFactorData({ factor }: { factor: Factor }) {
 }
 
 export function FactorPanel({ factor }: { factor: Factor }) {
-  const { t } = useT();
-  const reading = useReading();
+  const { t, fmt } = useT();
   const update = useStudio((s) => s.updateFactor);
   const start = useSlider(factor.initial, (initial) => update(factor.id, { initial }), scaleOf(factor));
   const [fx, setFx] = useState(() => hasExact(factor));
@@ -522,7 +521,7 @@ export function FactorPanel({ factor }: { factor: Factor }) {
       <div data-help="factor.start" className="flex flex-col gap-1.5">
         <span className="flex items-center gap-2 text-xs font-semibold text-fg-soft">
           <span className="flex-1">{t('inspector.factor.start')}</span>
-          <span className="font-normal tabular">{reading(factor, start.draft)}</span>
+          <span data-start-reading className="font-normal tabular">{exactReading(factor, start.draft, t, fmt)}</span>
           <FxToggle open={fx} onClick={() => setFx((o) => !o)} help="factor.fx" />
         </span>
         {/* With a unit the start is a number, typed under ƒx; a slider over an arbitrary range would mislead. */}
@@ -533,6 +532,7 @@ export function FactorPanel({ factor }: { factor: Factor }) {
             max={100}
             step={5}
             aria-label={t('inspector.factor.start')}
+            aria-valuetext={exactReading(factor, start.draft, t, fmt)}
             className="accent-[var(--color-signature)]"
             {...start.props}
           />

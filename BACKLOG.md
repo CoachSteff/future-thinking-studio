@@ -6,24 +6,13 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
-### B-103 Show the number on the initial-value slider  `P1`
-- Added: 2026-12-04 · source: Steff (screenshot: dragging "Initial value" shows only "Very high", no number)
-- Done when: while dragging and at rest, the Inspector's initial-value slider shows the exact value (e.g. "72 · Very high") next to the word, in the variable's unit when it has one; the same for every other slider in the Inspector; works by mouse, keyboard and touch (iPad); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser.
-### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
-- Added: 2026-12-04 · source: Steff (Pub 2: the box covers the simulation, cannot be closed, needs too much text)
-- Done when: no text box covers the chart; a Push control (variable picker + up/down) sits in the run controls, always available, and is highlighted (one short line at most) when the run is at rest; any hint left over can be closed and stays closed for that model; pushing still works as in B-092 (`[data-push]` hooks kept or updated with their tests); mouse, keyboard, touch; NL/EN/FR; desktop and iPad screenshots in notes/b104/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: replaces FlatNotice in src/steps/simulation.tsx (B-092).
-### B-105 Let the simulation be viewed larger from where it runs  `P1`
-- Added: 2026-12-04 · source: Steff ("we need the ability to expand the simulation")
-- Done when: from the simulation panel on the map, one visible control enlarges the chart (full screen per B-023, or a resizable/expandable panel) and back; Steff can find it without being told (button with label/tooltip, not hidden in a menu); check first why the existing B-023 full-screen button was missed in Pub 2 and record it in Notes; NL/EN/FR; desktop and iPad; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: B-023 added a full-screen chart dialog on 2026-12-01.
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Added: 2026-12-04 · source: Steff (Pub 2, built with the assistant, ran flat)
-- Done when: the assistant briefing (docs/model-rules.md / assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse, and says in one sentence what it pushed and why; tested in the hosted mock (`?mock=assistant`) by asking it to build a small pub model: the first run moves; the briefing stays under the 54 KB studio share (test passes); `npm test` passes.
-### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
-- Added: 2026-12-04 · source: session 261204-fit-pulsar (Steff agreed)
-- Done when: the slider, card and help texts name 50 as the normal/current situation ("as today" / "zoals vandaag" / "comme aujourd'hui"), so "nothing changes until something changes" reads naturally; the user guide and model rules use the same words; NL/EN/FR; `npm test` passes.
+- Done when (sharpened 2026-12-04, sprint 261204-sleek-tulip): (1) docs/model-rules.md (and so assistantReference) says that a model at 50 everywhere stays flat, and that after building or extending a model the assistant sets at least one policy variable off 50 or adds a pulse and says in one sentence what it pushed and why; (2) a studio test asserts that rule is in assistantReference() and the studio share stays < 54 KB; (3) offline eval: the full reference plus the prompts "build a small model of a pub", "...of a school", "...of a webshop" sent to an LLM (call_llm), the returned actions applied to an empty model and run through the engine: 3 of 3 first runs are not flat (`isFlatRun` false), transcripts and script in notes/b106/; (4) `npm test` passes. The live check against the deployed assistant is Steff's, after release.
+- Notes: the hosted mock (`?mock=assistant`) is an in-memory API, not a real model, so it cannot prove (3).
+- Sprint: 261204-sleek-tulip · worker: 261204-amber-pulsar · attempt: 1
+- Started: 2026-12-04
+## Ready
 ### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
 - Added: 2026-12-04 · source: session 261204-fit-pulsar
 - Done when: when a run moves but every variable of a feedback loop stays within FLAT_POINTS, that loop is marked (on the map and/or dominance strip) with a one-line hint and the Push control of B-104 preselects one of its variables; unit test on a model with one moving and one resting loop; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -41,6 +30,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: on a phone (402 pt portrait) a scenario narrative of 400 characters shows in full without scrolling inside the field (it grows with its text), in EN/NL/FR; desktop 1440x900 unchanged (screenshot); also consider the truncated variable names next to the scenario sparklines; `npm test`, `npx tsc -b`, `npm run build` pass.
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
+- Notes: cards now read "As today" for 40-59 instead of "Medium" (B-107, 2026-12-04): reading-at-rest.png and other shots showing "Medium" need a retake.
 - Notes: models-framing.png predates the Pace row (v0.15.0), found by B-094 (2026-12-04).
 - Notes: B-027 (2026-12-02) moved cards in the feast-famine, windtunnel, agency, ai-adoption and shop starters; their guide images now show old layouts.
 - Added: 2026-12-01 · source: B-024 worker 261201-proud-stone
@@ -93,6 +83,14 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
+- Done: 2026-12-04 · evidence: (1) elementFromPoint grid 429 points + rect test: 0 covering/intersecting, flat and moving, panel and Enlarge dialog, 1440x900, 820x1180, 1180x820; (2) PushControl in run controls, Tab/Enter/Space/touch (Space-to-play exempted on [data-push]); (3) data-flat ring + one line (lead viewed EN 1440 and NL 820 flat shots); (4) close X, stays closed per docId after reload (push.test.ts); (5) PushControl preselectId for B-108; (6) run.push and [data-push*] hooks kept; (7) NL/EN/FR; (8) notes/b104/ 21 PNGs; (9) lead reran on main after merge: vitest 516/516, tsc, build OK · worker 261204-airy-rapids · commits 03168c9, 6601342
+### B-105 Let the simulation be viewed larger from where it runs  `P1`
+- Done: 2026-12-04 · evidence: (1) why missed (notes/b105/why.md): 14 px faint icon with no word, next to a range option called "Full", tooltip only (none on touch); (2) bordered "Enlarge"/"Vergroten"/"Agrandir" button 97x34 at 1440x900, icon-only 44x44 on iPad 820x1180, both in viewport (lead viewed screenshots); (3) Back button or Escape returns, focus back on Enlarge; (4) NL/EN/FR measured; (5) screenshots notes/b105/; (6) lead reran vitest 515/515 on main after merge, tsc, build OK · worker 261204-alert-thistle · commit 5caba51
+### B-107 Call the 50 of an index "as today" instead of "the middle"  `P2`
+- Done: 2026-12-04 · evidence: (1) level.medium = As today / Zoals vandaag / Comme aujourd'hui; lead grep in src/i18n + docs/model-rules.md: only link-arc "middle" and zustand/middleware left (kept hits notes/b107/hits.md); (2) guide pages + glossary row updated, docs build OK; (3) same phrasing EN/NL/FR; (4) after merge with B-103 (one test expectation updated, 3d97e52) vitest 515/515, tsc, build OK · worker 261204-rapid-poplar · studio 4185f74 merge 50c912c, docs 469b5e3
+### B-103 Show the number on the initial-value slider  `P1`
+- Done: 2026-12-04 · evidence: (1) label "75 · High" dragging/at rest, unit+decimal "2,5 kg · Gemiddeld" (the Inspector has one slider; unit variables have none, their label shows the number too); (2) aria-valuetext = label; (3) mouse, ArrowLeft, iPad touch screenshots notes/b103/ (lead viewed ipad-touch-dragging: "85 · Very high"); (4) startReading in NL/EN/FR; (5) src/lib/reading.test.ts; (6) lead reran: vitest 515/515, tsc clean, build OK on main · worker 261204-aware-clay · commit 21a1658, merge 1a907d5
 ### B-102 Give the assistant the full briefing: how the studio works and which actions it has  `P1`
 - Added: 2026-12-04 · source: Steff
 - Done when: every question to the hosted assistant carries the studio guide (docs/studio-guide.md), a list of the edition's actions grouped by step, the calculation rules, a hosted part (what it receives, rounds, undo, library and archetypes, conversations, what is out of reach) and the button rules, under the server's 64 KB (tests in both repos).
