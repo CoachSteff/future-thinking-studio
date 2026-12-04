@@ -567,7 +567,7 @@ function ShapeIcon({ shape }: { shape: Shape }) {
 
 const shapeKey = (s: Shape) => `shape.${s}` as MessageKey;
 const card =
-  'absolute right-3 top-14 z-10 flex w-[20rem] max-w-[calc(100%-1.5rem)] flex-col gap-3 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-lg)]';
+  'absolute right-3 top-14 z-10 flex w-[20rem] max-w-[calc(100%-1.5rem)] flex-col gap-3 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-menu)]';
 
 /** Desirable friction, by choice: say what you expect before you see it. */
 function PredictCard({ model, initialWatch, onClose }: { model: ScenarioModel; initialWatch: string; onClose: () => void }) {

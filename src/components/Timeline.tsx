@@ -432,7 +432,7 @@ export function Timeline({
               <span
                 id={`held-${h.key}`}
                 role="tooltip"
-                className={`pointer-events-none absolute z-10 w-64 rounded-[var(--radius-md)] border border-line bg-card px-2.5 py-1.5 text-xs text-fg shadow-[var(--shadow-md)] ${right ? 'right-3' : 'left-3'} ${h.side === 'upper' ? 'top-3' : 'bottom-3'}`}
+                className={`pointer-events-none absolute z-10 w-64 rounded-[var(--radius-md)] border border-line bg-card px-2.5 py-1.5 text-xs text-fg shadow-[var(--shadow-menu)] ${right ? 'right-3' : 'left-3'} ${h.side === 'upper' ? 'top-3' : 'bottom-3'}`}
               >
                 {text}
               </span>

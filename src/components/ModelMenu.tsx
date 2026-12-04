@@ -67,7 +67,7 @@ export function ModelMenu() {
         <ChevronDown className="size-3 shrink-0" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-max min-w-60 max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-lg)]">
+        <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-max min-w-60 max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]">
           {MenuItems && <MenuItems close={() => setOpen(false)} />}
           <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), downloadModel(model))}>
             <Download className="size-4 text-fg-soft" aria-hidden />
