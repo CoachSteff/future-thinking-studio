@@ -64,6 +64,12 @@ last_groomed: 2026-11-30
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: each of these invariants has a test that fails when it is broken, shown by breaking it once on a scratch branch: (1) tests that need the agency starter find it by id, not as BUILTIN_TEMPLATES[0]; (2) modelKeys behaviourKey/loopsKey cover every link field that changes a run (link.limit included); (3) Space-to-play in the run panel leaves a focused `[data-push]` button alone; (4) a starter with a variable starting at exactly 0 is flagged by the behaviour check with a clear message; the remaining project-memory gotchas that are not code invariants are listed in `docs/agent-notes.md`, linked from the repo's AGENTS.md; `npm test` passes.
 - Notes: the project memory is over its 5,000-token cap and loses its middle; a test cannot be forgotten.
+### B-115 Run the tests on every push to GitHub  `P3`
+- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
+- Done when: a push or pull request to main runs `npm test`, `npx tsc -b` and `npm run build` on GitHub and shows pass or fail on the commit; a deliberately failing test on a scratch branch shows red.
+- Notes: proposal 2026-12-06: one GitHub Actions workflow on push to main (npm ci, npm test, npx tsc -b, npm run build); a signal, not a gate: no branch protection, merges stay local, a red cross and GitHub's mail flag a broken main; public repo, so no minutes cost. Hosted repo later, once this one has proved itself.
+- Notes: Steff approved the proposal, 2026-12-06.
+
 ## Open
 ### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
@@ -99,12 +105,6 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
-### B-115 Run the tests on every push to GitHub  `P3`
-- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
-- Done when: a push or pull request to main runs `npm test`, `npx tsc -b` and `npm run build` on GitHub and shows pass or fail on the commit; a deliberately failing test on a scratch branch shows red.
-- Notes: proposal 2026-12-06: one GitHub Actions workflow on push to main (npm ci, npm test, npx tsc -b, npm run build); a signal, not a gate: no branch protection, merges stay local, a red cross and GitHub's mail flag a broken main; public repo, so no minutes cost. Hosted repo later, once this one has proved itself.
-- Waiting on: Steff, yes or no to that proposal.
-- Checked: 2026-12-06
 ## Done
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Done: 2026-12-04 · evidence: (1) docs/model-rules.md "When the assistant builds a model": flat at 50, push a policy variable off 50 or a pulse, say what and why; (2) assistantReference.test asserts the rule and < 54 KB; (3) lead ran the offline eval (Sonnet via call_llm, full 73 KB reference): pub, school, webshop each set a policy variable to 70 and said so; studio engine first runs flat=false 3/3, no action errors (notes/b106/eval-*.json, result-*.txt); (4) vitest 517/517, tsc, build on main · worker 261204-amber-pulsar stalled at 12:34 after its eval calls; lead committed its work (844fb5f) and finished the eval
