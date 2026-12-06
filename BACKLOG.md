@@ -102,7 +102,8 @@ last_groomed: 2026-11-30
 ### B-115 Run the tests on every push to GitHub  `P3`
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: a push or pull request to main runs `npm test`, `npx tsc -b` and `npm run build` on GitHub and shows pass or fail on the commit; a deliberately failing test on a scratch branch shows red.
-- Waiting on: Steff, whether merges from parallel sprint workers should get an automatic test run on GitHub, or stay checked on the lead's Mac only.
+- Notes: proposal 2026-12-06: one GitHub Actions workflow on push to main (npm ci, npm test, npx tsc -b, npm run build); a signal, not a gate: no branch protection, merges stay local, a red cross and GitHub's mail flag a broken main; public repo, so no minutes cost. Hosted repo later, once this one has proved itself.
+- Waiting on: Steff, yes or no to that proposal.
 - Checked: 2026-12-06
 ## Done
 ### B-106 Have the assistant end every model it builds with a push  `P1`
