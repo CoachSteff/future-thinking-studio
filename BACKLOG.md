@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 113
+next_id: 116
 last_groomed: 2026-11-30
 ---
 
@@ -56,6 +56,14 @@ last_groomed: 2026-11-30
 - Done when: a new Dashboards tab lets a participant compose their own interactive dashboard (a "flight simulator" for the model) from these blocks: **slider** for a policy variable, **line chart** of one or more variables over time, **number** (a variable's end value and its change from the start, coloured favourable or unfavourable when it is a performance indicator), **scenario picker** (run under one of the scenario matrix's quadrants), **strategy picker** (apply a wind-tunnel strategy) and **text**; blocks are added from a menu, removed, reordered by drag and keyboard, and set to one of three widths in a grid; moving a slider reruns the simulation and every chart and number updates at once; a **Reset** button restores the model's starting values without changing the model; the dashboard is saved with the model (library, Mijn modellen and exported file) and left out of share links for now; an empty dashboard offers a ready-made start (the policy variables as sliders, the performance indicators as chart and numbers); works by keyboard and touch, desktop and iPad; labels in NL, EN and FR; the assistant can add and remove blocks (`studioActions` coverage test passes); `npm test`, `npx tsc -b`, `npm run build` pass; share-code size of every starter unchanged (`qr.test.ts`).
 - Notes: sharing a dashboard by link comes later (Steff: not yet).
 
+### B-113 Keep the checks that close an item in the repo  `P2`
+- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
+- Done when: one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs, port and Chrome port as arguments); the check scripts of B-103, B-104 and B-105 (in the ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, committed, and each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server; a README line in scripts/checks says how to run them; screenshots stay in the ignored notes/; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today notes/ is gitignored, so the proof behind every Done item exists only on the M5, and 34 copies of cdp.mjs drift under notes/ (LeftBrain lesson: a check that more than one worker uses gets one home in the repo).
+### B-114 Turn the code gotchas in project memory into tests  `P2`
+- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
+- Done when: each of these invariants has a test that fails when it is broken, shown by breaking it once on a scratch branch: (1) tests that need the agency starter find it by id, not as BUILTIN_TEMPLATES[0]; (2) modelKeys behaviourKey/loopsKey cover every link field that changes a run (link.limit included); (3) Space-to-play in the run panel leaves a focused `[data-push]` button alone; (4) a starter with a variable starting at exactly 0 is flagged by the behaviour check with a clear message; the remaining project-memory gotchas that are not code invariants are listed in `docs/agent-notes.md`, linked from the repo's AGENTS.md; `npm test` passes.
+- Notes: the project memory is over its 5,000-token cap and loses its middle; a test cannot be forgotten.
 ## Open
 ### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
@@ -91,6 +99,11 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
+### B-115 Run the tests on every push to GitHub  `P3`
+- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
+- Done when: a push or pull request to main runs `npm test`, `npx tsc -b` and `npm run build` on GitHub and shows pass or fail on the commit; a deliberately failing test on a scratch branch shows red.
+- Waiting on: Steff, whether merges from parallel sprint workers should get an automatic test run on GitHub, or stay checked on the lead's Mac only.
+- Checked: 2026-12-06
 ## Done
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Done: 2026-12-04 · evidence: (1) docs/model-rules.md "When the assistant builds a model": flat at 50, push a policy variable off 50 or a pulse, say what and why; (2) assistantReference.test asserts the rule and < 54 KB; (3) lead ran the offline eval (Sonnet via call_llm, full 73 KB reference): pub, school, webshop each set a policy variable to 70 and said so; studio engine first runs flat=false 3/3, no action errors (notes/b106/eval-*.json, result-*.txt); (4) vitest 517/517, tsc, build on main · worker 261204-amber-pulsar stalled at 12:34 after its eval calls; lead committed its work (844fb5f) and finished the eval
