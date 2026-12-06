@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 111
+next_id: 112
 last_groomed: 2026-11-30
 ---
 
@@ -11,6 +11,10 @@ last_groomed: 2026-11-30
 - Added: 2026-12-04 · source: session 261204-fit-pulsar
 - Done when: when a run moves but every variable of a feedback loop stays within FLAT_POINTS, that loop is marked (on the map and/or dominance strip) with a one-line hint and the Push control of B-104 preselects one of its variables; unit test on a model with one moving and one resting loop; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: isFlatRun (src/engine/flat.ts) only fires when every variable is flat.
+### B-111 Show the simulation time and unit in the enlarged chart  `P2`
+- Added: 2026-12-06 · source: live Yab review 261206-silver-flood
+- Done when: enlarge the running agency starter at 1280×800: the dialog identifies the current month and the 36-month horizon without returning to the map; the reading tracks playback, stops at month 36, and matches the panel after returning. Verify with a second time unit and in NL/EN/FR.
+- Notes: the Dutch panel read “Maand 26 van 36”; the dialog showed just 0, 9, 18, 27, 36 with no time unit.
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -50,10 +54,10 @@ last_groomed: 2026-11-30
 - Notes: sharing a dashboard by link comes later (Steff: not yet).
 
 ## Open
-### B-109 Keep the chart's end labels whole on the iPad  `P3`
+### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
-- Done when: (not yet defined)
-- Checked: 2026-12-04, end label "Word of mouth Zoals vandaag" cut at 820x1180 NL.
+- Done when: at 820×1180 in Automatic range the full end reading for Word of mouth is available without clipping; at 1280×800 in the enlarged Dutch agency chart a participant can read “Werkdruk van het team” in full without closing the chart. If space requires shortening, the full label and reading must be reachable by touch and keyboard as well as mouse.
+- Checked: 2026-12-06, live Yab review 261206-silver-flood: Dutch agency chart showed “Werkdruk van he…” even when enlarged; Timeline shortens names over 16 characters. Original 820×1180 clipping reported 2026-12-04, not retested today.
 ### B-110 Bring the guide README's studio version up to date  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (future-thinking-studio-docs README says 0.13.0, studio is 0.19.0)
 - Done when: (not yet defined)
