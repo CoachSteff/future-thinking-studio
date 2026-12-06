@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 112
+next_id: 113
 last_groomed: 2026-11-30
 ---
 
@@ -15,6 +15,9 @@ last_groomed: 2026-11-30
 - Added: 2026-12-06 · source: live Yab review 261206-silver-flood
 - Done when: enlarge the running agency starter at 1280×800: the dialog identifies the current month and the 36-month horizon without returning to the map; the reading tracks playback, stops at month 36, and matches the panel after returning. Verify with a second time unit and in NL/EN/FR.
 - Notes: the Dutch panel read “Maand 26 van 36”; the dialog showed just 0, 9, 18, 27, 36 with no time unit.
+### B-112 Flag readings beyond a variable’s limits without blocking exploration  `P2`
+- Added: 2026-12-06 · source: Steff, after live Yab review 261206-silver-flood (Market saturation showed 155% with No limits enabled).
+- Done when: limits remain enforced by default; enabling the existing “No limits” option lets the run continue beyond them without changing the model. Wherever the map or simulation chart displays an out-of-range reading, it shows the actual value and a non-colour-only cue identifying the crossed limit (e.g. “155% · above 100% maximum”). No cue at the limit or inside it; returning within range clears the cue. Verify above a custom maximum, below a custom minimum, exactly at both boundaries, and after turning No limits off; check panel and enlarged chart in EN/NL/FR.
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
