@@ -1,7 +1,9 @@
 // B-133: the Presentation's Export menu offers a LinkedIn carousel, operable from the keyboard, that downloads
-// <model>-carousel.pdf: portrait pages of 810 x 1012.5 pt (1080 x 1350), at most 20, a cover first and the credit on
-// the closing page. Checked with `pdf-tool info` and `pdf-tool extract`; the first and a middle page are rendered to
-// PNG in notes/b133/, and the English agency-growth-burnout carousel is kept there for a real LinkedIn upload.
+// <model>-carousel.pdf in Steff's house style: portrait pages of 810 x 1012.5 pt (1080 x 1350), at most 20, a cover
+// first and the credit on the closing page. Checked with `pdf-tool info` and `pdf-tool extract`. Pages are rendered
+// to PNG in notes/b133/ (every page in English, the first and a middle one otherwise), the cover and an inner page
+// once more with Steff's grid drawn over them (grid-*.png), and the English agency-growth-burnout carousel is kept
+// there for a real LinkedIn upload.
 // node scripts/checks/b133.mjs [--lang en,nl,fr] [--dev 4110] [--chrome 0]
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
@@ -77,17 +79,40 @@ for (const LANG of LANGS) {
   const text = (p) => tool('extract', path, '--pages', String(p)).replace(/\s+/g, ' ');
   const first = text(1);
   const last = text(pages);
-  ok(`${LANG}: the cover carries the model's title`, first.includes(title), first.slice(0, 200));
+  ok(`${LANG}: the cover carries the model's title`, first.includes(title.toLocaleUpperCase(LANG)), first.slice(0, 200));
   ok(`${LANG}: the closing page carries the credit`, last.includes(CREDIT[LANG]), last.slice(-200));
 
-  // The first and a middle page as PNG, for a look at the result.
+  // Pages as PNG: every page in English, the first and a middle one otherwise.
   const middle = Math.ceil(pages / 2);
   const out = join(dir, 'png');
-  tool('to-image', path, '--pages', `1,${middle}`, '--dpi', '96', '-o', out);
-  const pngs = existsSync(out) ? readdirSync(out).filter((n) => n.endsWith('.png')).sort() : [];
-  for (const [i, n] of pngs.entries()) copyFileSync(join(out, n), join(NOTES, `${LANG}-${i === 0 ? 'p1' : `p${middle}`}.png`));
-  ok(`${LANG}: page 1 and page ${middle} rendered to PNG in notes/b133/`, pngs.length === 2, pngs);
+  const want = LANG === 'en' ? Array.from({ length: pages }, (_, i) => i + 1) : [1, middle];
+  tool('to-image', path, '--pages', want.join(','), '--dpi', '72', '-o', out);
+  const pngs = existsSync(out) ? readdirSync(out).filter((n) => n.endsWith('.png')) : [];
+  for (const n of pngs) copyFileSync(join(out, n), join(NOTES, `${LANG}-p${n.match(/(\d+)/)[1].padStart(2, '0')}.png`));
+  ok(`${LANG}: pages ${LANG === 'en' ? `1 to ${pages}` : `1 and ${middle}`} rendered to PNG in notes/b133/`, pngs.length === want.length, pngs.length);
   copyFileSync(path, join(NOTES, `${LANG}-${file}`));
+
+  // Steff's grid over the cover and an inner page, for a look at the layout.
+  if (LANG === 'en') {
+    const b2 = await run.open();
+    await b2.device(1440, 900, false);
+    await b2.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir }).catch(() => b2.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: dir }));
+    await b2.go(`${run.origin}/?starter=${STARTER}`);
+    await b2.sleep(1200);
+    await b2.eval(`(async()=>{const S=${mod('/src/store/useStudio.ts')}.useStudio;const I=${mod('/src/i18n/index.ts')};const F=${mod('/src/i18n/format.ts')};const P=${mod('/src/lib/presentationSlides.ts')};const C=await import('/src/lib/exportCarousel.ts');
+      const m=S.getState().model;const t=(k,p)=>I.translate('en',k,p);const fmt=F.formatterFor('en');const data=P.presentationData(m);
+      await C.downloadCarouselPdf(m,P.presentationSlides(m,data,t,fmt),{data,t,fmt},{grid:true});return 1})()`);
+    const gridFile = `${slug}-carousel-grid.pdf`;
+    for (let i = 0; i < 150 && !existsSync(join(dir, gridFile)); i++) await sleep(200);
+    await sleep(300);
+    const inner = Math.min(pages, 7);
+    const gout = join(dir, 'grid');
+    if (existsSync(join(dir, gridFile))) tool('to-image', join(dir, gridFile), '--pages', `1,${inner},${pages}`, '--dpi', '72', '-o', gout);
+    const g = existsSync(gout) ? readdirSync(gout).filter((n) => n.endsWith('.png')).sort((a, c) => Number(a.match(/\d+/)) - Number(c.match(/\d+/))) : [];
+    ['grid-cover.png', 'grid-inner.png', 'grid-closing.png'].forEach((name, i) => g[i] && copyFileSync(join(gout, g[i]), join(NOTES, name)));
+    ok(`en: the cover, page ${inner} and the closing page rendered with the grid in notes/b133/grid-*.png`, g.length === 3, g);
+    b2.close();
+  }
 }
 
 await run.finish();

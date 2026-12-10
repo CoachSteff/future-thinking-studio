@@ -15,7 +15,8 @@ const PALETTES = {
   light: { surface: '#FFFFFF', border: '#CFC6B8', ink: '#1B1A17', inkSoft: '#524C42', inkFaint: '#8A8378', R: '#F37A21', B: '#7E00FF', shadow: 'rgba(27,26,23,0.16)' },
   dark: { surface: '#474747', border: '#6E6E6E', ink: '#FBF9F6', inkSoft: '#C2BDB6', inkFaint: '#9E978D', R: '#F6913F', B: '#B98AFF', shadow: 'rgba(0,0,0,0.45)' },
 };
-type Palette = (typeof PALETTES)['light'];
+export type Palette = (typeof PALETTES)['light'];
+export const DARK_PALETTE: Palette = PALETTES.dark;
 
 export const COPYRIGHT = 'Future Thinking Studio © CoachSteff.live';
 export const SOFTWARE = 'Future Thinking Studio';
@@ -73,12 +74,13 @@ export function modelToSvg(
    * `hidden` leaves variables (and their arrows and loops) out while the frame stays that of the whole diagram;
    * `loop` draws that feedback loop in its colour and dims the rest, as the map does when a loop is selected.
    * `crop` frames only the visible variables and their arrows, so a few of them fill the picture (B-133).
+   * `labelSize` sets the card labels larger, wrapped to more lines; `palette` overrides colours of the theme.
    */
-  opts: { hidden?: Set<string>; title?: boolean; loop?: string; crop?: boolean } = {},
+  opts: { hidden?: Set<string>; title?: boolean; loop?: string; crop?: boolean; labelSize?: number; palette?: Partial<Palette> } = {},
 ): { svg: string; width: number; height: number } {
   const hidden = opts.hidden ?? new Set<string>();
   const showTitle = opts.title ?? true;
-  const C = PALETTES[style.theme];
+  const C = { ...PALETTES[style.theme], ...opts.palette };
   const shadow = style.shadows ? ' filter="url(#fts-shadow)"' : '';
   const byId = new Map(model.factors.map((f) => [f.id, f]));
   const ports = assignPorts(model);
@@ -147,13 +149,15 @@ export function modelToSvg(
     if (hidden.has(f.id)) continue;
     const tint = tintHex(f.tint, style.theme);
     const { x, y } = f.position;
-    const lines = wrapText(f.label, 21, 2);
+    const labelSize = opts.labelSize ?? 14;
+    const lineH = labelSize * 1.2;
+    const lines = labelSize === 14 ? wrapText(f.label, 21, 2) : wrapText(f.label, Math.floor((21 * 14) / labelSize), Math.floor((CARD_H - 8) / lineH));
     out.push(
       `<g data-factor="${esc(f.id)}"${dim(lit?.factorIds.includes(f.id) ?? true)}>`,
       `<rect x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="14" fill="${tint?.fill ?? C.surface}" stroke="${tint?.line ?? C.border}"${shadow}/>`,
       ...lines.map(
         (line, i) =>
-          `<text x="${x + CARD_W / 2}" y="${y + CARD_H / 2 + (i - (lines.length - 1) / 2) * 17}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="${C.ink}">${esc(line)}</text>`,
+          `<text x="${x + CARD_W / 2}" y="${y + CARD_H / 2 + (i - (lines.length - 1) / 2) * (labelSize === 14 ? 17 : lineH)}" text-anchor="middle" dominant-baseline="central" font-size="${labelSize}" font-weight="600" fill="${C.ink}">${esc(line)}</text>`,
       ),
       '</g>',
     );

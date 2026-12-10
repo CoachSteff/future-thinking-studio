@@ -15,7 +15,7 @@ import { unitKey } from './timeReading';
  * Condensing, so that no starter needs more than `MAX_PAGES` pages:
  * - the walkthrough's build-up keeps at most 3 steps (first, middle, last), and leaves out a step that already shows
  *   every variable, because the complete map follows;
- * - runs keep at most 3 strategies, in the model's order;
+ * - runs keep at most 3 strategies, in the model's order, and as many charted lines as their legend has words for;
  * - each future gets a page of its own only when the model gives it a narrative or a signpost;
  * - loops take the pages that are left, strongest first: longest dominant in the base run, then in detection order;
  * - the closing page leads with the wind tunnel's verdict, then the other findings in the Presentation's order;
@@ -32,14 +32,50 @@ const MAX_RUNS = 3;
 /** Variables drawn per run chart, each with a legend line. */
 export const MAX_SERIES = 3;
 
-/** Line colours for a run's chart, as in the landscape PDF. */
-const SERIES = ['#F37A21', '#7E00FF', '#1E88A8'];
+/** Steff's house style (slide-designer skill, "House style"): a flat dark page with her accent colours. */
+export const HOUSE = {
+  page: '#393939',
+  card: '#474747',
+  white: '#FFFFFF',
+  muted: '#C9C5BD',
+  orange: '#F37A21',
+  sunflower: '#FFCC01',
+  lime: '#AED002',
+  blue: '#00BFFF',
+} as const;
+/** The accent a white headline's key word takes inside the carousel, in turn from page to page. */
+export const ACCENTS = [HOUSE.orange, HOUSE.sunflower, HOUSE.lime, HOUSE.blue];
+/** Line colours for a run's chart: the house accents. */
+const SERIES = [HOUSE.orange, HOUSE.lime, HOUSE.blue];
 export const chartLegendColor = (i: number) => SERIES[i % SERIES.length];
+
+/**
+ * The headline's key word, the one set in the second colour: its longest word (letters and digits counted), the first
+ * of equals; none when the headline has a single word.
+ */
+export function accentWord(headline: string): number {
+  const ws = headline.split(/\s+/).filter(Boolean);
+  if (ws.length < 2) return -1;
+  const len = (w: string) => (w.match(/[\p{L}\p{N}]/gu) ?? []).length;
+  return ws.reduce((best, w, i) => (len(w) > len(ws[best]) ? i : best), 0);
+}
+
+/** WCAG contrast ratio of two #RRGGBB colours. */
+export function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 export type CarouselKind = 'cover' | 'forces' | 'build' | 'map' | 'loop' | 'run' | 'futures' | 'scenario' | 'tunnel' | 'closing';
 
 export interface CarouselPage {
   kind: CarouselKind;
+  /** The blue caps line above the headline; its words count in the body's. */
+  kicker: string;
   title: string;
   /** Paragraphs, drawn one under the other. */
   body: string[];
@@ -115,19 +151,23 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
   const title = (s: string) => fit(s, MAX_TITLE_WORDS);
   const of = (kind: Slide['kind']) => slides.filter((s) => s.kind === kind);
   const all = model.factors.length;
+  const kicker = fit(model.meta.title, 6);
+  /** An inner page's words, less its kicker's. */
+  const B = MAX_BODY_WORDS - words(kicker).length;
 
   const cover: CarouselPage = {
     kind: 'cover',
+    kicker: t('present.carousel.kicker'),
     title: title(model.meta.title),
-    body: fill([model.meta.question?.trim() || t('present.carousel.question'), t('present.carousel.swipe')], MAX_BODY_WORDS),
+    body: fill([model.meta.question?.trim() || t('present.carousel.question'), t('present.carousel.swipe')], MAX_BODY_WORDS - words(t('present.carousel.kicker')).length),
   };
 
   const before: CarouselPage[] = [];
-  for (const s of of('forces')) before.push({ kind: 'forces', title: title(s.title), body: fill([s.note], MAX_BODY_WORDS) });
+  for (const s of of('forces')) before.push({ kind: 'forces', kicker: '', title: title(s.title), body: fill([s.note], B) });
   const builds = of('build').filter((s) => (s.factorIds?.length ?? all) < all && (s.factorIds?.length ?? 0) > 0);
   for (const s of spread(builds, MAX_BUILDS))
-    before.push({ kind: 'build', title: title(s.title), body: fill([s.note], MAX_BODY_WORDS), factorIds: s.factorIds, crop: true });
-  for (const s of of('map')) before.push({ kind: 'map', title: title(s.title), body: fill([s.note], MAX_BODY_WORDS), factorIds: s.factorIds });
+    before.push({ kind: 'build', kicker: '', title: title(s.title), body: fill([s.note], B), factorIds: s.factorIds, crop: true });
+  for (const s of of('map')) before.push({ kind: 'map', kicker: '', title: title(s.title), body: fill([s.note], B), factorIds: s.factorIds });
 
   const after: CarouselPage[] = [];
   const unit = unitKey(model.meta.timeUnit);
@@ -136,17 +176,20 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
   for (const s of of('run').slice(0, MAX_RUNS)) {
     const run = data.runs[s.run ?? 0];
     if (!run) continue;
-    const legend = charted.flatMap((f) => {
+    const series = charted.flatMap((f) => {
       const v = run.result.values[f.id];
       const u = f.unit ? ` ${f.unit}` : '';
       return v?.length ? [t('present.run.change', { name: f.label, from: `${num(v[0])}${u}`, to: `${num(v.at(-1)!)}${u}` })] : [];
     });
     const strategy = model.scenarios.find((x) => x.id === run.strategyId);
     const axis = 2 + words(t('run.chart.timeAxis', { unit, name: model.meta.timeUnit.trim().toLowerCase() })).length;
+    // The chart keeps as many of its lines as its legend has words for, the first always.
+    const legend = series.filter((_, i) => i === 0 || wordCount(series.slice(0, i + 1)) + axis <= B);
     after.push({
       kind: 'run',
+      kicker: '',
       title: title(s.title),
-      body: fill([strategy?.description ?? ''], MAX_BODY_WORDS - wordCount(legend) - axis),
+      body: fill([strategy?.description ?? ''], B - wordCount(legend) - axis),
       run: s.run ?? 0,
       legend,
     });
@@ -155,21 +198,21 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
   if (m) {
     const names = QUADRANTS.map((q, i) => fit(m.scenarios[q].name || `Q${i + 1}`, 6));
     // The matrix's axes are said only when they fit whole beside the four names and their Q labels.
-    const room = MAX_BODY_WORDS - wordCount(names) - QUADRANTS.length;
-    for (const s of of('futures')) after.push({ kind: 'futures', title: title(s.title), body: words(s.note).length <= room ? [s.note] : [], names });
+    const room = B - wordCount(names) - QUADRANTS.length;
+    for (const s of of('futures')) after.push({ kind: 'futures', kicker: '', title: title(s.title), body: words(s.note).length <= room ? [s.note] : [], names });
     QUADRANTS.forEach((q, i) => {
       const sc = m.scenarios[q];
       const first = shownSignposts(sc.signposts)[0]?.text.trim();
-      const body = fill([first ? t('present.carousel.watch', { signpost: fit(first, 14) }) : '', sc.narrative ?? ''], MAX_BODY_WORDS);
+      const body = fill([first ? t('present.carousel.watch', { signpost: fit(first, 14) }) : '', sc.narrative ?? ''], B);
       // The signpost reads best after the story, so it goes last once both are cut to size.
       if (body.length > 1) body.push(body.shift()!);
-      if (body.length > 0) after.push({ kind: 'scenario', title: title(names[i]), body, quadrant: q });
+      if (body.length > 0) after.push({ kind: 'scenario', kicker: '', title: title(names[i]), body, quadrant: q });
     });
   }
   const tunnel = data.tunnel;
   if (tunnel && of('tunnel').length > 0) {
     const verdicts = model.scenarios.map((s) => `${s.name}: ${t(`robust.${tunnel.robustness[s.id]}` as MessageKey).toLowerCase()}`);
-    after.push({ kind: 'tunnel', title: title(t('present.tunnel')), body: fill(verdicts, MAX_BODY_WORDS) });
+    after.push({ kind: 'tunnel', kicker: '', title: title(t('present.tunnel')), body: fill(verdicts, B) });
   }
   // The takeaway leads with what holds up in every future, when the model has a wind tunnel.
   const conclusion = of('conclusion')[0];
@@ -177,8 +220,9 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
   const first = (p: string) => (lead.some((l) => p.startsWith(l)) ? 0 : 1);
   const closing: CarouselPage = {
     kind: 'closing',
-    title: title(conclusion?.title ?? t('present.conclusion')),
-    body: fill([...(conclusion?.points ?? [])].sort((a, b) => first(a) - first(b)), MAX_BODY_WORDS),
+    kicker: '',
+    title: title(t('present.carousel.closing')),
+    body: fill([...(conclusion?.points ?? [])].sort((a, b) => first(a) - first(b)), B),
   };
 
   // The loops take what is left, strongest first, and are shown in the order they were found.
@@ -203,10 +247,12 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
       return [
         {
           kind: 'loop' as const,
+          kicker: '',
           title: title(s.title),
           body: fill(
-            [t('present.loop.chain', { type: t(`loops.type.${loop.type}` as MessageKey), chain }), t(`loops.type.${loop.type}.explain` as MessageKey), dominant],
-            MAX_BODY_WORDS,
+            // The loop type's general explanation is left out: it repeats on every loop page and takes the diagram's room.
+            [t('present.loop.chain', { type: t(`loops.type.${loop.type}` as MessageKey), chain }), dominant],
+            B,
           ),
           factorIds: loop.factorIds,
           crop: true,
@@ -216,7 +262,8 @@ export function carouselPages(model: ScenarioModel, slides: Slide[], data: Prese
     });
   if (loops.length < loopSlides.length) {
     const map = before.find((p) => p.kind === 'map');
-    if (map) map.body = fill([...map.body, t('present.carousel.loops', { shown: loops.length, total: loopSlides.length })], MAX_BODY_WORDS);
+    if (map) map.body = fill([...map.body, t('present.carousel.loops', { shown: loops.length, total: loopSlides.length })], B);
   }
-  return [cover, ...before, ...loops, ...after, closing];
+  // Inside the carousel the kicker is the model's title.
+  return [cover, ...[...before, ...loops, ...after, closing].map((p) => ({ ...p, kicker }))];
 }
