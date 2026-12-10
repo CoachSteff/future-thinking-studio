@@ -4,7 +4,7 @@ import { MODEL_RULES, STUDIO_GUIDE } from './modelRules';
 /** Where each action belongs, as a member would look for it. An action missing here is listed under "Other". */
 const GROUPS: [string, string[]][] = [
   ['Read the model', ['read_model', 'analyse_loops']],
-  ['Framing', ['set_framing']],
+  ['Framing', ['set_framing', 'add_force', 'update_force', 'delete_force', 'place_force']],
   [
     'Causal loop diagram (Map)',
     ['add_variable', 'update_variable', 'delete_variable', 'add_link', 'update_link', 'delete_link', 'add_comment', 'update_comment', 'delete_comment', 'arrange_variables', 'select'],

@@ -183,6 +183,28 @@ export interface CanvasNote {
   tint?: FactorTint;
 }
 
+/** The five STEEP sectors a driving force belongs to (B-117). */
+export const STEEP = ['social', 'technological', 'economic', 'environmental', 'political'] as const;
+export type SteepCategory = (typeof STEEP)[number];
+/** A predetermined element (it will happen, only its pace is open) or a critical uncertainty (it can go either way). */
+export type ForceKind = 'predetermined' | 'uncertainty';
+export const FORCE_KINDS: ForceKind[] = ['predetermined', 'uncertainty'];
+/** Impact on the research question, 1 (small) to 5 (decisive). */
+export const MAX_IMPACT = 5;
+
+/**
+ * A driving force from outside the system, collected while framing the question (B-117). It is not part of the
+ * model's behaviour until it is placed on the map, as an exogenous variable that `factorId` then names.
+ */
+export interface DrivingForce {
+  id: string;
+  name: string;
+  category: SteepCategory;
+  kind: ForceKind;
+  impact: number;
+  factorId?: string;
+}
+
 export interface ScenarioModel {
   schemaVersion: '2.0.0';
   meta: {
@@ -213,6 +235,8 @@ export interface ScenarioModel {
   links: CausalLink[];
   /** Commentary text boxes on the map; absent in older files. */
   notes?: CanvasNote[];
+  /** Driving forces from the framing panel (B-117); absent when there are none. */
+  forces?: DrivingForce[];
   loopLabels: Record<string, string>;
   scenarios: Scenario[];
   scenarioMatrix?: ScenarioMatrix;

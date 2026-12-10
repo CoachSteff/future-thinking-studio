@@ -10,6 +10,7 @@ import { engineFor } from '../engine/engine';
 import { type CriticalUncertainty, type Factor, QUADRANTS, type Quadrant, type ScenarioMatrix } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { scaleOf } from '../engine/quantity';
+import { axisCandidates } from '../lib/forces';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
@@ -24,7 +25,10 @@ export function ScenariosStep() {
   const model = useStudio((s) => s.model);
   const patchModel = useStudio((s) => s.patchModel);
   const setStep = useStudio((s) => s.setStep);
-  const exo = model.factors.filter((f) => f.role === 'external');
+  // Exogenous variables placed from critical uncertainties come first (B-117).
+  const candidates = axisCandidates(model);
+  const exo = candidates.map((c) => c.factor);
+  const fromUncertainty = new Set(candidates.filter((c) => c.uncertainty).map((c) => c.factor.id));
   const m = model.scenarioMatrix;
   const tunnel = useMemo(() => engineFor(model).windtunnel(model), [model]);
   const ranges = useMemo(() => (tunnel ? indicatorRanges(tunnel.cells, tunnel.indicatorIds) : {}), [tunnel]);
@@ -45,7 +49,7 @@ export function ScenariosStep() {
         </div>
       );
     }
-    return <MatrixSetup exo={exo} onCreate={(scenarioMatrix) => patchModel({ scenarioMatrix })} />;
+    return <MatrixSetup exo={exo} fromUncertainty={fromUncertainty} onCreate={(scenarioMatrix) => patchModel({ scenarioMatrix })} />;
   }
 
   const strategy = model.scenarios[0];
@@ -153,8 +157,8 @@ export function ScenariosStep() {
 
       <SidePanel title={t('futures.panel')}>
         <div className="flex flex-col gap-5 p-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          <AxisEditor title={t('futures.axis.x')} axis={m.x} exo={exo} onChange={(x) => setMatrix({ ...m, x })} />
-          <AxisEditor title={t('futures.axis.y')} axis={m.y} exo={exo} onChange={(y) => setMatrix({ ...m, y })} />
+          <AxisEditor title={t('futures.axis.x')} axis={m.x} exo={exo} fromUncertainty={fromUncertainty} onChange={(x) => setMatrix({ ...m, x })} />
+          <AxisEditor title={t('futures.axis.y')} axis={m.y} exo={exo} fromUncertainty={fromUncertainty} onChange={(y) => setMatrix({ ...m, y })} />
           <button
             type="button"
             onClick={() => patchModel({ scenarioMatrix: undefined })}
@@ -170,7 +174,26 @@ export function ScenariosStep() {
   );
 }
 
-function MatrixSetup({ exo, onCreate }: { exo: Factor[]; onCreate: (m: ScenarioMatrix) => void }) {
+/** The exogenous variables as options, those from critical uncertainties in a group of their own above the rest. */
+function ExoOptions({ exo, fromUncertainty }: { exo: Factor[]; fromUncertainty: Set<string> }) {
+  const { t } = useT();
+  const options = (list: Factor[]) =>
+    list.map((f) => (
+      <option key={f.id} value={f.id}>
+        {f.label}
+      </option>
+    ));
+  if (fromUncertainty.size === 0) return <>{options(exo)}</>;
+  const others = exo.filter((f) => !fromUncertainty.has(f.id));
+  return (
+    <>
+      <optgroup label={t('futures.axis.fromUncertainties')}>{options(exo.filter((f) => fromUncertainty.has(f.id)))}</optgroup>
+      {others.length > 0 && <optgroup label={t('futures.axis.others')}>{options(others)}</optgroup>}
+    </>
+  );
+}
+
+function MatrixSetup({ exo, fromUncertainty, onCreate }: { exo: Factor[]; fromUncertainty: Set<string>; onCreate: (m: ScenarioMatrix) => void }) {
   const { t } = useT();
   const [x, setX] = useState(exo[0].id);
   const [y, setY] = useState(exo[1].id);
@@ -192,11 +215,7 @@ function MatrixSetup({ exo, onCreate }: { exo: Factor[]; onCreate: (m: ScenarioM
         <label key={key} className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-fg-soft">{t(key)}</span>
           <select className={field} value={value} onChange={(e) => set(e.currentTarget.value)}>
-            {exo.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
+            <ExoOptions exo={exo} fromUncertainty={fromUncertainty} />
           </select>
         </label>
       ))}
@@ -216,11 +235,13 @@ function AxisEditor({
   title,
   axis,
   exo,
+  fromUncertainty,
   onChange,
 }: {
   title: string;
   axis: CriticalUncertainty;
   exo: Factor[];
+  fromUncertainty: Set<string>;
   onChange: (axis: CriticalUncertainty) => void;
 }) {
   const { t } = useT();
@@ -243,11 +264,7 @@ function AxisEditor({
       <label className="flex flex-col gap-1">
         <span className="text-xs font-semibold text-fg-soft">{t('futures.axis.variable')}</span>
         <select className={field} value={axis.factorId} onChange={(e) => onChange({ ...axis, factorId: e.currentTarget.value })}>
-          {exo.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.label}
-            </option>
-          ))}
+          <ExoOptions exo={exo} fromUncertainty={fromUncertainty} />
         </select>
       </label>
       <div className="grid grid-cols-2 gap-2">

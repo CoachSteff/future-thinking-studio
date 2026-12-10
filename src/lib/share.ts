@@ -73,7 +73,7 @@ function pack(model: ScenarioModel): unknown[] {
   const { engine: _engine, ...meta } = model.meta;
   const m = model.scenarioMatrix;
   const axis = (a: CriticalUncertainty) => [a.factorId, a.lowLabel, a.highLabel, a.low, a.high];
-  return [
+  const packed: unknown[] = [
     PACKED,
     meta,
     model.factors.map(({ id, label, role, tint, initial, inertia, position, pinnedToChart, ...more }) => [
@@ -90,8 +90,13 @@ function pack(model: ScenarioModel): unknown[] {
     ]),
     m ? [axis(m.x), axis(m.y), QUADRANTS.map((q) => quadrant(m.scenarios[q]))] : 0,
     model.walkthrough.map((w) => [w.id, w.title, w.note, w.visibleFactorIds]),
-    ...(model.notes?.length ? [model.notes.map((n) => [n.id, n.text, px(n.position.x), px(n.position.y), px(n.width), ...(n.tint ? [n.tint] : [])])] : []),
   ];
+  const notes = model.notes?.length ? model.notes.map((n) => [n.id, n.text, px(n.position.x), px(n.position.y), px(n.width), ...(n.tint ? [n.tint] : [])]) : 0;
+  // Driving forces (B-117) take slot 9, after the notes, which are then written as 0 when there are none. Without
+  // forces both slots stay out, so a code made before them is unchanged.
+  if (model.forces?.length)
+    return [...packed, notes, model.forces.map((f) => [f.id, f.name, f.category, f.kind === 'uncertainty' ? 1 : 0, f.impact, ...(f.factorId ? [f.factorId] : [])])];
+  return notes ? [...packed, notes] : packed;
 }
 
 /**
@@ -99,7 +104,7 @@ function pack(model: ScenarioModel): unknown[] {
  * where a word belongs is a default left out (role, tint, strength, delay), which normalizeModel fills in.
  */
 function unpack(p: unknown[]): unknown {
-  const [, meta, factors, links, loopLabels, scenarios, m, walkthrough, notes] = p;
+  const [, meta, factors, links, loopLabels, scenarios, m, walkthrough, notes, forces] = p;
   const tuples = (v: unknown) => list(v).map((t) => (Array.isArray(t) ? t : []));
   const more = (v: unknown) => (isObj(v) ? v : {});
   const axis = (a: unknown) => {
@@ -137,6 +142,9 @@ function unpack(p: unknown[]): unknown {
       : undefined,
     walkthrough: tuples(walkthrough).map(([id, title, note, visibleFactorIds]) => ({ id, title, note, visibleFactorIds })),
     notes: tuples(notes).map(([id, text, x, y, width, tint]) => ({ id, text, position: { x, y }, width, tint })),
+    forces: tuples(forces).map(([id, name, category, kind, impact, factorId]) => ({
+      id, name, category, kind: kind === 1 ? 'uncertainty' : 'predetermined', impact, factorId,
+    })),
   };
 }
 

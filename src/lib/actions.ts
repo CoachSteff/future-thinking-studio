@@ -1,4 +1,6 @@
-import { CARD_H, CARD_W } from '../canvas/geometry';
+import { freeSpot } from '../canvas/geometry';
+
+export { freeSpot };
 import { getEdition } from '../edition';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
@@ -6,7 +8,11 @@ import { SHAPES, type Shape } from '../engine/shape';
 import { kindOf } from '../engine/stockflow';
 import {
   type CausalLink,
+  type DrivingForce,
   type Factor,
+  FORCE_KINDS,
+  MAX_IMPACT,
+  STEEP,
   type FactorRole,
   type FactorTint,
   type LinkDelay,
@@ -155,6 +161,14 @@ export function describeModel(m: ScenarioModel = model()) {
     })),
     loops: loops.map((l) => ({ code: l.code, type: l.type, name: l.label ?? m.loopLabels[l.key] ?? '', variables: l.factorIds.map(name), delay: l.hasDelay })),
     comments: (m.notes ?? []).map((n) => ({ id: n.id, text: n.text, colour: n.tint ?? 'none', position: n.position })),
+    drivingForces: (m.forces ?? []).map((f) => ({
+      id: f.id,
+      name: f.name,
+      category: f.category,
+      kind: f.kind,
+      impact: f.impact,
+      variable: f.factorId ? name(f.factorId) : null,
+    })),
     scenarioMatrix: m.scenarioMatrix
       ? {
           x: { ...m.scenarioMatrix.x, variable: name(m.scenarioMatrix.x.factorId) },
@@ -177,27 +191,6 @@ export function describeModel(m: ScenarioModel = model()) {
 }
 
 // --- placing new cards ---------------------------------------------------------------------------------
-
-/** A free spot on the map near the existing cards, row by row, so a new card never lands on another one. */
-export function freeSpot(m: ScenarioModel, w = CARD_W, h = CARD_H): { x: number; y: number } {
-  const boxes = [
-    ...m.factors.map((f) => ({ x: f.position.x, y: f.position.y, w: CARD_W, h: CARD_H })),
-    ...(m.notes ?? []).map((n) => ({ x: n.position.x, y: n.position.y, w: n.width, h: 80 })),
-  ];
-  if (boxes.length === 0) return { x: 0, y: 0 };
-  const minX = Math.min(...boxes.map((b) => b.x));
-  const minY = Math.min(...boxes.map((b) => b.y));
-  const gap = 48;
-  const clear = (x: number, y: number) =>
-    boxes.every((b) => x + w + gap <= b.x || b.x + b.w + gap <= x || y + h + gap <= b.y || b.y + b.h + gap <= y);
-  for (let row = 0; row < 40; row++)
-    for (let col = 0; col < 6; col++) {
-      const x = minX + col * (CARD_W + 2 * gap);
-      const y = minY + row * (CARD_H + 2 * gap);
-      if (clear(x, y)) return { x, y };
-    }
-  return { x: minX, y: Math.max(...boxes.map((b) => b.y + b.h)) + gap };
-}
 
 /**
  * Runs several store calls as one undo step: whatever history they push collapses to the state before the
@@ -383,13 +376,40 @@ function starters(locale: Locale) {
 
 const STEP_IDS = STEPS.map((s) => s.id);
 
+// --- driving forces ------------------------------------------------------------------------------------
+
+const FORCE_FIELDS: Record<string, ActionSchema> = {
+  category: { type: 'string', enum: [...STEEP], description: 'The STEEP sector.' },
+  kind: { type: 'string', enum: FORCE_KINDS, description: 'predetermined: it will happen, only its pace is open. uncertainty: a critical uncertainty that can go either way.' },
+  impact: { type: 'integer', description: `Impact on the research question, 1 (small) to ${MAX_IMPACT} (decisive).` },
+};
+
+function forceOf(ref: unknown): DrivingForce {
+  const forces = model().forces ?? [];
+  const r = typeof ref === 'string' ? ref : fail('Name the force by its name or id.');
+  return (
+    forces.find((f) => f.id === r) ??
+    forces.find((f) => norm(f.name) === norm(r)) ??
+    fail(`There is no driving force "${r}". Forces: ${forces.map((f) => f.name).join(', ') || 'none'}.`)
+  );
+}
+
+function forcePatch(args: Record<string, unknown>): Partial<Omit<DrivingForce, 'id' | 'factorId'>> {
+  const p: Partial<Omit<DrivingForce, 'id' | 'factorId'>> = {};
+  if (args.name !== undefined) p.name = String(args.name).trim().slice(0, 120);
+  if (args.category !== undefined) p.category = pick(args.category, Object.fromEntries(STEEP.map((c) => [c, c])), 'category');
+  if (args.kind !== undefined) p.kind = pick(args.kind, Object.fromEntries(FORCE_KINDS.map((k) => [k, k])), 'kind');
+  if (args.impact !== undefined) p.impact = Math.max(1, Math.min(MAX_IMPACT, Math.round(num(args.impact, 'impact'))));
+  return p;
+}
+
 // --- the catalogue -------------------------------------------------------------------------------------
 
 export const STUDIO_ACTIONS: StudioAction[] = [
   {
     name: 'read_model',
     readOnly: true,
-    description: 'Reads the open model as it is now: framing, variables, arrows, feedback loops, comments, scenario matrix and strategies. Use it after changes to see the result.',
+    description: 'Reads the open model as it is now: framing, driving forces, variables, arrows, feedback loops, comments, scenario matrix and strategies. Use it after changes to see the result.',
     run: () => describeModel(),
   },
   {
@@ -579,6 +599,49 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (args.time_unit !== undefined) meta.timeUnit = pick(args.time_unit, Object.fromEntries(TIME_UNITS.map((u) => [u, u])), 'time_unit');
       studio().patchModel({ meta });
       return { title: meta.title, horizon: meta.horizon, timeUnit: meta.timeUnit };
+    },
+  },
+  {
+    name: 'add_force',
+    description: 'Adds a driving force to the framing panel: a force from outside the system boundary that acts on the research question.',
+    parameters: { type: 'object', properties: { name: { type: 'string' }, ...FORCE_FIELDS }, required: ['name'] },
+    run: (args) => {
+      const patch = forcePatch({ category: 'social', kind: 'uncertainty', impact: 3, ...args });
+      if (!patch.name) fail('A driving force needs a name.');
+      const id = studio().addForce(patch);
+      return { id, name: patch.name };
+    },
+  },
+  {
+    name: 'update_force',
+    description: 'Changes a driving force: its name, STEEP category, kind or impact.',
+    parameters: { type: 'object', properties: { force: ref('The force, by name or id.'), name: { type: 'string', description: 'A new name.' }, ...FORCE_FIELDS }, required: ['force'] },
+    run: (args) => {
+      const f = forceOf(args.force);
+      const patch = forcePatch(args);
+      if (patch.name === '') fail('A driving force needs a name.');
+      if (!Object.keys(patch).length) fail('Say what to change.');
+      studio().updateForce(f.id, patch);
+      return { updated: patch.name ?? f.name };
+    },
+  },
+  {
+    name: 'delete_force',
+    description: 'Deletes a driving force. A variable placed from it stays on the map.',
+    parameters: { type: 'object', properties: { force: ref('The force, by name or id.') }, required: ['force'] },
+    run: (args) => {
+      const f = forceOf(args.force);
+      studio().deleteForce(f.id);
+      return { deleted: f.name };
+    },
+  },
+  {
+    name: 'place_force',
+    description: 'Places a driving force on the map as an exogenous variable without causes, linked to the force, so it can become a scenario axis. A force already placed selects its variable instead.',
+    parameters: { type: 'object', properties: { force: ref('The force, by name or id.') }, required: ['force'] },
+    run: (args) => {
+      const placed = studio().placeForce(forceOf(args.force).id) ?? fail('That force no longer exists.');
+      return { variable: factorOf(placed.factorId).label, created: placed.created };
     },
   },
   {

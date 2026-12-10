@@ -66,3 +66,15 @@ describe('Signposts (B-116)', () => {
     expect(tidyReferences(watched).scenarioMatrix).toBe(watched.scenarioMatrix);
   });
 });
+
+describe('Signposts beside driving forces (B-116 with B-117)', () => {
+  it('survive a share code and the model file together with forces', async () => {
+    const model = normalizeModel({
+      ...withSignposts(),
+      forces: [{ id: 'f1', name: 'Remote work', category: 'social', kind: 'uncertainty', impact: 4 }],
+    })!;
+    expect(model.forces).toHaveLength(1);
+    expect(await decodeModel(await encodeModel(model))).toEqual(model);
+    expect(normalizeModel(parseJson(modelFileText(model)))).toEqual(model);
+  });
+});

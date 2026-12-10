@@ -13,6 +13,27 @@ export const MAX_CURVATURE = 6;
 export const MAX_SKEW = 6;
 export const DEFAULT_CURVATURE = 0.12;
 
+/** A free spot on the map near the existing cards, row by row, so a new card never lands on another one. */
+export function freeSpot(m: ScenarioModel, w = CARD_W, h = CARD_H): { x: number; y: number } {
+  const boxes = [
+    ...m.factors.map((f) => ({ x: f.position.x, y: f.position.y, w: CARD_W, h: CARD_H })),
+    ...(m.notes ?? []).map((n) => ({ x: n.position.x, y: n.position.y, w: n.width, h: 80 })),
+  ];
+  if (boxes.length === 0) return { x: 0, y: 0 };
+  const minX = Math.min(...boxes.map((b) => b.x));
+  const minY = Math.min(...boxes.map((b) => b.y));
+  const gap = 48;
+  const clear = (x: number, y: number) =>
+    boxes.every((b) => x + w + gap <= b.x || b.x + b.w + gap <= x || y + h + gap <= b.y || b.y + b.h + gap <= y);
+  for (let row = 0; row < 40; row++)
+    for (let col = 0; col < 6; col++) {
+      const x = minX + col * (CARD_W + 2 * gap);
+      const y = minY + row * (CARD_H + 2 * gap);
+      if (clear(x, y)) return { x, y };
+    }
+  return { x: minX, y: Math.max(...boxes.map((b) => b.y + b.h)) + gap };
+}
+
 /**
  * A new arrow as it is created on release, and as its dashed preview is drawn while dragging. A link back along
  * an existing one has its chord reversed, so the same curvature bows it to the other side: a lens.

@@ -1,0 +1,248 @@
+import { ArrowRight, MapPin, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { type DrivingForce, FORCE_KINDS, MAX_IMPACT, STEEP } from '../engine/types';
+import { type MessageKey, useT } from '../i18n';
+import { RADAR_R, radarMarks, sectorAngle } from '../lib/forces';
+import { useStudio } from '../store/useStudio';
+
+const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-faint';
+const small = 'inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs text-fg-soft hover:border-line-strong hover:text-fg';
+
+/** A force's mark: a circle for a predetermined element, a diamond for a critical uncertainty, so kind is never colour only. */
+function Mark({ kind, x, y, size }: { kind: DrivingForce['kind']; x: number; y: number; size: number }) {
+  return kind === 'predetermined' ? (
+    <circle cx={x} cy={y} r={size} />
+  ) : (
+    <rect x={x - size * 0.9} y={y - size * 0.9} width={size * 1.8} height={size * 1.8} transform={`rotate(45 ${x} ${y})`} />
+  );
+}
+
+/**
+ * The driving forces of the question (B-117), in the framing panel: a list to add and edit them, and a small STEEP
+ * radar beside it. Selecting a force in either selects it in both; the list is the keyboard path, the radar's marks
+ * answer a click or a tap.
+ */
+export function ForcesSection() {
+  const { t } = useT();
+  const forces = useStudio((s) => s.model.forces) ?? [];
+  const factors = useStudio((s) => s.model.factors);
+  const { addForce, updateForce, deleteForce, placeForce } = useStudio.getState();
+  const [selected, setSelected] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const label = (f: DrivingForce) => f.name.trim() || t('forces.unnamed');
+  const kindLabel = (k: DrivingForce['kind']) => t(`forces.kind.${k}`);
+  const catLabel = (c: DrivingForce['category']) => t(`forces.category.${c}` as MessageKey);
+  const placed = (f: DrivingForce) => (f.factorId ? factors.find((x) => x.id === f.factorId) : undefined);
+
+  const add = () => {
+    const id = addForce();
+    setSelected(id);
+    setFresh(id);
+  };
+
+  return (
+    <section data-forces data-help="frame.forces" className="flex flex-col gap-2 @container">
+      <div className="flex items-center gap-2">
+        <span className="flex-1 text-xs font-semibold text-fg-soft">{t('forces.title')}</span>
+        <button type="button" data-force-add className={small} onClick={add}>
+          <Plus className="size-3.5" aria-hidden />
+          {t('forces.add')}
+        </button>
+      </div>
+      <p className="m-0 text-xs text-fg-faint">{t('forces.intro')}</p>
+      <div className="flex flex-col gap-3 @[28rem]:flex-row-reverse @[28rem]:items-start">
+        <Radar forces={forces} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {forces.length === 0 && <p className="m-0 text-xs text-fg-faint">{t('forces.empty')}</p>}
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {forces.map((f) => {
+              const open = f.id === selected;
+              const variable = placed(f);
+              return (
+                <li key={f.id} data-force-row={f.id} className={`rounded-[var(--radius-md)] border ${open ? 'border-brand bg-canvas-alt/50' : 'border-line'}`}>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    data-force-select
+                    className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-sm"
+                    onClick={() => setSelected(open ? null : f.id)}
+                  >
+                    <svg viewBox="-6 -6 12 12" className="size-3 shrink-0 fill-current text-fg-soft" aria-hidden>
+                      <Mark kind={f.kind} x={0} y={0} size={f.kind === 'predetermined' ? 4.5 : 4} />
+                    </svg>
+                    <span className="min-w-0 flex-1 truncate" title={label(f)}>
+                      {label(f)}
+                    </span>
+                    <span className="shrink-0 text-xs text-fg-faint">
+                      {t(`forces.short.${f.category}` as MessageKey)} · {f.impact}
+                    </span>
+                    <span className="sr-only">
+                      {catLabel(f.category)}, {kindLabel(f.kind)}, {t('forces.impact.value', { n: f.impact })}
+                    </span>
+                  </button>
+                  {open && (
+                    <div className="flex flex-col gap-2 border-t border-line px-2.5 pb-2.5 pt-2">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-fg-soft">{t('forces.field.name')}</span>
+                        <input
+                          key={`${f.id}-${f.name}`}
+                          data-force-name
+                          defaultValue={f.name}
+                          placeholder={t('forces.field.name.placeholder')}
+                          autoFocus={fresh === f.id}
+                          className={field}
+                          onBlur={(e) => {
+                            setFresh(null);
+                            if (e.currentTarget.value !== f.name) updateForce(f.id, { name: e.currentTarget.value.slice(0, 120) });
+                          }}
+                          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-fg-soft">{t('forces.field.category')}</span>
+                        <select data-force-category className={field} value={f.category} onChange={(e) => updateForce(f.id, { category: e.currentTarget.value as DrivingForce['category'] })}>
+                          {STEEP.map((c) => (
+                            <option key={c} value={c}>
+                              {catLabel(c)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="grid gap-2 @[28rem]:grid-cols-2">
+                        <label className="flex min-w-0 flex-col gap-1">
+                          <span className="text-xs font-semibold text-fg-soft">{t('forces.field.kind')}</span>
+                          <select data-force-kind className={field} value={f.kind} onChange={(e) => updateForce(f.id, { kind: e.currentTarget.value as DrivingForce['kind'] })}>
+                            {FORCE_KINDS.map((k) => (
+                              <option key={k} value={k}>
+                                {kindLabel(k)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex min-w-0 flex-col gap-1">
+                          <span className="text-xs font-semibold text-fg-soft">{t('forces.field.impact')}</span>
+                          <select data-force-impact className={field} value={f.impact} onChange={(e) => updateForce(f.id, { impact: Number(e.currentTarget.value) })}>
+                            {Array.from({ length: MAX_IMPACT }, (_, i) => i + 1).map((n) => (
+                              <option key={n} value={n}>
+                                {n === 1 ? t('forces.impact.1') : n === MAX_IMPACT ? t('forces.impact.5') : n}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      {variable && <p className="m-0 text-xs text-fg-faint">{t('forces.placed', { name: variable.label })}</p>}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" data-force-place={variable ? 'goto' : 'place'} className={small} onClick={() => placeForce(f.id)}>
+                          {variable ? <ArrowRight className="size-3.5" aria-hidden /> : <MapPin className="size-3.5" aria-hidden />}
+                          {t(variable ? 'forces.goto' : 'forces.place')}
+                        </button>
+                        <button
+                          type="button"
+                          data-force-delete
+                          className={`${small} ml-auto hover:text-warn`}
+                          onClick={() => {
+                            deleteForce(f.id);
+                            setSelected(null);
+                          }}
+                        >
+                          <Trash2 className="size-3.5" aria-hidden />
+                          {t('forces.delete')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Radar({
+  forces,
+  selected,
+  onSelect,
+  label,
+  kindLabel,
+  catLabel,
+}: {
+  forces: DrivingForce[];
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  label: (f: DrivingForce) => string;
+  kindLabel: (k: DrivingForce['kind']) => string;
+  catLabel: (c: DrivingForce['category']) => string;
+}) {
+  const { t } = useT();
+  const R = RADAR_R;
+  const edge = (i: number, r = R) => ({ x: Math.cos(sectorAngle(i)) * r, y: Math.sin(sectorAngle(i)) * r });
+  const marks = radarMarks(forces);
+  return (
+    <figure className="m-0 flex shrink-0 flex-col items-center gap-1 self-center @[28rem]:w-44">
+      <svg
+        data-forces-radar
+        viewBox={`${-R - 16} ${-R - 16} ${2 * R + 32} ${2 * R + 32}`}
+        className="w-full max-w-[13rem] touch-manipulation select-none"
+        role="group"
+        aria-label={t('forces.radar', { n: forces.length })}
+      >
+        {[R, R * 0.64, R * 0.28].map((r) => (
+          <circle key={r} r={r} className="fill-none stroke-line" strokeWidth={1} />
+        ))}
+        {STEEP.map((c, i) => {
+          const a = edge(i);
+          const mid = (sectorAngle(i) + sectorAngle(i + 1)) / 2;
+          return (
+            <g key={c}>
+              <line x1={0} y1={0} x2={a.x} y2={a.y} className="stroke-line" strokeWidth={1} />
+              <text
+                x={Math.cos(mid) * (R + 9)}
+                y={Math.sin(mid) * (R + 9)}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-fg-soft text-[12px] font-semibold"
+              >
+                <title>{catLabel(c)}</title>
+                {t(`forces.short.${c}` as MessageKey)}
+              </text>
+            </g>
+          );
+        })}
+        {marks.map(({ force, x, y }) => {
+          const on = force.id === selected;
+          return (
+            <g
+              key={force.id}
+              role="button"
+              tabIndex={-1}
+              aria-pressed={on}
+              aria-label={t('forces.mark', { name: label(force), category: catLabel(force.category), kind: kindLabel(force.kind), impact: force.impact })}
+              data-force-mark={force.id}
+              className={`cursor-pointer outline-none ${on ? 'fill-brand' : 'fill-fg-soft hover:fill-fg'}`}
+              onClick={() => onSelect(on ? null : force.id)}
+            >
+              <title>{label(force)}</title>
+              <circle cx={x} cy={y} r={18} className="fill-transparent" />
+              {on && <circle cx={x} cy={y} r={10} className="fill-none stroke-brand" strokeWidth={2} />}
+              <Mark kind={force.kind} x={x} y={y} size={on ? 6 : 5} />
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[11px] text-fg-faint">
+        {FORCE_KINDS.map((k) => (
+          <span key={k} className="inline-flex items-center gap-1">
+            <svg viewBox="-6 -6 12 12" className="size-2.5 fill-current" aria-hidden>
+              <Mark kind={k} x={0} y={0} size={k === 'predetermined' ? 4.5 : 4} />
+            </svg>
+            {kindLabel(k)}
+          </span>
+        ))}
+        <span>{t('forces.legend.centre')}</span>
+      </figcaption>
+    </figure>
+  );
+}

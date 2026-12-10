@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import inspector from '../components/Inspector.tsx?raw';
 import modelPanel from '../components/ModelPanel.tsx?raw';
+import forcesSection from '../components/ForcesSection.tsx?raw';
 import scenarios from '../steps/ScenariosStep.tsx?raw';
 import tunnel from '../steps/WindTunnelStep.tsx?raw';
 import type { ScenarioModel } from '../engine/types';
@@ -8,7 +9,7 @@ import { HELP_STEPS, selectionTopic } from '../lib/help';
 import { STEPS } from '../lib/steps';
 import { en, fr, nl } from './messages';
 
-const sources = `${inspector}\n${modelPanel}\n${scenarios}\n${tunnel}`;
+const sources = `${inspector}\n${modelPanel}\n${forcesSection}\n${scenarios}\n${tunnel}`;
 const catalogues = Object.entries({ nl, en, fr }) as [string, Record<string, string>][];
 const explained = (topic: string) => {
   for (const [lang, cat] of catalogues) {
