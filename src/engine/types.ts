@@ -203,6 +203,11 @@ export interface DrivingForce {
   kind: ForceKind;
   impact: number;
   factorId?: string;
+  /**
+   * The colour of a force that is not on the map yet (B-143). A placed force has no colour of its own: it shows its
+   * variable's tint, and placing hands this colour to the variable.
+   */
+  tint?: FactorTint;
 }
 
 export interface ScenarioModel {

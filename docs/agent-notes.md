@@ -83,4 +83,5 @@ already have one.
 - B-042: every formula function has a palette button and a gloss in every language: FormulaPalette.test.tsx.
 - B-047: no inline `<script>` or `on*=` in index.html, no innerHTML: src/security.test.ts.
 - B-045: starter share codes match src/lib/fixtures/starter-codes.json: share.test.ts.
+- B-143: a placed driving force has no colour of its own, it reads and writes its variable's tint (`forceTint`, `updateForce`): src/lib/forces.test.ts; browser: scripts/checks/b143.mjs.
 - B-062: docs/conformance.md matches the harness, KNOWN_FAILING strict both ways: conformance.test.ts.

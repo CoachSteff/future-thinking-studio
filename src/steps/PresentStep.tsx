@@ -385,7 +385,7 @@ function SlideBody({
   if (slide.kind === 'forces')
     return (
       <div data-present-forces="" className="flex h-full items-center justify-center overflow-y-auto p-5 lg:p-8">
-        <ForcesRadar forces={model.forces ?? []} />
+        <ForcesRadar forces={model.forces ?? []} factors={model.factors} />
       </div>
     );
 

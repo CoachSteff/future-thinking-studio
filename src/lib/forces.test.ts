@@ -10,7 +10,7 @@ vi.stubGlobal('window', { location: { hash: '' }, addEventListener: () => {}, lo
 const { useStudio } = await import('../store/useStudio');
 const { normalizeModel, parseJson } = await import('../engine/model');
 const { decodeModel, encodeModel, modelFileText } = await import('./share');
-const { axisCandidates, radarMarks, RADAR_R } = await import('./forces');
+const { axisCandidates, forceTint, radarMarks, RADAR_R } = await import('./forces');
 const { runAction } = await import('./actions');
 
 const st = useStudio.getState;
@@ -193,12 +193,88 @@ describe('The assistant and driving forces', () => {
     const again = (await runAction('place_force', { force: 'Remote work' })) as { result: { created: boolean } };
     expect(again.result.created).toBe(false);
     const read = (await runAction('read_model', {})) as { result: { drivingForces: unknown[] } };
-    expect(read.result.drivingForces).toEqual([{ id: added.result.id, name: 'Remote work', category: 'economic', kind: 'uncertainty', impact: 5, variable: 'Remote work' }]);
+    expect(read.result.drivingForces).toEqual([{ id: added.result.id, name: 'Remote work', category: 'economic', kind: 'uncertainty', impact: 5, colour: 'none', variable: 'Remote work' }]);
     expect((await runAction('update_force', { force: 'Nope', impact: 2 })).ok).toBe(false);
     expect((await runAction('add_force', { name: 'X', category: 'cosmic' })).ok).toBe(false);
     expect((await runAction('delete_force', { force: 'Remote work' })).ok).toBe(true);
     expect(st().model.forces).toBeUndefined();
     expect(st().model.factors.some((f) => f.label === 'Remote work')).toBe(true);
+  });
+});
+
+describe('Force colours (B-143)', () => {
+  beforeEach(() => st().loadModel(withForces()));
+  const force = (id: string) => st().model.forces!.find((f) => f.id === id)!;
+  const variableOf = (id: string) => st().model.factors.find((x) => x.id === force(id).factorId)!;
+
+  it('a placed force has no colour of its own: it shows and sets its variable\'s tint', () => {
+    const { factorId } = st().placeForce('d2')!;
+    st().updateForce('d2', { tint: 'teal' });
+    expect(force('d2').tint).toBeUndefined();
+    expect(variableOf('d2').tint).toBe('teal');
+    expect(forceTint(force('d2'), st().model.factors)).toBe('teal');
+    st().updateFactor(factorId, { tint: 'coral' });
+    expect(forceTint(force('d2'), st().model.factors)).toBe('coral');
+    const past = st().past.length;
+    st().updateForce('d2', { tint: 'none', impact: 2 });
+    expect(st().past.length).toBe(past + 1);
+    expect(variableOf('d2').tint).toBe('none');
+    expect(force('d2').impact).toBe(2);
+  });
+
+  it('an unplaced force keeps its own colour, which its variable takes when placed', () => {
+    st().updateForce('d3', { tint: 'amber' });
+    expect(force('d3').tint).toBe('amber');
+    expect(forceTint(force('d3'), st().model.factors)).toBe('amber');
+    st().updateForce('d3', { tint: 'none' });
+    expect('tint' in force('d3')).toBe(false);
+    st().updateForce('d3', { tint: 'pink' });
+    st().placeForce('d3');
+    expect(variableOf('d3').tint).toBe('pink');
+    expect('tint' in force('d3')).toBe(false);
+  });
+
+  it('a variable of the same name takes the force\'s colour when the force is linked to it', () => {
+    const existing = st().model.factors[0];
+    st().updateForce('d1', { name: existing.label, tint: 'purple' });
+    st().placeForce('d1');
+    expect(st().model.factors[0].tint).toBe('purple');
+  });
+
+  it('survive the local save, the model file and a share link', async () => {
+    st().updateForce('d1', { tint: 'green' });
+    st().placeForce('d2');
+    st().updateForce('d2', { tint: 'blue' });
+    const m = st().model;
+    expect(normalizeModel(JSON.parse(JSON.stringify(m)))).toEqual(m);
+    expect(normalizeModel(parseJson(modelFileText(m)))).toEqual(m);
+    const back = (await decodeModel(await encodeModel(m)))!;
+    expect(back.forces).toEqual(m.forces);
+    expect(back.forces!.map((f) => forceTint(f, back.factors))).toEqual(['green', 'blue', 'none']);
+  });
+
+  it('a file cannot give a placed force a second colour, nor an unknown one', () => {
+    const m = normalizeModel({
+      ...agency(),
+      forces: [
+        { id: 'a', name: 'A', category: 'social', kind: 'uncertainty', impact: 3, factorId: agency().factors[0].id, tint: 'blue' },
+        { id: 'b', name: 'B', category: 'social', kind: 'uncertainty', impact: 3, tint: 'neon' },
+        { id: 'c', name: 'C', category: 'social', kind: 'uncertainty', impact: 3, tint: 'none' },
+      ],
+    })!;
+    expect(m.forces!.every((f) => !('tint' in f))).toBe(true);
+  });
+
+  it('the assistant sets a force\'s colour and reads it back', async () => {
+    const added = (await runAction('add_force', { name: 'Remote work', colour: 'yellow' })) as { ok: boolean; result: { id: string } };
+    expect(added.ok).toBe(true);
+    expect(force(added.result.id).tint).toBe('yellow');
+    await runAction('place_force', { force: 'Remote work' });
+    expect((await runAction('update_force', { force: 'Remote work', colour: 'coral' })).ok).toBe(true);
+    expect(variableOf(added.result.id).tint).toBe('coral');
+    const read = (await runAction('read_model', {})) as { result: { drivingForces: { name: string; colour: string }[] } };
+    expect(read.result.drivingForces.find((f) => f.name === 'Remote work')!.colour).toBe('coral');
+    expect((await runAction('update_force', { force: 'Remote work', colour: 'neon' })).ok).toBe(false);
   });
 });
 

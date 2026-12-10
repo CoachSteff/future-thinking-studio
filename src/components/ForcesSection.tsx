@@ -1,19 +1,27 @@
 import { ArrowRight, MapPin, Plus, Radar as RadarIcon, Trash2 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { type DrivingForce, FORCE_KINDS, MAX_IMPACT, STEEP } from '../engine/types';
+import { type DrivingForce, type Factor, type FactorTint, FORCE_KINDS, MAX_IMPACT, STEEP } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
-import { RADAR_R, radarMarks, sectorAngle } from '../lib/forces';
+import { forceTint, RADAR_R, radarMarks, sectorAngle } from '../lib/forces';
+import { tintLine } from '../lib/tints';
 import { useStudio } from '../store/useStudio';
+import { TintPicker } from './TintPicker';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-faint';
 const small = 'inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs text-fg-soft hover:border-line-strong hover:text-fg';
 
-/** A force's mark: a circle for a predetermined element, a diamond for a critical uncertainty, so kind is never colour only. */
-function Mark({ kind, x, y, size }: { kind: DrivingForce['kind']; x: number; y: number; size: number }) {
+/**
+ * A force's mark: a circle for a predetermined element, a diamond for a critical uncertainty, so kind is never colour
+ * only. A coloured force (B-143) is filled with its colour's deeper shade and keeps an outline in the mark's own
+ * colour (soft text, or brand when selected), so it stands out on the page in light and dark theme alike.
+ */
+function Mark({ kind, x, y, size, tint }: { kind: DrivingForce['kind']; x: number; y: number; size: number; tint?: FactorTint }) {
+  const fill = tintLine(tint);
+  const style = fill ? { fill, stroke: 'currentColor', strokeWidth: size / 4 } : undefined;
   return kind === 'predetermined' ? (
-    <circle cx={x} cy={y} r={size} />
+    <circle cx={x} cy={y} r={size} style={style} />
   ) : (
-    <rect x={x - size * 0.9} y={y - size * 0.9} width={size * 1.8} height={size * 1.8} transform={`rotate(45 ${x} ${y})`} />
+    <rect x={x - size * 0.9} y={y - size * 0.9} width={size * 1.8} height={size * 1.8} transform={`rotate(45 ${x} ${y})`} style={style} />
   );
 }
 
@@ -42,7 +50,7 @@ export function ForcesSection({ footer }: { footer?: ReactNode }) {
 
   return (
     <section data-forces data-help="frame.forces" className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">
-      <Radar forces={forces} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
+      <Radar forces={forces} factors={factors} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
       <div data-forces-list className="@container flex min-w-0 flex-col gap-3">
         <div className="flex items-center gap-2">
           <h2 className="m-0 flex-1 text-base font-semibold">{t('forces.title')}</h2>
@@ -58,8 +66,9 @@ export function ForcesSection({ footer }: { footer?: ReactNode }) {
             {forces.map((f) => {
               const open = f.id === selected;
               const variable = placed(f);
+              const tint = forceTint(f, factors);
               return (
-                <li key={f.id} data-force-row={f.id} className={`rounded-[var(--radius-md)] border ${open ? 'border-brand bg-canvas-alt/50' : 'border-line'}`}>
+                <li key={f.id} data-force-row={f.id} data-force-tint={tint} className={`rounded-[var(--radius-md)] border ${open ? 'border-brand bg-canvas-alt/50' : 'border-line'}`}>
                   <button
                     type="button"
                     aria-expanded={open}
@@ -68,7 +77,7 @@ export function ForcesSection({ footer }: { footer?: ReactNode }) {
                     onClick={() => setSelected(open ? null : f.id)}
                   >
                     <svg viewBox="-6 -6 12 12" className="size-3 shrink-0 fill-current text-fg-soft" aria-hidden>
-                      <Mark kind={f.kind} x={0} y={0} size={f.kind === 'predetermined' ? 4.5 : 4} />
+                      <Mark kind={f.kind} x={0} y={0} size={f.kind === 'predetermined' ? 4.5 : 4} tint={tint} />
                     </svg>
                     <span className="min-w-0 flex-1 truncate" title={label(f)}>
                       {label(f)}
@@ -130,7 +139,12 @@ export function ForcesSection({ footer }: { footer?: ReactNode }) {
                           </select>
                         </label>
                       </div>
-                      {variable && <p className="m-0 text-xs text-fg-faint">{t('forces.placed', { name: variable.label })}</p>}
+                      <TintPicker help="force.tint" value={tint} onChange={(next) => updateForce(f.id, { tint: next })} />
+                      {variable && (
+                        <p data-force-placed className="m-0 text-xs text-fg-faint">
+                          {t('forces.placed', { name: variable.label })}. {t('forces.tint.shared')}
+                        </p>
+                      )}
                       <div className="flex flex-wrap items-center gap-2">
                         <button type="button" data-force-place={variable ? 'goto' : 'place'} className={small} onClick={() => placeForce(f.id)}>
                           {variable ? <ArrowRight className="size-3.5" aria-hidden /> : <MapPin className="size-3.5" aria-hidden />}
@@ -187,11 +201,12 @@ export function ForcesSummary() {
 }
 
 /** The radar on its own, read only: the Presentation's driving-forces slide (B-129). */
-export function ForcesRadar({ forces }: { forces: DrivingForce[] }) {
+export function ForcesRadar({ forces, factors }: { forces: DrivingForce[]; factors: Factor[] }) {
   const { t } = useT();
   return (
     <Radar
       forces={forces}
+      factors={factors}
       selected={null}
       onSelect={() => undefined}
       label={(f) => f.name.trim() || t('forces.unnamed')}
@@ -206,6 +221,7 @@ const FULL_NAMES_FROM = 500;
 
 function Radar({
   forces,
+  factors,
   selected,
   onSelect,
   label,
@@ -213,6 +229,7 @@ function Radar({
   catLabel,
 }: {
   forces: DrivingForce[];
+  factors: Factor[];
   selected: string | null;
   onSelect: (id: string | null) => void;
   label: (f: DrivingForce) => string;
@@ -273,6 +290,7 @@ function Radar({
         })}
         {marks.map(({ force, x, y }) => {
           const on = force.id === selected;
+          const tint = forceTint(force, factors);
           return (
             <g
               key={force.id}
@@ -281,13 +299,14 @@ function Radar({
               aria-pressed={on}
               aria-label={t('forces.mark', { name: label(force), category: catLabel(force.category), kind: kindLabel(force.kind), impact: force.impact })}
               data-force-mark={force.id}
-              className={`cursor-pointer outline-none ${on ? 'fill-brand' : 'fill-fg-soft hover:fill-fg'}`}
+              data-force-tint={tint}
+              className={`cursor-pointer outline-none ${on ? 'fill-brand text-brand' : 'fill-fg-soft text-fg-soft hover:fill-fg hover:text-fg'}`}
               onClick={() => onSelect(on ? null : force.id)}
             >
               <title>{label(force)}</title>
               <circle cx={x} cy={y} r={18} className="fill-transparent" />
               {on && <circle cx={x} cy={y} r={10} className="fill-none stroke-brand" strokeWidth={2} />}
-              <Mark kind={force.kind} x={x} y={y} size={on ? 6 : 5} />
+              <Mark kind={force.kind} x={x} y={y} size={on ? 6 : 5} tint={tint} />
             </g>
           );
         })}

@@ -146,6 +146,7 @@ interface StudioState {
   pasteCards: (cards: Cards, offset: { x: number; y: number }) => void;
   /** A new driving force in the framing panel (B-117); returns its id. */
   addForce: (force?: Partial<Omit<DrivingForce, 'id' | 'factorId'>>) => string;
+  /** A `tint` on a placed force colours its variable instead, since the force shows its variable's colour (B-143). */
   updateForce: (id: string, patch: Partial<Omit<DrivingForce, 'id' | 'factorId'>>) => void;
   /** Deletes a driving force; a variable placed from it stays on the map. */
   deleteForce: (id: string) => void;
@@ -367,11 +368,27 @@ export const useStudio = create<StudioState>()(
         addForce: (force = {}) => {
           const id = newId('d');
           const next: DrivingForce = { name: '', category: 'social', kind: 'uncertainty', impact: 3, ...force, id };
+          if (next.tint === 'none') delete next.tint;
           edit((m) => ({ ...m, forces: [...(m.forces ?? []), next] }));
           return id;
         },
-        updateForce: (id, patch) =>
-          edit((m) => ({ ...m, forces: (m.forces ?? []).map((f) => (f.id === id ? { ...f, ...patch, id, factorId: f.factorId } : f)) })),
+        updateForce: (id, { tint, ...patch }) =>
+          edit((m) => {
+            const force = (m.forces ?? []).find((f) => f.id === id);
+            if (!force) return m;
+            // A placed force has no colour of its own (B-143): its colour is its variable's tint.
+            const variable = tint !== undefined && force.factorId ? m.factors.find((x) => x.id === force.factorId) : undefined;
+            const next: DrivingForce = { ...force, ...patch, id, factorId: force.factorId };
+            if (tint !== undefined && !variable) {
+              delete next.tint;
+              if (tint !== 'none') next.tint = tint;
+            }
+            return {
+              ...m,
+              factors: variable && tint ? m.factors.map((x) => (x.id === variable.id ? { ...x, tint } : x)) : m.factors,
+              forces: (m.forces ?? []).map((f) => (f.id === id ? next : f)),
+            };
+          }),
         deleteForce: (id) =>
           edit((m) => {
             const forces = (m.forces ?? []).filter((f) => f.id !== id);
@@ -391,12 +408,19 @@ export const useStudio = create<StudioState>()(
           const label = force.name.trim() || translate(useLocale.getState().locale, 'forces.unnamed');
           const same = model.factors.find((f) => sameName(f.label, label));
           const factorId = same?.id ?? newId('f');
+          // The force's own colour goes to its variable and leaves the force (B-143); a variable of the same name takes
+          // it too when the force has one.
+          const tint = force.tint ?? 'none';
           edit((m) => ({
             ...m,
             factors: same
-              ? m.factors
-              : [...m.factors, { id: factorId, label, role: 'external', tint: 'none', initial: 50, inertia: 2, position: freeSpot(m), pinnedToChart: true }],
-            forces: (m.forces ?? []).map((f) => (f.id === id ? { ...f, factorId } : f)),
+              ? m.factors.map((x) => (x.id === factorId && force.tint ? { ...x, tint } : x))
+              : [...m.factors, { id: factorId, label, role: 'external', tint, initial: 50, inertia: 2, position: freeSpot(m), pinnedToChart: true }],
+            forces: (m.forces ?? []).map((f) => {
+              if (f.id !== id) return f;
+              const { tint: _own, ...rest } = f;
+              return { ...rest, factorId };
+            }),
           }));
           // Driving forces have a step of their own (B-126), so placing one shows its variable on the map.
           if (get().step !== 'map') get().setStep('map');
