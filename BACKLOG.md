@@ -95,7 +95,7 @@ last_groomed: 2026-11-30
 ### B-140 Let an external AI agent work on a studio model over MCP  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
 - Done when: (not yet defined)
-- Checked: 2026-12-10, new. The studio already has one action API shared by the interface and the hosted assistant (B-0xx, studio v0.6.0), so an MCP server could expose those actions. Open questions for the criteria: which edition (open source local, hosted with a coachsteff.live login, or both), how an agent is authorised and limited (beta members only?), and whether it writes to My models or only to a shared model code.
+- Checked: 2026-12-10, new. The studio already has one action API shared by the interface and the hosted assistant (B-002, studio v0.6.0), so an MCP server could expose those actions. Open questions for the criteria: which edition (open source local, hosted with a coachsteff.live login, or both), how an agent is authorised and limited (beta members only?), and whether it writes to My models or only to a shared model code.
 ### B-139 Invite members without beta to request access to the advanced features (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
 - Done when: (not yet defined) — draft: a signed-in member without active beta sees a dismissible banner or popup "Request beta access for advanced features" (NL/EN/FR) that names what beta adds (assistant, export styling) and sends a request in one step; it never shows to a member with active beta or after dismissal (remembered per member); a check script asserts both and exits 1 on failure; hosted `npm test`, `npx tsc -b`, `npm run build` pass.
