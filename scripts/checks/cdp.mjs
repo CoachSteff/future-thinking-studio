@@ -142,8 +142,10 @@ async function openTab(port, origin, shots) {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0;
   const pending = new Map();
+  const listeners = [];
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
+    if (d.method) for (const [name, fn] of listeners) if (name === d.method) fn(d.params);
     if (d.id && pending.has(d.id)) {
       const { res, rej } = pending.get(d.id);
       pending.delete(d.id);
@@ -160,6 +162,8 @@ async function openTab(port, origin, shots) {
   await send('Runtime.enable');
   const api = {
     send, sleep,
+    /** Calls `fn(params)` on every CDP event of that name, e.g. 'Network.requestWillBeSent'. */
+    on(method, fn) { listeners.push([method, fn]); },
     async device(w, h, touch = true) {
       await send('Emulation.setDeviceMetricsOverride', {
         width: w, height: h, deviceScaleFactor: touch ? 2 : 1, mobile: touch,
