@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-111 Show the simulation time and unit in the enlarged chart  `P2`
-- Added: 2026-12-06 · source: live Yab review 261206-silver-flood
-- Done when (original, superseded by the sharpened line): enlarge the running agency starter at 1280×800: the dialog identifies the current month and the 36-month horizon without returning to the map; the reading tracks playback, stops at month 36, and matches the panel after returning. Verify with a second time unit and in NL/EN/FR.
-- Notes: the Dutch panel read “Maand 26 van 36”; the dialog showed just 0, 9, 18, 27, 36 with no time unit.
-- Done when (sharpened 2026-12-10): (1) agency starter running at 1280x800: the enlarged dialog's time reading equals the panel's (e.g. "Month 26 of 36"), read from the DOM at three playback moments; ends at 36 of 36 and stops; panel matches after closing; the time axis names its unit; (2) same on a model with a non-month time unit; (3) EN/NL/FR read from the DOM; panel and dialog share one formatter with a unit test; (4) check script notes/b111/check.mjs exits 0; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-10
-- Sprint: 261210-snug-summit · worker: 261210-broad-willow · attempt: 1
 ### B-112 Flag readings beyond a variable’s limits without blocking exploration  `P2`
 - Added: 2026-12-06 · source: Steff, after live Yab review 261206-silver-flood (Market saturation showed 155% with No limits enabled).
 - Done when (original, superseded by the sharpened line): limits remain enforced by default; enabling the existing “No limits” option lets the run continue beyond them without changing the model. Wherever the map or simulation chart displays an out-of-range reading, it shows the actual value and a non-colour-only cue identifying the crossed limit (e.g. “155% · above 100% maximum”). No cue at the limit or inside it; returning within range clears the cue. Verify above a custom maximum, below a custom minimum, exactly at both boundaries, and after turning No limits off; check panel and enlarged chart in EN/NL/FR.
@@ -152,6 +145,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-111 Show the simulation time and unit in the enlarged chart  `P2`
+- Done: 2026-12-10 · evidence: shared formatter src/lib/timeReading.ts (unit test) used by panel and dialog `[data-time-reading]`, axis `[data-time-axis]` "Time (months)"; notes/b111/check.mjs ALL PASS (re-run by lead): panel = dialog at 3 moments, ends 36 of 36 and stops, months/years/weeks, EN/NL/FR; npm test 528/528 and tsc clean after merge · commit d7cb9dc, merge 22d87cb
+- Notes: Inspector.tsx keeps its own private unitKey copy (out of scope).
 ### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
 - Done: 2026-12-10 · evidence: restingLoops in src/engine/flat.ts with 7 unit cases (moving+resting, outside mover, flat, all moving, shared variable, engine loops, goal-seeking); dashed resting marker + neutral one-line hint EN/NL/FR; Push preselects the loop's variable, notes/b108/check.mjs exits 0 desktop en, iPad fr, desktop nl + push (re-run by lead); npm test 524/524, tsc clean, build ok · commit f9f99a6, merge 30e823a
 - Notes: iPad portrait truncates the hint line (full text in its title).
