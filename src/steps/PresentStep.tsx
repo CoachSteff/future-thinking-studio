@@ -4,7 +4,8 @@ import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
 import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
-import type { DetectedLoop, ScenarioModel } from '../engine/types';
+import { type DetectedLoop, QUADRANTS, type ScenarioModel } from '../engine/types';
+import { shownSignposts, SignpostList } from '../components/Signposts';
 import { type MessageKey, type Translate, useT } from '../i18n';
 import { useLoops } from '../lib/modelKeys';
 import { useStudio } from '../store/useStudio';
@@ -53,8 +54,11 @@ export function PresentStep() {
         : loopByLoop(model, loops, t),
     [model, loops, t],
   );
-  // The last step is always the complete diagram.
-  const total = reveals.length + 1;
+  // After the walkthrough comes the complete diagram; then, when the scenarios have any, their signposts (B-116).
+  const matrix = model.scenarioMatrix;
+  const withSignposts = matrix ? QUADRANTS.filter((q) => shownSignposts(matrix.scenarios[q].signposts).length > 0) : [];
+  const mapTotal = reveals.length + 1;
+  const total = mapTotal + (withSignposts.length > 0 ? 1 : 0);
   const [index, setIndex] = useState(0);
   // Another model loaded while presenting starts its walkthrough from the top.
   useEffect(() => setIndex(0), [model.meta.id]);
@@ -66,9 +70,11 @@ export function PresentStep() {
   }, [request, total]);
   const at = Math.min(index, total - 1);
   const isLast = at === total - 1;
-  const visible = new Set(isLast ? model.factors.map((f) => f.id) : reveals[at].factorIds);
+  const isSignposts = at === mapTotal;
+  const isComplete = at >= mapTotal - 1;
+  const visible = new Set(isComplete ? model.factors.map((f) => f.id) : reveals[at].factorIds);
   const hidden = new Set(model.factors.filter((f) => !visible.has(f.id)).map((f) => f.id));
-  const slideTitle = isLast ? t('present.complete') : reveals[at].title;
+  const slideTitle = isSignposts ? t('present.signposts') : isComplete ? t('present.complete') : reveals[at].title;
   // An assistant beside the step can tell which slide is showing.
   useEffect(() => {
     usePresentSlide.setState({ slide: { number: at + 1, of: total, title: slideTitle } });
@@ -137,25 +143,46 @@ export function PresentStep() {
   }
 
   const title = slideTitle;
-  const note = isLast ? t('present.complete.note', { n: loops.length }) : reveals[at].note;
+  const note = isSignposts
+    ? t('present.signposts.note')
+    : isComplete
+      ? t('present.complete.note', { n: loops.length })
+      : reveals[at].note;
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative min-h-0 min-w-0 flex-1">
-          <Canvas
-            model={model}
-            mode="run"
-            selection={null}
-            onSelect={() => undefined}
-            fitKey={`${model.meta.id}-${presenting}`}
-            maxZoom={presenting ? 1.9 : 1.4}
-            hidden={hidden}
-            markers={markers}
-          />
+          {isSignposts && matrix ? (
+            <div data-present-signposts="" className="grid h-full auto-rows-min grid-cols-1 gap-4 overflow-y-auto p-5 md:grid-cols-2 lg:p-8">
+              {withSignposts.map((q) => (
+                <section key={q} className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]">
+                  <h3 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-2xl' : 'text-xl'}`}>
+                    {matrix.scenarios[q].name || `Q${QUADRANTS.indexOf(q) + 1}`}
+                  </h3>
+                  <SignpostList signposts={matrix.scenarios[q].signposts} model={model} large={presenting} />
+                </section>
+              ))}
+            </div>
+          ) : (
+            <Canvas
+              model={model}
+              mode="run"
+              selection={null}
+              onSelect={() => undefined}
+              fitKey={`${model.meta.id}-${presenting}`}
+              maxZoom={presenting ? 1.9 : 1.4}
+              hidden={hidden}
+              markers={markers}
+            />
+          )}
         </div>
         <PresentPanel
-          steps={[...reveals, { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }) }]}
+          steps={[
+            ...reveals,
+            { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }) },
+            ...(withSignposts.length > 0 ? [{ title: t('present.signposts'), note: t('present.signposts.note') }] : []),
+          ]}
           at={at}
           presenting={presenting}
           onJump={setIndex}

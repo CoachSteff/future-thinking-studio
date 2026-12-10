@@ -2,6 +2,7 @@ import { ArrowRight, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HelpBox, helpTarget } from '../components/HelpBox';
 import { SidePanel } from '../components/SidePanel';
+import { SignpostEditor } from '../components/Signposts';
 import { ratingColor, ratingSymbol } from '../components/Sparkline';
 import { TunnelCellCharts, TunnelChartDialog } from '../components/TunnelChart';
 import { indicatorRanges } from '../engine/windtunnel';
@@ -98,6 +99,13 @@ export function ScenariosStep() {
                       setMatrix({ ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], narrative: e.currentTarget.value } } })
                     }
                     className="w-full resize-none border-0 bg-transparent p-0 text-sm text-fg-soft outline-none placeholder:text-fg-faint"
+                  />
+                  <SignpostEditor
+                    signposts={m.scenarios[q].signposts}
+                    factors={model.factors}
+                    onChange={(signposts) =>
+                      setMatrix({ ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], signposts: signposts.length ? signposts : undefined } } })
+                    }
                   />
                   {cell && strategy && tunnel && (
                     <div className="mt-auto flex items-center gap-3 border-t border-line pt-2">

@@ -11,7 +11,7 @@ const GROUPS: [string, string[]][] = [
   ],
   ['Simulate', ['predict', 'simulate', 'control_simulation']],
   ['Feedback loops', ['name_loop']],
-  ['Scenarios and wind tunnel', ['set_scenario_matrix', 'add_strategy', 'update_strategy', 'delete_strategy', 'wind_tunnel']],
+  ['Scenarios and wind tunnel', ['set_scenario_matrix', 'add_signpost', 'remove_signpost', 'add_strategy', 'update_strategy', 'delete_strategy', 'wind_tunnel']],
   ['Moving around', ['go_to', 'present', 'undo', 'redo']],
   ['Models', ['list_starters', 'open_starter', 'new_model', 'list_saved_models', 'open_saved_model', 'save_copy', 'organise_saved_models']],
   ['Export, share and settings', ['export', 'share_link', 'change_settings']],

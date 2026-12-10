@@ -134,10 +134,35 @@ export interface CriticalUncertainty {
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4';
 export const QUADRANTS: Quadrant[] = ['q1', 'q2', 'q3', 'q4'];
 
+/** At most this many signposts per scenario (B-116). */
+export const MAX_SIGNPOSTS = 5;
+
+/**
+ * A signpost (B-116): an observable early sign that a scenario is arriving. It may watch a model variable crossing
+ * a threshold in that variable's own unit, such as "Client budgets rising above 70". Nothing matches it
+ * automatically; it is there to watch for.
+ */
+export interface Signpost {
+  text: string;
+  /** The variable it watches; absent: a sign without a variable. */
+  factorId?: string;
+  /** With a variable: whether the sign is the variable rising above or falling below the threshold. */
+  direction?: 'above' | 'below';
+  /** With a variable: the threshold, in the variable's own unit. */
+  threshold?: number;
+}
+
+export interface MatrixScenario {
+  name: string;
+  narrative: string;
+  /** Absent or empty: none yet. */
+  signposts?: Signpost[];
+}
+
 export interface ScenarioMatrix {
   x: CriticalUncertainty;
   y: CriticalUncertainty;
-  scenarios: Record<Quadrant, { name: string; narrative: string }>;
+  scenarios: Record<Quadrant, MatrixScenario>;
 }
 
 export interface WalkthroughStep {
