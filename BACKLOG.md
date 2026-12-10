@@ -6,27 +6,41 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-128 Switch the assistant conversation when another model is opened from the sidebar  `P1`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: chat on model A, open model B from the sidebar's recent list: the assistant panel shows B's conversation (empty if B has none) without a reload; back to A from the sidebar shows A's conversation; same via Projects and after a reload; a hosted unit or browser test covers the sidebar switch; hosted tests, `tsc` and build pass.
+- Done when: (1) chat on model A, open model B from the sidebar's recent list: the assistant panel shows B's conversation (empty if B has none) without a reload; back to A shows A's conversation; the same via Projects and after a reload; (2) a reply still in flight when the switch happens lands in A's conversation, never in B's; (3) a hosted unit or browser test covers the sidebar switch and the in-flight case, and fails on hosted main before the fix (shown once); (4) hosted `npm test`, `npx tsc -b`, `npm run build` pass; (5) browser-checked on the mock (`?mock=assistant`) with a short write-up of the root cause.
 - Notes: B-022 keys the conversation per model id (hosted `src/components/chatMemory.ts`), but the panel apparently does not follow a model switch made in the sidebar; first find why it keeps the old conversation.
+- Started: 2026-12-10
+- Sprint: 261210-bold-falcon · worker: 261210-eager-cascade · attempt: 1
 ### B-131 Put Enlarge and Reset as icons at the top right of the simulation panel, Start to their left  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle), screenshots of the "Vergroten" button beside "Gedrag over tijd" and the Reset + Start pair
-- Done when: the simulation panel's header shows, at its top right, an icon-only Enlarge button (the two-arrows icon) and an icon-only Reset button, same size and style as the icons at the top right of the other panels, each with an accessible name and tooltip in NL/EN/FR; the Start button sits directly to their left; the labelled "Vergroten"/"Enlarge" button beside the "Gedrag over tijd" title is gone; on iPad (820x1180) the icons are 44 px targets; Enlarge, Reset and Start still work (Escape/back from the dialog returns focus to Enlarge); `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser in EN and NL.
+- Done when: (1) the simulation panel's header shows, at its top right, an icon-only Enlarge button (two-arrows icon) and an icon-only Reset button, each within 1 px of the size of the top-right icons of the other panels, with an accessible name and tooltip in NL/EN/FR; (2) Start sits directly to their left, and the tab order is Start, Enlarge, Reset; (3) the labelled "Vergroten"/"Enlarge" button beside the "Gedrag over tijd" title is gone; (4) on iPad (820x1180, coarse pointer) the icons are 44 px targets; (5) Enlarge, Reset and Start still work and Escape/back from the dialog returns focus to Enlarge; (6) `[data-enlarge]` still selects the Enlarge button; (7) a check script measures (1), (2), (4) and (5), exits 1 on any failure, and passes on desktop 1440x900 and iPad in EN and NL; (8) `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: this reverses B-105's labelled button (src/steps/simulation.tsx around line 246, `[data-enlarge]`); keep the selector so B-105/B-111 checks still find it.
+- Started: 2026-12-10
+- Sprint: 261210-bold-falcon · worker: 261210-bold-island · attempt: 1
 ### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: the Presentation runs in this order: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, the wind-tunnel results, and a closing Conclusion slide that sums up the key loops, the futures and the strategies that held up in the wind tunnel; a step with no content (no forces, no loops, no wind tunnel run) is skipped, not shown empty; the Steps panel and the PDF export follow the same order; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on the agency starter in EN and NL.
+- Done when: (1) one pure function builds the slide list from the model and its runs, and the Presentation, the Steps panel and the PDF export all use it, so their order cannot drift; (2) the order is: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, the wind-tunnel results, and a closing Conclusion slide; (3) the Conclusion is built only from the model's own data (key loops, futures, the strategies that held up in the wind tunnel), no invented text; (4) a step with no content (no forces, no loops, no matrix, no wind-tunnel run) is skipped, not shown empty: unit tests cover the agency starter and a blank model; (5) the PDF's page count equals the slide count and `pdf-tool` text extraction finds the slide titles in order (this also closes B-125); (6) NL/EN/FR; (7) `npm test`, `npx tsc -b`, `npm run build` pass; (8) browser-checked on the agency starter in EN and NL with screenshots of each slide kind.
 - Notes: B-125 (Signposts slide in the PDF) is covered by this item's PDF line; close it together or merge it in.
+- Started: 2026-12-10
+- Sprint: 261210-bold-falcon · worker: 261210-fleet-harbor · attempt: 1
+### B-132 Credit the studio on every exported presentation  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: (1) every page of the presentation PDF carries a small footer "Created with Future Thinking Studio by CoachSteff" (NL "Gemaakt met Future Thinking Studio door CoachSteff", FR "Créé avec Future Thinking Studio par CoachSteff"), drawn by one helper the other exports (B-133..B-135) can reuse; (2) `pdf-tool` text extraction on the agency PDF finds the line on every page in EN, NL and FR; (3) the footer's box lies inside the page margin and below every slide's content box (a test or measurement shows it); (4) `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: Steff wrote "Future Thinking Study", taken as the studio's name; check the wording with her before release.
+- Started: 2026-12-10
+- Sprint: 261210-bold-falcon · worker: 261210-pearl-glacier · attempt: 1
+### B-113 Keep the checks that close an item in the repo  `P2`
+- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
+- Done when: (1) one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs), taking the dev port and Chrome port as arguments, starting its own headless Chrome and never closing tabs it did not open; (2) the check scripts of B-103, B-104 and B-105 (ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, use the harness, and are committed; (3) each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server on current main, and exits 1 when one of its assertions is broken (shown once per script); (4) a README in scripts/checks says how to run them; screenshots stay in the ignored notes/; (5) `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today notes/ is gitignored, so the proof behind every Done item exists only on the M5, and 34 copies of cdp.mjs drift under notes/ (LeftBrain lesson: a check that more than one worker uses gets one home in the repo).
+- Started: 2026-12-10
+- Sprint: 261210-bold-falcon · worker: 261210-keen-river · attempt: 1
+## Ready
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: on a loop slide a Play button animates the loop (its arrows lit in turn around the cycle, repeating until paused); on a simulation slide a Play button draws the run from time 0 to the horizon with a time reading, and Pause/Replay work; Space toggles play on the current slide without changing slide; motion respects `prefers-reduced-motion` (static final state instead); the PDF export shows the final static state; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in EN and NL.
 - Notes: builds on B-129's slide order.
-### B-132 Credit the studio on every exported presentation  `P2`
-- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: every page of the presentation PDF carries a small footer "Created with Future Thinking Studio by CoachSteff" (NL "Gemaakt met Future Thinking Studio door CoachSteff", FR "Créé avec Future Thinking Studio par CoachSteff"), legible and not covering content; the same credit appears in the other exports (B-133..B-135) once they exist; `pdf-tool extract` on the agency PDF finds the line on each page; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: Steff wrote "Future Thinking Study", taken as the studio's name; check the wording with her before release.
 ### B-133 Export the presentation as a LinkedIn carousel  `P3`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -79,10 +93,6 @@ last_groomed: 2026-11-30
 - Notes: sharing a dashboard by link comes later (Steff: not yet).
 
 - Notes: 2026-12-10 foresight sources review: the workbench PRD calls this a Management Flight Simulator and adds a one-file HTML export of it, to embed in a site or slide deck; consider as a follow-up item once B-056 is done.
-### B-113 Keep the checks that close an item in the repo  `P2`
-- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
-- Done when: one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs, port and Chrome port as arguments); the check scripts of B-103, B-104 and B-105 (in the ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, committed, and each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server; a README line in scripts/checks says how to run them; screenshots stay in the ignored notes/; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: today notes/ is gitignored, so the proof behind every Done item exists only on the M5, and 34 copies of cdp.mjs drift under notes/ (LeftBrain lesson: a check that more than one worker uses gets one home in the repo).
 ### B-114 Turn the code gotchas in project memory into tests  `P2`
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: each of these invariants has a test that fails when it is broken, shown by breaking it once on a scratch branch: (1) tests that need the agency starter find it by id, not as BUILTIN_TEMPLATES[0]; (2) modelKeys behaviourKey/loopsKey cover every link field that changes a run (link.limit included); (3) Space-to-play in the run panel leaves a focused `[data-push]` button alone; (4) a starter with a variable starting at exactly 0 is flagged by the behaviour check with a clear message; the remaining project-memory gotchas that are not code invariants are listed in `docs/agent-notes.md`, linked from the repo's AGENTS.md; `npm test` passes.
@@ -106,6 +116,7 @@ last_groomed: 2026-11-30
 ### B-125 Include the Signposts slide in the presentation PDF  `P3`
 - Added: 2026-12-10 · source: B-116 worker 261210-silent-dawn (PDF export covers the map slides only)
 - Done when: with signposts on at least one scenario, the downloaded presentation PDF ends with the same Signposts page the Presentation step shows; without signposts the PDF is unchanged (page count test); EN/NL/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: 2026-12-10 sprint 261210-bold-falcon: covered by B-129 criterion 5; close together.
 ## Open
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
