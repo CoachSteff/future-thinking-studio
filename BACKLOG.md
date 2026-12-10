@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-112 Flag readings beyond a variable’s limits without blocking exploration  `P2`
-- Added: 2026-12-06 · source: Steff, after live Yab review 261206-silver-flood (Market saturation showed 155% with No limits enabled).
-- Done when (original, superseded by the sharpened line): limits remain enforced by default; enabling the existing “No limits” option lets the run continue beyond them without changing the model. Wherever the map or simulation chart displays an out-of-range reading, it shows the actual value and a non-colour-only cue identifying the crossed limit (e.g. “155% · above 100% maximum”). No cue at the limit or inside it; returning within range clears the cue. Verify above a custom maximum, below a custom minimum, exactly at both boundaries, and after turning No limits off; check panel and enlarged chart in EN/NL/FR.
-- Done when (sharpened 2026-12-10): (1) unit test: without No limits a run never passes a variable's min/max; turning No limits on leaves the saved model identical; (2) pure cue function returns null inside the range and exactly at min and max, a cue naming the crossed limit above a custom max and below a custom min (five unit cases); (3) map and simulation chart (panel and enlarged) show actual value plus a text cue ("155% · above 100% maximum"), also as accessible text; clears on returning within range and on turning No limits off; check script notes/b112/check.mjs exits 0 in EN/NL/FR with screenshots; (4) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-10
-- Sprint: 261210-snug-summit · worker: 261210-amber-wave · attempt: 1
 ### B-116 Give every scenario its signposts: the early signs that this future is arriving  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (Schwartz step 8, OSPA "canaries in the mind", PRD module 6 cut down to workshop size)
 - Done when (original, superseded by the sharpened line): each scenario card has a Signposts list (0 to 5 lines) where a participant types an observable event and may tie it to a model variable with a direction (for example "Client budgets rising above 70"); signposts are saved with the model and in the exported file; they show on the scenario card, in the enlarged scenario view and in the Presentation step; the assistant can add and remove them (`studioActions` coverage test); share links carry them only while every starter keeps its QR margin (`qr.test.ts` passes); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -145,6 +139,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-112 Flag readings beyond a variable’s limits without blocking exploration  `P2`
+- Done: 2026-12-10 · evidence: limitCue in src/engine/limits.ts + src/lib/limitCue.test.ts (5 boundary cases, starters stay within limits by default, model file identical with No limits toggled); card, chart panel and enlarged dialog show value plus arrow and text cue with aria-label/title; notes/b112/check.mjs re-run by lead on merged main (with B-111): 33/33 at 1440 and at iPad 820, EN/NL/FR; npm test 537/537, tsc clean, build ok · commit 7fbbbbf, merge 3e7da0f
+- Notes: on a narrow iPad chart several cues stack over the top of the plot; card shows value and short phrase on two lines.
 ### B-111 Show the simulation time and unit in the enlarged chart  `P2`
 - Done: 2026-12-10 · evidence: shared formatter src/lib/timeReading.ts (unit test) used by panel and dialog `[data-time-reading]`, axis `[data-time-axis]` "Time (months)"; notes/b111/check.mjs ALL PASS (re-run by lead): panel = dialog at 3 moments, ends 36 of 36 and stops, months/years/weeks, EN/NL/FR; npm test 528/528 and tsc clean after merge · commit d7cb9dc, merge 22d87cb
 - Notes: Inspector.tsx keeps its own private unitKey copy (out of scope).
