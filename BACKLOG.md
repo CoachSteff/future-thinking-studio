@@ -6,10 +6,12 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-## Ready
 ### B-127 Tell Economic and Environmental apart on the forces radar  `P2`
 - Added: 2026-12-10 · source: lead review of B-126 (both sectors are labelled "E" on the radar; only the legend below tells them apart)
 - Done when: on the Driving forces step every radar sector carries a label that identifies it on its own (full sector name, or an abbreviation that differs per sector, e.g. Ec / En) in EN, NL and FR, readable at 1440x900, iPad 820x1180 and phone 402x874 without overlapping the circle or each other (rect check in the browser); the legend matches; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Started: 2026-12-10
+- Sprint: 261210-snug-summit · worker: 261210-fleet-bay · attempt: 1
+## Ready
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
