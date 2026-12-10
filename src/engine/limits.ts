@@ -81,3 +81,21 @@ export function heldSpans(
   }
   return spans;
 }
+
+/** Which limit a value has gone past, and that limit, in the variable's own unit. */
+export interface LimitCue {
+  side: 'above' | 'below';
+  limit: number;
+}
+
+/**
+ * The limit a reading lies beyond (B-112), so a run with No limits never shows 155 % of a 100 % maximum without
+ * saying so. Null inside the range and exactly at either limit; a rounding hair past a limit counts as at it.
+ */
+export function limitCue(f: Factor, value: number): LimitCue | null {
+  const { lo, hi } = limitsOf(f);
+  const past = (limit: number) => Math.abs(value - limit) > 1e-9 * Math.max(1, Math.abs(limit));
+  if (Number.isFinite(hi) && value > hi && past(hi)) return { side: 'above', limit: hi };
+  if (Number.isFinite(lo) && value < lo && past(lo)) return { side: 'below', limit: lo };
+  return null;
+}

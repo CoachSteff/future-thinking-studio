@@ -1,4 +1,5 @@
 import { readFactor } from '../engine/quantity';
+import { limitCue, type LimitCue } from '../engine/limits';
 import type { Factor } from '../engine/types';
 import { type Formatter, type MessageKey, type Translate, useT } from '../i18n';
 
@@ -27,4 +28,23 @@ export function exactReading(factor: Factor, x: number, t: Translate, fmt: Forma
     value: r.unit ? `${n} ${r.unit}` : n,
     level: t(`level.${r.band}` as MessageKey),
   });
+}
+
+/**
+ * Past a limit (B-112): the actual value and the limit it went past, as a full sentence for the chart and for
+ * screen readers, and the value with a short phrase for a card. Null inside the range or at a limit.
+ */
+export function useLimitCue() {
+  const { t, fmt } = useT();
+  return (factor: Factor, x: number): { side: LimitCue['side']; value: string; text: string; short: string } | null => {
+    const cue = limitCue(factor, x);
+    if (!cue) return null;
+    const unit = factor.unit ? ` ${factor.unit}` : '';
+    const limit = fmt.number(cue.limit, { maximumFractionDigits: 2 });
+    let value = fmt.number(x, { maximumFractionDigits: Math.abs(x) < 10 ? 1 : 0 });
+    // 100.3 would round to the very limit it is past.
+    if (value === limit) value = fmt.number(x, { maximumFractionDigits: 2 });
+    const args = { value: `${value}${unit}`, limit: `${limit}${unit}` };
+    return { side: cue.side, value: args.value, text: t(`run.limit.${cue.side}`, args), short: t(`run.limit.${cue.side}Short`, args) };
+  };
 }

@@ -1,11 +1,11 @@
-import { Cloud, Database, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Cloud, Database, Maximize, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
 import { useT } from '../i18n';
 import { readFactor } from '../engine/quantity';
 import { isDataVariable, lacksSeries } from '../engine/series';
 import { polaritySymbol, TEXT_SCALE, usePreferences } from '../lib/preferences';
-import { useReading } from '../lib/reading';
+import { useLimitCue, useReading } from '../lib/reading';
 import { Markdown } from '../lib/markdown';
 import { isTyping } from '../lib/keys';
 import { tintFill, tintLine, tintWash } from '../lib/tints';
@@ -134,6 +134,8 @@ export function Canvas(props: Props) {
   const { model, mode, selection, values, signals, watchId, fitKey } = props;
   const { t } = useT();
   const reading = useReading();
+  const limitCue = useLimitCue();
+  const noLimits = usePreferences((s) => s.noLimits);
   const notation = usePreferences((s) => s.polarityNotation);
   // The canvas zooms with the interface text size, so cards grow whole instead of clipping their text.
   const textScale = TEXT_SCALE[usePreferences((s) => s.textSize)];
@@ -732,6 +734,7 @@ export function Canvas(props: Props) {
             factor={f}
             x={readFactor(f, values?.[f.id] ?? f.initial).ratio}
             text={reading(f, values?.[f.id] ?? f.initial)}
+            cue={noLimits ? limitCue(f, values?.[f.id] ?? f.initial) : null}
             selected={(selection?.kind === 'factor' && selection.id === f.id) || (group?.factors.includes(f.id) ?? false)}
             watched={watchId === f.id}
             dimmed={props.highlight !== undefined && !props.highlight.factors.has(f.id)}
@@ -1228,6 +1231,7 @@ function FactorCard({
   factor,
   x,
   text,
+  cue,
   selected,
   watched,
   dimmed,
@@ -1245,6 +1249,8 @@ function FactorCard({
   /** How full the bar or ring is, 0..1 of the variable's scale; the text says when the value is beyond it. */
   x: number;
   text: string;
+  /** Past a limit under No limits (B-112): said in words instead of the bar, which cannot show it. */
+  cue: { side: 'above' | 'below'; value: string; text: string; short: string } | null;
   selected: boolean;
   watched: boolean;
   dimmed: boolean;
@@ -1307,6 +1313,25 @@ function FactorCard({
           <RoleIcon className={`mt-0.5 size-3.5 shrink-0 ${factor.role === 'lever' ? 'text-brand' : 'text-fg-faint'}`} aria-hidden />
         )}
       </div>
+      {cue ? (
+        <div
+          data-limit-cue={cue.side}
+          className="absolute inset-x-3 bottom-2 flex flex-col text-[11px] leading-[13px] text-fg"
+          title={cue.text}
+          aria-label={cue.text}
+          role="note"
+        >
+          <span className="flex items-center gap-1 font-semibold tabular" aria-hidden>
+            {cue.side === 'above' ? (
+              <ArrowUpToLine className="size-3 shrink-0" style={{ color: colour }} strokeWidth={2.5} aria-hidden />
+            ) : (
+              <ArrowDownToLine className="size-3 shrink-0" style={{ color: colour }} strokeWidth={2.5} aria-hidden />
+            )}
+            {cue.value}
+          </span>
+          <span className="min-w-0 truncate tabular" aria-hidden>{cue.short}</span>
+        </div>
+      ) : (
       <div className="absolute inset-x-3 bottom-2.5 flex items-center gap-2">
         {stock ? (
           <svg viewBox="0 0 20 20" className="-my-1.5 size-[26px] shrink-0 -rotate-90" aria-hidden>
@@ -1331,6 +1356,7 @@ function FactorCard({
         {stock && <span className="flex-1" />}
         <span className="whitespace-nowrap text-[11px] tabular text-fg-soft">{text}</span>
       </div>
+      )}
 
       {/* Connector bullets. Bullets with an arrow always show; in edit mode the free ones appear on hover. */}
       {[...PORTS.map((p) => p.id), ...[...(used ?? [])].filter((id) => id.includes(':'))].map((id) => {
