@@ -911,7 +911,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   },
   {
     name: 'go_to',
-    description: 'Shows a step of the studio: projects, map (the causal loop diagram), futures (scenarios), stress (wind tunnel), present (presentation) or settings. Editions may add screens.',
+    description: 'Shows a step of the studio: projects, forces (driving forces and their STEEP radar), map (the causal loop diagram), futures (scenarios), stress (wind tunnel), present (presentation) or settings. Editions may add screens.',
     parameters: { type: 'object', properties: { step: { type: 'string', enum: [...STEP_IDS, ...(getEdition().screens ?? []).map((s) => s.id)] } }, required: ['step'] },
     run: (args) => {
       const step = String(args.step);

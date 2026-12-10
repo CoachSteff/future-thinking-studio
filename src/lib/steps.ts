@@ -1,7 +1,7 @@
-import { FolderOpen, Grid2X2, Network, Presentation, Settings, Wind, type LucideIcon } from 'lucide-react';
+import { FolderOpen, Grid2X2, Network, Presentation, Radar, Settings, Wind, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n';
 
-export type StepId = 'projects' | 'map' | 'futures' | 'stress' | 'present' | 'settings';
+export type StepId = 'projects' | 'forces' | 'map' | 'futures' | 'stress' | 'present' | 'settings';
 
 export interface StepDef {
   id: StepId;
@@ -12,6 +12,8 @@ export interface StepDef {
 
 export const STEPS: StepDef[] = [
   { id: 'projects', model: false, icon: FolderOpen },
+  // Driving forces come before the map in the method: they frame what pushes on the question from outside.
+  { id: 'forces', model: true, icon: Radar },
   { id: 'map', model: true, icon: Network },
   { id: 'futures', model: true, icon: Grid2X2 },
   { id: 'stress', model: true, icon: Wind },

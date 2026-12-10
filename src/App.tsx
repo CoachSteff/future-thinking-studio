@@ -9,6 +9,7 @@ import { localizeStarter } from './templates/translations';
 import { useLocale, useT } from './i18n';
 import { Topbar } from './components/Topbar';
 import { useKeyboardHeight } from './lib/touch';
+import { ForcesStep } from './steps/ForcesStep';
 import { MapStep } from './steps/MapStep';
 import { PresentStep } from './steps/PresentStep';
 import { ProjectsStep } from './steps/ProjectsStep';
@@ -60,7 +61,7 @@ export function App() {
   // Canvas steps and the side-panel screens manage their own scrolling; the rest scroll as a page.
   const canvas = !Screen && step !== 'projects' && step !== 'settings';
   const Aside = getEdition().Aside;
-  const Step = { projects: ProjectsStep, map: MapStep, futures: ScenariosStep, stress: WindTunnelStep, present: PresentStep, settings: SettingsStep }[step];
+  const Step = { projects: ProjectsStep, forces: ForcesStep, map: MapStep, futures: ScenariosStep, stress: WindTunnelStep, present: PresentStep, settings: SettingsStep }[step];
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-fg" style={keyboardHeight ? { height: keyboardHeight } : undefined}>
       {!presenting && <Sidebar />}

@@ -39,6 +39,12 @@ export default defineMessages({
     'help.frame.forces.title': 'Drijvende krachten',
     'help.frame.forces':
       'Krachten van buiten de systeemgrens die op je vraag inwerken, geordend volgens STEEP: sociaal, technologisch, economisch, ecologisch en politiek. Een vaststaand gegeven komt er hoe dan ook, enkel het tempo is open; een kritieke onzekerheid kan alle kanten op. Hoe groter de impact, hoe dichter bij het midden van de radar. Zet een kracht op de kaart en ze wordt een exogene variabele; de kritieke onzekerheden met de grootste impact staan bovenaan bij de assen van de scenariomatrix.',
+    'forces.summary': '{n, plural, =0 {Nog geen drijvende krachten} one {# drijvende kracht} other {# drijvende krachten}}',
+    'forces.open': 'Openen',
+    'forces.open.title': 'Drijvende krachten openen',
+    'help.step.forces.title': 'Drijvende krachten',
+    'help.step.forces':
+      'Voor je het systeem tekent, verken je wat er van buiten op je vraag inwerkt. Voeg krachten toe en geef elk een STEEP-domein, een soort en een impact; de radar toont waar ze zich opstapelen en welke het zwaarst wegen. Kies een kracht in de lijst of op de radar om ze te bewerken. Met Op de kaart zetten wordt ze een exogene variabele in Modellen; de kritieke onzekerheden met de grootste impact zijn je beste kandidaten voor de assen van de scenariomatrix.',
   },
   en: {
     'forces.title': 'Driving forces',
@@ -78,6 +84,12 @@ export default defineMessages({
     'help.frame.forces.title': 'Driving forces',
     'help.frame.forces':
       'Forces from outside the system boundary that act on your question, sorted by STEEP: social, technological, economic, environmental and political. A predetermined element will happen either way, only its pace is open; a critical uncertainty can go either way. The higher the impact, the closer to the centre of the radar. Place a force on the map and it becomes an exogenous variable; the critical uncertainties with the highest impact come first when you pick the axes of the scenario matrix.',
+    'forces.summary': '{n, plural, =0 {No driving forces yet} one {# driving force} other {# driving forces}}',
+    'forces.open': 'Open',
+    'forces.open.title': 'Open Driving forces',
+    'help.step.forces.title': 'Driving forces',
+    'help.step.forces':
+      'Before you draw the system, explore what acts on your question from outside. Add forces and give each a STEEP sector, a kind and an impact; the radar shows where they cluster and which weigh most. Pick a force in the list or on the radar to edit it. Place on map turns it into an exogenous variable in Models; the critical uncertainties with the highest impact are your best candidates for the axes of the scenario matrix.',
   },
   fr: {
     'forces.title': 'Forces motrices',
@@ -117,5 +129,11 @@ export default defineMessages({
     'help.frame.forces.title': 'Forces motrices',
     'help.frame.forces':
       'Les forces extérieures à la frontière du système qui agissent sur votre question, classées selon STEEP : social, technologique, économique, environnemental et politique. Un élément prédéterminé se produira de toute façon, seul son rythme reste ouvert ; une incertitude critique peut basculer dans un sens comme dans l’autre. Plus l’impact est fort, plus la force est proche du centre du radar. Placez une force sur la carte et elle devient une variable exogène ; les incertitudes critiques au plus fort impact viennent en tête quand vous choisissez les axes de la matrice de scénarios.',
+    'forces.summary': '{n, plural, =0 {Pas encore de forces motrices} one {# force motrice} other {# forces motrices}}',
+    'forces.open': 'Ouvrir',
+    'forces.open.title': 'Ouvrir Forces motrices',
+    'help.step.forces.title': 'Forces motrices',
+    'help.step.forces':
+      'Avant de dessiner le système, explorez ce qui agit sur votre question depuis l’extérieur. Ajoutez des forces et donnez à chacune un secteur STEEP, un type et un impact ; le radar montre où elles se concentrent et lesquelles pèsent le plus. Choisissez une force dans la liste ou sur le radar pour la modifier. Placer sur la carte en fait une variable exogène dans Modèles ; les incertitudes critiques au plus fort impact sont vos meilleures candidates pour les axes de la matrice de scénarios.',
   },
 });
