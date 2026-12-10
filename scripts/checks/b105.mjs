@@ -1,5 +1,5 @@
-// B-105: the simulation panel's Enlarge control is easy to find (a labelled button from lg up, a 44 px icon on
-// a narrower touch screen), opens the large chart, and Back or Escape return focus to it.
+// B-105: the simulation panel's Enlarge control is easy to find, opens the large chart, and Back or Escape
+// return focus to it. Since B-131 it is an icon button (44 px on touch) named Enlarge in its aria-label and tooltip.
 // node scripts/checks/b105.mjs [--dev 4110] [--chrome 0]
 import { launch, mod } from './cdp.mjs';
 
@@ -28,11 +28,12 @@ for (const [LANG, w, h, touch, how] of CONFIGS) {
   await b.sleep(800);
   const m = await b.eval(`(()=>{const el=${FIND};if(!el)return null;const r=el.getBoundingClientRect();const cs=getComputedStyle(el);
     return {x:r.x+r.width/2,y:r.y+r.height/2,w:Math.round(r.width),h:Math.round(r.height),inViewport:r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,
-    visible:cs.visibility!=='hidden'&&cs.display!=='none'&&r.width>0,text:el.innerText.trim(),title:el.title,aria:el.getAttribute('aria-label'),border:cs.borderStyle}})()`);
+    visible:cs.visibility!=='hidden'&&cs.display!=='none'&&r.width>0,text:el.innerText.trim(),icon:!!el.querySelector('svg'),title:el.title,aria:el.getAttribute('aria-label')}})()`);
   ok(`${tag}: Enlarge is visible in the viewport`, m?.visible && m?.inViewport, m);
-  ok(`${tag}: Enlarge has a bordered pill and a name`, m?.border === 'solid' && !!m?.aria && m?.title === m?.aria, m && { border: m.border, aria: m.aria });
-  if (w >= 1024) ok(`${tag}: Enlarge says "${ENLARGE[LANG]}"`, m?.text === ENLARGE[LANG], m?.text);
-  else ok(`${tag}: Enlarge is an icon-only 44 px target`, m?.text === '' && m.w >= 44 && m.h >= 44, m && [m.text, m.w, m.h]);
+  ok(`${tag}: Enlarge is an icon button without visible text`, m?.icon && m?.text === '', m && { icon: m.icon, text: m.text });
+  ok(`${tag}: its accessible name says "${ENLARGE[LANG]}"`, m?.aria?.toLowerCase().includes(ENLARGE[LANG].toLowerCase()), m?.aria);
+  ok(`${tag}: its tooltip matches the name`, !!m?.title && m.title === m.aria, m?.title);
+  if (touch) ok(`${tag}: Enlarge is a 44 px target`, m?.w >= 44 && m?.h >= 44, m && [m.w, m.h]);
   await b.shot(`${tag}-panel`);
   if (!m) { b.close(); continue; }
 
