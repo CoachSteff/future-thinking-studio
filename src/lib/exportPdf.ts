@@ -1,7 +1,9 @@
 import { jsPDF } from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import type { ScenarioModel } from '../engine/types';
+import { useLocale } from '../i18n';
 import { COPYRIGHT, fileName, modelToSvg, save, SOFTWARE } from './exportImage';
+import { drawCredit } from './pdfCredit';
 import { FONT, svgForPdf, winAnsi } from './pdfText';
 import { DEFAULT_EXPORT_STYLE, usePreferences } from './preferences';
 
@@ -77,6 +79,7 @@ export async function downloadPresentationPdf(model: ScenarioModel, slides: PdfS
       doc.setFont(FONT, 'normal').setFontSize(8.5).setTextColor(INK_FAINT);
       doc.text(winAnsi(COPYRIGHT), M, footY + 3);
       doc.text(winAnsi(pageLabel(i + 1, slides.length)), W - M, footY + 3, { align: 'right' });
+      drawCredit(doc, useLocale.getState().locale);
     }
   } finally {
     host.remove();
