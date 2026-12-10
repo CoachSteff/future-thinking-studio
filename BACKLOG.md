@@ -22,14 +22,6 @@ last_groomed: 2026-11-30
 - Started: 2026-12-10
 - Sprint: 261210-awake-glade · worker: 261210-sleek-maple · attempt: 1
 - Notes: 2026-12-10 criteria 1-4 verified by the lead: SiteBridge 955/955, PR https://github.com/CS-Workx/sitebridge/pull/255 open and mergeable; hosted 145/145, tsc, build, merged into hosted main locally; b142.mjs fails on today's live site (the 401), as it should. Waiting on: Steff merging PR #255, then the coachsteff.live deploy.
-### B-133 Export the presentation as a LinkedIn carousel  `P3`
-- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: 2026-12-10 add it as a third item `[data-present-export-item=carousel]` in the Export menu (ExportMenu in PresentStep.tsx, v0.22.0); reuse pdfSlides/pdfCredit drawing; Steff checks one real LinkedIn upload before it closes.
-- Started: 2026-12-10
-- Sprint: 261210-awake-glade · worker: 261210-copper-deer · attempt: 2
-- Notes: 2026-12-10 attempt 2 (Steff: bring it in line with the slide-designer house style): flat #393939, top bar, Fraunces Black Italic caps headlines with one accent word, Inter body #C9C5BD, blue kickers, grid test, CoachSteff logo and CoachSteff.live pill; OFL fonts vendored (Grenadine/Aptos cannot ship in the AGPL repo); merged (abfe4d8), main 698/698, b133 34/34, CHECK_BREAK exit 1. Still waiting on Steff's upload.
-- Notes: 2026-12-10 all criteria but the upload verified by the lead on merged main (commit d74494f merged): Export menu item carousel, 810x1012.5 pt pages (4:5), cover first, credit last and on every page, 3..20 pages for every starter EN/NL/FR (agency 18), body >= 24 pt and <= 30 words (unit test), `scripts/checks/b133.mjs` 33/33, CHECK_BREAK exit 1, `npm test` 696/696, tsc, build; b134/b135/b143 re-run green. Waiting on: Steff, one real LinkedIn upload of notes/b133/en-agency-growth-burnout-carousel.pdf in the b133 worktree. Known limit: diagram card labels about 15 px at 1080 wide.
 ## Ready
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form")
@@ -127,6 +119,14 @@ last_groomed: 2026-11-30
 - Checked: 2026-12-10. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
 
 ## Blocked
+### B-133 Export the presentation as a LinkedIn carousel  `P3`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: 2026-12-10 add it as a third item `[data-present-export-item=carousel]` in the Export menu (ExportMenu in PresentStep.tsx, v0.22.0); reuse pdfSlides/pdfCredit drawing; Steff checks one real LinkedIn upload before it closes.
+- Started: 2026-12-10
+- Notes: 2026-12-10 attempt 2 (Steff: bring it in line with the slide-designer house style): flat #393939, top bar, Fraunces Black Italic caps headlines with one accent word, Inter body #C9C5BD, blue kickers, grid test, CoachSteff logo and CoachSteff.live pill; OFL fonts vendored (Grenadine/Aptos cannot ship in the AGPL repo); merged (abfe4d8), main 698/698, b133 34/34, CHECK_BREAK exit 1. Still waiting on Steff's upload.
+- Notes: 2026-12-10 all criteria but the upload verified by the lead on merged main (commit d74494f merged): Export menu item carousel, 810x1012.5 pt pages (4:5), cover first, credit last and on every page, 3..20 pages for every starter EN/NL/FR (agency 18), body >= 24 pt and <= 30 words (unit test), `scripts/checks/b133.mjs` 33/33, CHECK_BREAK exit 1, `npm test` 696/696, tsc, build; b134/b135/b143 re-run green. Waiting on: Steff, one real LinkedIn upload of notes/b133/en-agency-growth-burnout-carousel.pdf in the b133 worktree. Known limit: diagram card labels about 15 px at 1080 wide.
+- Waiting on: Steff, 2026-12-10: deferred while she researches LinkedIn carousel best practices; then refine (open points: diagrams take a third of the page, empty lower halves on text pages, CoachSteff.live twice on the cover) and her upload check. Code from attempt 2 is merged on main (worker 261210-copper-deer, commit abfe4d8).
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
