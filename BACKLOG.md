@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 116
+next_id: 125
 last_groomed: 2026-11-30
 ---
 
@@ -18,6 +18,14 @@ last_groomed: 2026-11-30
 ### B-112 Flag readings beyond a variable’s limits without blocking exploration  `P2`
 - Added: 2026-12-06 · source: Steff, after live Yab review 261206-silver-flood (Market saturation showed 155% with No limits enabled).
 - Done when: limits remain enforced by default; enabling the existing “No limits” option lets the run continue beyond them without changing the model. Wherever the map or simulation chart displays an out-of-range reading, it shows the actual value and a non-colour-only cue identifying the crossed limit (e.g. “155% · above 100% maximum”). No cue at the limit or inside it; returning within range clears the cue. Verify above a custom maximum, below a custom minimum, exactly at both boundaries, and after turning No limits off; check panel and enlarged chart in EN/NL/FR.
+### B-116 Give every scenario its signposts: the early signs that this future is arriving  `P2`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (Schwartz step 8, OSPA "canaries in the mind", PRD module 6 cut down to workshop size)
+- Done when: each scenario card has a Signposts list (0 to 5 lines) where a participant types an observable event and may tie it to a model variable with a direction (for example "Client budgets rising above 70"); signposts are saved with the model and in the exported file; they show on the scenario card, in the enlarged scenario view and in the Presentation step; the assistant can add and remove them (`studioActions` coverage test); share links carry them only while every starter keeps its QR margin (`qr.test.ts` passes); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: no automated signal matching, owners or alerts: that is the enterprise PRD's Signpost Watching, out of scope for a no-server studio.
+### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
+- Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
+- Notes: the sources are AI-compiled research with unverified figures (e.g. the "Wharton 94 %" and PwC CEO numbers) and the infographic has typos ("cossitoral trands", "sionposts"); use them as a map, not as quotable text or images.
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -56,6 +64,7 @@ last_groomed: 2026-11-30
 - Done when: a new Dashboards tab lets a participant compose their own interactive dashboard (a "flight simulator" for the model) from these blocks: **slider** for a policy variable, **line chart** of one or more variables over time, **number** (a variable's end value and its change from the start, coloured favourable or unfavourable when it is a performance indicator), **scenario picker** (run under one of the scenario matrix's quadrants), **strategy picker** (apply a wind-tunnel strategy) and **text**; blocks are added from a menu, removed, reordered by drag and keyboard, and set to one of three widths in a grid; moving a slider reruns the simulation and every chart and number updates at once; a **Reset** button restores the model's starting values without changing the model; the dashboard is saved with the model (library, Mijn modellen and exported file) and left out of share links for now; an empty dashboard offers a ready-made start (the policy variables as sliders, the performance indicators as chart and numbers); works by keyboard and touch, desktop and iPad; labels in NL, EN and FR; the assistant can add and remove blocks (`studioActions` coverage test passes); `npm test`, `npx tsc -b`, `npm run build` pass; share-code size of every starter unchanged (`qr.test.ts`).
 - Notes: sharing a dashboard by link comes later (Steff: not yet).
 
+- Notes: 2026-12-10 foresight sources review: the workbench PRD calls this a Management Flight Simulator and adds a one-file HTML export of it, to embed in a site or slide deck; consider as a follow-up item once B-056 is done.
 ### B-113 Keep the checks that close an item in the repo  `P2`
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs, port and Chrome port as arguments); the check scripts of B-103, B-104 and B-105 (in the ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, committed, and each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server; a README line in scripts/checks says how to run them; screenshots stay in the ignored notes/; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -70,7 +79,25 @@ last_groomed: 2026-11-30
 - Notes: proposal 2026-12-06: one GitHub Actions workflow on push to main (npm ci, npm test, npx tsc -b, npm run build); a signal, not a gate: no branch protection, merges stay local, a red cross and GitHub's mail flag a broken main; public repo, so no minutes cost. Hosted repo later, once this one has proved itself.
 - Notes: Steff approved the proposal, 2026-12-06.
 
+### B-118 Teach the rules of a good scenario set where participants name and write scenarios  `P3`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
+- Done when: the help box of the Scenarios step and of a scenario card says, in a few short lines: scenarios are equally plausible and get no probabilities; no "most likely" middle and no good-versus-bad pair; the name carries the scenario's logic; the story is written as history looking back from the horizon year; the axes are outside forces the participant cannot steer; the guide's Scenarios tips say the same; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-119 Offer the "an increase in ..." test when a participant names a variable  `P3`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (van der Heijden's variable test; events belong in a scenario story, not on the map)
+- Done when: the help for a selected variable and the variable-name field's hint explain that a variable can go up or down ("an increase in Client budgets" makes sense, "an increase in the merger" does not) and that events go in a scenario's story or signposts; guide 03-models says the same; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-124 Add a facilitator's plan for a scenario workshop to the user guide  `P3`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
+- Done when: a guide page gives a half-day and a full-day plan that map the eight steps of a scenario process onto the studio's steps with timings, say what the trainer projects and what participants do on their own device, name the starter to use, and say plainly which parts happen off-screen (interviews, stakeholder role play, event cards on paper); docs build and check-links pass; Steff has read it before it is deployed.
+
 ## Open
+### B-117 Collect driving forces before the map, and turn them into variables and scenario axes  `P2`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (the PRD's Trend Radar cut down: the forces list and the Send-to-CLD and Promote-to-uncertainty bridges, without radar canvas, roles, Delphi or automated scanning)
+- Done when: (not yet defined)
+- Checked: 2026-12-10. Idea: a list per model of outside forces, each tagged STEEP, marked predetermined element or critical uncertainty, rated impact and uncertainty; one click places a force on the map as an exogenous variable; critical uncertainties are offered first when choosing the scenario axes; predetermined elements are shown in every scenario. Open: where it lives (framing panel or a step of its own before Models) and whether a small radar picture is wanted.
+### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
+- Done when: (not yet defined)
+- Checked: 2026-12-10. Idea: after the assistant's actions and before the participant sees the result, the studio runs the model with key values at 0 and 100 and refuses or flags NaN, runaway values and a claim about a loop that does not dominate; the assistant gets the failure back once to repair. Builds on src/engine/conformance.ts and B-106.
 ### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
 - Done when: at 820×1180 in Automatic range the full end reading for Word of mouth is available without clipping; at 1280×800 in the enlarged Dutch agency chart a participant can read “Werkdruk van het team” in full without closing the chart. If space requires shortening, the full label and reading must be reachable by touch and keyboard as well as mouse.
@@ -91,10 +118,20 @@ last_groomed: 2026-11-30
 - Added: 2026-12-01 · source: Steff
 - Done when: (not yet defined)
 - Checked: 2026-12-01, new; open questions: does a subsystem open as its own map inside the variable, how its inside drives the variable's value in the simulation, and how it is shared and exported.
+- Notes: 2026-12-10 foresight sources review: a lighter answer to large maps is a collapsible group of cards ("sector"), worth weighing against a full subsystem.
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
 - Done when: (not yet defined) — decide per item to do or drop: refuse arrows into exogenous and policy variables; Canvas ref writes during render; an accessibility pass; a fallback for `light-dark()`; Biome; component tests.
 - Checked: 2026-11-29, still deferred; none of them blocks a workshop.
+
+### B-121 Export a model as XMILE so it opens in Stella, Vensim and Simlin  `P3`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD: OASIS XMILE 1.0 interoperability)
+- Done when: (not yet defined)
+- Checked: 2026-12-10. Would let a quantitative modeller take a workshop model further; check first whether a plain 0-100 index model has a faithful XMILE form, and whether import is wanted too.
+### B-122 Add a futures wheel that grows from one driving force  `P3`
+- Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
+- Done when: (not yet defined)
+- Checked: 2026-12-10. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
 
 ## Blocked
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
