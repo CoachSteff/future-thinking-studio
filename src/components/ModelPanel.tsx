@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { slowdownOf, withSlowdown } from '../engine/pace';
 import type { ScenarioModel } from '../engine/types';
-import { ForcesSection } from './ForcesSection';
+import { ForcesSummary } from './ForcesSection';
 import { FxToggle, NumberField } from './FxFields';
 import { type MessageKey, useT } from '../i18n';
 import { useStudio } from '../store/useStudio';
@@ -9,7 +9,7 @@ import { useStudio } from '../store/useStudio';
 const UNITS = ['Weeks', 'Months', 'Quarters', 'Years'] as const;
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-faint';
 
-/** The framing of the current model, in the side panel beside the canvas: title, question, horizon, boundary, driving forces. */
+/** The framing of the current model, in the side panel beside the canvas: title, question, horizon, boundary, a line to the driving forces. */
 export function ModelPanel() {
   const { t, fmt } = useT();
   const model = useStudio((s) => s.model);
@@ -112,7 +112,7 @@ export function ModelPanel() {
         )}
       </div>
       {text('boundary', t('frame.field.boundary'), t('frame.field.boundary.placeholder'), 4)}
-      <ForcesSection />
+      <ForcesSummary />
       {text('description', t('frame.field.description'), t('frame.field.description.placeholder'), 3)}
     </>
   );

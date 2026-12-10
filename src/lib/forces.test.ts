@@ -112,7 +112,7 @@ describe('Placing a force on the map', () => {
     expect(variable).toMatchObject({ label: 'AI adoption', role: 'external' });
     expect(m.links.some((l) => l.target === variable.id)).toBe(false);
     expect(m.forces!.find((f) => f.id === 'd2')!.factorId).toBe(variable.id);
-    expect(st().selection).toBeNull();
+    expect(st().selection).toEqual({ kind: 'factor', id: variable.id });
 
     const pastLength = st().past.length;
     useStudio.setState({ step: 'futures' });
@@ -122,6 +122,13 @@ describe('Placing a force on the map', () => {
     expect(st().past.length).toBe(pastLength);
     expect(st().selection).toEqual({ kind: 'factor', id: variable.id });
     expect(st().step).toBe('map');
+  });
+
+  it('from the Driving forces step, switches to Models with the new variable selected', () => {
+    useStudio.setState({ step: 'forces' });
+    const placed = st().placeForce('d2')!;
+    expect(st().step).toBe('map');
+    expect(st().selection).toEqual({ kind: 'factor', id: placed.factorId });
   });
 
   it('links a variable that already carries the name instead of adding a second one', () => {

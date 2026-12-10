@@ -30,6 +30,13 @@ describe('what an assistant hears is on the screen', () => {
     const futures = currentView();
     expect(futures.scenarios).toEqual(['q1', 'q2', 'q3', 'q4'].map((q) => withMatrix.scenarioMatrix!.scenarios[q as 'q1'].name));
 
+    useStudio.setState({ step: 'forces' });
+    expect(currentView()).toEqual({ step: 'forces', forces: [] });
+    const d = st().addForce({ name: 'Ageing', category: 'social', kind: 'predetermined', impact: 4 });
+    st().placeForce(d);
+    useStudio.setState({ step: 'forces', selection: null });
+    expect(currentView()).toEqual({ step: 'forces', forces: [{ name: 'Ageing', sector: 'social', kind: 'predetermined', impact: 4, variable: 'Ageing' }] });
+
     useStudio.setState({ step: 'stress' });
     const tunnel = currentView().windTunnel as { strategy: string; verdict: string; ratings: Record<string, number> }[];
     expect(tunnel.map((s) => s.strategy)).toEqual(withMatrix.scenarios.map((s) => s.name));

@@ -1,5 +1,5 @@
-import { ArrowRight, MapPin, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, MapPin, Plus, Radar as RadarIcon, Trash2 } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { type DrivingForce, FORCE_KINDS, MAX_IMPACT, STEEP } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { RADAR_R, radarMarks, sectorAngle } from '../lib/forces';
@@ -18,11 +18,11 @@ function Mark({ kind, x, y, size }: { kind: DrivingForce['kind']; x: number; y: 
 }
 
 /**
- * The driving forces of the question (B-117), in the framing panel: a list to add and edit them, and a small STEEP
- * radar beside it. Selecting a force in either selects it in both; the list is the keyboard path, the radar's marks
- * answer a click or a tap.
+ * The driving forces of the question (B-117), on their own step (B-126): a large STEEP radar and, beside it from
+ * 1024 px wide (stacked below that), a list to add and edit them. Selecting a force in either selects it in both;
+ * the list is the keyboard path, the radar's marks answer a click or a tap. `footer` goes under the list.
  */
-export function ForcesSection() {
+export function ForcesSection({ footer }: { footer?: ReactNode }) {
   const { t } = useT();
   const forces = useStudio((s) => s.model.forces) ?? [];
   const factors = useStudio((s) => s.model.factors);
@@ -41,19 +41,19 @@ export function ForcesSection() {
   };
 
   return (
-    <section data-forces data-help="frame.forces" className="flex flex-col gap-2 @container">
-      <div className="flex items-center gap-2">
-        <span className="flex-1 text-xs font-semibold text-fg-soft">{t('forces.title')}</span>
-        <button type="button" data-force-add className={small} onClick={add}>
-          <Plus className="size-3.5" aria-hidden />
-          {t('forces.add')}
-        </button>
-      </div>
-      <p className="m-0 text-xs text-fg-faint">{t('forces.intro')}</p>
-      <div className="flex flex-col gap-3 @[28rem]:flex-row-reverse @[28rem]:items-start">
-        <Radar forces={forces} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {forces.length === 0 && <p className="m-0 text-xs text-fg-faint">{t('forces.empty')}</p>}
+    <section data-forces data-help="frame.forces" className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-2 lg:items-start">
+      <Radar forces={forces} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
+      <div data-forces-list className="@container flex min-w-0 flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="m-0 flex-1 text-base font-semibold">{t('forces.title')}</h2>
+          <button type="button" data-force-add className={small} onClick={add}>
+            <Plus className="size-3.5" aria-hidden />
+            {t('forces.add')}
+          </button>
+        </div>
+        <p className="m-0 text-sm text-fg-soft">{t('forces.intro')}</p>
+        <div className="flex min-w-0 flex-col gap-1">
+          {forces.length === 0 && <p className="m-0 text-sm text-fg-faint">{t('forces.empty')}</p>}
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {forces.map((f) => {
               const open = f.id === selected;
@@ -156,8 +156,33 @@ export function ForcesSection() {
             })}
           </ul>
         </div>
+        {footer}
       </div>
     </section>
+  );
+}
+
+/** One line in Your model: how many driving forces there are, opening their step. */
+export function ForcesSummary() {
+  const { t } = useT();
+  const n = useStudio((s) => s.model.forces?.length ?? 0);
+  const setStep = useStudio((s) => s.setStep);
+  return (
+    <button
+      type="button"
+      data-forces-summary={n}
+      data-help="frame.forces"
+      title={t('forces.open.title')}
+      onClick={() => setStep('forces')}
+      className="flex w-full items-center gap-2 rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-left text-sm text-fg hover:border-line-strong"
+    >
+      <RadarIcon className="size-4 shrink-0 text-fg-soft" aria-hidden />
+      <span className="min-w-0 flex-1 truncate">{t('forces.summary', { n })}</span>
+      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-fg-soft">
+        {t('forces.open')}
+        <ArrowRight className="size-3.5" aria-hidden />
+      </span>
+    </button>
   );
 }
 
@@ -181,11 +206,11 @@ function Radar({
   const edge = (i: number, r = R) => ({ x: Math.cos(sectorAngle(i)) * r, y: Math.sin(sectorAngle(i)) * r });
   const marks = radarMarks(forces);
   return (
-    <figure className="m-0 flex shrink-0 flex-col items-center gap-1 self-center @[28rem]:w-44">
+    <figure className="m-0 flex w-full flex-col items-center gap-2 lg:sticky lg:top-0">
       <svg
         data-forces-radar
         viewBox={`${-R - 16} ${-R - 16} ${2 * R + 32} ${2 * R + 32}`}
-        className="w-full max-w-[13rem] touch-manipulation select-none"
+        className="w-full max-w-[24rem] touch-manipulation select-none lg:max-w-[36rem]"
         role="group"
         aria-label={t('forces.radar', { n: forces.length })}
       >
@@ -203,7 +228,7 @@ function Radar({
                 y={Math.sin(mid) * (R + 9)}
                 textAnchor="middle"
                 dominantBaseline="central"
-                className="fill-fg-soft text-[12px] font-semibold"
+                className="fill-fg-soft text-[10px] font-semibold"
               >
                 <title>{catLabel(c)}</title>
                 {t(`forces.short.${c}` as MessageKey)}
@@ -232,7 +257,13 @@ function Radar({
           );
         })}
       </svg>
-      <figcaption className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-[11px] text-fg-faint">
+      <figcaption className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs text-fg-faint">
+        {STEEP.map((c) => (
+          <span key={c}>
+            <b className="font-semibold text-fg-soft">{t(`forces.short.${c}` as MessageKey)}</b> {catLabel(c)}
+          </span>
+        ))}
+        <span className="basis-full" aria-hidden />
         {FORCE_KINDS.map((k) => (
           <span key={k} className="inline-flex items-center gap-1">
             <svg viewBox="-6 -6 12 12" className="size-2.5 fill-current" aria-hidden>

@@ -44,6 +44,14 @@ export function currentView(): StudioView {
     return note ? { step, selected: { comment: note.text } } : { step };
   }
 
+  if (step === 'forces') {
+    const forces = model.forces ?? [];
+    return {
+      step,
+      forces: forces.map((f) => ({ name: f.name, sector: f.category, kind: f.kind, impact: f.impact, ...(f.factorId ? { variable: name(f.factorId) } : {}) })),
+    };
+  }
+
   if (step === 'futures') {
     const m = model.scenarioMatrix;
     if (!m) return { step, matrix: 'not made yet' };

@@ -4,7 +4,7 @@ import type { Selection } from '../store/useStudio';
 import type { StepId } from './steps';
 
 /** The steps that explain themselves in the help box when nothing in them is selected. */
-export const HELP_STEPS = ['projects', 'map', 'futures', 'stress', 'present'] as const satisfies readonly StepId[];
+export const HELP_STEPS = ['projects', 'forces', 'map', 'futures', 'stress', 'present'] as const satisfies readonly StepId[];
 
 /**
  * The help topic for what is selected on the canvas (a key under `help.` in the catalogue): a variable by what it

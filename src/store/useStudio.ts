@@ -151,7 +151,7 @@ interface StudioState {
   deleteForce: (id: string) => void;
   /**
    * Places a driving force on the map as an exogenous variable without causes, linked to the force, as one undo
-   * step. A force that already has its variable selects it instead, on the map, and adds nothing. A variable of the
+   * step, then shows it selected on the map. A force that already has its variable selects it instead and adds nothing. A variable of the
    * same name is linked instead of a second one, since formulas tell variables apart by name.
    */
   placeForce: (id: string) => { factorId: string; created: boolean } | null;
@@ -398,6 +398,9 @@ export const useStudio = create<StudioState>()(
               : [...m.factors, { id: factorId, label, role: 'external', tint: 'none', initial: 50, inertia: 2, position: freeSpot(m), pinnedToChart: true }],
             forces: (m.forces ?? []).map((f) => (f.id === id ? { ...f, factorId } : f)),
           }));
+          // Driving forces have a step of their own (B-126), so placing one shows its variable on the map.
+          if (get().step !== 'map') get().setStep('map');
+          set({ group: null, selection: { kind: 'factor', id: factorId } });
           return { factorId, created: !same };
         },
         patchModel: (patch) => edit((m) => ({ ...m, ...patch })),
@@ -440,9 +443,12 @@ export const useStudio = create<StudioState>()(
   ),
 );
 
+// The back button, or a typed address. A hash setStep or setScreen just wrote changes nothing here, so a selection
+// made right after switching (placing a driving force selects its variable on the map) survives the event.
 window.addEventListener('hashchange', () => {
+  const now = useStudio.getState();
   const screen = screenFromHash();
-  if (screen) return useStudio.setState({ screen, selection: null, group: null });
+  if (screen) return screen !== now.screen && useStudio.setState({ screen, selection: null, group: null });
   const step = stepFromHash();
-  if (step) useStudio.setState({ step, screen: null, selection: null, group: null });
+  if (step && (step !== now.step || now.screen)) useStudio.setState({ step, screen: null, selection: null, group: null });
 });

@@ -5,6 +5,8 @@ export default defineMessages({
   nl: {
     'steps.projects.label': 'Projecten',
     'steps.projects.hint': 'Je modellen in mappen, en startmodellen om van te vertrekken.',
+    'steps.forces.label': 'Drijvende krachten',
+    'steps.forces.hint': 'Welke krachten van buiten de systeemgrens duwen op je vraag?',
     'steps.map.label': 'Modellen',
     'steps.map.hint': 'Welke variabelen beïnvloeden elkaar, en hoe gedraagt het systeem zich?',
     'steps.futures.label': 'Scenario’s',
@@ -19,6 +21,8 @@ export default defineMessages({
   en: {
     'steps.projects.label': 'Projects',
     'steps.projects.hint': 'Your models in folders, and starter models to begin from.',
+    'steps.forces.label': 'Driving forces',
+    'steps.forces.hint': 'Which forces from outside the system boundary push on your question?',
     'steps.map.label': 'Models',
     'steps.map.hint': 'Which variables influence each other, and how does the system behave?',
     'steps.futures.label': 'Scenarios',
@@ -33,6 +37,8 @@ export default defineMessages({
   fr: {
     'steps.projects.label': 'Projets',
     'steps.projects.hint': 'Vos modèles en dossiers, et des modèles de départ pour commencer.',
+    'steps.forces.label': 'Forces motrices',
+    'steps.forces.hint': 'Quelles forces extérieures à la frontière du système pèsent sur votre question ?',
     'steps.map.label': 'Modèles',
     'steps.map.hint': 'Quelles variables s’influencent, et comment le système se comporte-t-il ?',
     'steps.futures.label': 'Scénarios',
