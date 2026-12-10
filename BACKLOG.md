@@ -24,12 +24,6 @@ last_groomed: 2026-11-30
 - Notes: B-125 (Signposts slide in the PDF) is covered by this item's PDF line; close it together or merge it in.
 - Started: 2026-12-10
 - Sprint: 261210-bold-falcon · worker: 261210-fleet-harbor · attempt: 1
-### B-132 Credit the studio on every exported presentation  `P2`
-- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: (1) every page of the presentation PDF carries a small footer "Created with Future Thinking Studio by CoachSteff" (NL "Gemaakt met Future Thinking Studio door CoachSteff", FR "Créé avec Future Thinking Studio par CoachSteff"), drawn by one helper the other exports (B-133..B-135) can reuse; (2) `pdf-tool` text extraction on the agency PDF finds the line on every page in EN, NL and FR; (3) the footer's box lies inside the page margin and below every slide's content box (a test or measurement shows it); (4) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: wording "Created with Future Thinking Studio by CoachSteff" confirmed by Steff, 2026-12-10.
-- Started: 2026-12-10
-- Sprint: 261210-bold-falcon · worker: 261210-pearl-glacier · attempt: 1
 ### B-113 Keep the checks that close an item in the repo  `P2`
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: (1) one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs), taking the dev port and Chrome port as arguments, starting its own headless Chrome and never closing tabs it did not open; (2) the check scripts of B-103, B-104 and B-105 (ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, use the harness, and are committed; (3) each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server on current main, and exits 1 when one of its assertions is broken (shown once per script); (4) a README in scripts/checks says how to run them; screenshots stay in the ignored notes/; (5) `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -168,6 +162,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-132 Credit the studio on every exported presentation  `P2`
+- Done: 2026-12-10 · evidence: (1) one helper src/lib/pdfCredit.ts drawCredit, 7 pt centred footer; (2) pdf-tool extract finds the credit once on each of pages 1-4 in EN/NL/FR (re-run by lead); (3) exportPdf.test.ts asserts credit box inside margins, below diagram/title/notes, clear of copyright and page number; (4) npm test 564/564, tsc clean, build OK (re-run by lead) · commit 86218a9, merge 9decc8b
 ### B-127 Tell Economic and Environmental apart on the forces radar  `P2`
 - Done: 2026-12-10 · evidence: full sector names on the radar from 500 px wide, distinct abbreviations below (EN Ec/En, NL Econ/Ecol, FR Éc/En; unit test that they differ per language), legend matches; notes/b127/check.mjs 66/66 re-run by lead on merged main (desktop, iPad, phone, EN/NL/FR: distinct, no overlap, outside the circle, inside the viewport); npm test 561/561, tsc clean, build ok · commit e3fca2d, merge 029b8ed
 ### B-126 Give driving forces a step of their own in the sidebar, with a large radar  `P2`
