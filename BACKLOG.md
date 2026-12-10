@@ -1,12 +1,28 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 128
+next_id: 132
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-128 Switch the assistant conversation when another model is opened from the sidebar  `P1`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: chat on model A, open model B from the sidebar's recent list: the assistant panel shows B's conversation (empty if B has none) without a reload; back to A from the sidebar shows A's conversation; same via Projects and after a reload; a hosted unit or browser test covers the sidebar switch; hosted tests, `tsc` and build pass.
+- Notes: B-022 keys the conversation per model id (hosted `src/components/chatMemory.ts`), but the panel apparently does not follow a model switch made in the sidebar; first find why it keeps the old conversation.
+### B-131 Put Enlarge and Reset as icons at the top right of the simulation panel, Start to their left  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle), screenshots of the "Vergroten" button beside "Gedrag over tijd" and the Reset + Start pair
+- Done when: the simulation panel's header shows, at its top right, an icon-only Enlarge button (the two-arrows icon) and an icon-only Reset button, same size and style as the icons at the top right of the other panels, each with an accessible name and tooltip in NL/EN/FR; the Start button sits directly to their left; the labelled "Vergroten"/"Enlarge" button beside the "Gedrag over tijd" title is gone; on iPad (820x1180) the icons are 44 px targets; Enlarge, Reset and Start still work (Escape/back from the dialog returns focus to Enlarge); `npm test`, `npx tsc -b`, `npm run build` pass; checked in the browser in EN and NL.
+- Notes: this reverses B-105's labelled button (src/steps/simulation.tsx around line 246, `[data-enlarge]`); keep the selector so B-105/B-111 checks still find it.
+### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: the Presentation runs in this order: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, and the wind-tunnel results; a step with no content (no forces, no loops, no wind tunnel run) is skipped, not shown empty; the Steps panel and the PDF export follow the same order; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on the agency starter in EN and NL.
+- Notes: B-125 (Signposts slide in the PDF) is covered by this item's PDF line; close it together or merge it in.
+### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: on a loop slide a Play button animates the loop (its arrows lit in turn around the cycle, repeating until paused); on a simulation slide a Play button draws the run from time 0 to the horizon with a time reading, and Pause/Replay work; Space toggles play on the current slide without changing slide; motion respects `prefers-reduced-motion` (static final state instead); the PDF export shows the final static state; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in EN and NL.
+- Notes: builds on B-129's slide order.
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
