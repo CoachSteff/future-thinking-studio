@@ -51,9 +51,9 @@ for (const LANG of LANGS) {
   await b.eval(`(document.querySelector('[data-present-export]').focus(), 1)`);
   await press('Enter', 13, '\r');
   s = await state();
-  // B-135 added the HTML page as a third item.
-  ok(`${LANG}: Enter opens the menu with PDF, Video script and HTML page, focus on PDF`,
-    s.open === 'true' && s.items.map((i) => i.k).join() === 'pdf,script,html' && s.items.every((i) => i.role === 'menuitem') && s.focus === 'pdf', s);
+  // B-135 added the HTML page as a third item, B-133 the LinkedIn carousel as a fourth.
+  ok(`${LANG}: Enter opens the menu with PDF, Video script, HTML page and carousel, focus on PDF`,
+    s.open === 'true' && s.items.map((i) => i.k).join() === 'pdf,script,html,carousel' && s.items.every((i) => i.role === 'menuitem') && s.focus === 'pdf', s);
   ok(`${LANG}: the PDF item keeps data-present-pdf; the script item says "${w.script}"`, s.items[0]?.pdf && s.items[1]?.text === w.script, s.items);
   await b.shot(`${LANG}-menu-open`);
   const before = await slide();
@@ -62,9 +62,10 @@ for (const LANG of LANGS) {
   ok(`${LANG}: ArrowDown moves to Video script and does not change slide`, s.focus === 'script' && (await slide()) === before, { focus: s.focus, before, now: await slide() });
   await press('ArrowDown', 40);
   await press('ArrowDown', 40);
+  await press('ArrowDown', 40);
   ok(`${LANG}: ArrowDown wraps to PDF`, (await state()).focus === 'pdf');
   await press('End', 35);
-  ok(`${LANG}: End goes to the last item`, (await state()).focus === 'html');
+  ok(`${LANG}: End goes to the last item`, (await state()).focus === 'carousel');
   await press('Escape', 27);
   s = await state();
   ok(`${LANG}: Escape closes the menu and puts focus back on Export`, s.open === 'false' && s.focus === 'button', s);

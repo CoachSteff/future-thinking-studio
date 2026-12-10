@@ -47,6 +47,7 @@ already have one.
 - B-113: Chrome 158 headless does not write DevToolsActivePort; poll /json/version on a port you chose.
 - B-086: in zsh, `for a in "en touch"; node x.mjs $a` passes one argument; use `${=a}`.
 - B-047: the CSP exists only in a build, so check new UI under `vite preview` as well as dev.
+- B-133: `pdf-tool info` prints JSON (`pages`, `page_size` in pt) and reports the first page's size only; per-page sizes are asserted in exportCarousel.test.ts.
 
 ## iPad, iPhone and Safari
 

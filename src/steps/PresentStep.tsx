@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Clapperboard, Download, FileCode2, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, Download, FileCode2, FileDown, GalleryHorizontal, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
@@ -139,6 +139,15 @@ export function PresentStep() {
       setSaving(false);
     }
   };
+  const downloadCarousel = async () => {
+    setSaving(true);
+    try {
+      const { downloadCarouselPdf } = await import('../lib/exportCarousel');
+      await downloadCarouselPdf(model, slides, { data, t, fmt });
+    } finally {
+      setSaving(false);
+    }
+  };
   const downloadHtml = async () => {
     const { downloadPresentationHtml } = await import('../lib/exportHtml');
     const { polarityNotation } = usePreferences.getState();
@@ -222,6 +231,7 @@ export function PresentStep() {
                   save(new Blob([videoScript(slides, model, { data, t, fmt })], { type: 'text/markdown;charset=utf-8' }), fileName(model, 'md'))
                 }
                 onHtml={() => void downloadHtml()}
+                onCarousel={() => void downloadCarousel()}
               />
             )}
             <button
@@ -251,7 +261,19 @@ export function PresentStep() {
  * (arrows, Home, End, Enter or Space, Escape back to the button). Its keys stay inside the menu, so the arrows do
  * not also change slide.
  */
-function ExportMenu({ saving, onPdf, onScript, onHtml }: { saving: boolean; onPdf: () => void; onScript: () => void; onHtml: () => void }) {
+function ExportMenu({
+  saving,
+  onPdf,
+  onScript,
+  onHtml,
+  onCarousel,
+}: {
+  saving: boolean;
+  onPdf: () => void;
+  onScript: () => void;
+  onHtml: () => void;
+  onCarousel: () => void;
+}) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -329,6 +351,18 @@ function ExportMenu({ saving, onPdf, onScript, onHtml }: { saving: boolean; onPd
           >
             <FileCode2 className="size-4 text-fg-soft" aria-hidden />
             {t('present.html')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            className={item}
+            onClick={() => choose(onCarousel)}
+            title={t('present.carousel.hint')}
+            data-present-export-item="carousel"
+          >
+            <GalleryHorizontal className="size-4 text-fg-soft" aria-hidden />
+            {t('present.carousel')}
           </button>
         </div>
       )}

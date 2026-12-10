@@ -72,8 +72,9 @@ export function modelToSvg(
   /**
    * `hidden` leaves variables (and their arrows and loops) out while the frame stays that of the whole diagram;
    * `loop` draws that feedback loop in its colour and dims the rest, as the map does when a loop is selected.
+   * `crop` frames only the visible variables and their arrows, so a few of them fill the picture (B-133).
    */
-  opts: { hidden?: Set<string>; title?: boolean; loop?: string } = {},
+  opts: { hidden?: Set<string>; title?: boolean; loop?: string; crop?: boolean } = {},
 ): { svg: string; width: number; height: number } {
   const hidden = opts.hidden ?? new Set<string>();
   const showTitle = opts.title ?? true;
@@ -97,14 +98,16 @@ export function modelToSvg(
   });
 
   // The picture's edges: cards, arrow middles and ends, markers and text boxes, plus a margin.
+  const crop = opts.crop && hidden.size > 0;
+  const shown = (id: string) => !crop || !hidden.has(id);
   const pts: Point[] = [
-    ...model.factors.flatMap((f) => [f.position, { x: f.position.x + CARD_W, y: f.position.y + CARD_H }]),
-    ...arcs.flatMap(({ geo }) => [geo.mid, geo.polarityPos, geo.start, geo.end]),
+    ...model.factors.filter((f) => shown(f.id)).flatMap((f) => [f.position, { x: f.position.x + CARD_W, y: f.position.y + CARD_H }]),
+    ...arcs.filter(({ l }) => shown(l.source) && shown(l.target)).flatMap(({ geo }) => [geo.mid, geo.polarityPos, geo.start, geo.end]),
     ...markers.flatMap((m) => [
       { x: m.point.x - 18, y: m.point.y - 18 },
       { x: m.point.x + 18, y: m.point.y + 18 },
     ]),
-    ...notes.flatMap(({ note, height }) => [note.position, { x: note.position.x + note.width, y: note.position.y + height }]),
+    ...(crop ? [] : notes).flatMap(({ note, height }) => [note.position, { x: note.position.x + note.width, y: note.position.y + height }]),
   ];
   if (pts.length === 0) pts.push({ x: 0, y: 0 }, { x: CARD_W, y: CARD_H });
   const minX = Math.min(...pts.map((p) => p.x)) - PAD;
@@ -129,7 +132,7 @@ export function modelToSvg(
       : []),
   );
 
-  for (const { note, lines, height: h } of notes) {
+  for (const { note, lines, height: h } of crop ? [] : notes) {
     const tint = tintHex(note.tint, style.theme);
     out.push(
       `<rect x="${note.position.x}" y="${note.position.y}" width="${note.width}" height="${h}" rx="10" fill="${tint?.fill ?? C.surface}" stroke="${tint?.line ?? C.border}"${tint ? '' : ' stroke-dasharray="4 3"'}${shadow}/>`,

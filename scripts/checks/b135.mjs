@@ -62,7 +62,9 @@ for (const LANG of LANGS) {
     (await b.eval(`!document.querySelector('[role=menu]') && document.activeElement?.hasAttribute('data-present-export')`)) === true);
   await b.key('Enter', 'Enter', 13, '\r');
   await sleep(150);
+  // The HTML page is the third item; B-133's carousel comes after it.
   await b.key('End', 'End', 35);
+  await b.key('ArrowUp', 'ArrowUp', 38);
   await b.key('Enter', 'Enter', 13, '\r');
   const file = await until(() => readdirSync(dir).find((f) => f.endsWith('.html')));
   const slug = studio.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
