@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
-- Added: 2026-12-04 · source: session 261204-fit-pulsar
-- Done when (original, superseded by the sharpened line): when a run moves but every variable of a feedback loop stays within FLAT_POINTS, that loop is marked (on the map and/or dominance strip) with a one-line hint and the Push control of B-104 preselects one of its variables; unit test on a model with one moving and one resting loop; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: isFlatRun (src/engine/flat.ts) only fires when every variable is flat.
-- Done when (sharpened 2026-12-10): (1) pure `restingLoops(model, result)` in src/engine/flat.ts returns loops whose every variable stays within FLAT_POINTS while another variable moves; none when isFlatRun, none when every loop moves; unit tests: one moving + one resting, fully flat, all moving, loop sharing a variable with a moving loop; (2) a resting loop is marked on the map loop marker and/or dominance strip with a one-line neutral hint (a balancing loop at rest may have reached its goal), EN/NL/FR; (3) Push control preselects a variable of the resting loop, check script at 1440x900 and iPad 820x1180 with screenshots; (4) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-10
-- Sprint: 261210-snug-summit · worker: 261210-strong-granite · attempt: 1
 ### B-111 Show the simulation time and unit in the enlarged chart  `P2`
 - Added: 2026-12-06 · source: live Yab review 261206-silver-flood
 - Done when (original, superseded by the sharpened line): enlarge the running agency starter at 1280×800: the dialog identifies the current month and the 36-month horizon without returning to the map; the reading tracks playback, stops at month 36, and matches the panel after returning. Verify with a second time unit and in NL/EN/FR.
@@ -159,6 +152,9 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-108 Point at a loop that stays at rest while the rest of the model moves  `P2`
+- Done: 2026-12-10 · evidence: restingLoops in src/engine/flat.ts with 7 unit cases (moving+resting, outside mover, flat, all moving, shared variable, engine loops, goal-seeking); dashed resting marker + neutral one-line hint EN/NL/FR; Push preselects the loop's variable, notes/b108/check.mjs exits 0 desktop en, iPad fr, desktop nl + push (re-run by lead); npm test 524/524, tsc clean, build ok · commit f9f99a6, merge 30e823a
+- Notes: iPad portrait truncates the hint line (full text in its title).
 ### B-106 Have the assistant end every model it builds with a push  `P1`
 - Done: 2026-12-04 · evidence: (1) docs/model-rules.md "When the assistant builds a model": flat at 50, push a policy variable off 50 or a pulse, say what and why; (2) assistantReference.test asserts the rule and < 54 KB; (3) lead ran the offline eval (Sonnet via call_llm, full 73 KB reference): pub, school, webshop each set a policy variable to 70 and said so; studio engine first runs flat=false 3/3, no action errors (notes/b106/eval-*.json, result-*.txt); (4) vitest 517/517, tsc, build on main · worker 261204-amber-pulsar stalled at 12:34 after its eval calls; lead committed its work (844fb5f) and finished the eval
 ### B-104 Replace the "nothing moves" box over the chart with a compact Push button  `P1`
