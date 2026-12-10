@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loopMarker } from '../canvas/geometry';
 import { engineFor } from '../engine/engine';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 import { COPYRIGHT, modelToSvg, withPngText, wrapText } from './exportImage';
 
 describe('exporting the diagram as an image', () => {
@@ -22,7 +23,7 @@ describe('exporting the diagram as an image', () => {
   });
 
   it('keeps labels and titles safe for XML', () => {
-    const m = structuredClone(BUILTIN_TEMPLATES[0]);
+    const m = structuredClone(starterById(AGENCY));
     m.meta.title = 'Cash & <growth>';
     m.factors[0].label = 'R&D "budget"';
     const { svg } = modelToSvg(m);
@@ -31,7 +32,7 @@ describe('exporting the diagram as an image', () => {
   });
 
   it('has a transparent background and carries the copyright line and metadata by default', () => {
-    const m = BUILTIN_TEMPLATES[0];
+    const m = starterById(AGENCY);
     const { svg } = modelToSvg(m, 'sd', undefined, '2026-11-29');
     expect(svg).not.toContain('#FBF9F6');
     expect(svg).toContain('data-copyright=""');
@@ -41,7 +42,7 @@ describe('exporting the diagram as an image', () => {
   });
 
   it('follows the export style: dark colours, shadows, no copyright line', () => {
-    const m = BUILTIN_TEMPLATES[0];
+    const m = starterById(AGENCY);
     const { svg } = modelToSvg(m, 'senge', { theme: 'dark', shadows: true, copyright: false });
     expect(svg).toContain('fill="#FBF9F6"');
     expect(svg).toContain('<filter id="fts-shadow"');
