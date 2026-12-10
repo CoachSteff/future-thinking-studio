@@ -6,14 +6,14 @@ import { bindFormula, FUNCTIONS, insertFormulaName, isFormulaError, parseFormula
 import { scaleOf } from '../engine/quantity';
 import { lacksSeries } from '../engine/series';
 import { AUX_RATE, DELAY_TIME, INDEX_TOP, isIndex, kindOf, LEVEL_RATE, paceOf, STOCK_RATE } from '../engine/stockflow';
-import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, FactorTint, LinkDelay, LinkStrength } from '../engine/types';
+import type { CanvasNote, CausalLink, DetectedLoop, Factor, FactorKind, FactorRole, LinkDelay, LinkStrength } from '../engine/types';
 import { ARCHETYPE_ROLES } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { useBehaviourMemo, useLoops } from '../lib/modelKeys';
 import { polaritySymbol, usePreferences } from '../lib/preferences';
 import { exactReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
-import { pillStyle, tintFill, tintLine, TINTS } from '../lib/tints';
+import { pillStyle } from '../lib/tints';
 import { factorForName, formulaNameSpans } from '../lib/formulaPills';
 import { useStudio } from '../store/useStudio';
 import { getEdition } from '../edition';
@@ -27,6 +27,7 @@ import { CollapsedPanel, PanelCollapseButton } from './SidePanel';
 import { ChartDialog } from './ChartDialog';
 import { FormulaPalette, insertSnippet } from './FormulaPalette';
 import { LookupCurve } from './LookupCurve';
+import { TintPicker } from './TintPicker';
 
 const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1.5 text-sm text-fg';
 
@@ -762,39 +763,6 @@ function LinkPanel({ link }: { link: CausalLink }) {
         </button>
       )}
     </>
-  );
-}
-
-/** The pastel swatches shared by variables and comment boxes. */
-function TintPicker({ help, value, onChange }: { help: string; value: FactorTint | undefined; onChange: (tint: FactorTint) => void }) {
-  const { t } = useT();
-  return (
-    <fieldset data-help={help} className="m-0 flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1.5 p-0 text-xs font-semibold text-fg-soft">{t('inspector.factor.tint')}</legend>
-      <div className="flex flex-wrap gap-1.5">
-        {TINTS.map((tint) => {
-          const chosen = (value ?? 'none') === tint;
-          return (
-            <button
-              key={tint}
-              type="button"
-              aria-pressed={chosen}
-              title={t(`tint.${tint}` as MessageKey)}
-              aria-label={t(`tint.${tint}` as MessageKey)}
-              onClick={() => !chosen && onChange(tint)}
-              className={[
-                'relative size-7 rounded-full border transition-transform hover:scale-110',
-                chosen ? 'ring-2 ring-brand ring-offset-2 ring-offset-[var(--color-surface)]' : '',
-                tint === 'none' ? 'border-dashed border-line-strong bg-card' : 'border-transparent',
-              ].join(' ')}
-              style={tint === 'none' ? undefined : { background: tintFill(tint), borderColor: tintLine(tint) }}
-            >
-              {tint === 'none' && <span className="absolute inset-x-1 top-1/2 h-px -rotate-45 bg-line-strong" aria-hidden />}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
   );
 }
 

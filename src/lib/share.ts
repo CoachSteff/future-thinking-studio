@@ -93,9 +93,10 @@ function pack(model: ScenarioModel): unknown[] {
   ];
   const notes = model.notes?.length ? model.notes.map((n) => [n.id, n.text, px(n.position.x), px(n.position.y), px(n.width), ...(n.tint ? [n.tint] : [])]) : 0;
   // Driving forces (B-117) take slot 9, after the notes, which are then written as 0 when there are none. Without
-  // forces both slots stay out, so a code made before them is unchanged.
+  // forces both slots stay out, so a code made before them is unchanged. An unplaced force's own colour (B-143)
+  // comes last, after a 0 where the variable would be.
   if (model.forces?.length)
-    return [...packed, notes, model.forces.map((f) => [f.id, f.name, f.category, f.kind === 'uncertainty' ? 1 : 0, f.impact, ...(f.factorId ? [f.factorId] : [])])];
+    return [...packed, notes, model.forces.map((f) => [f.id, f.name, f.category, f.kind === 'uncertainty' ? 1 : 0, f.impact, ...(f.factorId ? [f.factorId] : f.tint ? [0, f.tint] : [])])];
   return notes ? [...packed, notes] : packed;
 }
 
@@ -142,8 +143,8 @@ function unpack(p: unknown[]): unknown {
       : undefined,
     walkthrough: tuples(walkthrough).map(([id, title, note, visibleFactorIds]) => ({ id, title, note, visibleFactorIds })),
     notes: tuples(notes).map(([id, text, x, y, width, tint]) => ({ id, text, position: { x, y }, width, tint })),
-    forces: tuples(forces).map(([id, name, category, kind, impact, factorId]) => ({
-      id, name, category, kind: kind === 1 ? 'uncertainty' : 'predetermined', impact, factorId,
+    forces: tuples(forces).map(([id, name, category, kind, impact, factorId, tint]) => ({
+      id, name, category, kind: kind === 1 ? 'uncertainty' : 'predetermined', impact, factorId, tint,
     })),
   };
 }

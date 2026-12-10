@@ -283,6 +283,7 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
       impact: Math.max(1, Math.min(MAX_IMPACT, Math.round(num(f.impact, 3)))),
     };
     if (typeof f.factorId === 'string' && ids.has(f.factorId)) force.factorId = f.factorId;
+    else if (TINT_IDS.includes(f.tint as FactorTint) && f.tint !== 'none') force.tint = f.tint as FactorTint;
     return [force];
   });
 

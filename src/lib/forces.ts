@@ -1,4 +1,4 @@
-import { type DrivingForce, type Factor, MAX_IMPACT, STEEP, type ScenarioModel } from '../engine/types';
+import { type DrivingForce, type Factor, type FactorTint, MAX_IMPACT, STEEP, type ScenarioModel } from '../engine/types';
 
 /**
  * The exogenous variables a scenario axis can take, those placed from a critical uncertainty first, the highest
@@ -13,6 +13,15 @@ export function axisCandidates(model: ScenarioModel): { factor: Factor; uncertai
     .map((factor, order) => ({ factor, order, impact: impact.get(factor.id) ?? 0 }))
     .sort((a, b) => b.impact - a.impact || a.order - b.order)
     .map(({ factor, impact: i }) => ({ factor, uncertainty: i > 0 }));
+}
+
+/**
+ * A force's colour (B-143): a placed force shows its variable's tint, so map card and radar mark always match; an
+ * unplaced one its own optional colour.
+ */
+export function forceTint(force: DrivingForce, factors: Factor[]): FactorTint {
+  if (force.factorId) return factors.find((x) => x.id === force.factorId)?.tint ?? 'none';
+  return force.tint ?? 'none';
 }
 
 /** The radar's radius in its own units; the picture's viewBox runs from -RADAR_R to RADAR_R. */

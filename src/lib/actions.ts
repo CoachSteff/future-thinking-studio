@@ -36,6 +36,7 @@ import { usePreferences } from './preferences';
 import { downloadModel, encodeModel, shareUrl } from './share';
 import { useTheme } from './theme';
 import { TINTS } from './tints';
+import { forceTint } from './forces';
 import { usePresentSlide } from './view';
 
 /**
@@ -167,6 +168,7 @@ export function describeModel(m: ScenarioModel = model()) {
       category: f.category,
       kind: f.kind,
       impact: f.impact,
+      colour: forceTint(f, m.factors),
       variable: f.factorId ? name(f.factorId) : null,
     })),
     scenarioMatrix: m.scenarioMatrix
@@ -382,6 +384,7 @@ const FORCE_FIELDS: Record<string, ActionSchema> = {
   category: { type: 'string', enum: [...STEEP], description: 'The STEEP sector.' },
   kind: { type: 'string', enum: FORCE_KINDS, description: 'predetermined: it will happen, only its pace is open. uncertainty: a critical uncertainty that can go either way.' },
   impact: { type: 'integer', description: `Impact on the research question, 1 (small) to ${MAX_IMPACT} (decisive).` },
+  colour: { type: 'string', enum: TINTS as string[], description: 'The force\'s colour. A force on the map shares its variable\'s colour, so this recolours the variable too; an unplaced force hands it to its variable when placed.' },
 };
 
 function forceOf(ref: unknown): DrivingForce {
@@ -400,6 +403,7 @@ function forcePatch(args: Record<string, unknown>): Partial<Omit<DrivingForce, '
   if (args.category !== undefined) p.category = pick(args.category, Object.fromEntries(STEEP.map((c) => [c, c])), 'category');
   if (args.kind !== undefined) p.kind = pick(args.kind, Object.fromEntries(FORCE_KINDS.map((k) => [k, k])), 'kind');
   if (args.impact !== undefined) p.impact = Math.max(1, Math.min(MAX_IMPACT, Math.round(num(args.impact, 'impact'))));
+  if (args.colour !== undefined) p.tint = pick(args.colour, Object.fromEntries(TINTS.map((t) => [t, t])) as Record<string, FactorTint>, 'colour');
   return p;
 }
 
@@ -614,7 +618,7 @@ export const STUDIO_ACTIONS: StudioAction[] = [
   },
   {
     name: 'update_force',
-    description: 'Changes a driving force: its name, STEEP category, kind or impact.',
+    description: 'Changes a driving force: its name, STEEP category, kind, impact or colour.',
     parameters: { type: 'object', properties: { force: ref('The force, by name or id.'), name: { type: 'string', description: 'A new name.' }, ...FORCE_FIELDS }, required: ['force'] },
     run: (args) => {
       const f = forceOf(args.force);
