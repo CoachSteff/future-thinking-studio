@@ -6,6 +6,16 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-137 Release studio v0.21.0 (open source)  `P1`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: package.json says 0.21.0 with a PROGRESS.md entry; on that commit `npm test`, `npx tsc -b` and `npm run build` pass; tag v0.21.0 and main are pushed to origin (`git log origin/main..main` empty) and GitHub shows the tag.
+- Notes: main is 20 commits ahead of origin (B-108..B-132 sprint work after v0.20.1, incl. B-113 checks); re-run scripts/checks on the release commit.
+- Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
+### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: future-thinking-studio-hosted pins `future-thinking-studio#v0.21.0`; hosted `npm test`, `npx tsc -b`, `npm run build` and `npm audit` pass; hosted main (incl. B-128, 2 commits ahead today) is pushed; the live bundle contains a v0.21.0-only string (for example the presentation credit) and the live site loads with 0 console errors.
+- Notes: needs B-137 first.
+- Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
 ## Ready
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
@@ -20,6 +30,14 @@ last_groomed: 2026-11-30
 ### B-135 Export the presentation as a standalone HTML page  `P3`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: the Presentation step offers "HTML", which downloads one self-contained .html file (inline CSS/JS/SVG, no network requests) that opens offline in Chrome and Safari and pages through the B-129 story with the keyboard and on touch, including the B-130 play animations, with the B-132 credit; a test checks the file has no external URLs; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form")
+- Done when: (1) a signed-in member without active beta sees a dismissible banner "Request beta access for advanced features" (NL/EN/FR) that names what beta adds; it never shows with active beta, and a dismissal is remembered per member; (2) the banner opens a form asking contact details (name, e-mail prefilled from the account, organisation, role), professional credentials (what they do and why they want the advanced features) and a LinkedIn profile URL (validated as a linkedin.com/in/ link); required fields are enforced; (3) the form says plainly, before and after sending, that every request is reviewed by hand and approval can take up to a week; (4) a sent request lands in a server-side list Steff can read (with date and status pending/approved/declined) and a member who already applied sees "request pending" instead of the form; (5) approving from that list grants beta the same way as `app-beta --grant`; (6) a check script asserts (1)-(4) and exits 1 on failure; hosted `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the list needs a SiteBridge endpoint (CS-Workx/sitebridge, like the beta invites); "credentials" read as professional background, never a password. Ask Steff before any mail goes out to applicants.
+### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
+- Done when: (1) in hosted Settings a member can create, name, see the last use of and revoke a personal access key (shown once, stored only as a hash server-side); (2) an MCP server for the hosted edition (remote, streamable HTTP on coachsteff.live) accepts that key as a bearer token and rejects a revoked or wrong key with 401; (3) its tools cover the member's whole account: list, open, create, rename, duplicate and delete models in My models, and every model action of the studio action API (B-002) on a chosen model, saved to My models; (4) every tool call is scoped to the key's member and rate-limited; (5) an end-to-end test drives a real MCP client against a dev server: creates a model, adds variables and a loop, runs the simulation, reads the result, deletes the model, and a revoked key then fails; (6) the user guide's assistant/settings chapter explains how to connect Claude, ChatGPT or another MCP client.
+- Notes: depends on SiteBridge for keys and storage. Decide in the design whether keys are beta-only.
 ### B-110 Bring the user guide up to studio v0.21.0, README version included  `P2`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (README says 0.13.0); widened 2026-12-10 by Steff ("update the documentation"), session 261210-lively-orbit
 - Done when: the guide (future-thinking-studio-docs, English) describes every participant-facing change since v0.13.0 that it does not cover yet, at least: the Driving forces step and radar (B-117, B-126, B-127), signposts per scenario (B-116), the resting-loop hint (B-108), the time reading in the chart (B-111), limit cues with No limits (B-112), Enlarge/Reset icons (B-131) and the presentation's slide list, PDF and credit (B-129, B-132), each with a screenshot from the released studio; README names the released studio version; `npm run build` in the docs repo passes; every image link resolves.
@@ -92,14 +110,6 @@ last_groomed: 2026-11-30
 - Done when: with keyboard focus on any button or form control in the simulation panel (Enlarge, Reset, Start, range options, Push), Space activates that control and does not toggle play; with focus elsewhere in the panel Space still toggles play; a check script asserts both and exits 1 on failure; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: the panel's global Space-to-play calls preventDefault and today skips only `[data-push]`.
 ## Open
-### B-140 Let an external AI agent work on a studio model over MCP  `P2`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: (not yet defined)
-- Checked: 2026-12-10, new. The studio already has one action API shared by the interface and the hosted assistant (B-002, studio v0.6.0), so an MCP server could expose those actions. Open questions for the criteria: which edition (open source local, hosted with a coachsteff.live login, or both), how an agent is authorised and limited (beta members only?), and whether it writes to My models or only to a shared model code.
-### B-139 Invite members without beta to request access to the advanced features (hosted edition)  `P2`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: (not yet defined) — draft: a signed-in member without active beta sees a dismissible banner or popup "Request beta access for advanced features" (NL/EN/FR) that names what beta adds (assistant, export styling) and sends a request in one step; it never shows to a member with active beta or after dismissal (remembered per member); a check script asserts both and exits 1 on failure; hosted `npm test`, `npx tsc -b`, `npm run build` pass.
-- Checked: 2026-12-10. Today the hosted edition only has the invite-code field in Settings (`hosted.beta.*`) and the Beta badge. Open question: where does a request go (an e-mail to Steff, a form on coachsteff.live, a SiteBridge endpoint that queues it for `app-beta --grant`), and banner or popup.
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
 - Done when: (not yet defined)
@@ -137,16 +147,6 @@ last_groomed: 2026-11-30
 - Checked: 2026-12-10. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
 
 ## Blocked
-### B-137 Release studio v0.21.0 (open source)  `P1`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: package.json says 0.21.0 with a PROGRESS.md entry; on that commit `npm test`, `npx tsc -b` and `npm run build` pass; tag v0.21.0 and main are pushed to origin (`git log origin/main..main` empty) and GitHub shows the tag.
-- Notes: main is 20 commits ahead of origin (B-108..B-132 sprint work after v0.20.1, incl. B-113 checks); re-run scripts/checks on the release commit.
-- Waiting on: Steff, go to tag and push v0.21.0.
-### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: future-thinking-studio-hosted pins `future-thinking-studio#v0.21.0`; hosted `npm test`, `npx tsc -b`, `npm run build` and `npm audit` pass; hosted main (incl. B-128, 2 commits ahead today) is pushed; the live bundle contains a v0.21.0-only string (for example the presentation credit) and the live site loads with 0 console errors.
-- Notes: needs B-137 first.
-- Waiting on: Steff, go to deploy live after B-137.
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
