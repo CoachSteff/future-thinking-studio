@@ -27,7 +27,7 @@ last_groomed: 2026-11-30
 ### B-132 Credit the studio on every exported presentation  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: (1) every page of the presentation PDF carries a small footer "Created with Future Thinking Studio by CoachSteff" (NL "Gemaakt met Future Thinking Studio door CoachSteff", FR "Créé avec Future Thinking Studio par CoachSteff"), drawn by one helper the other exports (B-133..B-135) can reuse; (2) `pdf-tool` text extraction on the agency PDF finds the line on every page in EN, NL and FR; (3) the footer's box lies inside the page margin and below every slide's content box (a test or measurement shows it); (4) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: Steff wrote "Future Thinking Study", taken as the studio's name; check the wording with her before release.
+- Notes: wording "Created with Future Thinking Studio by CoachSteff" confirmed by Steff, 2026-12-10.
 - Started: 2026-12-10
 - Sprint: 261210-bold-falcon · worker: 261210-pearl-glacier · attempt: 1
 ### B-113 Keep the checks that close an item in the repo  `P2`
