@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: future-thinking-studio-hosted pins `future-thinking-studio#v0.21.0`; hosted `npm test`, `npx tsc -b`, `npm run build` and `npm audit` pass; hosted main (incl. B-128, 2 commits ahead today) is pushed; the live bundle contains a v0.21.0-only string (for example the presentation credit) and the live site loads with 0 console errors.
-- Notes: needs B-137 first.
-- Notes: 2026-12-10 pinned v0.21.0 and deployed live (hosted 0b87b5b, pushed): 142/142 tests, tsc, build pass; live bundle index-62J495QF.js contains "Created with Future Thinking Studio by CoachSteff". Two criteria fail as written: `npm audit` reports 3 (1 moderate, 2 critical), all in vitest/@vitest/mocker/tinypool, dev-only and present on v0.20.1 too (`--omit=dev` 0, see B-141); signed out, the live page logs one console error, the expected 401 from coachsteff.live/api/apps/studio/whoami.
-- Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
-- Notes: 2026-12-10 Steff: the signed-out 401 is not acceptable, the site should stop logging it (B-142). The audit criterion passes once hosted main 7a7e811 (vitest 4.1.12, B-141) is deployed.
 ### B-142 Stop the signed-out hosted page from logging a console error  `P2`
 - Added: 2026-12-10 · source: Steff (sprint 261210-lively-fjord, "the site should stop logging it")
 - Done when: signed out, futurethinkingstudio.coachsteff.live loads with 0 console errors and 0 failed requests in Chrome and Safari (today one 401 from coachsteff.live/api/apps/studio/whoami); signed in, the account and beta state still load as before; hosted `npm test`, `npx tsc -b`, `npm run build` pass; a check script asserts both states and exits 1 on failure.
@@ -21,7 +14,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-10 hosted src/api/http.ts already maps `{member:null}` and a 401 to signed out; the session cookie is httpOnly on coachsteff.live, so the page cannot skip the call itself. Steff gave the go for the live deploy (2026-12-10, "2. a").
 - Started: 2026-12-10
 - Sprint: 261210-awake-glade · worker: 261210-sleek-maple · attempt: 1
-- Notes: 2026-12-10 criteria 1-4 verified by the lead: SiteBridge 955/955, PR https://github.com/CS-Workx/sitebridge/pull/255 open and mergeable; hosted 145/145, tsc, build, merged into hosted main locally; b142.mjs fails on today's live site (the 401), as it should. Waiting on: Steff merging PR #255, then the coachsteff.live deploy.
+- Notes: 2026-12-10 PR #255 merged (4ac1f03, CHANGELOG conflict with #256 resolved, 959/959), coachsteff.live deployed (engine main 4ac1f03): whoami signed out answers 200 {"member":null}; coachsteff.live home, /en/, /account/ 200 with 0 console errors and 0 failed requests; hosted v0.23.0 deployed, b142.mjs on the live studio 3/3 (Chrome). Safari not separately checked (the error was the server's 401, now gone). Waiting on: Steff, one signed-in visit to confirm account and beta state load.
+- Notes: 2026-12-10 criteria 1-4 verified by the lead: SiteBridge 955/955, PR https://github.com/CS-Workx/sitebridge/pull/255 open and mergeable; hosted 145/145, tsc, build, merged into hosted main locally; b142.mjs fails on today's live site (the 401), as it should. 
 ## Ready
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form")
@@ -136,6 +130,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
+- Done: 2026-12-10 · evidence: hosted pins `future-thinking-studio#v0.23.0` (supersedes v0.21.0, Steff's go for v0.22.0/v0.23.0); hosted `npm test` 145/145, `npx tsc -b`, `npm run build`, `npm audit` 0 vulnerabilities; hosted main pushed (`git log origin/main..main` empty); live assets contain "LinkedIn carousel" and 0.23.0 (index-C7KNHBvl.js, App-8P7YdbRf.js); signed out the live site loads with 0 console errors and 0 failed requests (hosted scripts/checks/b142.mjs 3/3, Chrome) after B-142's SiteBridge deploy; /docs/ still 200 · hosted commits 15365e5 + v0.23.0 pin
 ### B-143 Colour a driving force like its variable on the map, and let it be chosen in Driving forces  `P2`
 - Done: 2026-12-10 · evidence: placed force drawn in its variable tint on radar and list, light and dark (outline contrast 8.09:1 / 6.19:1); shared TintPicker (src/components/TintPicker.tsx) in every force row writes the variable tint for placed forces; unplaced force keeps its own tint, handed over on place; round-trip test (save, file, share), starter codes byte-identical (fixtures untouched, qr.test green); add_force/update_force take colour; `scripts/checks/b143.mjs` 34/34 on merged main, CHECK_BREAK exit 1; lead viewed the forces screenshot; merged main `npm test` 673/673, tsc, build · commit 14f1d5e (merged locally)
 ### B-135 Export the presentation as a standalone HTML page  `P3`
