@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 125
+next_id: 126
 last_groomed: 2026-11-30
 ---
 
@@ -74,6 +74,9 @@ last_groomed: 2026-11-30
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a guide page gives a half-day and a full-day plan that map the eight steps of a scenario process onto the studio's steps with timings, say what the trainer projects and what participants do on their own device, name the starter to use, and say plainly which parts happen off-screen (interviews, stakeholder role play, event cards on paper); docs build and check-links pass; Steff has read it before it is deployed.
 
+### B-125 Include the Signposts slide in the presentation PDF  `P3`
+- Added: 2026-12-10 · source: B-116 worker 261210-silent-dawn (PDF export covers the map slides only)
+- Done when: with signposts on at least one scenario, the downloaded presentation PDF ends with the same Signposts page the Presentation step shows; without signposts the PDF is unchanged (page count test); EN/NL/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
 ## Open
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
