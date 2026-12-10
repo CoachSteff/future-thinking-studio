@@ -1,6 +1,6 @@
 import { normalizeModel, parseJson } from '../engine/model';
 import { withoutSeries } from '../engine/series';
-import { type CriticalUncertainty, QUADRANTS, type ScenarioModel } from '../engine/types';
+import { type CriticalUncertainty, type MatrixScenario, QUADRANTS, type ScenarioModel } from '../engine/types';
 
 /** Share links carry the whole model in the address, compressed. Nothing is sent to a server. */
 export const SHARE_PARAM = 'm';
@@ -61,6 +61,14 @@ const bend = (v: number) => Math.round(v * 100) / 100;
 /** The optional fields of an object, by their own names; nothing when there are none. */
 const rest = (o: Loose) => (Object.keys(o).length > 0 ? [o] : []);
 
+/** A scenario as [name, narrative], with its signposts (B-116) as a third element only when it has any. */
+const quadrant = ({ name, narrative, signposts }: MatrixScenario) => [
+  name, narrative,
+  ...(signposts?.length
+    ? [signposts.map((s) => (s.factorId === undefined ? [s.text] : [s.text, s.factorId, s.direction === 'below' ? -1 : 1, s.threshold]))]
+    : []),
+];
+
 function pack(model: ScenarioModel): unknown[] {
   const { engine: _engine, ...meta } = model.meta;
   const m = model.scenarioMatrix;
@@ -80,7 +88,7 @@ function pack(model: ScenarioModel): unknown[] {
       s.id, s.name, s.colorIndex, Object.fromEntries(Object.entries(s.overrides).map(([id, o]) => [id, o.initial])),
       ...(s.description === undefined ? [] : [s.description]),
     ]),
-    m ? [axis(m.x), axis(m.y), QUADRANTS.map((q) => [m.scenarios[q].name, m.scenarios[q].narrative])] : 0,
+    m ? [axis(m.x), axis(m.y), QUADRANTS.map((q) => quadrant(m.scenarios[q]))] : 0,
     model.walkthrough.map((w) => [w.id, w.title, w.note, w.visibleFactorIds]),
     ...(model.notes?.length ? [model.notes.map((n) => [n.id, n.text, px(n.position.x), px(n.position.y), px(n.width), ...(n.tint ? [n.tint] : [])])] : []),
   ];
@@ -119,8 +127,11 @@ function unpack(p: unknown[]): unknown {
           x: axis(matrix[0]),
           y: axis(matrix[1]),
           scenarios: Object.fromEntries(QUADRANTS.map((q, i) => {
-            const [name, narrative] = list(quadrants[i]);
-            return [q, { name, narrative }];
+            const [name, narrative, signposts] = list(quadrants[i]);
+            return [q, {
+              name, narrative,
+              signposts: tuples(signposts).map(([text, factorId, direction, threshold]) => ({ text, factorId, direction: direction === -1 ? 'below' : 'above', threshold })),
+            }];
           })),
         }
       : undefined,

@@ -5,6 +5,7 @@ import { rate, type TunnelCell, type TunnelResult } from '../engine/windtunnel';
 import { useT } from '../i18n';
 import { tintLine } from '../lib/tints';
 import { ChartDialog } from './ChartDialog';
+import { shownSignposts, SignpostList } from './Signposts';
 import { Segmented, SegmentedOption } from './Segmented';
 import { ratingColor, Sparkline } from './Sparkline';
 
@@ -173,6 +174,12 @@ export function TunnelChartDialog({
             ))}
           </ul>
         </div>
+        {shownSignposts(model.scenarioMatrix?.scenarios[quadrant].signposts).length ? (
+          <section data-dialog-signposts="" className="flex flex-col gap-1 border-t border-line pt-2">
+            <h3 className="m-0 text-xs font-semibold text-fg-soft">{t('futures.signposts')}</h3>
+            <SignpostList signposts={model.scenarioMatrix!.scenarios[quadrant].signposts} model={model} />
+          </section>
+        ) : null}
       </div>
     </ChartDialog>
   );

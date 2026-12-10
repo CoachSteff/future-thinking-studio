@@ -207,6 +207,25 @@ describe('the assistant can do what a person can do', () => {
     expect(read.result.links.every((l) => l.polarity === 'same' || l.polarity === 'opposite')).toBe(true);
   });
 
+  it('adds and removes signposts on a scenario, at most five, and keeps them when the matrix changes (B-116)', async () => {
+    st().loadModel(withMatrix());
+    const m = st().model.scenarioMatrix!;
+    const watched = st().model.factors.find((f) => f.id === m.x.factorId)!;
+    expect(await runAction('add_signpost', { scenario: 'q2', text: 'Budgets rising', variable: watched.label, direction: 'above', threshold: 70 })).toMatchObject({ ok: true });
+    expect(st().model.scenarioMatrix!.scenarios.q2.signposts).toEqual([{ text: 'Budgets rising', factorId: watched.id, direction: 'above', threshold: 70 }]);
+    for (const n of [2, 3, 4, 5]) expect((await runAction('add_signpost', { scenario: 'q2', text: `Sign ${n}` })).ok).toBe(true);
+    expect((await runAction('add_signpost', { scenario: 'q2', text: 'Sixth' })).ok).toBe(false);
+    expect((await runAction('add_signpost', { scenario: 'q2', text: 'No number', variable: watched.label })).ok).toBe(false);
+    expect(await runAction('set_scenario_matrix', { scenarios: { q2: { name: 'Boom' } } })).toMatchObject({ ok: true });
+    expect(st().model.scenarioMatrix!.scenarios.q2.signposts).toHaveLength(5);
+    expect(await runAction('remove_signpost', { scenario: 'Boom', signpost: 'Sign 3' })).toMatchObject({ ok: true });
+    expect(await runAction('remove_signpost', { scenario: 'q2', signpost: '1' })).toMatchObject({ ok: true, result: { removed: 'Budgets rising' } });
+    expect(st().model.scenarioMatrix!.scenarios.q2.signposts!.map((s) => s.text)).toEqual(['Sign 2', 'Sign 4', 'Sign 5']);
+    expect((await runAction('remove_signpost', { scenario: 'q2', signpost: 'Nope' })).ok).toBe(false);
+    const read = (await runAction('read_model')) as { ok: true; result: { scenarioMatrix: { scenarios: Record<string, { signposts: unknown[] }> } } };
+    expect(read.result.scenarioMatrix.scenarios.q2.signposts).toHaveLength(3);
+  });
+
   it('sets up scenarios and strategies and runs the wind tunnel', async () => {
     st().loadModel(withMatrix());
     const m = st().model;

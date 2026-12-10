@@ -12,6 +12,7 @@ import {
   type LinkDelay,
   type LinkStrength,
   type LiveNudge,
+  MAX_SIGNPOSTS,
   QUADRANTS,
   type Quadrant,
   type ScenarioMatrix,
@@ -158,7 +159,12 @@ export function describeModel(m: ScenarioModel = model()) {
       ? {
           x: { ...m.scenarioMatrix.x, variable: name(m.scenarioMatrix.x.factorId) },
           y: { ...m.scenarioMatrix.y, variable: name(m.scenarioMatrix.y.factorId) },
-          scenarios: m.scenarioMatrix.scenarios,
+          scenarios: Object.fromEntries(
+            QUADRANTS.map((q) => {
+              const { signposts, ...c } = m.scenarioMatrix!.scenarios[q];
+              return [q, { ...c, signposts: (signposts ?? []).map((sp) => (sp.factorId ? { text: sp.text, variable: name(sp.factorId), direction: sp.direction, threshold: sp.threshold } : { text: sp.text })) }];
+            }),
+          ),
         }
       : null,
     strategies: m.scenarios.map((s) => ({
@@ -349,6 +355,15 @@ function strategyValues(values: unknown): Record<string, { initial: number }> {
       return [f.id, { initial: num(v, `value of ${f.label}`) }];
     }),
   );
+}
+
+/** A scenario of the matrix by its quadrant (q1..q4) or its name. */
+function quadrantOf(ref: unknown): Quadrant {
+  const m = model().scenarioMatrix ?? fail('There is no scenario matrix yet.');
+  const r = String(ref ?? '');
+  return (QUADRANTS as string[]).includes(r)
+    ? (r as Quadrant)
+    : (QUADRANTS.find((q) => norm(m.scenarios[q].name) === norm(r)) ?? fail(`There is no scenario "${r}". Scenarios: ${QUADRANTS.map((q) => m.scenarios[q].name || q).join(', ')}.`));
 }
 
 function strategyOf(ref: unknown) {
@@ -707,10 +722,59 @@ export const STUDIO_ACTIONS: StudioAction[] = [
       if (x.factorId === y.factorId) fail('The two axes need two different exogenous variables.');
       const given = (args.scenarios ?? {}) as Partial<Record<Quadrant, { name?: string; narrative?: string }>>;
       const scenarios = Object.fromEntries(
-        QUADRANTS.map((q) => [q, { name: given[q]?.name ?? old?.scenarios[q].name ?? '', narrative: given[q]?.narrative ?? old?.scenarios[q].narrative ?? '' }]),
+        QUADRANTS.map((q) => [q, { ...old?.scenarios[q], name: given[q]?.name ?? old?.scenarios[q].name ?? '', narrative: given[q]?.narrative ?? old?.scenarios[q].narrative ?? '' }]),
       ) as ScenarioMatrix['scenarios'];
       studio().patchModel({ scenarioMatrix: { x, y, scenarios } });
       return { x: factorOf(x.factorId).label, y: factorOf(y.factorId).label, scenarios };
+    },
+  },
+  {
+    name: 'add_signpost',
+    description: `Adds a signpost to a scenario of the matrix: an observable early sign that this future is arriving, at most ${MAX_SIGNPOSTS} per scenario. It may watch a variable rising above or falling below a threshold in that variable's own unit. The studio never matches signposts automatically.`,
+    parameters: {
+      type: 'object',
+      properties: {
+        scenario: ref('The quadrant (q1..q4) or the scenario\'s name.'),
+        text: { type: 'string', description: 'The observable event, e.g. "Client budgets rising above 70".' },
+        variable: ref('Optional: the variable it watches, by name or id.'),
+        direction: { type: 'string', enum: ['above', 'below'] },
+        threshold: { type: 'number', description: 'With a variable: the threshold, in its own unit.' },
+      },
+      required: ['scenario', 'text'],
+    },
+    run: (args) => {
+      const q = quadrantOf(args.scenario);
+      const m = model().scenarioMatrix!;
+      const list = m.scenarios[q].signposts ?? [];
+      if (list.length >= MAX_SIGNPOSTS) fail(`This scenario already has ${MAX_SIGNPOSTS} signposts, the most it can hold. Remove one first.`);
+      const text = String(args.text ?? '').trim().slice(0, 200) || fail('A signpost needs a text.');
+      const f = args.variable === undefined || args.variable === '' ? undefined : factorOf(args.variable);
+      const sign = f
+        ? { text, factorId: f.id, direction: args.direction === 'below' ? ('below' as const) : ('above' as const), threshold: num(args.threshold, 'threshold') }
+        : { text };
+      studio().patchModel({ scenarioMatrix: { ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], signposts: [...list, sign] } } } });
+      return { scenario: m.scenarios[q].name || q, signposts: list.length + 1 };
+    },
+  },
+  {
+    name: 'remove_signpost',
+    description: 'Removes a signpost from a scenario of the matrix, by its number (1 is the first) or its text.',
+    parameters: {
+      type: 'object',
+      properties: { scenario: ref('The quadrant (q1..q4) or the scenario\'s name.'), signpost: { type: 'string', description: 'Its number from 1, or its text.' } },
+      required: ['scenario', 'signpost'],
+    },
+    run: (args) => {
+      const q = quadrantOf(args.scenario);
+      const m = model().scenarioMatrix!;
+      const list = m.scenarios[q].signposts ?? [];
+      const r = String(args.signpost ?? '');
+      const byText = list.findIndex((sp) => norm(sp.text) === norm(r));
+      const i = byText >= 0 ? byText : /^\d+$/.test(r.trim()) ? Number(r) - 1 : -1;
+      if (!list[i]) fail(`There is no signpost "${r}" in this scenario. Signposts: ${list.map((sp, j) => `${j + 1}. ${sp.text}`).join('; ') || 'none'}.`);
+      const rest = list.filter((_, j) => j !== i);
+      studio().patchModel({ scenarioMatrix: { ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], signposts: rest.length ? rest : undefined } } } });
+      return { removed: list[i].text, scenario: m.scenarios[q].name || q };
     },
   },
   {

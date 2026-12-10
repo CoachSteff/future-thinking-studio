@@ -5,6 +5,8 @@ export default defineMessages({
   nl: {
     'present.progress': 'Stap {n} van {total}',
     'present.complete': 'Het volledige causaal lusdiagram',
+    'present.signposts': 'Vroege signalen',
+    'present.signposts.note': 'Waaraan merk je welke toekomst eraan komt? De tekens om in de gaten te houden, per scenario.',
     'present.complete.note': '{n, plural, =0 {Alle variabelen en causale relaties samen.} one {Alle variabelen en causale relaties samen, met # feedbacklus.} other {Alle variabelen en causale relaties samen, met # feedbacklussen.}}',
     'present.prev': 'Vorige stap',
     'present.next': 'Volgende stap',
@@ -38,6 +40,8 @@ export default defineMessages({
   en: {
     'present.progress': 'Step {n} of {total}',
     'present.complete': 'The complete causal loop diagram',
+    'present.signposts': 'Signposts',
+    'present.signposts.note': 'How will you know which future is arriving? The signs to watch for, per scenario.',
     'present.complete.note': '{n, plural, =0 {All variables and causal links together.} one {All variables and causal links together, with # feedback loop.} other {All variables and causal links together, with # feedback loops.}}',
     'present.prev': 'Previous step',
     'present.next': 'Next step',
@@ -71,6 +75,8 @@ export default defineMessages({
   fr: {
     'present.progress': 'Étape {n} sur {total}',
     'present.complete': 'Le diagramme causal complet',
+    'present.signposts': 'Signaux précurseurs',
+    'present.signposts.note': 'Comment saurez-vous quel futur arrive ? Les signes à surveiller, par scénario.',
     'present.complete.note': '{n, plural, =0 {Toutes les variables et tous les liens causaux ensemble.} one {Toutes les variables et tous les liens causaux ensemble, avec # boucle de rétroaction.} other {Toutes les variables et tous les liens causaux ensemble, avec # boucles de rétroaction.}}',
     'present.prev': 'Étape précédente',
     'present.next': 'Étape suivante',

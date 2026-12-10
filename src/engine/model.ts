@@ -4,11 +4,13 @@ import {
   type CriticalUncertainty,
   type Factor,
   type FactorTint,
+  MAX_SIGNPOSTS,
   QUADRANTS,
   type Scenario,
   type ScenarioMatrix,
   type ScenarioModel,
   type ScenarioOverride,
+  type Signpost,
   type WalkthroughStep,
 } from './types';
 import { MAX_FORMULA } from './formula';
@@ -89,10 +91,25 @@ function matrix(m: unknown, value: ToValue): ScenarioMatrix | undefined {
   const scenarios = Object.fromEntries(
     QUADRANTS.map((q) => {
       const c = isObj(qs[q]) ? qs[q] : {};
-      return [q, { name: text(c.name, '', 120), narrative: text(c.narrative, '') }];
+      const signposts = Array.isArray(c.signposts) ? c.signposts.slice(0, MAX_SIGNPOSTS).flatMap((s) => signpost(s)) : [];
+      return [q, { name: text(c.name, '', 120), narrative: text(c.narrative, ''), ...(signposts.length ? { signposts } : {}) }];
     }),
   ) as ScenarioMatrix['scenarios'];
   return { x, y, scenarios };
+}
+
+export const MAX_SIGNPOST = 200;
+
+/** A signpost from outside: its text, and a variable only together with a direction and a finite threshold. */
+function signpost(s: unknown): Signpost[] {
+  if (!isObj(s)) return [];
+  const out: Signpost = { text: text(s.text, '', MAX_SIGNPOST) };
+  if (typeof s.factorId === 'string' && !UNSAFE_KEYS.has(s.factorId) && finite(s.threshold)) {
+    out.factorId = s.factorId;
+    out.direction = s.direction === 'below' ? 'below' : 'above';
+    out.threshold = s.threshold;
+  }
+  return [out];
 }
 
 /**
@@ -107,9 +124,23 @@ export function tidyReferences(model: ScenarioModel): ScenarioModel {
   const m = model.scenarioMatrix;
   const matrixOk = m && m.x.factorId !== m.y.factorId && isExo(m.x.factorId) && isExo(m.y.factorId);
   const { scenarioMatrix: _drop, ...rest } = model;
+  // A signpost keeps its text when its variable goes; only the tie to the variable is dropped.
+  const dangling = (sp: Signpost) => sp.factorId !== undefined && !byId.has(sp.factorId);
+  const matrix =
+    m && QUADRANTS.some((q) => m.scenarios[q].signposts?.some(dangling))
+      ? {
+          ...m,
+          scenarios: Object.fromEntries(
+            QUADRANTS.map((q) => {
+              const c = m.scenarios[q];
+              return [q, c.signposts ? { ...c, signposts: c.signposts.map((sp) => (dangling(sp) ? { text: sp.text } : sp)) } : c];
+            }),
+          ) as ScenarioMatrix['scenarios'],
+        }
+      : m;
   return {
     ...rest,
-    ...(matrixOk ? { scenarioMatrix: m } : {}),
+    ...(matrixOk ? { scenarioMatrix: matrix } : {}),
     scenarios: model.scenarios.map((s) => ({
       ...s,
       overrides: Object.fromEntries(Object.entries(s.overrides).filter(([id]) => isLever(id))),
