@@ -1,17 +1,15 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 127
+next_id: 128
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-126 Give driving forces a step of their own in the sidebar, with a large radar  `P2`
-- Added: 2026-12-10 · source: Steff, after v0.20.0 ("put the radar on the same level as the Scenarios and Windtunnel tabs"); supersedes the framing-panel placement of B-117
-- Done when: (1) a new model step Driving forces (NL Drijvende krachten, FR Forces motrices), id `forces`, sits in the sidebar before Models and opens at `#/forces`; (2) it shows a large STEEP radar beside the forces list from 1024 px wide, stacked on narrower screens, with all B-117 editing (add, edit, delete, select synced between list and radar, Place on map, which switches to Models); (3) Your model in the side panel no longer holds the editor: one line shows how many forces there are and opens the step; (4) the step has a help topic, and docs/studio-guide.md and the assistant's step navigation know it; (5) the B-117 browser check, adapted, passes on desktop 1440x900 (mouse and keyboard), iPad 820x1180 touch and iPhone 402 pt portrait, EN/NL/FR, with screenshots; (6) `npm test`, `npx tsc -b`, `npm run build` pass; share codes unchanged (`qr.test.ts`, starter-codes.json).
-- Started: 2026-12-10
-- Sprint: 261210-snug-summit · worker: 261210-fleet-bay · attempt: 1
 ## Ready
+### B-127 Tell Economic and Environmental apart on the forces radar  `P2`
+- Added: 2026-12-10 · source: lead review of B-126 (both sectors are labelled "E" on the radar; only the legend below tells them apart)
+- Done when: on the Driving forces step every radar sector carries a label that identifies it on its own (full sector name, or an abbreviation that differs per sector, e.g. Ec / En) in EN, NL and FR, readable at 1440x900, iPad 820x1180 and phone 402x874 without overlapping the circle or each other (rect check in the browser); the legend matches; `npm test`, `npx tsc -b`, `npm run build` pass.
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
@@ -133,6 +131,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-126 Give driving forces a step of their own in the sidebar, with a large radar  `P2`
+- Done: 2026-12-10 · evidence: step `forces` before Models at #/forces (src/steps/ForcesStep.tsx), large radar beside the list from 1024 px, stacked below; Your model shows a one-line summary that opens the step; help topic, go_to and studio-guide updated; store fix so a step switch keeps the new selection; notes/b126/check.mjs 204/204 re-run by lead on merged main (desktop mouse + keyboard, iPad touch, phone 402x874, EN/NL/FR); npm test 560/560, tsc clean, build ok; fixtures unchanged · commit cf8da0a, merge 40ed398
 ### B-116 Give every scenario its signposts: the early signs that this future is arriving  `P2`
 - Done: 2026-12-10 · evidence: 0-5 signposts per matrix scenario, optional variable + rising above/falling below + threshold, sixth blocked; src/lib/signposts.test.ts round-trips share code, model file and browser save, plus a lead-added test with forces beside them; v0.8.0 and starter codes decode, starter-codes.json unchanged, qr.test passes (tightest margin 101); card, enlarged view and new Presentation slide; add_signpost/remove_signpost, coverage + reference size tests pass; notes/b116/check.mjs re-run by lead on merged main: iPad NL (44 px targets) and desktop FR; npm test 559/559, tsc clean, build ok · commit 2d2bcb8, merge cc6a259
 - Notes: signposts belong to the four matrix futures, not to model.scenarios (strategies); iPad portrait card field cuts long signposts (full text in enlarged view and Presentation); the PDF export still covers map slides only.
