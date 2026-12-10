@@ -27,7 +27,8 @@ last_groomed: 2026-11-30
 - Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: 2026-12-10 add it as a third item `[data-present-export-item=carousel]` in the Export menu (ExportMenu in PresentStep.tsx, v0.22.0); reuse pdfSlides/pdfCredit drawing; Steff checks one real LinkedIn upload before it closes.
 - Started: 2026-12-10
-- Sprint: 261210-awake-glade · worker: 261210-copper-deer · attempt: 1
+- Sprint: 261210-awake-glade · worker: 261210-copper-deer · attempt: 2
+- Notes: 2026-12-10 attempt 2 (Steff: bring it in line with the slide-designer house style): flat #393939, top bar, Fraunces Black Italic caps headlines with one accent word, Inter body #C9C5BD, blue kickers, grid test, CoachSteff logo and CoachSteff.live pill; OFL fonts vendored (Grenadine/Aptos cannot ship in the AGPL repo); merged (abfe4d8), main 698/698, b133 34/34, CHECK_BREAK exit 1. Still waiting on Steff's upload.
 - Notes: 2026-12-10 all criteria but the upload verified by the lead on merged main (commit d74494f merged): Export menu item carousel, 810x1012.5 pt pages (4:5), cover first, credit last and on every page, 3..20 pages for every starter EN/NL/FR (agency 18), body >= 24 pt and <= 30 words (unit test), `scripts/checks/b133.mjs` 33/33, CHECK_BREAK exit 1, `npm test` 696/696, tsc, build; b134/b135/b143 re-run green. Waiting on: Steff, one real LinkedIn upload of notes/b133/en-agency-growth-burnout-carousel.pdf in the b133 worktree. Known limit: diagram card labels about 15 px at 1080 wide.
 ## Ready
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
