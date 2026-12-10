@@ -74,7 +74,7 @@ already have one.
 
 - B-114: tests find a starter with `starterById(id)` (src/templates/byId.ts), never by position: src/templates/starterOrder.test.ts.
 - B-114: every link field that changes a run or a loop is in `behaviourKey` / `loopsKey`: src/lib/modelKeys.test.ts.
-- B-114: Space-to-play leaves a focused `[data-push]` button alone: src/steps/spaceToPlay.test.ts.
+- B-114, B-136: Space-to-play leaves every focused control (`isOnControl` in src/lib/keys.ts) alone: src/steps/spaceToPlay.test.ts; real keys in scripts/checks/b136.mjs.
 - B-114: a variable stuck because it starts at exactly 0 is named in the message: src/templates/starters.behaviour.test.ts.
 - B-035: every store method is mapped in src/lib/actions.test.ts.
 - B-102: every assistant action is in a GROUPS entry of src/lib/assistantReference.ts.
