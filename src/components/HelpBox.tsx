@@ -13,7 +13,7 @@ export function HelpBox({ topic, hint, className = '' }: { topic: string; hint?:
         <CircleHelp className="size-3.5 shrink-0 text-brand" aria-hidden />
         {t(`help.${topic}.title` as MessageKey)}
       </p>
-      <p className="m-0 mt-1 text-xs leading-relaxed text-fg-soft">{t(`help.${topic}` as MessageKey)}</p>
+      <p className="m-0 mt-1 whitespace-pre-line text-xs leading-relaxed text-fg-soft">{t(`help.${topic}` as MessageKey)}</p>
       {hint && <p className="m-0 mt-2 text-xs leading-relaxed text-fg-faint">{hint}</p>}
     </div>
   );

@@ -60,4 +60,12 @@ describe('Side panel help', () => {
     expect(selectionTopic(model, null, loops)).toBeNull();
     for (const topic of [...Object.values(expected), 'link.same', 'link.opposite', 'loop.R', 'loop.B', 'item.note']) explained(topic);
   });
+
+  it('teaches the rules of a good scenario set in at most six short lines', () => {
+    for (const [lang, cat] of catalogues) {
+      const lines = ['step.futures', 'scenario.quadrant'].flatMap((topic) => cat[`help.${topic}`].split('\n'));
+      expect(lines.length, lang).toBeLessThanOrEqual(6);
+      for (const line of lines) expect(line.length, `${lang}: ${line}`).toBeLessThanOrEqual(140);
+    }
+  });
 });
