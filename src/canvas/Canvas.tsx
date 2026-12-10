@@ -70,6 +70,8 @@ interface Props {
   reserveRight?: number;
   /** Feedback loops step: links drawn in a loop colour, everything else dimmed. */
   highlight?: { links: Map<string, string>; factors: Set<string> };
+  /** Present mode, while a loop plays: the one highlighted arrow lit up right now. */
+  lit?: string;
   /** Standard loop identifiers (circular arrow with R1, B1) drawn inside the loops. */
   markers?: LoopMarker[];
   /** Present mode: variables not revealed yet. They keep their place, so the layout never jumps. */
@@ -817,13 +819,19 @@ export function Canvas(props: Props) {
             const dimmed = props.highlight !== undefined && !hl;
             const stroke = selected ? 'var(--color-signature)' : (hl ?? 'var(--color-ink-soft)');
             const sig = signals ? Math.min(1, Math.abs(signals[l.id] ?? 0) / maxSignal) : 0;
-            const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0);
+            const lit = props.lit === l.id;
+            const width = 1.8 + sig * 1.8 + (hl ? 0.9 : 0) + (lit ? 2.6 : 0);
             const deg = (geo.arrowAngleRad * 180) / Math.PI;
             const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
             const held = gesture.current?.kind === 'curve' && gesture.current.id === l.id;
             const showHandle = edit && (selected || held || hoverLink === l.id);
             return (
-              <g key={l.id} data-link-visual={l.id} opacity={dimmed ? 0.2 : 1}>
+              <g
+                key={l.id}
+                data-link-visual={l.id}
+                data-lit={lit ? '' : undefined}
+                opacity={dimmed ? 0.2 : props.lit !== undefined && hl && !lit ? 0.45 : 1}
+              >
                 <path
                   d={geo.pathD}
                   fill="none"
