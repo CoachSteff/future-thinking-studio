@@ -106,3 +106,38 @@ describe('presentation PDF credit', () => {
     }
   });
 });
+
+describe('presentation PDF slides (B-129)', () => {
+  it.each(LOCALES)('has one page per slide, each with its title in order and the credit (%s)', async (locale) => {
+    rec.texts.length = rec.diagrams.length = rec.credits.length = 0;
+    useLocale.setState({ locale });
+    const { normalizeModel } = await import('../engine/model');
+    const { localizeStarter } = await import('../templates/translations');
+    const { formatterFor } = await import('../i18n/format');
+    const { presentationData, presentationSlides } = await import('./presentationSlides');
+    const { winAnsi } = await import('./pdfText');
+    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES.find((m) => m.meta.id === 'agency-growth-burnout')!, locale))!;
+    const m = base.scenarioMatrix!;
+    const model = {
+      ...base,
+      forces: [{ id: 'f1', name: 'AI', category: 'technological' as const, kind: 'uncertainty' as const, impact: 5 }],
+      scenarioMatrix: { ...m, scenarios: { ...m.scenarios, q1: { ...m.scenarios.q1, signposts: [{ text: 'Rates fall' }] } } },
+    };
+    const t = (k: Parameters<typeof translate>[1], p?: Parameters<typeof translate>[2]) => translate(locale, k, p);
+    const fmt = formatterFor(locale);
+    const data = presentationData(model);
+    const slides = presentationSlides(model, data, t, fmt);
+    expect(new Set(slides.map((s) => s.kind))).toEqual(new Set(['forces', 'build', 'map', 'loop', 'run', 'futures', 'signposts', 'tunnel', 'conclusion']));
+    const { downloadPresentationPdf } = await import('./exportPdf');
+    await downloadPresentationPdf(model, slides, (n, of) => `${n}/${of}`, { data, t, fmt });
+    expect(rec.credits.map((c) => c.page)).toEqual(slides.map((_, i) => i + 1));
+    // Diagrams only on the diagram slides.
+    expect(rec.diagrams.map((d) => d.page)).toEqual(slides.flatMap((s, i) => (['build', 'map', 'loop'].includes(s.kind) ? [i + 1] : [])));
+    for (const [i, s] of slides.entries()) {
+      const page = rec.texts.filter((x) => x.page === i + 1).map((x) => x.text.replace(/\n/g, ' ')).join(' ');
+      expect(page).toContain(winAnsi(s.title));
+    }
+    const last = rec.texts.filter((x) => x.page === slides.length).map((x) => x.text.replace(/\n/g, ' ')).join(' ');
+    for (const p of slides.at(-1)!.points!) expect(last).toContain(winAnsi(p).split(' ').slice(0, 4).join(' '));
+  });
+});

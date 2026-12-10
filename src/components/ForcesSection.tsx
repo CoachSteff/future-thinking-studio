@@ -186,6 +186,21 @@ export function ForcesSummary() {
   );
 }
 
+/** The radar on its own, read only: the Presentation's driving-forces slide (B-129). */
+export function ForcesRadar({ forces }: { forces: DrivingForce[] }) {
+  const { t } = useT();
+  return (
+    <Radar
+      forces={forces}
+      selected={null}
+      onSelect={() => undefined}
+      label={(f) => f.name.trim() || t('forces.unnamed')}
+      kindLabel={(k) => t(`forces.kind.${k}`)}
+      catLabel={(c) => t(`forces.category.${c}` as MessageKey)}
+    />
+  );
+}
+
 /** The radar's width in CSS pixels from which its sectors carry their full names. */
 const FULL_NAMES_FROM = 500;
 

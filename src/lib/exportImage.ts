@@ -69,8 +69,11 @@ export function modelToSvg(
   notation: PolarityNotation = 'sd',
   style: ExportStyle = DEFAULT_EXPORT_STYLE,
   date = new Date().toISOString().slice(0, 10),
-  /** `hidden` leaves variables (and their arrows and loops) out while the frame stays that of the whole diagram. */
-  opts: { hidden?: Set<string>; title?: boolean } = {},
+  /**
+   * `hidden` leaves variables (and their arrows and loops) out while the frame stays that of the whole diagram;
+   * `loop` draws that feedback loop in its colour and dims the rest, as the map does when a loop is selected.
+   */
+  opts: { hidden?: Set<string>; title?: boolean; loop?: string } = {},
 ): { svg: string; width: number; height: number } {
   const hidden = opts.hidden ?? new Set<string>();
   const showTitle = opts.title ?? true;
@@ -84,10 +87,10 @@ export function modelToSvg(
     const lp = ports.get(l.id);
     return s && t && lp ? [{ l, geo: arcGeometry(l, s, t, lp) }] : [];
   });
-  const markers = engineFor(model)
-    .loops(model)
-    .filter((loop) => loop.factorIds.every((id) => !hidden.has(id)))
-    .flatMap((loop) => loopMarker(model, loop) ?? []);
+  const loops = engineFor(model).loops(model);
+  const markers = loops.filter((loop) => loop.factorIds.every((id) => !hidden.has(id))).flatMap((loop) => loopMarker(model, loop) ?? []);
+  const lit = opts.loop ? loops.find((l) => l.key === opts.loop) : undefined;
+  const dim = (on: boolean) => (lit && !on ? ' opacity="0.3"' : '');
   const notes = (model.notes ?? []).map((note) => {
     const lines = wrapText(plain(note.text), Math.max(12, Math.floor((note.width - 24) / 6.6)), 12);
     return { note, lines, height: 16 + lines.length * 17 };
@@ -143,7 +146,7 @@ export function modelToSvg(
     const { x, y } = f.position;
     const lines = wrapText(f.label, 21, 2);
     out.push(
-      `<g data-factor="${esc(f.id)}">`,
+      `<g data-factor="${esc(f.id)}"${dim(lit?.factorIds.includes(f.id) ?? true)}>`,
       `<rect x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="14" fill="${tint?.fill ?? C.surface}" stroke="${tint?.line ?? C.border}"${shadow}/>`,
       ...lines.map(
         (line, i) =>
@@ -157,9 +160,10 @@ export function modelToSvg(
     if (hidden.has(l.source) || hidden.has(l.target)) continue;
     const deg = (geo.arrowAngleRad * 180) / Math.PI;
     const marks = l.delay === 'instant' ? 0 : l.delay === 'short' ? 2 : 3;
+    const inLoop = lit?.linkIds.includes(l.id) ?? false;
     out.push(
-      `<g data-link="${esc(l.id)}">`,
-      `<path d="${geo.pathD}" fill="none" stroke="${C.inkSoft}" stroke-width="1.8" stroke-linecap="round"${l.polarity === -1 ? ' stroke-dasharray="7 5"' : ''}/>`,
+      `<g data-link="${esc(l.id)}"${dim(inLoop)}>`,
+      `<path d="${geo.pathD}" fill="none" stroke="${inLoop ? C[lit!.type] : C.inkSoft}" stroke-width="${inLoop ? 3.2 : 1.8}" stroke-linecap="round"${l.polarity === -1 ? ' stroke-dasharray="7 5"' : ''}/>`,
       l.limit
         ? `<line x1="-2" y1="-8" x2="-2" y2="8" stroke="${C.inkSoft}" stroke-width="3.2" stroke-linecap="round" transform="translate(${n(geo.end.x)} ${n(geo.end.y)}) rotate(${n(deg)})"/>`
         : `<polygon points="0,0 -11,-5.5 -11,5.5" fill="${C.inkSoft}" transform="translate(${n(geo.end.x)} ${n(geo.end.y)}) rotate(${n(deg)})"/>`,
@@ -179,7 +183,7 @@ export function modelToSvg(
     );
   }
 
-  for (const m of markers) out.push(markerSvg(m, C));
+  for (const m of markers) out.push(lit && m.key !== lit.key ? `<g opacity="0.3">${markerSvg(m, C)}</g>` : markerSvg(m, C));
   if (style.copyright)
     out.push(
       `<text data-copyright="" x="${n(minX + width - PAD)}" y="${n(maxY + FOOT_H - 16)}" text-anchor="end" font-size="11" fill="${C.inkFaint}">${esc(COPYRIGHT)}</text>`,
