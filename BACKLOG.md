@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-128 Switch the assistant conversation when another model is opened from the sidebar  `P1`
-- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: (1) chat on model A, open model B from the sidebar's recent list: the assistant panel shows B's conversation (empty if B has none) without a reload; back to A shows A's conversation; the same via Projects and after a reload; (2) a reply still in flight when the switch happens lands in A's conversation, never in B's; (3) a hosted unit or browser test covers the sidebar switch and the in-flight case, and fails on hosted main before the fix (shown once); (4) hosted `npm test`, `npx tsc -b`, `npm run build` pass; (5) browser-checked on the mock (`?mock=assistant`) with a short write-up of the root cause.
-- Notes: B-022 keys the conversation per model id (hosted `src/components/chatMemory.ts`), but the panel apparently does not follow a model switch made in the sidebar; first find why it keeps the old conversation.
-- Started: 2026-12-10
-- Sprint: 261210-bold-falcon · worker: 261210-eager-cascade · attempt: 1
 ### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: (1) one pure function builds the slide list from the model and its runs, and the Presentation, the Steps panel and the PDF export all use it, so their order cannot drift; (2) the order is: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, the wind-tunnel results, and a closing Conclusion slide; (3) the Conclusion is built only from the model's own data (key loops, futures, the strategies that held up in the wind tunnel), no invented text; (4) a step with no content (no forces, no loops, no matrix, no wind-tunnel run) is skipped, not shown empty: unit tests cover the agency starter and a blank model; (5) the PDF's page count equals the slide count and `pdf-tool` text extraction finds the slide titles in order (this also closes B-125); (6) NL/EN/FR; (7) `npm test`, `npx tsc -b`, `npm run build` pass; (8) browser-checked on the agency starter in EN and NL with screenshots of each slide kind.
@@ -160,6 +154,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-128 Switch the assistant conversation when another model is opened from the sidebar  `P1`
+- Done: 2026-12-10 · evidence: root cause: a model switch during a pending reply moved the open conversation to the new model (chatMemory.ts); each question now keeps its conversation id. (1) repro notes/b128/repro.mjs re-run by lead on ?mock=assistant: sidebar, Projects and reload each show the right conversation, B empty; (2)+(3) new src/components/chatSwitch.test.ts 5 cases, 2 fail against hosted main's chatMemory/AssistantAside (lead re-ran), all pass on b128; (4) hosted npm test 142/142, tsc clean, build OK (run in a /tmp mirror, since the worktree's symlinked node_modules trips Vite's fs allow list) · hosted commit 48d6610, merged locally into hosted main, not pushed
 ### B-131 Put Enlarge and Reset as icons at the top right of the simulation panel, Start to their left  `P2`
 - Done: 2026-12-10 · evidence: notes/b131/check.mjs (worktree future-thinking-studio-b131) re-run by lead: 98 PASS, 0 FAIL, exit 0 on desktop+iPad EN/NL and desktop FR, exits 1 on failure; covers 28 px icons equal to side-panel icons, NL/EN/FR names+tooltips, Start left of Enlarge+Reset and tab order, no labelled button, 44 px iPad targets, play/pause/reset/enlarge, focus back to Enlarge on Escape and Back, [data-enlarge] kept; npm test 561/561, tsc clean, build OK · commit ed40dfc
 ### B-132 Credit the studio on every exported presentation  `P2`
