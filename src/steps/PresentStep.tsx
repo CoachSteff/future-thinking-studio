@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, Download, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
@@ -15,6 +15,8 @@ import { IDLE, LOOP_STEP_MS, type Playback, playFrames, RUN_TICK_MS, tick, toggl
 import { timeAxisLabel, timeReading } from '../lib/timeReading';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
+import { fileName, save } from '../lib/exportImage';
+import { videoScript } from '../lib/videoScript';
 import { usePresentSlide } from '../lib/view';
 
 const DIAGRAM: Slide['kind'][] = ['build', 'map', 'loop'];
@@ -207,17 +209,13 @@ export function PresentStep() {
               <ChevronRight className="size-5" aria-hidden />
             </button>
             {!presenting && (
-              <button
-                type="button"
-                onClick={() => void downloadPdf()}
-                disabled={saving}
-                title={t('present.pdf')}
-                aria-label={t('present.pdf')}
-                data-present-pdf=""
-                className="ml-2 flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg disabled:opacity-35"
-              >
-                <FileDown className="size-4" aria-hidden />
-              </button>
+              <ExportMenu
+                saving={saving}
+                onPdf={() => void downloadPdf()}
+                onScript={() =>
+                  save(new Blob([videoScript(slides, model, { data, t, fmt })], { type: 'text/markdown;charset=utf-8' }), fileName(model, 'md'))
+                }
+              />
             )}
             <button
               type="button"
@@ -237,6 +235,84 @@ export function PresentStep() {
         </div>
         {!presenting && <HelpBox topic="step.present" hint={t('present.keys')} className="-mx-5 -mb-4 mt-3 lg:-mx-8" />}
       </section>
+    </div>
+  );
+}
+
+/**
+ * The Presentation's downloads, one Export button (B-134): a menu that opens above it and works from the keyboard
+ * (arrows, Home, End, Enter or Space, Escape back to the button). Its keys stay inside the menu, so the arrows do
+ * not also change slide.
+ */
+function ExportMenu({ saving, onPdf, onScript }: { saving: boolean; onPdf: () => void; onScript: () => void }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const items = () => [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+
+  useEffect(() => {
+    if (!open) return;
+    items()[0]?.focus();
+    const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [open]);
+
+  const choose = (action: () => void) => {
+    setOpen(false);
+    button.current?.focus();
+    action();
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) return;
+    const list = items();
+    const i = list.indexOf(document.activeElement as HTMLButtonElement);
+    const move: Record<string, number> = { ArrowDown: (i + 1) % list.length, ArrowUp: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1 };
+    if (e.key in move) list[move[e.key]]?.focus();
+    else if (e.key === 'Escape' || e.key === 'Tab') {
+      setOpen(false);
+      if (e.key === 'Escape') button.current?.focus();
+      if (e.key === 'Tab') return;
+    } else if ((e.key === ' ' || e.key === 'Enter') && i >= 0) list[i].click();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const item = 'flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt focus:bg-canvas-alt focus:outline-none';
+  return (
+    <div ref={root} className="relative ml-2" onKeyDown={onKeyDown}>
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        disabled={saving}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        title={t('present.export')}
+        aria-label={t('present.export')}
+        data-present-export=""
+        className="flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg disabled:opacity-35"
+      >
+        <Download className="size-4" aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={t('present.export')}
+          className="absolute bottom-full right-0 z-30 mb-1.5 w-max min-w-56 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]"
+        >
+          <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onPdf)} data-present-export-item="pdf" data-present-pdf="">
+            <FileDown className="size-4 text-fg-soft" aria-hidden />
+            {t('present.pdf')}
+          </button>
+          <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onScript)} data-present-export-item="script">
+            <Clapperboard className="size-4 text-fg-soft" aria-hidden />
+            {t('present.script')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
