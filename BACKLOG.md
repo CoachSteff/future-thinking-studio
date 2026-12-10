@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 137
+next_id: 141
 last_groomed: 2026-11-30
 ---
 
@@ -20,6 +20,10 @@ last_groomed: 2026-11-30
 ### B-135 Export the presentation as a standalone HTML page  `P3`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: the Presentation step offers "HTML", which downloads one self-contained .html file (inline CSS/JS/SVG, no network requests) that opens offline in Chrome and Safari and pages through the B-129 story with the keyboard and on touch, including the B-130 play animations, with the B-132 credit; a test checks the file has no external URLs; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-110 Bring the user guide up to studio v0.21.0, README version included  `P2`
+- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (README says 0.13.0); widened 2026-12-10 by Steff ("update the documentation"), session 261210-lively-orbit
+- Done when: the guide (future-thinking-studio-docs, English) describes every participant-facing change since v0.13.0 that it does not cover yet, at least: the Driving forces step and radar (B-117, B-126, B-127), signposts per scenario (B-116), the resting-loop hint (B-108), the time reading in the chart (B-111), limit cues with No limits (B-112), Enlarge/Reset icons (B-131) and the presentation's slide list, PDF and credit (B-129, B-132), each with a screenshot from the released studio; README names the released studio version; `npm run build` in the docs repo passes; every image link resolves.
+- Notes: run after B-137 so the guide names the released version; B-123 and B-124 (method chapter, facilitator's plan) stay separate items.
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
@@ -88,6 +92,14 @@ last_groomed: 2026-11-30
 - Done when: with keyboard focus on any button or form control in the simulation panel (Enlarge, Reset, Start, range options, Push), Space activates that control and does not toggle play; with focus elsewhere in the panel Space still toggles play; a check script asserts both and exits 1 on failure; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: the panel's global Space-to-play calls preventDefault and today skips only `[data-push]`.
 ## Open
+### B-140 Let an external AI agent work on a studio model over MCP  `P2`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: (not yet defined)
+- Checked: 2026-12-10, new. The studio already has one action API shared by the interface and the hosted assistant (B-0xx, studio v0.6.0), so an MCP server could expose those actions. Open questions for the criteria: which edition (open source local, hosted with a coachsteff.live login, or both), how an agent is authorised and limited (beta members only?), and whether it writes to My models or only to a shared model code.
+### B-139 Invite members without beta to request access to the advanced features (hosted edition)  `P2`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: (not yet defined) — draft: a signed-in member without active beta sees a dismissible banner or popup "Request beta access for advanced features" (NL/EN/FR) that names what beta adds (assistant, export styling) and sends a request in one step; it never shows to a member with active beta or after dismissal (remembered per member); a check script asserts both and exits 1 on failure; hosted `npm test`, `npx tsc -b`, `npm run build` pass.
+- Checked: 2026-12-10. Today the hosted edition only has the invite-code field in Settings (`hosted.beta.*`) and the Beta badge. Open question: where does a request go (an e-mail to Steff, a form on coachsteff.live, a SiteBridge endpoint that queues it for `app-beta --grant`), and banner or popup.
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
 - Done when: (not yet defined)
@@ -96,10 +108,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
 - Done when: at 820×1180 in Automatic range the full end reading for Word of mouth is available without clipping; at 1280×800 in the enlarged Dutch agency chart a participant can read “Werkdruk van het team” in full without closing the chart. If space requires shortening, the full label and reading must be reachable by touch and keyboard as well as mouse.
 - Checked: 2026-12-06, live Yab review 261206-silver-flood: Dutch agency chart showed “Werkdruk van he…” even when enlarged; Timeline shortens names over 16 characters. Original 820×1180 clipping reported 2026-12-04, not retested today.
-### B-110 Bring the guide README's studio version up to date  `P3`
-- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (future-thinking-studio-docs README says 0.13.0, studio is 0.19.0)
-- Done when: (not yet defined)
-- Checked: 2026-12-04.
 ### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
 - Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
@@ -129,6 +137,16 @@ last_groomed: 2026-11-30
 - Checked: 2026-12-10. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
 
 ## Blocked
+### B-137 Release studio v0.21.0 (open source)  `P1`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: package.json says 0.21.0 with a PROGRESS.md entry; on that commit `npm test`, `npx tsc -b` and `npm run build` pass; tag v0.21.0 and main are pushed to origin (`git log origin/main..main` empty) and GitHub shows the tag.
+- Notes: main is 20 commits ahead of origin (B-108..B-132 sprint work after v0.20.1, incl. B-113 checks); re-run scripts/checks on the release commit.
+- Waiting on: Steff, go to tag and push v0.21.0.
+### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
+- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
+- Done when: future-thinking-studio-hosted pins `future-thinking-studio#v0.21.0`; hosted `npm test`, `npx tsc -b`, `npm run build` and `npm audit` pass; hosted main (incl. B-128, 2 commits ahead today) is pushed; the live bundle contains a v0.21.0-only string (for example the presentation credit) and the live site loads with 0 console errors.
+- Notes: needs B-137 first.
+- Waiting on: Steff, go to deploy live after B-137.
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
