@@ -155,7 +155,7 @@ export function Inspector() {
           {framing && <ModelPanel />}
           {framing && <LoopOverview loops={loops} />}
         </div>
-        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : undefined} className={`max-h-[40%] shrink-0 ${framing ? 'max-sm:max-h-[25%]' : 'max-lg:max-h-[30%]'}`} />
+        <HelpBox topic={topic} hint={topic === 'step.map' ? t(touch ? 'map.hint.touch' : 'map.hint') : factor && !help ? t('help.factor.test') : undefined} className={`max-h-[40%] shrink-0 ${framing ? 'max-sm:max-h-[25%]' : 'max-lg:max-h-[30%]'}`} />
     </aside>
     </>
   );

@@ -20,7 +20,8 @@ export default defineMessages({
     'help.frame.description': 'Een korte samenvatting van wat het model laat zien. Handig voor wie het model later opent of via een link krijgt.',
 
     'help.factor.name.title': 'Naam van de variabele',
-    'help.factor.name': 'Een goede variabele is een grootheid die kan stijgen of dalen: "werkdruk", "klantvertrouwen", "kasbuffer". Vermijd acties of gebeurtenissen zoals "meer verkopen"; noem liever wat er verandert.',
+    'help.factor.name': 'Een variabele is iets dat kan stijgen of dalen. Test de naam door er "stijgt" of "daalt" achter te zetten: "de budgetten van klanten stijgen" klopt, "de fusie stijgt" slaat nergens op. Een fusie is een gebeurtenis, en gebeurtenissen horen in het verhaal van een scenario of bij zijn vroege signalen, niet op het canvas. Noem liever wat de gebeurtenis verandert, zoals "werkdruk" of "klantvertrouwen".',
+    'help.factor.test': 'Naamtest: een variabele kan stijgen of dalen. "De budgetten van klanten stijgen" klopt, "de fusie stijgt" niet: een fusie is een gebeurtenis. Zet gebeurtenissen in het verhaal van een scenario of bij zijn vroege signalen, niet op het canvas.',
     'help.factor.role.title': 'Type variabele',
     'help.factor.role': 'Het type bepaalt waar de waarde van een variabele vandaan komt: uit het systeem zelf (endogeen), van buiten het systeem (exogeen), of uit een keuze die je zelf maakt (beleidsvariabele).',
     'help.role.dynamic.title': 'Endogene variabele',
@@ -124,7 +125,8 @@ export default defineMessages({
     'help.frame.description': 'A short summary of what the model shows. Useful for anyone who opens the model later or receives it through a link.',
 
     'help.factor.name.title': 'Variable name',
-    'help.factor.name': 'A good variable is a quantity that can rise or fall: "workload", "customer trust", "cash cushion". Avoid actions or events such as "sell more"; name what changes instead.',
+    'help.factor.name': 'A variable is something that can go up or down. Test the name by putting "an increase in" in front of it: "an increase in client budgets" makes sense, "an increase in the merger" does not. A merger is an event, and events belong in a scenario’s story or in its signposts, not on the canvas. Name what the event changes instead, such as "workload" or "customer trust".',
+    'help.factor.test': 'Name test: a variable can go up or down. "An increase in client budgets" makes sense; "an increase in the merger" does not, because a merger is an event. Put events in a scenario’s story or its signposts, not on the canvas.',
     'help.factor.role.title': 'Variable type',
     'help.factor.role': 'The type decides where a variable’s value comes from: from the system itself (endogenous), from outside the system (exogenous), or from a choice you make yourself (policy variable).',
     'help.role.dynamic.title': 'Endogenous variable',
@@ -228,7 +230,8 @@ export default defineMessages({
     'help.frame.description': 'Un court résumé de ce que montre le modèle. Utile pour quiconque ouvre le modèle plus tard ou le reçoit par un lien.',
 
     'help.factor.name.title': 'Nom de la variable',
-    'help.factor.name': 'Une bonne variable est une grandeur qui peut augmenter ou diminuer : « charge de travail », « confiance des clients », « coussin de trésorerie ». Évitez les actions ou les événements comme « vendre plus » ; nommez plutôt ce qui change.',
+    'help.factor.name': 'Une variable est quelque chose qui peut augmenter ou diminuer. Testez le nom en le faisant précéder de « une hausse de » : « une hausse des budgets des clients » a du sens, « une hausse de la fusion » n’en a pas. Une fusion est un événement, et les événements ont leur place dans le récit d’un scénario ou parmi ses signaux précurseurs, pas sur le canevas. Nommez plutôt ce que l’événement change, comme « charge de travail » ou « confiance des clients ».',
+    'help.factor.test': 'Test du nom : une variable peut augmenter ou diminuer. « Une hausse des budgets des clients » a du sens ; « une hausse de la fusion » n’en a pas, car une fusion est un événement. Placez les événements dans le récit d’un scénario ou parmi ses signaux précurseurs, pas sur le canevas.',
     'help.factor.role.title': 'Type de variable',
     'help.factor.role': 'Le type décide d’où vient la valeur d’une variable : du système lui-même (endogène), de l’extérieur du système (exogène), ou d’un choix que vous faites vous-même (variable de décision).',
     'help.role.dynamic.title': 'Variable endogène',

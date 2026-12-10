@@ -31,6 +31,16 @@ describe('Side panel help', () => {
     for (const topic of topics) explained(topic);
   });
 
+  it('offers the name test for a selected variable in every language', () => {
+    expect(inspector).toContain("t('help.factor.test')");
+    for (const [lang, cat] of catalogues) {
+      for (const key of ['help.factor.name', 'help.factor.test']) {
+        expect(cat[key], `${lang} ${key}`).toBeTruthy();
+        expect(cat[key], `${lang} ${key} has no em dash`).not.toMatch(/—/);
+      }
+    }
+  });
+
   it('explains every step except Settings when nothing in it is selected', () => {
     expect([...HELP_STEPS].sort()).toEqual(STEPS.map((s) => s.id).filter((id) => id !== 'settings').sort());
     for (const step of HELP_STEPS) explained(`step.${step}`);
