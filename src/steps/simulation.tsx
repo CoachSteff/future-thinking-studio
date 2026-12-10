@@ -29,6 +29,7 @@ const RUN_SECONDS = 12;
 
 const primary =
   'inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-fg hover:text-canvas disabled:opacity-40 disabled:hover:bg-brand disabled:hover:text-white';
+const headerIcon = 'flex size-7 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg';
 const field = 'rounded-[var(--radius-md)] border border-line bg-canvas px-2.5 py-1 text-sm text-fg';
 const secondary =
   'inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-fg-soft transition-colors hover:border-line-strong hover:text-fg disabled:opacity-40';
@@ -230,127 +231,133 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
 
   return (
     <section data-ui className="shrink-0 border-t border-line bg-card px-4 pb-2 pt-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
-          onClick={() => {
-            run.reset();
-            run.setOpen(false);
-          }}
-          title={t('sim.close')}
-          aria-label={t('sim.close')}
-        >
-          <ChevronDown className="size-4" aria-hidden />
-        </button>
-        <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
-        {/* B-105: a word on it from lg up; below that the same pill as an icon, with tooltip and aria-label. */}
-        <button
-          ref={enlargeButton}
-          type="button"
-          data-enlarge
-          className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 py-1.5 text-sm font-semibold text-fg transition-colors hover:bg-canvas-alt max-lg:px-2"
-          onClick={() => setFullScreen(true)}
-          title={t('run.chart.fullscreen')}
-          aria-label={t('run.chart.fullscreen')}
-        >
-          <Maximize2 className="size-3.5" aria-hidden />
-          <span className="hidden lg:inline">{t('run.chart.enlarge')}</span>
-        </button>
-        <Segmented label={t('run.chart.range')}>
-          {(['auto', 'fit', 'full'] as const).map((value) => (
-            <SegmentedOption
-              key={value}
-              pressed={chartRange === value}
-              title={t(`run.chart.${value}Hint`)}
-              onClick={() => setChartRange(value)}
-            >
-              {t(`run.chart.${value}`)}
-            </SegmentedOption>
-          ))}
-        </Segmented>
-        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.chart.noLimitsHint')}>
-          <input type="checkbox" className="accent-[var(--color-brand)]" checked={noLimits} onChange={(e) => setNoLimits(e.target.checked)} />
-          {t('run.chart.noLimits')}
-        </label>
-        {sim.expected && (
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.expected.hint')}>
-            <input
-              type="checkbox"
-              data-expected-toggle
-              className="accent-[var(--color-brand)]"
-              checked={expectedCurve}
-              onChange={(e) => setExpectedCurve(e.target.checked)}
-            />
-            {t('run.expected.toggle')}
-          </label>
-        )}
-        <span className="mr-auto" />
-        {selected ? (
-          <span className="flex items-center gap-1.5">
-            <span className="max-w-36 truncate text-xs font-semibold">{selected.label}</span>
-            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, -NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
-              <Minus className="size-3.5" aria-hidden />
-              {t('run.nudge.less')}
-            </button>
-            <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
-              <Plus className="size-3.5" aria-hidden />
-              {t('run.nudge.more')}
-            </button>
-          </span>
-        ) : (
-          <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
-        )}
-        <PushControl sim={sim} preselectId={pushPick} />
-        <button
-          ref={testButton}
-          type="button"
-          className={secondary}
-          aria-expanded={testing}
-          aria-controls="disturbance-test"
-          onClick={() => (testing ? setTesting(false) : (run.setPlaying(false), setTesting(true)))}
-          title={t('run.test.hint')}
-        >
-          <Zap className="size-3.5" aria-hidden />
-          {t('run.test.open')}
-        </button>
-        {!run.prediction && run.time === 0 && !run.predicting && (
-          <button type="button" className={secondary} onClick={() => run.setPredicting(true)} title={t('run.predict.optional')}>
-            <Lightbulb className="size-3.5" aria-hidden />
-            {t('run.predict.title')}
-          </button>
-        )}
-        <span data-time-reading className="text-xs tabular text-fg-soft">
-          {timeReading(t, model.meta, run.time)}
-        </span>
-        <button type="button" className={secondary} onClick={() => run.setSpeed(run.speed === 1 ? 2 : 1)} title={t('run.speed')}>
-          <span className="tabular">{run.speed}×</span>
-        </button>
-        {random && (
+      {/* B-131: the controls wrap on the left; Start and the header icons keep the top right. */}
+      <div className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <button
             type="button"
-            className={secondary}
-            onClick={() => patchModel({ meta: { ...model.meta, seed: newSeed() } })}
-            title={t('run.newDrawHint')}
+            className="flex size-7 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+            onClick={() => {
+              run.reset();
+              run.setOpen(false);
+            }}
+            title={t('sim.close')}
+            aria-label={t('sim.close')}
           >
-            <Dices className="size-3.5" aria-hidden />
-            {t('run.newDraw')}
+            <ChevronDown className="size-4" aria-hidden />
           </button>
-        )}
-        <button type="button" className={secondary} onClick={run.reset} title={t('run.reset')} aria-label={t('run.reset')}>
-          <RotateCcw className="size-3.5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={primary}
-          onClick={() => {
-            run.setPredicting(false);
-            sim.toggle();
-          }}
-        >
-          {run.playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
-          {run.playing ? t('run.pause') : t('run.play')}
-        </button>
+          <h2 className="m-0 text-sm font-semibold">{t('run.chart.title')}</h2>
+          <Segmented label={t('run.chart.range')}>
+            {(['auto', 'fit', 'full'] as const).map((value) => (
+              <SegmentedOption
+                key={value}
+                pressed={chartRange === value}
+                title={t(`run.chart.${value}Hint`)}
+                onClick={() => setChartRange(value)}
+              >
+                {t(`run.chart.${value}`)}
+              </SegmentedOption>
+            ))}
+          </Segmented>
+          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.chart.noLimitsHint')}>
+            <input type="checkbox" className="accent-[var(--color-brand)]" checked={noLimits} onChange={(e) => setNoLimits(e.target.checked)} />
+            {t('run.chart.noLimits')}
+          </label>
+          {sim.expected && (
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-fg-soft" title={t('run.expected.hint')}>
+              <input
+                type="checkbox"
+                data-expected-toggle
+                className="accent-[var(--color-brand)]"
+                checked={expectedCurve}
+                onChange={(e) => setExpectedCurve(e.target.checked)}
+              />
+              {t('run.expected.toggle')}
+            </label>
+          )}
+          <span className="mr-auto" />
+          {selected ? (
+            <span className="flex items-center gap-1.5">
+              <span className="max-w-36 truncate text-xs font-semibold">{selected.label}</span>
+              <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, -NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
+                <Minus className="size-3.5" aria-hidden />
+                {t('run.nudge.less')}
+              </button>
+              <button type="button" className={secondary} disabled={done} onClick={() => run.nudge(selected.id, NUDGE * scaleOf(selected))} title={t('run.nudge.title')}>
+                <Plus className="size-3.5" aria-hidden />
+                {t('run.nudge.more')}
+              </button>
+            </span>
+          ) : (
+            <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
+          )}
+          <PushControl sim={sim} preselectId={pushPick} />
+          <button
+            ref={testButton}
+            type="button"
+            className={secondary}
+            aria-expanded={testing}
+            aria-controls="disturbance-test"
+            onClick={() => (testing ? setTesting(false) : (run.setPlaying(false), setTesting(true)))}
+            title={t('run.test.hint')}
+          >
+            <Zap className="size-3.5" aria-hidden />
+            {t('run.test.open')}
+          </button>
+          {!run.prediction && run.time === 0 && !run.predicting && (
+            <button type="button" className={secondary} onClick={() => run.setPredicting(true)} title={t('run.predict.optional')}>
+              <Lightbulb className="size-3.5" aria-hidden />
+              {t('run.predict.title')}
+            </button>
+          )}
+          <span data-time-reading className="text-xs tabular text-fg-soft">
+            {timeReading(t, model.meta, run.time)}
+          </span>
+          <button type="button" className={secondary} onClick={() => run.setSpeed(run.speed === 1 ? 2 : 1)} title={t('run.speed')}>
+            <span className="tabular">{run.speed}×</span>
+          </button>
+          {random && (
+            <button
+              type="button"
+              className={secondary}
+              onClick={() => patchModel({ meta: { ...model.meta, seed: newSeed() } })}
+              title={t('run.newDrawHint')}
+            >
+              <Dices className="size-3.5" aria-hidden />
+              {t('run.newDraw')}
+            </button>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            className={primary}
+            onClick={() => {
+              run.setPredicting(false);
+              sim.toggle();
+            }}
+          >
+            {run.playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+            {run.playing ? t('run.pause') : t('run.play')}
+          </button>
+          {/* B-131: icon-only, like the top-right icons of the other panels. */}
+          <span className="flex items-center">
+            <button
+              ref={enlargeButton}
+              type="button"
+              data-enlarge
+              className={headerIcon}
+              onClick={() => setFullScreen(true)}
+              title={t('run.chart.fullscreen')}
+              aria-label={t('run.chart.fullscreen')}
+            >
+              <Maximize2 className="size-4" aria-hidden />
+            </button>
+            <button type="button" data-reset className={headerIcon} onClick={run.reset} title={t('run.reset')} aria-label={t('run.reset')}>
+              <RotateCcw className="size-4" aria-hidden />
+            </button>
+          </span>
+        </div>
       </div>
       {sim.flat && !testing && <FlatHint />}
       {restingLoop && !testing && <RestingHint loop={restingLoop} onShow={() => select({ kind: 'loop', id: restingLoop.key })} />}
