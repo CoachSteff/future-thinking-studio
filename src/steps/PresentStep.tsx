@@ -2,35 +2,21 @@ import { ChevronLeft, ChevronRight, FileDown, Maximize2, Minimize2 } from 'lucid
 import { useEffect, useMemo, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
+import { ForcesRadar } from '../components/ForcesSection';
+import { ratingColor, ratingSymbol } from '../components/Sparkline';
+import { Timeline } from '../components/Timeline';
 import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
-import { type DetectedLoop, QUADRANTS, type ScenarioModel } from '../engine/types';
-import { shownSignposts, SignpostList } from '../components/Signposts';
-import { type MessageKey, type Translate, useT } from '../i18n';
-import { useLoops } from '../lib/modelKeys';
+import { QUADRANTS, type ScenarioModel } from '../engine/types';
+import { SignpostList } from '../components/Signposts';
+import { type MessageKey, useT } from '../i18n';
+import { type PresentationData, presentationData, presentationSlides, type Slide } from '../lib/presentationSlides';
+import { timeAxisLabel } from '../lib/timeReading';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
 import { usePresentSlide } from '../lib/view';
 
-interface Reveal {
-  title: string;
-  note: string;
-  factorIds: string[];
-}
-
-/** Without a prepared walkthrough: build the diagram up feedback loop by feedback loop. */
-function loopByLoop(model: ScenarioModel, loops: DetectedLoop[], t: Translate): Reveal[] {
-  const shown = new Set<string>();
-  return loops.map((l) => {
-    for (const id of l.factorIds) shown.add(id);
-    const type = t(`loops.type.${l.type}` as MessageKey);
-    return {
-      title: l.label ? `${l.code} ${l.label}` : `${l.code} ${type}`,
-      note: t(`loops.type.${l.type}.explain` as MessageKey),
-      factorIds: model.factors.filter((f) => shown.has(f.id)).map((f) => f.id),
-    };
-  });
-}
+const DIAGRAM: Slide['kind'][] = ['build', 'map', 'loop'];
 
 /** Full screen where the browser allows it; the app hides its own chrome either way. */
 async function enterFullscreen() {
@@ -42,23 +28,14 @@ async function enterFullscreen() {
 }
 
 export function PresentStep() {
-  const { t } = useT();
+  const { t, fmt } = useT();
   const model = useStudio((s) => s.model);
   const presenting = useStudio((s) => s.presenting);
   const setPresenting = useStudio((s) => s.setPresenting);
-  const loops = useLoops(model);
-  const reveals: Reveal[] = useMemo(
-    () =>
-      model.walkthrough.length > 0
-        ? model.walkthrough.map((w) => ({ title: w.title, note: w.note, factorIds: w.visibleFactorIds }))
-        : loopByLoop(model, loops, t),
-    [model, loops, t],
-  );
-  // After the walkthrough comes the complete diagram; then, when the scenarios have any, their signposts (B-116).
-  const matrix = model.scenarioMatrix;
-  const withSignposts = matrix ? QUADRANTS.filter((q) => shownSignposts(matrix.scenarios[q].signposts).length > 0) : [];
-  const mapTotal = reveals.length + 1;
-  const total = mapTotal + (withSignposts.length > 0 ? 1 : 0);
+  // The whole story from one list (B-129): the slideshow, its Steps panel and the PDF all show these slides.
+  const data = useMemo(() => presentationData(model), [model]);
+  const slides = useMemo(() => presentationSlides(model, data, t, fmt), [model, data, t, fmt]);
+  const total = Math.max(1, slides.length);
   const [index, setIndex] = useState(0);
   // Another model loaded while presenting starts its walkthrough from the top.
   useEffect(() => setIndex(0), [model.meta.id]);
@@ -70,17 +47,13 @@ export function PresentStep() {
   }, [request, total]);
   const at = Math.min(index, total - 1);
   const isLast = at === total - 1;
-  const isSignposts = at === mapTotal;
-  const isComplete = at >= mapTotal - 1;
-  const visible = new Set(isComplete ? model.factors.map((f) => f.id) : reveals[at].factorIds);
-  const hidden = new Set(model.factors.filter((f) => !visible.has(f.id)).map((f) => f.id));
-  const slideTitle = isSignposts ? t('present.signposts') : isComplete ? t('present.complete') : reveals[at].title;
+  const slide: Slide | undefined = slides[at];
+  const slideTitle = slide?.title ?? '';
   // An assistant beside the step can tell which slide is showing.
   useEffect(() => {
     usePresentSlide.setState({ slide: { number: at + 1, of: total, title: slideTitle } });
     return () => usePresentSlide.setState({ slide: null });
   }, [at, total, slideTitle]);
-  const markers = loops.filter((l) => l.factorIds.every((id) => visible.has(id))).flatMap((l) => loopMarker(model, l) ?? []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -127,14 +100,13 @@ export function PresentStep() {
     setSaving(true);
     try {
       const { downloadPresentationPdf } = await import('../lib/exportPdf');
-      const complete = { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }), factorIds: model.factors.map((f) => f.id) };
-      await downloadPresentationPdf(model, [...reveals, complete], (n, of) => t('present.progress', { n, total: of }));
+      await downloadPresentationPdf(model, slides, (n, of) => t('present.progress', { n, total: of }), { data, t, fmt });
     } finally {
       setSaving(false);
     }
   };
 
-  if (model.factors.length === 0) {
+  if (!slide) {
     return (
       <div className="mx-auto max-w-[var(--measure)] px-5 py-12">
         <p className="m-0 text-lg text-fg-soft">{t('run.empty')}</p>
@@ -142,47 +114,14 @@ export function PresentStep() {
     );
   }
 
-  const title = slideTitle;
-  const note = isSignposts
-    ? t('present.signposts.note')
-    : isComplete
-      ? t('present.complete.note', { n: loops.length })
-      : reveals[at].note;
-
   return (
     <div className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="relative min-h-0 min-w-0 flex-1">
-          {isSignposts && matrix ? (
-            <div data-present-signposts="" className="grid h-full auto-rows-min grid-cols-1 gap-4 overflow-y-auto p-5 md:grid-cols-2 lg:p-8">
-              {withSignposts.map((q) => (
-                <section key={q} className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]">
-                  <h3 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-2xl' : 'text-xl'}`}>
-                    {matrix.scenarios[q].name || `Q${QUADRANTS.indexOf(q) + 1}`}
-                  </h3>
-                  <SignpostList signposts={matrix.scenarios[q].signposts} model={model} large={presenting} />
-                </section>
-              ))}
-            </div>
-          ) : (
-            <Canvas
-              model={model}
-              mode="run"
-              selection={null}
-              onSelect={() => undefined}
-              fitKey={`${model.meta.id}-${presenting}`}
-              maxZoom={presenting ? 1.9 : 1.4}
-              hidden={hidden}
-              markers={markers}
-            />
-          )}
+        <div className="relative min-h-0 min-w-0 flex-1" data-present-slide={slide.kind}>
+          <SlideBody model={model} slide={slide} data={data} presenting={presenting} />
         </div>
         <PresentPanel
-          steps={[
-            ...reveals,
-            { title: t('present.complete'), note: t('present.complete.note', { n: loops.length }) },
-            ...(withSignposts.length > 0 ? [{ title: t('present.signposts'), note: t('present.signposts.note') }] : []),
-          ]}
+          steps={slides}
           at={at}
           presenting={presenting}
           onJump={setIndex}
@@ -194,8 +133,8 @@ export function PresentStep() {
             <div className="mb-1 text-xs font-semibold uppercase tracking-[0.06em] text-fg-faint tabular">
               {t('present.progress', { n: at + 1, total })}
             </div>
-            <h2 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-3xl' : 'text-2xl'}`}>{title}</h2>
-            <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'}`}>{note}</p>
+            <h2 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-3xl' : 'text-2xl'}`}>{slide.title}</h2>
+            <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'}`}>{slide.note}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <button
@@ -251,4 +190,154 @@ export function PresentStep() {
       </section>
     </div>
   );
+}
+
+/** What a slide shows above its title and note. */
+function SlideBody({ model, slide, data, presenting }: { model: ScenarioModel; slide: Slide; data: PresentationData; presenting: boolean }) {
+  const { t } = useT();
+  const card = 'flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]';
+  const heading = `m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-2xl' : 'text-xl'}`;
+  const matrix = model.scenarioMatrix;
+
+  if (DIAGRAM.includes(slide.kind)) {
+    const visible = new Set(slide.factorIds ?? model.factors.map((f) => f.id));
+    const hidden = new Set(model.factors.filter((f) => !visible.has(f.id)).map((f) => f.id));
+    const loop = slide.loopKey ? data.loops.find((l) => l.key === slide.loopKey) : undefined;
+    const markers = data.loops.filter((l) => l.factorIds.every((id) => visible.has(id))).flatMap((l) => loopMarker(model, l) ?? []);
+    const highlight = loop
+      ? { links: new Map(loop.linkIds.map((id) => [id, `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})`])), factors: new Set(loop.factorIds) }
+      : undefined;
+    return (
+      <Canvas
+        model={model}
+        mode="run"
+        selection={null}
+        onSelect={() => undefined}
+        fitKey={`${model.meta.id}-${presenting}`}
+        maxZoom={presenting ? 1.9 : 1.4}
+        hidden={hidden}
+        markers={markers}
+        highlight={highlight}
+        activeMarker={loop?.key}
+      />
+    );
+  }
+
+  if (slide.kind === 'forces')
+    return (
+      <div data-present-forces="" className="flex h-full items-center justify-center overflow-y-auto p-5 lg:p-8">
+        <ForcesRadar forces={model.forces ?? []} />
+      </div>
+    );
+
+  if (slide.kind === 'run') {
+    const run = data.runs[slide.run ?? 0];
+    return (
+      <div data-present-run="" className="flex h-full flex-col p-5 lg:p-8">
+        <div className="relative min-h-0 flex-1">
+          {run && <Timeline model={model} result={run.result} stepIndex={run.result.times.length - 1} fill timeLabel={timeAxisLabel(t, model.meta)} />}
+        </div>
+      </div>
+    );
+  }
+
+  if (slide.kind === 'futures' && matrix) {
+    const name = (id: string) => model.factors.find((f) => f.id === id)?.label ?? id;
+    return (
+      <div data-present-futures="" className="flex h-full flex-col gap-2 overflow-y-auto p-5 lg:p-8">
+        <div className="grid flex-1 auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2">
+          {QUADRANTS.map((q, i) => (
+            <section key={q} data-present-quadrant={q} className={card}>
+              <h3 className={heading}>
+                <span className="mr-2 rounded-full bg-brand-soft px-1.5 py-0.5 align-middle text-[10px] font-bold text-brand-strong">Q{i + 1}</span>
+                {matrix.scenarios[q].name || `Q${i + 1}`}
+              </h3>
+              <p className={`m-0 text-fg-soft ${presenting ? 'text-lg' : 'text-sm'}`}>{matrix.scenarios[q].narrative}</p>
+            </section>
+          ))}
+        </div>
+        <p className="m-0 text-center text-xs text-fg-faint">
+          {name(matrix.x.factorId)}: {matrix.x.lowLabel} → {matrix.x.highLabel} · {name(matrix.y.factorId)}: {matrix.y.lowLabel} → {matrix.y.highLabel}
+        </p>
+      </div>
+    );
+  }
+
+  if (slide.kind === 'signposts' && matrix)
+    return (
+      <div data-present-signposts="" className="grid h-full auto-rows-min grid-cols-1 gap-4 overflow-y-auto p-5 md:grid-cols-2 lg:p-8">
+        {(slide.quadrants ?? []).map((q) => (
+          <section key={q} className={card}>
+            <h3 className={heading}>{matrix.scenarios[q].name || `Q${QUADRANTS.indexOf(q) + 1}`}</h3>
+            <SignpostList signposts={matrix.scenarios[q].signposts} model={model} large={presenting} />
+          </section>
+        ))}
+      </div>
+    );
+
+  if (slide.kind === 'tunnel' && matrix && data.tunnel) {
+    const tunnel = data.tunnel;
+    return (
+      <div data-present-tunnel="" className="h-full overflow-auto p-5 lg:p-8">
+        <table className={`w-full table-fixed border-separate border-spacing-0 ${presenting ? 'text-lg' : 'text-sm'}`}>
+          <thead>
+            <tr>
+              <th className="border-b-2 border-line p-2 text-left text-xs font-semibold text-fg-soft">{t('tunnel.table.scenario')}</th>
+              {model.scenarios.map((s) => (
+                <th key={s.id} className="border-b-2 border-line p-2 text-left font-semibold">
+                  {s.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {QUADRANTS.map((q, i) => (
+              <tr key={q}>
+                <td className="border-b border-line p-2 font-semibold">{matrix.scenarios[q].name || `Q${i + 1}`}</td>
+                {model.scenarios.map((s) => {
+                  const cell = tunnel.cells.find((c) => c.quadrant === q && c.strategyId === s.id);
+                  return (
+                    <td key={s.id} className="border-b border-line p-2">
+                      {cell && (
+                        <span className="flex items-baseline gap-2">
+                          <span className="w-8 font-bold tabular" style={{ color: ratingColor(cell.rating) }}>
+                            {ratingSymbol(cell.rating)}
+                          </span>
+                          <span className="text-fg-soft">{t(`rating.${cell.rating}` as MessageKey)}</span>
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            <tr>
+              <td className="p-2 font-semibold">{t('tunnel.table.robustness')}</td>
+              {model.scenarios.map((s) => (
+                <td key={s.id} data-present-robustness={tunnel.robustness[s.id]} className="p-2 font-semibold">
+                  {t(`robust.${tunnel.robustness[s.id]}` as MessageKey)}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (slide.kind === 'conclusion')
+    return (
+      <div data-present-conclusion="" className="flex h-full items-center overflow-y-auto p-5 lg:p-10">
+        <ul className={`mx-auto m-0 flex max-w-4xl list-none flex-col gap-4 p-0 ${presenting ? 'text-2xl' : 'text-lg'}`}>
+          {(slide.points ?? []).map((p, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="mt-2.5 size-2 shrink-0 rounded-full bg-brand" aria-hidden />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+
+  return null;
 }
