@@ -1,11 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 126
+next_id: 127
 last_groomed: 2026-11-30
 ---
 
 ## Doing
+### B-126 Give driving forces a step of their own in the sidebar, with a large radar  `P2`
+- Added: 2026-12-10 · source: Steff, after v0.20.0 ("put the radar on the same level as the Scenarios and Windtunnel tabs"); supersedes the framing-panel placement of B-117
+- Done when: (1) a new model step Driving forces (NL Drijvende krachten, FR Forces motrices), id `forces`, sits in the sidebar before Models and opens at `#/forces`; (2) it shows a large STEEP radar beside the forces list from 1024 px wide, stacked on narrower screens, with all B-117 editing (add, edit, delete, select synced between list and radar, Place on map, which switches to Models); (3) Your model in the side panel no longer holds the editor: one line shows how many forces there are and opens the step; (4) the step has a help topic, and docs/studio-guide.md and the assistant's step navigation know it; (5) the B-117 browser check, adapted, passes on desktop 1440x900 (mouse and keyboard), iPad 820x1180 touch and iPhone 402 pt portrait, EN/NL/FR, with screenshots; (6) `npm test`, `npx tsc -b`, `npm run build` pass; share codes unchanged (`qr.test.ts`, starter-codes.json).
+- Started: 2026-12-10
+- Sprint: 261210-snug-summit · worker: 261210-fleet-bay · attempt: 1
 ## Ready
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
