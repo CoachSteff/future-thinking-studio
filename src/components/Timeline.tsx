@@ -4,7 +4,7 @@ import { HELD_NEAR, heldSpans, limitsOf } from '../engine/limits';
 import { scaleOf } from '../engine/quantity';
 import type { ScenarioModel, SimulationResult } from '../engine/types';
 import { useT } from '../i18n';
-import { useReading } from '../lib/reading';
+import { useLimitCue, useReading } from '../lib/reading';
 import type { ChartRange } from '../lib/preferences';
 import { tintLine } from '../lib/tints';
 
@@ -76,6 +76,7 @@ export function Timeline({
 }) {
   const { t, fmt } = useT();
   const reading = useReading();
+  const limitCue = useLimitCue();
   const [tip, setTip] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const stopScrub = useRef<(() => void) | null>(null);
@@ -189,6 +190,14 @@ export function Timeline({
           .map((h) => ({ ...h, factor: f, key: `${f.id}-${h.start}` }));
       })
     : [];
+  // B-112: with No limits a line can run past its variable's limits; each such reading is said in words.
+  const beyond = limits
+    ? []
+    : shown.flatMap((f) => {
+        const v = result.values[f.id]?.[last];
+        const cue = v === undefined ? null : limitCue(f, v);
+        return cue ? [{ factor: f, ...cue }] : [];
+      });
   useEffect(() => {
     if (!tip) return;
     const close = (e: PointerEvent) => !(e.target as Element).closest?.('[data-held]') && setTip(null);
@@ -431,6 +440,27 @@ export function Timeline({
           </rect>
         )}
       </svg>
+      {beyond.length > 0 && (
+        <ul data-limit-cues className="pointer-events-none absolute m-0 flex list-none flex-wrap items-start gap-1 p-0" style={{ left: PAD.left + 4, top: PAD.top + 2, maxWidth: innerW - 8 }}>
+          {beyond.map((b) => {
+            const Icon = b.side === 'above' ? ArrowUpToLine : ArrowDownToLine;
+            const color = tintLine(b.factor.tint) ?? 'var(--color-ink-soft)';
+            const text = t('run.limit.line', { name: b.factor.label, cue: b.text });
+            return (
+              <li
+                key={b.factor.id}
+                data-limit-cue={b.factor.id}
+                data-side={b.side}
+                title={text}
+                className="flex items-center gap-1 rounded-full border border-line bg-card/90 px-2 py-0.5 text-[11px] text-fg shadow-[var(--shadow-sm)]"
+              >
+                <Icon className="size-3 shrink-0" style={{ color }} strokeWidth={2.5} aria-hidden />
+                <span className="tabular">{text}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {held.map((h) => {
         const x = sx(result.times[h.start]);
         const y = sy(toAxis[h.factor.id]!(h.bound));
