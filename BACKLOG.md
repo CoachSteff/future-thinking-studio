@@ -6,12 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
-- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: (1) one pure function builds the slide list from the model and its runs, and the Presentation, the Steps panel and the PDF export all use it, so their order cannot drift; (2) the order is: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, the wind-tunnel results, and a closing Conclusion slide; (3) the Conclusion is built only from the model's own data (key loops, futures, the strategies that held up in the wind tunnel), no invented text; (4) a step with no content (no forces, no loops, no matrix, no wind-tunnel run) is skipped, not shown empty: unit tests cover the agency starter and a blank model; (5) the PDF's page count equals the slide count and `pdf-tool` text extraction finds the slide titles in order (this also closes B-125); (6) NL/EN/FR; (7) `npm test`, `npx tsc -b`, `npm run build` pass; (8) browser-checked on the agency starter in EN and NL with screenshots of each slide kind.
-- Notes: B-125 (Signposts slide in the PDF) is covered by this item's PDF line; close it together or merge it in.
-- Started: 2026-12-10
-- Sprint: 261210-bold-falcon · worker: 261210-fleet-harbor · attempt: 1
 ### B-113 Keep the checks that close an item in the repo  `P2`
 - Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
 - Done when: (1) one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs), taking the dev port and Chrome port as arguments, starting its own headless Chrome and never closing tabs it did not open; (2) the check scripts of B-103, B-104 and B-105 (ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, use the harness, and are committed; (3) each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server on current main, and exits 1 when one of its assertions is broken (shown once per script); (4) a README in scripts/checks says how to run them; screenshots stay in the ignored notes/; (5) `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -96,10 +90,6 @@ last_groomed: 2026-11-30
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a guide page gives a half-day and a full-day plan that map the eight steps of a scenario process onto the studio's steps with timings, say what the trainer projects and what participants do on their own device, name the starter to use, and say plainly which parts happen off-screen (interviews, stakeholder role play, event cards on paper); docs build and check-links pass; Steff has read it before it is deployed.
 
-### B-125 Include the Signposts slide in the presentation PDF  `P3`
-- Added: 2026-12-10 · source: B-116 worker 261210-silent-dawn (PDF export covers the map slides only)
-- Done when: with signposts on at least one scenario, the downloaded presentation PDF ends with the same Signposts page the Presentation step shows; without signposts the PDF is unchanged (page count test); EN/NL/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: 2026-12-10 sprint 261210-bold-falcon: covered by B-129 criterion 5; close together.
 ### B-136 Let Space press a focused button in the simulation panel instead of playing the run  `P3`
 - Added: 2026-12-10 · source: B-131 worker 261210-bold-island
 - Done when: with keyboard focus on any button or form control in the simulation panel (Enlarge, Reset, Start, range options, Push), Space activates that control and does not toggle play; with focus elsewhere in the panel Space still toggles play; a check script asserts both and exits 1 on failure; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -155,6 +145,10 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
+- Done: 2026-12-10 · evidence: (1) src/lib/presentationSlides.ts is the one slide list for Presentation, Steps panel and PDF; (2) order forces, walkthrough build-up, full map, one slide per loop highlighted with R/B and story, behaviour over time per strategy, scenarios with narratives, signposts, wind tunnel, Conclusion (16 slides on agency + forces + signposts); (3) Conclusion from model data and catalogue phrases only; (4) empty parts skipped, unit tests for plain agency, blank model, one-variable map; (5) PDF 16 pages = 16 slides, titles in order via pdf-tool; (6) NL/EN/FR, no leaked keys test; (7) npm test 575/575, tsc clean on merged main (lead); (8) notes/b129/check.mjs re-run by lead on merged main: EN+NL 50/50, FR 25/25, exit 0; screenshots looked at · commits 72c59fd..26e655d, merged into main
+### B-125 Include the Signposts slide in the presentation PDF  `P3`
+- Done: 2026-12-10 · evidence: closed by B-129: the signposts slide is in the PDF (check.mjs finds "Rates fall" on the signposts page in EN/NL/FR); without signposts the slide is skipped (unit test)
 ### B-128 Switch the assistant conversation when another model is opened from the sidebar  `P1`
 - Done: 2026-12-10 · evidence: root cause: a model switch during a pending reply moved the open conversation to the new model (chatMemory.ts); each question now keeps its conversation id. (1) repro notes/b128/repro.mjs re-run by lead on ?mock=assistant: sidebar, Projects and reload each show the right conversation, B empty; (2)+(3) new src/components/chatSwitch.test.ts 5 cases, 2 fail against hosted main's chatMemory/AssistantAside (lead re-ran), all pass on b128; (4) hosted npm test 142/142, tsc clean, build OK (run in a /tmp mirror, since the worktree's symlinked node_modules trips Vite's fs allow list) · hosted commit 48d6610, merged locally into hosted main, not pushed
 ### B-131 Put Enlarge and Reset as icons at the top right of the simulation panel, Start to their left  `P2`
