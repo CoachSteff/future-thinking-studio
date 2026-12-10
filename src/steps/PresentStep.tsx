@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, FileDown, Maximize2, Minimize2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
 import { ForcesRadar } from '../components/ForcesSection';
@@ -11,7 +11,8 @@ import { QUADRANTS, type ScenarioModel } from '../engine/types';
 import { SignpostList } from '../components/Signposts';
 import { type MessageKey, useT } from '../i18n';
 import { type PresentationData, presentationData, presentationSlides, type Slide } from '../lib/presentationSlides';
-import { timeAxisLabel } from '../lib/timeReading';
+import { IDLE, LOOP_STEP_MS, type Playback, playFrames, RUN_TICK_MS, tick, toggle } from '../lib/presentPlay';
+import { timeAxisLabel, timeReading } from '../lib/timeReading';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
 import { usePresentSlide } from '../lib/view';
@@ -49,6 +50,24 @@ export function PresentStep() {
   const isLast = at === total - 1;
   const slide: Slide | undefined = slides[at];
   const slideTitle = slide?.title ?? '';
+  // Playing the slide (B-130): view state only, back to rest whenever the slide changes.
+  const [play, setPlay] = useState<Playback>(IDLE);
+  useEffect(() => setPlay(IDLE), [at, slide?.kind, slide?.loopKey, slide?.run, model]);
+  const frames = playFrames(slide, data);
+  const kind = slide?.kind;
+  useEffect(() => {
+    if (play.mode !== 'playing' || !kind || frames === 0) return;
+    const id = window.setInterval(() => setPlay((p) => tick(p, kind, frames)), kind === 'loop' ? LOOP_STEP_MS : RUN_TICK_MS);
+    return () => window.clearInterval(id);
+  }, [play.mode, kind, frames]);
+  const togglePlay = () => {
+    if (!kind || frames === 0) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setPlay((p) => toggle(p, kind, frames, reduced));
+  };
+  const toggleRef = useRef<(() => void) | undefined>(undefined);
+  toggleRef.current = frames > 0 ? togglePlay : undefined;
+
   // An assistant beside the step can tell which slide is showing.
   useEffect(() => {
     usePresentSlide.setState({ slide: { number: at + 1, of: total, title: slideTitle } });
@@ -58,7 +77,11 @@ export function PresentStep() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e)) return;
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+      if (e.key === ' ' && toggleRef.current) {
+        // A slide that plays takes Space for Play and Pause; the arrow keys still change slide.
+        e.preventDefault();
+        toggleRef.current();
+      } else if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault();
         setIndex((i) => Math.min(total - 1, i + 1));
       } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
@@ -72,8 +95,16 @@ export function PresentStep() {
         exit();
       }
     };
+    // A focused button would also take Space as a click on key up, playing or changing slide twice.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ' && !isTyping(e)) e.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+    };
   }, [total]);
 
   useEffect(() => {
@@ -118,7 +149,7 @@ export function PresentStep() {
     <div className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative min-h-0 min-w-0 flex-1" data-present-slide={slide.kind}>
-          <SlideBody model={model} slide={slide} data={data} presenting={presenting} />
+          <SlideBody model={model} slide={slide} data={data} presenting={presenting} play={play} />
         </div>
         <PresentPanel
           steps={slides}
@@ -137,6 +168,24 @@ export function PresentStep() {
             <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'}`}>{slide.note}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
+            {frames > 0 && (
+              <button
+                type="button"
+                onClick={togglePlay}
+                title={t(playLabel(play))}
+                aria-label={t(playLabel(play))}
+                data-present-play={play.mode}
+                className="mr-2 flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg"
+              >
+                {play.mode === 'playing' ? (
+                  <Pause className="size-4" aria-hidden />
+                ) : play.mode === 'done' ? (
+                  <RotateCcw className="size-4" aria-hidden />
+                ) : (
+                  <Play className="size-4" aria-hidden />
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIndex(Math.max(0, at - 1))}
@@ -192,8 +241,22 @@ export function PresentStep() {
   );
 }
 
+const playLabel = (p: Playback): MessageKey => (p.mode === 'playing' ? 'present.pause' : p.mode === 'done' ? 'present.replay' : 'present.play');
+
 /** What a slide shows above its title and note. */
-function SlideBody({ model, slide, data, presenting }: { model: ScenarioModel; slide: Slide; data: PresentationData; presenting: boolean }) {
+function SlideBody({
+  model,
+  slide,
+  data,
+  presenting,
+  play,
+}: {
+  model: ScenarioModel;
+  slide: Slide;
+  data: PresentationData;
+  presenting: boolean;
+  play: Playback;
+}) {
   const { t } = useT();
   const card = 'flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-card p-4 shadow-[var(--shadow-sm)]';
   const heading = `m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-2xl' : 'text-xl'}`;
@@ -219,6 +282,7 @@ function SlideBody({ model, slide, data, presenting }: { model: ScenarioModel; s
         markers={markers}
         highlight={highlight}
         activeMarker={loop?.key}
+        lit={loop && (play.mode === 'playing' || play.mode === 'paused') ? loop.linkIds[play.frame % loop.linkIds.length] : undefined}
       />
     );
   }
@@ -232,10 +296,17 @@ function SlideBody({ model, slide, data, presenting }: { model: ScenarioModel; s
 
   if (slide.kind === 'run') {
     const run = data.runs[slide.run ?? 0];
+    // At rest the whole run shows; playing draws it up to the current step.
+    const step = run ? (play.mode === 'idle' ? run.result.times.length - 1 : Math.min(play.frame, run.result.times.length - 1)) : 0;
     return (
       <div data-present-run="" className="flex h-full flex-col p-5 lg:p-8">
+        {run && (
+          <span data-time-reading className={`self-end tabular text-fg-soft ${presenting ? 'text-lg' : 'text-sm'}`}>
+            {timeReading(t, model.meta, run.result.times[step] ?? 0)}
+          </span>
+        )}
         <div className="relative min-h-0 flex-1">
-          {run && <Timeline model={model} result={run.result} stepIndex={run.result.times.length - 1} fill timeLabel={timeAxisLabel(t, model.meta)} />}
+          {run && <Timeline model={model} result={run.result} stepIndex={step} fill timeLabel={timeAxisLabel(t, model.meta)} />}
         </div>
       </div>
     );
