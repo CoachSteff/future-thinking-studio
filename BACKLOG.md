@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 132
+next_id: 136
 last_groomed: 2026-11-30
 ---
 
@@ -17,12 +17,25 @@ last_groomed: 2026-11-30
 - Notes: this reverses B-105's labelled button (src/steps/simulation.tsx around line 246, `[data-enlarge]`); keep the selector so B-105/B-111 checks still find it.
 ### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
-- Done when: the Presentation runs in this order: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, and the wind-tunnel results; a step with no content (no forces, no loops, no wind tunnel run) is skipped, not shown empty; the Steps panel and the PDF export follow the same order; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on the agency starter in EN and NL.
+- Done when: the Presentation runs in this order: driving forces (radar), the model's map, one slide per feedback loop with that loop highlighted and its R/B type and story, the simulation charts (behaviour over time, per scenario where there are several), the scenario matrix with each future's narrative and signposts, the wind-tunnel results, and a closing Conclusion slide that sums up the key loops, the futures and the strategies that held up in the wind tunnel; a step with no content (no forces, no loops, no wind tunnel run) is skipped, not shown empty; the Steps panel and the PDF export follow the same order; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked on the agency starter in EN and NL.
 - Notes: B-125 (Signposts slide in the PDF) is covered by this item's PDF line; close it together or merge it in.
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: on a loop slide a Play button animates the loop (its arrows lit in turn around the cycle, repeating until paused); on a simulation slide a Play button draws the run from time 0 to the horizon with a time reading, and Pause/Replay work; Space toggles play on the current slide without changing slide; motion respects `prefers-reduced-motion` (static final state instead); the PDF export shows the final static state; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in EN and NL.
 - Notes: builds on B-129's slide order.
+### B-132 Credit the studio on every exported presentation  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: every page of the presentation PDF carries a small footer "Created with Future Thinking Studio by CoachSteff" (NL "Gemaakt met Future Thinking Studio door CoachSteff", FR "Créé avec Future Thinking Studio par CoachSteff"), legible and not covering content; the same credit appears in the other exports (B-133..B-135) once they exist; `pdf-tool extract` on the agency PDF finds the line on each page; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: Steff wrote "Future Thinking Study", taken as the studio's name; check the wording with her before release.
+### B-133 Export the presentation as a LinkedIn carousel  `P3`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-134 Export the presentation as a video script  `P3`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: the Presentation step offers "Video script", which downloads a Markdown file with one scene per slide of the B-129 story: what is on screen, the narration to speak (from the model's names, loop stories, narratives and results, no invented facts), and a suggested duration, with a total running time at the top and the B-132 credit at the end; NL/EN/FR follow the studio language; a unit test checks scene count = slide count; `npm test`, `npx tsc -b`, `npm run build` pass.
+### B-135 Export the presentation as a standalone HTML page  `P3`
+- Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
+- Done when: the Presentation step offers "HTML", which downloads one self-contained .html file (inline CSS/JS/SVG, no network requests) that opens offline in Chrome and Safari and pages through the B-129 story with the keyboard and on touch, including the B-130 play animations, with the B-132 credit; a test checks the file has no external URLs; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: a new guide page explains the method behind the studio and links each part to its step: forecasting vs scenarios (TUNA), driving forces, predetermined elements and critical uncertainties, the iceberg and the variable-vs-event test, the rules of a scenario set (2 to 4, equally plausible, no probabilities, no good/bad or middle scenario, names that carry the logic), wind tunnelling, signposts, and the common pitfalls; every author, case and number it cites is checked against a primary source (Schwartz, van der Heijden, Ramírez & Wilkinson) or left out; no text copied from the source files; the glossary gains driving force, predetermined element, signpost, contextual vs transactional environment with NL/FR names; docs build and check-links pass; deployed only on Steff's go.
