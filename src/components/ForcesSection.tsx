@@ -108,7 +108,7 @@ export function ForcesSection() {
                           ))}
                         </select>
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid gap-2 @[28rem]:grid-cols-2">
                         <label className="flex min-w-0 flex-col gap-1">
                           <span className="text-xs font-semibold text-fg-soft">{t('forces.field.kind')}</span>
                           <select data-force-kind className={field} value={f.kind} onChange={(e) => updateForce(f.id, { kind: e.currentTarget.value as DrivingForce['kind'] })}>
@@ -225,7 +225,7 @@ function Radar({
               onClick={() => onSelect(on ? null : force.id)}
             >
               <title>{label(force)}</title>
-              <circle cx={x} cy={y} r={13} className="fill-transparent" />
+              <circle cx={x} cy={y} r={18} className="fill-transparent" />
               {on && <circle cx={x} cy={y} r={10} className="fill-none stroke-brand" strokeWidth={2} />}
               <Mark kind={force.kind} x={x} y={y} size={on ? 6 : 5} />
             </g>
