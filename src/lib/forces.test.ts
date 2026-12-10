@@ -201,3 +201,14 @@ describe('The assistant and driving forces', () => {
     expect(st().model.factors.some((f) => f.label === 'Remote work')).toBe(true);
   });
 });
+
+describe('Sector labels on the radar', () => {
+  it('give every STEEP sector its own abbreviation in every language, so Economic and Environmental differ', async () => {
+    const { STEEP } = await import('../engine/types');
+    const { en, fr, nl } = await import('../i18n/messages');
+    for (const [lang, cat] of Object.entries({ nl, en, fr }) as [string, Record<string, string>][]) {
+      const short = STEEP.map((c) => cat[`forces.short.${c}`]);
+      expect(new Set(short).size, `${lang}: ${short.join(' ')}`).toBe(STEEP.length);
+    }
+  });
+});

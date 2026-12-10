@@ -1,5 +1,5 @@
 import { ArrowRight, MapPin, Plus, Radar as RadarIcon, Trash2 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type DrivingForce, FORCE_KINDS, MAX_IMPACT, STEEP } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { RADAR_R, radarMarks, sectorAngle } from '../lib/forces';
@@ -41,7 +41,7 @@ export function ForcesSection({ footer }: { footer?: ReactNode }) {
   };
 
   return (
-    <section data-forces data-help="frame.forces" className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-2 lg:items-start">
+    <section data-forces data-help="frame.forces" className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">
       <Radar forces={forces} selected={selected} onSelect={setSelected} label={label} kindLabel={kindLabel} catLabel={catLabel} />
       <div data-forces-list className="@container flex min-w-0 flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -186,6 +186,9 @@ export function ForcesSummary() {
   );
 }
 
+/** The radar's width in CSS pixels from which its sectors carry their full names. */
+const FULL_NAMES_FROM = 500;
+
 function Radar({
   forces,
   selected,
@@ -205,12 +208,26 @@ function Radar({
   const R = RADAR_R;
   const edge = (i: number, r = R) => ({ x: Math.cos(sectorAngle(i)) * r, y: Math.sin(sectorAngle(i)) * r });
   const marks = radarMarks(forces);
+  // Wide enough for the full sector names at a readable size (B-127); narrower, each sector gets its own
+  // abbreviation (Economic and Environmental differ), explained in the legend below.
+  const svg = useRef<SVGSVGElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setFull(e.contentRect.width >= FULL_NAMES_FROM));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const halfW = full ? 182 : 136;
+  const halfH = 124;
   return (
-    <figure className="m-0 flex w-full flex-col items-center gap-2 lg:sticky lg:top-0">
+    <figure data-radar-names={full ? 'full' : 'short'} className="m-0 flex w-full flex-col items-center gap-2 lg:sticky lg:top-0">
       <svg
+        ref={svg}
         data-forces-radar
-        viewBox={`${-R - 16} ${-R - 16} ${2 * R + 32} ${2 * R + 32}`}
-        className="w-full max-w-[24rem] touch-manipulation select-none lg:max-w-[36rem]"
+        viewBox={`${-halfW} ${-halfH} ${2 * halfW} ${2 * halfH}`}
+        className="w-full max-w-[32rem] touch-manipulation select-none lg:max-w-[44rem]"
         role="group"
         aria-label={t('forces.radar', { n: forces.length })}
       >
@@ -220,18 +237,21 @@ function Radar({
         {STEEP.map((c, i) => {
           const a = edge(i);
           const mid = (sectorAngle(i) + sectorAngle(i + 1)) / 2;
+          const cos = Math.cos(mid);
+          // Labels grow outward from the circle: to the right on the right, to the left on the left, down at the foot.
           return (
             <g key={c}>
               <line x1={0} y1={0} x2={a.x} y2={a.y} className="stroke-line" strokeWidth={1} />
               <text
-                x={Math.cos(mid) * (R + 9)}
-                y={Math.sin(mid) * (R + 9)}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="fill-fg-soft text-[10px] font-semibold"
+                data-radar-label={c}
+                x={cos * (R + 8)}
+                y={Math.sin(mid) * (R + 8)}
+                textAnchor={cos > 0.3 ? 'start' : cos < -0.3 ? 'end' : 'middle'}
+                dominantBaseline={Math.sin(mid) > 0.9 ? 'hanging' : 'central'}
+                className={`fill-fg-soft font-semibold ${full ? 'text-[9px]' : 'text-[11px]'}`}
               >
                 <title>{catLabel(c)}</title>
-                {t(`forces.short.${c}` as MessageKey)}
+                {full ? catLabel(c) : t(`forces.short.${c}` as MessageKey)}
               </text>
             </g>
           );
@@ -258,12 +278,16 @@ function Radar({
         })}
       </svg>
       <figcaption className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-xs text-fg-faint">
-        {STEEP.map((c) => (
-          <span key={c}>
-            <b className="font-semibold text-fg-soft">{t(`forces.short.${c}` as MessageKey)}</b> {catLabel(c)}
-          </span>
-        ))}
-        <span className="basis-full" aria-hidden />
+        {!full && (
+          <>
+            {STEEP.map((c) => (
+              <span key={c} data-legend-sector={c}>
+                <b className="font-semibold text-fg-soft">{t(`forces.short.${c}` as MessageKey)}</b> {catLabel(c)}
+              </span>
+            ))}
+            <span className="basis-full" aria-hidden />
+          </>
+        )}
         {FORCE_KINDS.map((k) => (
           <span key={k} className="inline-flex items-center gap-1">
             <svg viewBox="-6 -6 12 12" className="size-2.5 fill-current" aria-hidden>
