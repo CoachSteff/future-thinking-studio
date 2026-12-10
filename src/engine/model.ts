@@ -2,13 +2,19 @@ import {
   type CanvasNote,
   type CausalLink,
   type CriticalUncertainty,
+  type DrivingForce,
   type Factor,
+  FORCE_KINDS,
+  type ForceKind,
+  MAX_IMPACT,
   type FactorTint,
   QUADRANTS,
   type Scenario,
   type ScenarioMatrix,
   type ScenarioModel,
   type ScenarioOverride,
+  STEEP,
+  type SteepCategory,
   type WalkthroughStep,
 } from './types';
 import { MAX_FORMULA } from './formula';
@@ -48,6 +54,8 @@ const id = (v: unknown, fallback: string) => (typeof v === 'string' && v && !UNS
 /** The longest horizon the interface allows; a share link cannot ask the solver for more. */
 export const MAX_HORIZON = 120;
 const LETTERS = 2000;
+/** More driving forces than a workshop wall holds; a file cannot ask for more. */
+export const MAX_FORCES = 60;
 const text = (v: unknown, fallback: string, max = LETTERS) => str(v, fallback).slice(0, max);
 
 /**
@@ -106,10 +114,14 @@ export function tidyReferences(model: ScenarioModel): ScenarioModel {
   const isLever = (id: string) => byId.get(id)?.role === 'lever';
   const m = model.scenarioMatrix;
   const matrixOk = m && m.x.factorId !== m.y.factorId && isExo(m.x.factorId) && isExo(m.y.factorId);
-  const { scenarioMatrix: _drop, ...rest } = model;
+  const { scenarioMatrix: _drop, forces, ...rest } = model;
   return {
     ...rest,
     ...(matrixOk ? { scenarioMatrix: m } : {}),
+    // A force whose variable was deleted can be placed again.
+    ...(forces?.length
+      ? { forces: forces.map(({ factorId, ...f }) => (factorId && byId.has(factorId) ? { ...f, factorId } : f)) }
+      : {}),
     scenarios: model.scenarios.map((s) => ({
       ...s,
       overrides: Object.fromEntries(Object.entries(s.overrides).filter(([id]) => isLever(id))),
@@ -226,6 +238,23 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
     ];
   });
 
+  const seenForces = new Set<string>();
+  const forces: DrivingForce[] = (Array.isArray(raw.forces) ? raw.forces : []).slice(0, MAX_FORCES).flatMap((f, i): DrivingForce[] => {
+    if (!isObj(f)) return [];
+    let forceId = id(f.id, `d${i + 1}`);
+    if (seenForces.has(forceId)) forceId = `${forceId}-${i + 1}`;
+    seenForces.add(forceId);
+    const force: DrivingForce = {
+      id: forceId,
+      name: text(f.name, '', 120),
+      category: STEEP.includes(f.category as SteepCategory) ? (f.category as SteepCategory) : 'social',
+      kind: FORCE_KINDS.includes(f.kind as ForceKind) ? (f.kind as ForceKind) : 'uncertainty',
+      impact: Math.max(1, Math.min(MAX_IMPACT, Math.round(num(f.impact, 3)))),
+    };
+    if (typeof f.factorId === 'string' && ids.has(f.factorId)) force.factorId = f.factorId;
+    return [force];
+  });
+
   const scenarios: Scenario[] = (Array.isArray(raw.scenarios) ? raw.scenarios : []).flatMap((s, i): Scenario[] => {
     if (!isObj(s)) return [];
     const overrides = isObj(s.overrides)
@@ -288,6 +317,7 @@ export function normalizeModel(input: unknown): ScenarioModel | null {
     factors,
     links,
     ...(notes.length > 0 ? { notes } : {}),
+    ...(forces.length > 0 ? { forces } : {}),
     loopLabels,
     scenarios: scenarios.length > 0 ? scenarios : [{ id: 'baseline', name: 'Baseline', colorIndex: 0, overrides: {} }],
     ...(scenarioMatrix ? { scenarioMatrix } : {}),

@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEdition } from '../edition';
-import { newLink } from '../canvas/geometry';
+import { freeSpot, newLink } from '../canvas/geometry';
 import { renameInFormula, sameName } from '../engine/formula';
 import { normalizeModel, tidyReferences } from '../engine/model';
-import type { CanvasNote, CausalLink, Factor, ScenarioModel } from '../engine/types';
+import type { CanvasNote, CausalLink, DrivingForce, Factor, ScenarioModel } from '../engine/types';
 import type { Cards } from '../lib/clipboard';
 import { isStepId, type StepId } from '../lib/steps';
 import { translate } from '../i18n';
@@ -144,6 +144,17 @@ interface StudioState {
    * The arrows between them come along; the first card is selected.
    */
   pasteCards: (cards: Cards, offset: { x: number; y: number }) => void;
+  /** A new driving force in the framing panel (B-117); returns its id. */
+  addForce: (force?: Partial<Omit<DrivingForce, 'id' | 'factorId'>>) => string;
+  updateForce: (id: string, patch: Partial<Omit<DrivingForce, 'id' | 'factorId'>>) => void;
+  /** Deletes a driving force; a variable placed from it stays on the map. */
+  deleteForce: (id: string) => void;
+  /**
+   * Places a driving force on the map as an exogenous variable without causes, linked to the force, as one undo
+   * step. A force that already has its variable selects it instead, on the map, and adds nothing. A variable of the
+   * same name is linked instead of a second one, since formulas tell variables apart by name.
+   */
+  placeForce: (id: string) => { factorId: string; created: boolean } | null;
   /** Replaces parts of the model (scenario matrix, strategies) as one undo step. */
   patchModel: (patch: Partial<ScenarioModel>) => void;
   /** Names a feedback loop (empty removes the name). */
@@ -352,6 +363,42 @@ export const useStudio = create<StudioState>()(
           }));
           // Several cards stay selected together, so they can be moved as one right after pasting.
           get().selectGroup(factors.map((f) => f.id), notes.map((n) => n.id));
+        },
+        addForce: (force = {}) => {
+          const id = newId('d');
+          const next: DrivingForce = { name: '', category: 'social', kind: 'uncertainty', impact: 3, ...force, id };
+          edit((m) => ({ ...m, forces: [...(m.forces ?? []), next] }));
+          return id;
+        },
+        updateForce: (id, patch) =>
+          edit((m) => ({ ...m, forces: (m.forces ?? []).map((f) => (f.id === id ? { ...f, ...patch, id, factorId: f.factorId } : f)) })),
+        deleteForce: (id) =>
+          edit((m) => {
+            const forces = (m.forces ?? []).filter((f) => f.id !== id);
+            const { forces: _old, ...rest } = m;
+            return forces.length ? { ...rest, forces } : rest;
+          }),
+        placeForce: (id) => {
+          const { model } = get();
+          const force = model.forces?.find((f) => f.id === id);
+          if (!force) return null;
+          const placed = force.factorId && model.factors.find((f) => f.id === force.factorId);
+          if (placed) {
+            if (get().step !== 'map') get().setStep('map');
+            set({ group: null, selection: { kind: 'factor', id: placed.id } });
+            return { factorId: placed.id, created: false };
+          }
+          const label = force.name.trim() || translate(useLocale.getState().locale, 'forces.unnamed');
+          const same = model.factors.find((f) => sameName(f.label, label));
+          const factorId = same?.id ?? newId('f');
+          edit((m) => ({
+            ...m,
+            factors: same
+              ? m.factors
+              : [...m.factors, { id: factorId, label, role: 'external', tint: 'none', initial: 50, inertia: 2, position: freeSpot(m), pinnedToChart: true }],
+            forces: (m.forces ?? []).map((f) => (f.id === id ? { ...f, factorId } : f)),
+          }));
+          return { factorId, created: !same };
         },
         patchModel: (patch) => edit((m) => ({ ...m, ...patch })),
         setLoopLabel: (key, label) =>
