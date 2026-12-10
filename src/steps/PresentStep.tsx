@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronLeft, ChevronRight, FileCode2, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Clapperboard, Download, FileCode2, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
 import { ForcesRadar } from '../components/ForcesSection';
@@ -15,6 +15,8 @@ import { IDLE, LOOP_STEP_MS, type Playback, playFrames, RUN_TICK_MS, tick, toggl
 import { timeAxisLabel, timeReading } from '../lib/timeReading';
 import { useStudio } from '../store/useStudio';
 import { isTyping } from '../lib/keys';
+import { fileName, save } from '../lib/exportImage';
+import { videoScript } from '../lib/videoScript';
 import { usePresentSlide } from '../lib/view';
 import { usePreferences } from '../lib/preferences';
 
@@ -214,10 +216,12 @@ export function PresentStep() {
             </button>
             {!presenting && (
               <ExportMenu
-                items={[
-                  { id: 'pdf', label: t('present.pdf'), icon: FileDown, run: () => void downloadPdf(), disabled: saving },
-                  { id: 'html', label: t('present.html'), hint: t('present.html.hint'), icon: FileCode2, run: () => void downloadHtml() },
-                ]}
+                saving={saving}
+                onPdf={() => void downloadPdf()}
+                onScript={() =>
+                  save(new Blob([videoScript(slides, model, { data, t, fmt })], { type: 'text/markdown;charset=utf-8' }), fileName(model, 'md'))
+                }
+                onHtml={() => void downloadHtml()}
               />
             )}
             <button
@@ -242,97 +246,90 @@ export function PresentStep() {
   );
 }
 
-interface ExportItem {
-  id: 'pdf' | 'html';
-  label: string;
-  hint?: string;
-  icon: typeof FileDown;
-  run: () => void;
-  disabled?: boolean;
-}
-
-/** One Export button with a menu of the presentation's downloads; arrow keys move, Escape closes. */
-function ExportMenu({ items }: { items: ExportItem[] }) {
+/**
+ * The Presentation's downloads, one Export button (B-134): a menu that opens above it and works from the keyboard
+ * (arrows, Home, End, Enter or Space, Escape back to the button). Its keys stay inside the menu, so the arrows do
+ * not also change slide.
+ */
+function ExportMenu({ saving, onPdf, onScript, onHtml }: { saving: boolean; onPdf: () => void; onScript: () => void; onHtml: () => void }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const menuItems = () => [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])];
+  const items = () => [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+
   useEffect(() => {
     if (!open) return;
-    menuItems()[0]?.focus();
+    items()[0]?.focus();
     const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
   }, [open]);
-  const close = () => {
+
+  const choose = (action: () => void) => {
     setOpen(false);
     button.current?.focus();
+    action();
   };
-  // Keys inside the menu are the menu's: the slideshow's own keys (arrows, Space) must not also change slide.
-  const onKeyDown = (e: ReactKeyboardEvent) => {
-    e.stopPropagation();
-    if (!open) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        setOpen(true);
-      }
-      return;
-    }
-    const list = menuItems();
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) return;
+    const list = items();
     const i = list.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      close();
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus();
-    } else if (e.key === 'Home' || e.key === 'End') {
-      e.preventDefault();
-      list[e.key === 'Home' ? 0 : list.length - 1]?.focus();
-    } else if (e.key === 'Tab') setOpen(false);
+    const move: Record<string, number> = { ArrowDown: (i + 1) % list.length, ArrowUp: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1 };
+    if (e.key in move) list[move[e.key]]?.focus();
+    else if (e.key === 'Escape' || e.key === 'Tab') {
+      setOpen(false);
+      if (e.key === 'Escape') button.current?.focus();
+      if (e.key === 'Tab') return;
+    } else if ((e.key === ' ' || e.key === 'Enter') && i >= 0) list[i].click();
+    else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    e.stopPropagation();
   };
+
+  const item = 'flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt focus:bg-canvas-alt focus:outline-none';
   return (
-    <div ref={root} className="relative ml-2" onKeyDown={onKeyDown} onKeyUp={(e) => e.stopPropagation()}>
+    <div ref={root} className="relative ml-2" onKeyDown={onKeyDown}>
       <button
         ref={button}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
+        disabled={saving}
         aria-expanded={open}
+        aria-haspopup="menu"
         title={t('present.export')}
         aria-label={t('present.export')}
         data-present-export=""
-        className="flex h-10 items-center gap-1 rounded-full border border-line px-3 text-fg-soft hover:text-fg"
+        className="flex size-10 items-center justify-center rounded-full border border-line text-fg-soft hover:text-fg disabled:opacity-35"
       >
-        <FileDown className="size-4" aria-hidden />
-        <ChevronDown className="size-3" aria-hidden />
+        <Download className="size-4" aria-hidden />
       </button>
       {open && (
         <div
           role="menu"
           aria-label={t('present.export')}
-          className="absolute bottom-full right-0 z-30 mb-1.5 w-max min-w-56 max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]"
+          className="absolute bottom-full right-0 z-30 mb-1.5 w-max min-w-56 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]"
         >
-          {items.map(({ id, label, hint, icon: Icon, run, disabled }) => (
-            <button
-              key={id}
-              type="button"
-              role="menuitem"
-              disabled={disabled}
-              title={hint}
-              data-present-export-item={id}
-              {...(id === 'pdf' ? { 'data-present-pdf': '' } : {})}
-              onClick={() => {
-                close();
-                run();
-              }}
-              className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-left text-sm text-fg hover:bg-canvas-alt focus:bg-canvas-alt focus:outline-none disabled:opacity-35"
-            >
-              <Icon className="size-4 text-fg-soft" aria-hidden />
-              {label}
-            </button>
-          ))}
+          <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onPdf)} data-present-export-item="pdf" data-present-pdf="">
+            <FileDown className="size-4 text-fg-soft" aria-hidden />
+            {t('present.pdf')}
+          </button>
+          <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onScript)} data-present-export-item="script">
+            <Clapperboard className="size-4 text-fg-soft" aria-hidden />
+            {t('present.script')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            className={item}
+            onClick={() => choose(onHtml)}
+            title={t('present.html.hint')}
+            data-present-export-item="html"
+          >
+            <FileCode2 className="size-4 text-fg-soft" aria-hidden />
+            {t('present.html')}
+          </button>
         </div>
       )}
     </div>

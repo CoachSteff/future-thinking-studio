@@ -34,6 +34,7 @@ already have one.
 - B-042: setting `.value` on a React-controlled input fires no onChange; focus, select and send Backspace or insertText.
 - B-042: `scrollIntoView({block:'center'})` before a real mouse click near the bottom of a side panel, or the growing HelpBox covers the control before mouseup.
 - B-117: `scrollIntoView` can shift the whole app; scroll only the nearest scrolling ancestor.
+- B-119: a scripted `el.focus()` in a headless tab fires no focus event, so `onFocusCapture` (the side panel's help picker) never runs; click the field with `b.mouse`.
 - B-065: a CDP Enter key needs `text: '\r'` in Input.dispatchKeyEvent or the button never activates.
 - B-047: Runtime.evaluate bypasses CSP unsafe-eval, so it cannot prove eval is blocked; record `securitypolicyviolation` from Page.addScriptToEvaluateOnNewDocument.
 - B-055: a production build cannot import /src modules over CDP; open a starter with `?starter=<id>#/present`.
@@ -74,7 +75,7 @@ already have one.
 
 - B-114: tests find a starter with `starterById(id)` (src/templates/byId.ts), never by position: src/templates/starterOrder.test.ts.
 - B-114: every link field that changes a run or a loop is in `behaviourKey` / `loopsKey`: src/lib/modelKeys.test.ts.
-- B-114: Space-to-play leaves a focused `[data-push]` button alone: src/steps/spaceToPlay.test.ts.
+- B-114, B-136: Space-to-play leaves every focused control (`isOnControl` in src/lib/keys.ts) alone: src/steps/spaceToPlay.test.ts; real keys in scripts/checks/b136.mjs.
 - B-114: a variable stuck because it starts at exactly 0 is named in the message: src/templates/starters.behaviour.test.ts.
 - B-035: every store method is mapped in src/lib/actions.test.ts.
 - B-102: every assistant action is in a GROUPS entry of src/lib/assistantReference.ts.

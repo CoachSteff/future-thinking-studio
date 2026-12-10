@@ -53,15 +53,16 @@ for (const LANG of LANGS) {
   await sleep(150);
   ok(`${LANG}: arrow keys inside the menu do not change slide`, (await b.eval(`document.querySelector('[data-present-slide]').dataset.presentSlide`)) === studio.kind);
   await b.key('ArrowDown', 'ArrowDown', 40);
+  await b.key('ArrowDown', 'ArrowDown', 40);
   await sleep(100);
-  ok(`${LANG}: ArrowDown moves to the HTML item`, (await b.eval(`document.activeElement?.dataset.presentExportItem`)) === 'html');
+  ok(`${LANG}: ArrowDown moves through the items to the HTML item`, (await b.eval(`document.activeElement?.dataset.presentExportItem`)) === 'html');
   await b.key('Escape', 'Escape', 27);
   await sleep(100);
   ok(`${LANG}: Escape closes the menu and returns focus to Export`,
     (await b.eval(`!document.querySelector('[role=menu]') && document.activeElement?.hasAttribute('data-present-export')`)) === true);
   await b.key('Enter', 'Enter', 13, '\r');
   await sleep(150);
-  await b.key('ArrowDown', 'ArrowDown', 40);
+  await b.key('End', 'End', 35);
   await b.key('Enter', 'Enter', 13, '\r');
   const file = await until(() => readdirSync(dir).find((f) => f.endsWith('.html')));
   const slug = studio.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

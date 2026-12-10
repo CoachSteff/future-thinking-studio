@@ -19,7 +19,7 @@ import { usePreferences } from '../lib/preferences';
 import { closeFlatHint, flatHintClosed, pushSize, pushTarget } from '../lib/push';
 import { useRun } from '../store/useRun';
 import { useStudio } from '../store/useStudio';
-import { isTyping } from '../lib/keys';
+import { isOnControl, isTyping } from '../lib/keys';
 import { behaviourKey } from '../lib/modelKeys';
 
 /** A pulse moves a variable by this share of its scale. */
@@ -125,11 +125,9 @@ export function useSimulation() {
   return { model, run, result, loops, resting, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected, earlyHit };
 }
 
-/** Space plays and pauses while the simulation panel is open. */
+/** Space plays and pauses while the simulation panel is open, unless a focused control takes the key (B-104, B-136). */
 export function spaceToPlay(e: KeyboardEvent, toggle: () => void) {
-  if (isTyping(e) || e.key !== ' ' || !useRun.getState().open) return;
-  // Space presses a focused Push button, as on any button (B-104).
-  if ((e.target as HTMLElement | null)?.closest?.('[data-push]')) return;
+  if (isTyping(e) || isOnControl(e) || e.key !== ' ' || !useRun.getState().open) return;
   e.preventDefault();
   toggle();
 }
