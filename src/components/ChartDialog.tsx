@@ -13,11 +13,14 @@ export function ChartDialog({
   title,
   onClose,
   back,
+  status,
   children,
 }: {
   title: string;
   onClose: () => void;
   back?: { label: string; title: string };
+  /** Shown in the header beside the way out, such as where the run is in time (B-111). */
+  status?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useT();
@@ -65,6 +68,7 @@ export function ChartDialog({
       >
         <div className="flex items-center gap-2">
           <h2 className="m-0 flex-1 text-sm font-semibold">{title}</h2>
+          {status}
           {back ? (
             <button
               ref={close}

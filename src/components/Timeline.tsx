@@ -47,12 +47,15 @@ export function Timeline({
   limits = false,
   marks,
   expected,
+  timeLabel,
 }: {
   /**
    * The textbook curve of a recognised archetype on the variable that carries it, as [time 0..1, share of its scale]
    * points: a dotted line, apart from the prediction's dashed one.
    */
   expected?: { factorId: string; curve: Array<[number, number]>; title?: string };
+  /** The time axis's name with its unit, written after its last tick. */
+  timeLabel?: string;
   /** Moments the run was disturbed (pulses and the disturbance test), marked on the time axis. */
   marks?: Array<{ time: number; title: string }>;
   /** Mark where a variable is held at its lower or upper limit (off when the run ignores limits). */
@@ -248,6 +251,11 @@ export function Timeline({
             {tick}
           </text>
         ))}
+        {timeLabel && (
+          <text data-time-axis x={sx(horizon) + 12} y={plotH - 6} textAnchor="start" fontSize={10} fill="var(--color-ink-faint)">
+            {timeLabel}
+          </text>
+        )}
 
         {ghost && (
           <polyline

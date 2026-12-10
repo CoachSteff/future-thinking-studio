@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, CircleCheck, Dices, Lightb
 import { scaleOf } from '../engine/quantity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChartDialog } from '../components/ChartDialog';
+import { timeAxisLabel, timeReading, unitKey } from '../lib/timeReading';
 import { Segmented, SegmentedOption } from '../components/Segmented';
 import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
@@ -40,10 +41,6 @@ function defaultWatch(model: ScenarioModel): Factor | undefined {
   );
 }
 
-const unitKey = (timeUnit: string) => {
-  const u = timeUnit.toLowerCase();
-  return ['months', 'weeks', 'quarters', 'years'].includes(u) ? u : 'other';
-};
 
 export type Simulation = ReturnType<typeof useSimulation>;
 
@@ -181,7 +178,6 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         };
       })
     : undefined;
-  const horizon = model.meta.horizon;
   const selected = selection?.kind === 'factor' ? model.factors.find((f) => f.id === selection.id) : undefined;
   const [fullScreen, setFullScreen] = useState(false);
   const enlargeButton = useRef<HTMLButtonElement>(null);
@@ -314,8 +310,8 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
             {t('run.predict.title')}
           </button>
         )}
-        <span className="text-xs tabular text-fg-soft">
-          {t('run.clock', { unit: unitKey(model.meta.timeUnit), t: Math.floor(run.time), h: horizon })}
+        <span data-time-reading className="text-xs tabular text-fg-soft">
+          {timeReading(t, model.meta, run.time)}
         </span>
         <button type="button" className={secondary} onClick={() => run.setSpeed(run.speed === 1 ? 2 : 1)} title={t('run.speed')}>
           <span className="tabular">{run.speed}×</span>
@@ -368,9 +364,14 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
           title={t('run.chart.title')}
           onClose={shrink}
           back={{ label: t('run.chart.shrink'), title: t('run.chart.shrinkHint') }}
+          status={
+            <span data-time-reading className="text-sm tabular text-fg-soft">
+              {timeReading(t, model.meta, run.time)}
+            </span>
+          }
         >
           <div className="relative size-full">
-            <Timeline {...chart} fill />
+            <Timeline {...chart} fill timeLabel={timeAxisLabel(t, model.meta)} />
           </div>
         </ChartDialog>
       )}
