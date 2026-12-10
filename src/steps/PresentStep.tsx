@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Clapperboard, Download, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, Download, FileCode2, FileDown, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpBox } from '../components/HelpBox';
 import { PresentPanel } from '../components/PresentPanel';
@@ -9,7 +9,7 @@ import { Canvas } from '../canvas/Canvas';
 import { loopMarker } from '../canvas/geometry';
 import { QUADRANTS, type ScenarioModel } from '../engine/types';
 import { SignpostList } from '../components/Signposts';
-import { type MessageKey, useT } from '../i18n';
+import { type MessageKey, useLocale, useT } from '../i18n';
 import { type PresentationData, presentationData, presentationSlides, type Slide } from '../lib/presentationSlides';
 import { IDLE, LOOP_STEP_MS, type Playback, playFrames, RUN_TICK_MS, tick, toggle } from '../lib/presentPlay';
 import { timeAxisLabel, timeReading } from '../lib/timeReading';
@@ -18,6 +18,7 @@ import { isTyping } from '../lib/keys';
 import { fileName, save } from '../lib/exportImage';
 import { videoScript } from '../lib/videoScript';
 import { usePresentSlide } from '../lib/view';
+import { usePreferences } from '../lib/preferences';
 
 const DIAGRAM: Slide['kind'][] = ['build', 'map', 'loop'];
 
@@ -138,6 +139,11 @@ export function PresentStep() {
       setSaving(false);
     }
   };
+  const downloadHtml = async () => {
+    const { downloadPresentationHtml } = await import('../lib/exportHtml');
+    const { polarityNotation } = usePreferences.getState();
+    downloadPresentationHtml(model, slides, { data, t, fmt, locale: useLocale.getState().locale, notation: polarityNotation });
+  };
 
   if (!slide) {
     return (
@@ -215,6 +221,7 @@ export function PresentStep() {
                 onScript={() =>
                   save(new Blob([videoScript(slides, model, { data, t, fmt })], { type: 'text/markdown;charset=utf-8' }), fileName(model, 'md'))
                 }
+                onHtml={() => void downloadHtml()}
               />
             )}
             <button
@@ -244,7 +251,7 @@ export function PresentStep() {
  * (arrows, Home, End, Enter or Space, Escape back to the button). Its keys stay inside the menu, so the arrows do
  * not also change slide.
  */
-function ExportMenu({ saving, onPdf, onScript }: { saving: boolean; onPdf: () => void; onScript: () => void }) {
+function ExportMenu({ saving, onPdf, onScript, onHtml }: { saving: boolean; onPdf: () => void; onScript: () => void; onHtml: () => void }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -275,7 +282,7 @@ function ExportMenu({ saving, onPdf, onScript }: { saving: boolean; onPdf: () =>
       if (e.key === 'Escape') button.current?.focus();
       if (e.key === 'Tab') return;
     } else if ((e.key === ' ' || e.key === 'Enter') && i >= 0) list[i].click();
-    else return;
+    else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     e.stopPropagation();
   };
@@ -310,6 +317,18 @@ function ExportMenu({ saving, onPdf, onScript }: { saving: boolean; onPdf: () =>
           <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onScript)} data-present-export-item="script">
             <Clapperboard className="size-4 text-fg-soft" aria-hidden />
             {t('present.script')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            className={item}
+            onClick={() => choose(onHtml)}
+            title={t('present.html.hint')}
+            data-present-export-item="html"
+          >
+            <FileCode2 className="size-4 text-fg-soft" aria-hidden />
+            {t('present.html')}
           </button>
         </div>
       )}

@@ -59,6 +59,7 @@ already have one.
 - B-020: real iPad Safari: a quick second tap arrives only as click+dblclick, a pinch ends with a click at its midpoint, innerHeight shrinks while the keyboard opens (use documentElement.clientHeight), and edge swipes cannot be blocked.
 - B-032: the iPhone sim has a hardware keyboard attached; `defaults write com.apple.Preferences AutomaticMinimizationEnabled -bool NO` brings up the real one.
 - B-007: Mac Safari automation needs "Allow remote automation" and "Allow JavaScript from Apple Events" in Safari's Developer settings.
+- B-135: Mac safaridriver: the setting is now "Allow remote automation and external agents" (Develop > Developer Settings); a session that times out connecting needs Safari quit and relaunched by the driver; start it as `safaridriver --port N &` in the same shell call, a `( … &)` subshell dies at once.
 
 ## Worktrees, sprints and the hosted edition
 
