@@ -3,7 +3,7 @@ import { evaluate, FUNCTIONS, isFormulaError, type Node, parseFormula } from './
 import { normalizeModel } from './engine/model';
 import { cardsFromText } from './lib/clipboard';
 import { decodeModel, encodeModel, readModelFile } from './lib/share';
-import { BUILTIN_TEMPLATES } from './templates/starters';
+import { AGENCY, starterById } from './templates/byId';
 import indexHtml from '../index.html?raw';
 import { CSP } from '../vite.config';
 
@@ -217,7 +217,7 @@ describe('Model import and share links under hostile input', () => {
   });
 
   it.each(UNSAFE)('a packed share link with %s opens without it', async (k) => {
-    const packed = JSON.parse(await inflate(await encodeModel(normalizeModel(BUILTIN_TEMPLATES[0])!))) as unknown[];
+    const packed = JSON.parse(await inflate(await encodeModel(normalizeModel(starterById(AGENCY))!))) as unknown[];
     const bad = () => JSON.parse(BAD(k));
     const factor = (packed[2] as unknown[][])[0];
     put(packed[1], k, bad());

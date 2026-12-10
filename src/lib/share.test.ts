@@ -5,6 +5,7 @@ import { runStockFlow } from '../engine/stockflow';
 import type { ScenarioModel } from '../engine/types';
 import { LOCALES } from '../i18n/locale';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 import { localizeStarter } from '../templates/translations';
 import v080 from './fixtures/share-v0.8.0.json?raw';
 import starterCodes from './fixtures/starter-codes.json?raw';
@@ -74,7 +75,7 @@ describe('Share codes and random draws', () => {
   });
 
   it('carry the seed, so the link replays the identical run', async () => {
-    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    const base = normalizeModel(localizeStarter(starterById(AGENCY), 'en'))!;
     const target = base.factors.find((f) => f.role === 'dynamic' && f.kind !== 'stock')!;
     const model: ScenarioModel = {
       ...base,
@@ -90,7 +91,7 @@ describe('Share codes and random draws', () => {
 
 describe('Limit arrows (B-065)', () => {
   const limited = (): ScenarioModel => {
-    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    const base = normalizeModel(localizeStarter(starterById(AGENCY), 'en'))!;
     return { ...base, links: base.links.map((l, i) => (i === 0 ? { ...l, limit: true } : l)) };
   };
 
@@ -117,7 +118,7 @@ describe('Limit arrows (B-065)', () => {
 
 describe('Lookup tables (B-044)', () => {
   it('survive a share code, points and all, and run the same', async () => {
-    const base = normalizeModel(localizeStarter(BUILTIN_TEMPLATES[0], 'en'))!;
+    const base = normalizeModel(localizeStarter(starterById(AGENCY), 'en'))!;
     const target = base.factors.find((f) => f.role === 'dynamic' && f.kind !== 'stock')!;
     const formula = 'lookup(time; 0,10; 6,40; 12.5,85; 24,90)';
     const model: ScenarioModel = { ...base, factors: base.factors.map((f) => (f.id === target.id ? { ...f, formula } : f)) };

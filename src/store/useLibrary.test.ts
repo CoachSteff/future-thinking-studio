@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 
 // These tests run without a browser; the stores only need the address and an event hook.
 const memory = new Map<string, string>();
@@ -30,7 +31,7 @@ describe('Deleting a model from the library', () => {
 
   it('leaves the open model alone when another one is deleted', () => {
     useStudio.getState().loadModel(useLibrary.getState().models[0].model, 'm-keep');
-    useLibrary.getState().save('m-other', BUILTIN_TEMPLATES[0]);
+    useLibrary.getState().save('m-other', starterById(AGENCY));
     deleteModel('m-other');
     expect(useStudio.getState().docId).toBe('m-keep');
     expect(useLibrary.getState().models.map((m) => m.id)).toEqual(['m-keep']);
@@ -81,7 +82,7 @@ describe('The sidebar menu: pin, rename and move', () => {
 
   it('keeps a pinned model pinned across a reload of the library', async () => {
     useLibrary.setState({ models: [], folders: [] });
-    useLibrary.getState().save('p-keep', BUILTIN_TEMPLATES[0]);
+    useLibrary.getState().save('p-keep', starterById(AGENCY));
     useLibrary.getState().setPinned('p-keep', true);
     const stored = memory.get('fts-library')!;
     expect(stored).toContain('"pinned":true');
@@ -141,7 +142,7 @@ describe('The sidebar menu labels', () => {
 describe('Limit arrows in the library (B-065)', () => {
   it('survive saving and reloading the library', async () => {
     useLibrary.setState({ models: [], folders: [] });
-    const base = BUILTIN_TEMPLATES[0];
+    const base = starterById(AGENCY);
     const model = { ...base, links: base.links.map((l, i) => (i === 0 ? { ...l, limit: true } : l)) };
     useLibrary.getState().save('lim', model);
     // What the browser keeps, read back into an emptied store the way a reload does.

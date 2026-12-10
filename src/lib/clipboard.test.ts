@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 import { cardsFromText, cardsToText } from './clipboard';
 
-const starter = BUILTIN_TEMPLATES[0];
+const starter = starterById(AGENCY);
 
 describe('copying and pasting cards', () => {
   it('carries the chosen cards and only the arrows between them', () => {

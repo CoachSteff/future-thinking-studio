@@ -28,7 +28,7 @@ export function behaviourKey(m: ScenarioModel): string {
 }
 
 /** Only what changes the feedback loops: which variables exist, the arrows between them and the loop names. */
-function loopsKey(m: ScenarioModel): string {
+export function loopsKey(m: ScenarioModel): string {
   return JSON.stringify([m.factors.map((f) => f.id), m.links.map((l) => [l.id, l.source, l.target, l.polarity, l.limit, l.delay]), m.loopLabels]);
 }
 

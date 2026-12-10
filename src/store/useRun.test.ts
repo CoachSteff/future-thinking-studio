@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 
 // These tests run without a browser; the stores only need the address and an event hook.
 const memory = new Map<string, string>();
@@ -13,7 +13,7 @@ const { runAction } = await import('../lib/actions');
 
 describe('The disturbance test', () => {
   it('restarts the run with one step and plays it, without touching the model, its share code or the undo history', async () => {
-    const template = BUILTIN_TEMPLATES[0];
+    const template = starterById(AGENCY);
     useStudio.getState().loadModel(template, 'm-disturb');
     const f = useStudio.getState().model.factors[0];
     useStudio.getState().updateFactor(f.id, { label: `${f.label} edited` });

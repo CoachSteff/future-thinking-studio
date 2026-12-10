@@ -126,17 +126,19 @@ export function useSimulation() {
 }
 
 /** Space plays and pauses while the simulation panel is open. */
+export function spaceToPlay(e: KeyboardEvent, toggle: () => void) {
+  if (isTyping(e) || e.key !== ' ' || !useRun.getState().open) return;
+  // Space presses a focused Push button, as on any button (B-104).
+  if ((e.target as HTMLElement | null)?.closest?.('[data-push]')) return;
+  e.preventDefault();
+  toggle();
+}
+
 export function useSimulationKeys(sim: Simulation) {
   const toggle = useRef(sim.toggle);
   toggle.current = sim.toggle;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e) || e.key !== ' ' || !useRun.getState().open) return;
-      // Space presses a focused Push button, as on any button (B-104).
-      if ((e.target as HTMLElement | null)?.closest?.('[data-push]')) return;
-      e.preventDefault();
-      toggle.current();
-    };
+    const onKey = (e: KeyboardEvent) => spaceToPlay(e, () => toggle.current());
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);

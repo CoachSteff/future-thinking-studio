@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LOCALES, translate, useLocale } from '../i18n';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 import type { PdfBox } from './pdfCredit';
 
 // The PDF is built in Node: svg2pdf (which needs a live DOM) only records where the diagram goes, and every text
@@ -61,7 +62,7 @@ beforeAll(() => {
 afterAll(() => Object.assign(g, saved));
 
 describe('presentation PDF credit', () => {
-  const model = BUILTIN_TEMPLATES.find((m) => m.meta.id === 'agency-growth-burnout') ?? BUILTIN_TEMPLATES[0];
+  const model = starterById(AGENCY);
   const slides = [
     ...model.walkthrough.map((w) => ({ title: w.title, note: w.note, factorIds: w.visibleFactorIds })),
     { title: 'The complete causal loop diagram', note: 'All variables and causal links together.', factorIds: model.factors.map((f) => f.id) },

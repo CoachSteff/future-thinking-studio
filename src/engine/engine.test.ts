@@ -6,6 +6,7 @@ import { localizeStarter, STARTER_TEXT } from '../templates/translations';
 import { rate, robustness, scenarioOverrides, windTunnel } from './windtunnel';
 import { detectLoops } from './loops';
 import { BUILTIN_TEMPLATES } from '../templates/starters';
+import { AGENCY, starterById } from '../templates/byId';
 import { arcGeometry, assignPorts, CARD_H, CARD_W, edgePort, normalizePort, portPoint, PORTS, shapeFromPointer } from '../canvas/geometry';
 import { engineFor } from './engine';
 import { bindFormula } from './formula';
@@ -25,7 +26,7 @@ describe('Stock-flow engine on the starters', () => {
   });
 
   it('responds live to mid-run pulses', () => {
-    const agency = BUILTIN_TEMPLATES[0];
+    const agency = starterById(AGENCY);
     const base = engineFor(agency).run(agency);
     const pulsed = engineFor(agency).run(agency, { nudges: [{ time: 6, factorId: 'workload', delta: 25 }] });
     const at7 = base.times.findIndex((t) => t >= 7);
@@ -113,7 +114,7 @@ describe('Starter stories', () => {
 
 describe('Model format and readings', () => {
   it('runs every model on the stock-flow engine', () => {
-    expect(engineFor(BUILTIN_TEMPLATES[0]).kind).toBe('stock-flow');
+    expect(engineFor(starterById(AGENCY)).kind).toBe('stock-flow');
   });
 
   it('converts a schema 1 model: 0..1 values become an index, or real values through their quantity', () => {
@@ -169,7 +170,7 @@ describe('Model format and readings', () => {
   });
 
   it('reads a value against its scale, and says how far beyond it a value has grown', () => {
-    const index = BUILTIN_TEMPLATES[0].factors.find((x) => !x.unit && x.max === undefined)!;
+    const index = starterById(AGENCY).factors.find((x) => !x.unit && x.max === undefined)!;
     expect(readFactor(index, 10).band).toBe('very-low');
     expect(readFactor(index, 50).band).toBe('medium');
     expect(readFactor(index, 300)).toMatchObject({ ratio: 1, band: 'very-high', beyond: 3 });
@@ -237,7 +238,7 @@ describe('Connector bullets', () => {
   });
 
   const pair = (bx: number, by: number, extra: Partial<(typeof BUILTIN_TEMPLATES)[0]['links'][0]> = {}) => {
-    const base = BUILTIN_TEMPLATES[0];
+    const base = starterById(AGENCY);
     const a = { ...base.factors[0], id: 'a', position: { x: 0, y: 0 } };
     const b = { ...base.factors[0], id: 'b', position: { x: bx, y: by } };
     const link = { id: 'l', source: 'a', target: 'b', polarity: 1 as const, strength: 'normal' as const, delay: 'instant' as const, curvature: 0, ...extra };
@@ -413,7 +414,7 @@ describe('Feedback loops, dominance and archetypes', () => {
   });
 
   it('places a loop marker inside its loop, turning the way the loop runs', () => {
-    const base = BUILTIN_TEMPLATES[0];
+    const base = starterById(AGENCY);
     const f = (id: string, x: number, y: number) => ({ ...base.factors[0], id, position: { x, y } });
     const m = { ...base, factors: [f('a', 0, 0), f('b', 300, 0), f('c', 150, 300)] };
     const loop = { key: 'a>b>c', code: 'R1', type: 'R' as const, factorIds: ['a', 'b', 'c'] };
@@ -492,7 +493,7 @@ describe('Model files and share links', () => {
 
   it('leaves a valid model as it is', () => {
     for (const m of BUILTIN_TEMPLATES) expect(normalizeModel(m)).toEqual(m);
-    const withNote = { ...BUILTIN_TEMPLATES[0], notes: [{ id: 'n1', text: 'Why this loop?', position: { x: 10, y: 20 }, width: 260 }] };
+    const withNote = { ...starterById(AGENCY), notes: [{ id: 'n1', text: 'Why this loop?', position: { x: 10, y: 20 }, width: 260 }] };
     expect(normalizeModel(withNote)).toEqual(withNote);
     expect(normalizeModel({ ...withNote, notes: [{ text: 5, width: 9999 }] })!.notes).toEqual([{ id: 'n1', text: '', position: { x: 0, y: 0 }, width: 640 }]);
   });
@@ -523,7 +524,7 @@ describe('Model files and share links', () => {
   });
 
   it('caps the horizon and drops malformed strategies, axes and duplicates from outside input', () => {
-    const base = BUILTIN_TEMPLATES[0];
+    const base = starterById(AGENCY);
     const m = normalizeModel({
       ...base,
       meta: { ...base.meta, horizon: 1e9 },
@@ -554,7 +555,7 @@ describe('Model files and share links', () => {
   });
 
   it('drops a scenario matrix whose axes point at missing variables', () => {
-    const base = BUILTIN_TEMPLATES[0];
+    const base = starterById(AGENCY);
     const broken = { ...base, scenarioMatrix: { ...base.scenarioMatrix!, x: { ...base.scenarioMatrix!.x, factorId: 'ghost' } } };
     expect(normalizeModel(broken)!.scenarioMatrix).toBeUndefined();
   });

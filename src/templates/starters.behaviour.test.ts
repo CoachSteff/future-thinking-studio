@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_TEMPLATES } from './starters';
+import type { ScenarioModel } from '../engine/types';
 import { engineFor } from '../engine/engine';
 import { detectLoops } from '../engine/loops';
 import { detectArchetypes } from '../engine/archetypes';
@@ -112,16 +113,39 @@ const REFERENCE: Record<string, { textbook: string; criteria: Criterion[] }> = {
 const pinnedMonths = (v: number[]) =>
   Math.max(v.filter((x) => Math.abs(x) < 1e-6).length, v.filter((x) => Math.abs(x - 100) < 1e-6).length) * DT;
 
+/**
+ * One message per dynamic variable that sits at 0 or 100 for more than a third of the run, in any strategy. A
+ * variable that starts at exactly 0 is the usual cause (B-093): it often has nothing to grow from, so the message
+ * says so.
+ */
+function pinnedProblems(m: ScenarioModel): string[] {
+  const problems: string[] = [];
+  for (const s of m.scenarios) {
+    const r = engineFor(m).run(m, { loops: detectLoops(m), overrides: s.overrides });
+    for (const f of m.factors.filter((x) => x.role === 'dynamic')) {
+      const months = pinnedMonths(r.values[f.id]);
+      if (months <= m.meta.horizon / 3) continue;
+      const atZero = r.values[f.id][0] === 0;
+      problems.push(
+        `${m.meta.id} / ${s.name} / ${f.label}: stuck at 0 or 100 for ${months.toFixed(1)} of ${m.meta.horizon} time units` +
+          (atZero ? '; it starts at exactly 0, so it has nothing to grow from: start it a little above 0' : ''),
+      );
+    }
+  }
+  return problems;
+}
+
 describe('Starter behaviour', () => {
   it('no variable sits at 0 or 100 for more than a third of the run', () => {
-    for (const m of BUILTIN_TEMPLATES) {
-      for (const s of m.scenarios) {
-        const r = run(m.meta.id, s.id);
-        for (const f of m.factors.filter((x) => x.role === 'dynamic')) {
-          expect(pinnedMonths(r.values[f.id]), `${m.meta.id} / ${s.name} / ${f.label}`).toBeLessThanOrEqual(m.meta.horizon / 3);
-        }
-      }
-    }
+    expect(BUILTIN_TEMPLATES.flatMap(pinnedProblems)).toEqual([]);
+  });
+
+  it('flags a starter whose variable starts at exactly 0, and says that is why', () => {
+    const m = structuredClone(byId('first-model'));
+    m.factors.find((f) => f.id === 'customers')!.initial = 0;
+    for (const s of m.scenarios) delete s.overrides.customers;
+    const problems = pinnedProblems(m);
+    expect(problems.some((p) => p.includes('/ Customers:') && p.includes('starts at exactly 0'))).toBe(true);
   });
 
   it('every starter is recognised as the archetype it teaches', () => {
