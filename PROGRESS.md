@@ -378,3 +378,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-10 17:35 — v0.20.1 live
 - Done: B-126 driving forces are a step of their own before Models (#/forces), large radar beside the list, Your model shows a one-line summary; B-127 the radar names every sector (full names when wide, distinct abbreviations Ec/En, Econ/Ecol, Éc/En when narrow).
 - Verified: studio main 561/561, tsc, build; B-126 check 204/204 and B-127 check 66/66 re-run by the lead on merged main; hosted pinned v0.20.1, 137/137, deployed live (bundle `index-DS8LWcqO.js` contains "Drijvende krachten"). Tagged, pushed and deployed on Steff's go.
+
+## 2026-12-10 19:55 — v0.21.0 released
+- Done: B-108 a hint points at a loop that stays at rest while the rest moves; B-111 the run's time and unit in the panel and the enlarged chart; B-112 limit cues on cards and chart with No limits; B-116 signposts per scenario; B-117 driving forces turned into variables and scenario axes; B-129 (+B-125) the Presentation tells the whole story, Steps panel and PDF from one slide list; B-131 icon-only Enlarge and Reset at the simulation header's top right; B-132 studio credit on every PDF page; B-113 browser checks in scripts/checks/.
+- Verified: 575/575 tests, tsc, build; scripts/checks b103, b104, b105 pass on the release commit (dev 4110). Tagged and pushed on Steff's go (B-137).
