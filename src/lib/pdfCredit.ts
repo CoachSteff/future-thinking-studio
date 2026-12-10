@@ -15,15 +15,16 @@ const PT = 25.4 / 72;
 
 /**
  * The studio's credit, small and centred at the foot of the current page, on the same line as the copyright and the
- * page number. Every PDF the studio makes calls this once per page. Returns the box the line fills.
+ * page number. Every PDF the studio makes calls this once per page; the carousel (B-133) draws it larger. Returns the
+ * box the line fills.
  */
-export function drawCredit(doc: jsPDF, locale: Locale, fromBottom = 6): PdfBox {
+export function drawCredit(doc: jsPDF, locale: Locale, fromBottom = 6, size = SIZE): PdfBox {
   const text = winAnsi(translate(locale, 'present.credit'));
   const pageW = doc.internal.pageSize.getWidth();
   const baseline = doc.internal.pageSize.getHeight() - fromBottom;
-  doc.setFont(FONT, 'normal').setFontSize(SIZE).setTextColor('#8A8378');
+  doc.setFont(FONT, 'normal').setFontSize(size).setTextColor('#8A8378');
   doc.text(text, pageW / 2, baseline, { align: 'center' });
   const w = doc.getTextWidth(text);
   // Helvetica's ascender and descender, about 0.72 and 0.21 of the size.
-  return { x: (pageW - w) / 2, y: baseline - 0.72 * SIZE * PT, w, h: 0.93 * SIZE * PT };
+  return { x: (pageW - w) / 2, y: baseline - 0.72 * size * PT, w, h: 0.93 * size * PT };
 }
