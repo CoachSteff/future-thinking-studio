@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 142
+next_id: 143
 last_groomed: 2026-11-30
 ---
 
@@ -12,7 +12,12 @@ last_groomed: 2026-11-30
 - Notes: needs B-137 first.
 - Notes: 2026-12-10 pinned v0.21.0 and deployed live (hosted 0b87b5b, pushed): 142/142 tests, tsc, build pass; live bundle index-62J495QF.js contains "Created with Future Thinking Studio by CoachSteff". Two criteria fail as written: `npm audit` reports 3 (1 moderate, 2 critical), all in vitest/@vitest/mocker/tinypool, dev-only and present on v0.20.1 too (`--omit=dev` 0, see B-141); signed out, the live page logs one console error, the expected 401 from coachsteff.live/api/apps/studio/whoami.
 - Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
+- Notes: 2026-12-10 Steff: the signed-out 401 is not acceptable, the site should stop logging it (B-142). The audit criterion passes once hosted main 7a7e811 (vitest 4.1.12, B-141) is deployed.
 ## Ready
+### B-142 Stop the signed-out hosted page from logging a console error  `P2`
+- Added: 2026-12-10 · source: Steff (sprint 261210-lively-fjord, "the site should stop logging it")
+- Done when: signed out, futurethinkingstudio.coachsteff.live loads with 0 console errors and 0 failed requests in Chrome and Safari (today one 401 from coachsteff.live/api/apps/studio/whoami); signed in, the account and beta state still load as before; hosted `npm test`, `npx tsc -b`, `npm run build` pass; a check script asserts both states and exits 1 on failure.
+- Notes: the browser itself logs any 4xx response, so JS cannot hide it: either whoami answers 200 with a signed-out body (SiteBridge change), or the page skips the call when no session cookie is present. Live deploy only on Steff's go. Unblocks B-138's last criterion.
 ### B-133 Export the presentation as a LinkedIn carousel  `P3`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: the Presentation step offers "LinkedIn carousel", which downloads a PDF of portrait 1080x1350 pages (one idea per page, large type readable on a phone, a cover page and a closing page with the B-132 credit) built from the B-129 story; at most 20 pages; the file uploads as a LinkedIn document post (Steff checks one upload); NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
