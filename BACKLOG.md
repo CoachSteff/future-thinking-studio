@@ -1,22 +1,22 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 141
+next_id: 142
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-137 Release studio v0.21.0 (open source)  `P1`
-- Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
-- Done when: package.json says 0.21.0 with a PROGRESS.md entry; on that commit `npm test`, `npx tsc -b` and `npm run build` pass; tag v0.21.0 and main are pushed to origin (`git log origin/main..main` empty) and GitHub shows the tag.
-- Notes: main is 20 commits ahead of origin (B-108..B-132 sprint work after v0.20.1, incl. B-113 checks); re-run scripts/checks on the release commit.
-- Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
 ### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit
 - Done when: future-thinking-studio-hosted pins `future-thinking-studio#v0.21.0`; hosted `npm test`, `npx tsc -b`, `npm run build` and `npm audit` pass; hosted main (incl. B-128, 2 commits ahead today) is pushed; the live bundle contains a v0.21.0-only string (for example the presentation credit) and the live site loads with 0 console errors.
 - Notes: needs B-137 first.
+- Notes: 2026-12-10 pinned v0.21.0 and deployed live (hosted 0b87b5b, pushed): 142/142 tests, tsc, build pass; live bundle index-62J495QF.js contains "Created with Future Thinking Studio by CoachSteff". Two criteria fail as written: `npm audit` reports 3 (1 moderate, 2 critical), all in vitest/@vitest/mocker/tinypool, dev-only and present on v0.20.1 too (`--omit=dev` 0, see B-141); signed out, the live page logs one console error, the expected 401 from coachsteff.live/api/apps/studio/whoami.
 - Started: 2026-12-10 · go from Steff ("yes"), session 261210-lively-orbit
 ## Ready
+### B-141 Upgrade vitest to clear the critical tinypool and @vitest/mocker advisories  `P2`
+- Added: 2026-12-10 · source: B-138 release check, session 261210-lively-orbit
+- Done when: in the studio and in future-thinking-studio-hosted `npm audit` reports 0 vulnerabilities; `npm test` passes with the same number of tests as before the upgrade (studio 575, hosted 142); `npx tsc -b` and `npm run build` pass.
+- Notes: `npm audit fix --force` proposes vitest 5.1.2 (a major version; both repos use ^3.1.3). Dev-only: nothing in the shipped bundle is affected (`npm audit --omit=dev` 0).
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
 - Done when: on a loop slide a Play button animates the loop (its arrows lit in turn around the cycle, repeating until paused); on a simulation slide a Play button draws the run from time 0 to the horizon with a time reading, and Pause/Replay work; Space toggles play on the current slide without changing slide; motion respects `prefers-reduced-motion` (static final state instead); the PDF export shows the final static state; NL/EN/FR; `npm test`, `npx tsc -b`, `npm run build` pass; browser-checked in EN and NL.
@@ -156,6 +156,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-137 Release studio v0.21.0 (open source)  `P1`
+- Done: 2026-12-10 · evidence: package.json 0.21.0 + PROGRESS.md entry; on the release commit 575/575 tests, tsc, build, scripts/checks b103/b104/b105 0 FAIL; tag v0.21.0 and main pushed, `git log origin/main..main` empty, GitHub API returns refs/tags/v0.21.0 · commit b966f0f
 ### B-113 Keep the checks that close an item in the repo  `P2`
 - Done: 2026-12-10 · evidence: (1) scripts/checks/cdp.mjs takes --dev/--chrome (or DEV_PORT/CHROME_PORT), starts its own headless Chrome with a temp profile, closes only its own tabs, refuses a busy Chrome port; (2) scripts/checks/b103.mjs, b104.mjs, b105.mjs committed on the harness; (3) lead re-ran on merged main (B-129, B-131 included) with dev 4110: b103 24/24, b104 92/92, b105 57/57, all exit 0; CHECK_BREAK makes b103 and b105 exit 1 (b104 shown by worker); (4) scripts/checks/README.md, screenshots in ignored notes/checks/<id>/; (5) npm test 575/575, tsc clean, build OK on merged main · commits 1ce6d53, 1127b37, merge fb6f820. Attempt 2: b105 updated for B-131's icon button.
 ### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
