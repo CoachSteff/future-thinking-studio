@@ -34,7 +34,12 @@ export function MapStep() {
   }, [simOpen]);
   // Feedback loops appear on the canvas as soon as a chain of links closes; clicking one opens it in the panel.
   const loops = useLoops(s.model);
-  const markers = loops.flatMap((l) => loopMarker(s.model, l) ?? []);
+  const restingKeys = new Set(simOpen ? sim.resting.map((l) => l.key) : []);
+  const restingText = t('run.resting.marker');
+  const markers = loops.flatMap((l) => {
+    const m = loopMarker(s.model, l);
+    return m ? [restingKeys.has(l.key) ? { ...m, resting: restingText } : m] : [];
+  });
   const loop = s.selection?.kind === 'loop' ? loops.find((l) => l.key === s.selection!.id) : undefined;
   const highlight = loop
     ? {

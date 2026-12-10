@@ -386,6 +386,8 @@ export interface LoopMarker {
   point: Point;
   /** Direction the loop runs on screen, which the marker's circular arrow follows. */
   clockwise: boolean;
+  /** Run mode (B-108): the loop does not move in this run; the text says so on hover. */
+  resting?: string;
 }
 
 /** The standard loop identifier for a causal loop diagram: placed at the centre of the loop's variables. */
