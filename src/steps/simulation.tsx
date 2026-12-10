@@ -7,12 +7,12 @@ import { Timeline } from '../components/Timeline';
 import { dominanceSegments } from '../engine/dominance';
 import { engineFor } from '../engine/engine';
 import { expectedFor } from '../engine/expected';
-import { isFlatRun, STEP_POINTS, STEP_TIME } from '../engine/flat';
+import { isFlatRun, restingLoops, STEP_POINTS, STEP_TIME } from '../engine/flat';
 import { earlyLimitHit, MAX_SLOWDOWN, slowdownOf, slowdownToFit, withSlowdown } from '../engine/pace';
 import { usesRandom } from '../engine/formula';
 import { newSeed } from '../engine/random';
 import { classifyShape, type Shape, SHAPES, shapeCurve, shapeVerdict } from '../engine/shape';
-import type { Factor, ScenarioModel } from '../engine/types';
+import type { DetectedLoop, Factor, ScenarioModel } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { usePreferences } from '../lib/preferences';
 import { closeFlatHint, flatHintClosed, pushSize, pushTarget } from '../lib/push';
@@ -99,6 +99,8 @@ export function useSimulation() {
   const actual = watchSeries ? classifyShape(watchSeries.map((v) => v / scale)) : 'flat';
   const done = run.time >= horizon - 1e-6;
   const flat = useMemo(() => isFlatRun(modelRef.current, result), [result]);
+  // Loops that rest while the rest of the run moves (B-108); none in a flat run.
+  const resting = useMemo(() => (flat ? [] : restingLoops(modelRef.current, result, loops)), [result, flat, loops]);
   // A variable carried to the edge of its scale early in the run (B-090): with no limits shown there is no edge.
   const earlyHit = useMemo(() => (noLimits || flat ? null : earlyLimitHit(modelRef.current, result)), [result, flat, noLimits]);
 
@@ -122,7 +124,7 @@ export function useSimulation() {
   // The loop that drives the behaviour at the end of the run, for the comparison card.
   const finalLoop = segments.at(-1)?.key ?? undefined;
 
-  return { model, run, result, loops, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected, earlyHit };
+  return { model, run, result, loops, resting, segments, finalLoop, stepIndex, values, signals, watch, ghost, actual, done, flat, toggle, expected, earlyHit };
 }
 
 /** Space plays and pauses while the simulation panel is open. */
@@ -204,6 +206,14 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
     return [{ time: n.time, title: t('run.test.mark', { name: f.label, change, unit, t: Number(n.time.toFixed(1)) }) }];
   });
   const expected = expectedCurve ? sim.expected : undefined;
+  // The push points at a resting loop's first variable (B-108). It keeps that variable once the push sets the loop
+  // going, so the list does not jump under the hand that just used it.
+  const restingLoop = sim.resting[0];
+  const restingPick = restingLoop && (model.factors.find((f) => f.role === 'dynamic' && restingLoop.factorIds.includes(f.id)) ?? model.factors.find((f) => restingLoop.factorIds.includes(f.id)));
+  const [pushPick, setPushPick] = useState<string>();
+  useEffect(() => {
+    if (restingPick) setPushPick(restingPick.id);
+  }, [restingPick?.id]);
   const chart = {
     marks,
     expected: expected && { factorId: expected.factorId, curve: expected.curve, title: t('run.expected.toggle') },
@@ -295,7 +305,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         ) : (
           <span className="hidden text-xs text-fg-faint xl:inline">{t('run.nudge.hint')}</span>
         )}
-        <PushControl sim={sim} />
+        <PushControl sim={sim} preselectId={pushPick} />
         <button
           ref={testButton}
           type="button"
@@ -347,6 +357,7 @@ export function SimulationPanel({ sim }: { sim: Simulation }) {
         </button>
       </div>
       {sim.flat && !testing && <FlatHint />}
+      {restingLoop && !testing && <RestingHint loop={restingLoop} onShow={() => select({ kind: 'loop', id: restingLoop.key })} />}
       {testing && (
         <DisturbanceForm
           model={model}
@@ -513,10 +524,11 @@ export function PushControl({ sim, preselectId }: { sim: Simulation; preselectId
     <div
       data-push
       data-flat={sim.flat || undefined}
+      data-resting={(!sim.flat && sim.resting.length > 0) || undefined}
       role="group"
       aria-label={t('run.push.title')}
       className={`flex items-center gap-1 rounded-full py-0.5 pl-2.5 pr-0.5 transition-colors ${
-        sim.flat ? 'bg-brand/10 ring-2 ring-brand' : 'ring-1 ring-line'
+        sim.flat ? 'bg-brand/10 ring-2 ring-brand' : sim.resting.length ? 'ring-2 ring-brand/60' : 'ring-1 ring-line'
       }`}
     >
       <span className="text-xs font-semibold text-fg">{t('run.push.short')}</span>
@@ -586,6 +598,48 @@ function FlatHint() {
         }}
         title={t('run.flat.close')}
         aria-label={t('run.flat.close')}
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * One line under the run controls while a loop rests in a run that moves (B-108). Neutral on purpose: a balancing loop
+ * at rest may simply sit at its goal. The loop's code shows it on the map; closed, the line stays away for that loop.
+ */
+function RestingHint({ loop, onShow }: { loop: DetectedLoop; onShow: () => void }) {
+  const { t } = useT();
+  const [closedKey, setClosedKey] = useState<string>();
+  if (closedKey === loop.key) return null;
+  const name = loop.label ? `${loop.code} (${loop.label})` : loop.code;
+  return (
+    <div data-resting-hint={loop.key} role="status" className="mt-1.5 flex min-w-0 items-center gap-2 text-xs text-fg-soft">
+      <button
+        type="button"
+        data-resting-show
+        className="shrink-0 rounded-full border border-dashed px-1.5 text-[11px] font-bold leading-4"
+        style={{ borderColor: `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})`, color: `var(--loop-${loop.type === 'R' ? 'reinforcing' : 'balancing'})` }}
+        onClick={onShow}
+        title={t('run.resting.show', { loop: loop.code })}
+        aria-label={t('run.resting.show', { loop: loop.code })}
+      >
+        {loop.code}
+      </button>
+      <span className="min-w-0 truncate" title={t('run.resting.hint', { loop: name })}>
+        {t('run.resting.hint', { loop: name })}
+      </span>
+      <button
+        type="button"
+        data-resting-close
+        className="flex size-6 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-canvas-alt hover:text-fg"
+        onClick={() => {
+          setClosedKey(loop.key);
+          document.querySelector<HTMLElement>('[data-push-variable], [data-push-up]')?.focus();
+        }}
+        title={t('run.resting.close')}
+        aria-label={t('run.resting.close')}
       >
         <X className="size-3.5" aria-hidden />
       </button>

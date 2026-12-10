@@ -1117,7 +1117,10 @@ function LoopMarkerGlyph({
         if (onClick && d?.id === e.pointerId && d.pinches === pinches.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TOUCH_SLOP) onClick();
       }}
     >
+      {marker.resting && <title>{marker.resting}</title>}
       <circle r={r + 5} fill="var(--color-surface)" fillOpacity={0.92} />
+      {/* At rest in this run (B-108): a dashed ring around the marker, and the arrow itself dashed. */}
+      {marker.resting && <circle data-loop-resting={marker.key} r={r + 5} fill="none" stroke={color} strokeWidth={1.2} strokeDasharray="2 3" />}
       <g transform={marker.clockwise ? undefined : 'scale(-1 1)'}>
         <path
           d={`M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A ${r} ${r} 0 1 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`}
@@ -1125,6 +1128,7 @@ function LoopMarkerGlyph({
           stroke={color}
           strokeWidth={active ? 2.4 : 1.8}
           strokeLinecap="round"
+          strokeDasharray={marker.resting ? '4 3' : undefined}
         />
         <polygon points="0,0 -6,-3.5 -6,3.5" fill={color} transform={`translate(${p1.x} ${p1.y}) rotate(${tangentDeg})`} />
       </g>
