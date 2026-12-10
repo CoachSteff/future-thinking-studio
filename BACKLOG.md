@@ -28,6 +28,7 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-10 add it as a third item `[data-present-export-item=carousel]` in the Export menu (ExportMenu in PresentStep.tsx, v0.22.0); reuse pdfSlides/pdfCredit drawing; Steff checks one real LinkedIn upload before it closes.
 - Started: 2026-12-10
 - Sprint: 261210-awake-glade · worker: 261210-copper-deer · attempt: 1
+- Notes: 2026-12-10 all criteria but the upload verified by the lead on merged main (commit d74494f merged): Export menu item carousel, 810x1012.5 pt pages (4:5), cover first, credit last and on every page, 3..20 pages for every starter EN/NL/FR (agency 18), body >= 24 pt and <= 30 words (unit test), `scripts/checks/b133.mjs` 33/33, CHECK_BREAK exit 1, `npm test` 696/696, tsc, build; b134/b135/b143 re-run green. Waiting on: Steff, one real LinkedIn upload of notes/b133/en-agency-growth-burnout-carousel.pdf in the b133 worktree. Known limit: diagram card labels about 15 px at 1080 wide.
 ## Ready
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form")
