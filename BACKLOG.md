@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 136
+next_id: 137
 last_groomed: 2026-11-30
 ---
 
@@ -105,6 +105,10 @@ last_groomed: 2026-11-30
 - Added: 2026-12-10 · source: B-116 worker 261210-silent-dawn (PDF export covers the map slides only)
 - Done when: with signposts on at least one scenario, the downloaded presentation PDF ends with the same Signposts page the Presentation step shows; without signposts the PDF is unchanged (page count test); EN/NL/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: 2026-12-10 sprint 261210-bold-falcon: covered by B-129 criterion 5; close together.
+### B-136 Let Space press a focused button in the simulation panel instead of playing the run  `P3`
+- Added: 2026-12-10 · source: B-131 worker 261210-bold-island
+- Done when: with keyboard focus on any button or form control in the simulation panel (Enlarge, Reset, Start, range options, Push), Space activates that control and does not toggle play; with focus elsewhere in the panel Space still toggles play; a check script asserts both and exits 1 on failure; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: the panel's global Space-to-play calls preventDefault and today skips only `[data-push]`.
 ## Open
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
