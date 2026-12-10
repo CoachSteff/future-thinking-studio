@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 143
+next_id: 144
 last_groomed: 2026-11-30
 ---
 
@@ -40,6 +40,10 @@ last_groomed: 2026-11-30
 - Started: 2026-12-10
 - Sprint: 261210-awake-glade · worker: 261210-fleet-bear · attempt: 1
 ## Ready
+### B-143 Colour a driving force like its variable on the map, and let it be chosen in Driving forces  `P2`
+- Added: 2026-12-10 · source: Steff (session 261210-awake-glade)
+- Done when: (1) a force placed on the map (`factorId` set) is drawn on the radar and in the forces list in its variable's tint (`tintFill`/`tintLine`, src/lib/tints.ts), in light and dark theme; (2) the Driving forces step offers the same colour picker as the variable inspector (the nine `TINTS`) for every force; for a placed force it changes the variable's tint, so map card and radar mark always match (one source of truth, no second colour stored); (3) an unplaced force keeps its own optional colour, which the variable takes when the force is placed; (4) a force colour survives save, reload, file export/import and share links (unit test round trip), and every starter's share code stays byte-identical (`qr.test.ts`, starter-codes fixture); (5) the assistant can set a force's colour (`studioActions` coverage test passes); (6) a check script in scripts/checks/ changes a placed force's colour in Driving forces and asserts the map card's fill matches, and the reverse from the inspector, exits 1 under CHECK_BREAK; EN/NL/FR; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Notes: today forces are coloured by STEEP category only (ForcesSection.tsx); keep the category readable (label or legend) once the fill shows the tint. Force shape is `model.forces` (B-117), share slot 9.
 ### B-142 Stop the signed-out hosted page from logging a console error  `P2`
 - Added: 2026-12-10 · source: Steff (sprint 261210-lively-fjord, "the site should stop logging it")
 - Done when: signed out, futurethinkingstudio.coachsteff.live loads with 0 console errors and 0 failed requests in Chrome and Safari (today one 401 from coachsteff.live/api/apps/studio/whoami); signed in, the account and beta state still load as before; hosted `npm test`, `npx tsc -b`, `npm run build` pass; a check script asserts both states and exits 1 on failure.
