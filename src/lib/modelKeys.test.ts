@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { engineFor } from '../engine/engine';
 import type { CausalLink, ScenarioModel } from '../engine/types';
 import { starterById } from '../templates/byId';
+import { BUILTIN_TEMPLATES } from '../templates/starters';
 import { behaviourKey, loopsKey } from './modelKeys';
 
 /**
@@ -51,6 +52,11 @@ describe('modelKeys', () => {
   it.each(fields)('loopsKey changes when link.%s changes the loops', (field) => {
     const m = changed(field);
     if (loops(m) !== loops(base)) expect(loopsKey(m)).not.toBe(loopsKey(base));
+  });
+
+  it('every field a starter link carries is listed above', () => {
+    const seen = new Set(BUILTIN_TEMPLATES.flatMap((m) => m.links.flatMap((l) => Object.keys(l))));
+    expect([...seen].filter((k) => !(k in CHANGES))).toEqual([]);
   });
 
   it('the changes above do reach the run and the loops', () => {

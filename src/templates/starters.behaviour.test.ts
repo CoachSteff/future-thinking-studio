@@ -127,7 +127,7 @@ function pinnedProblems(m: ScenarioModel): string[] {
       if (months <= m.meta.horizon / 3) continue;
       const atZero = r.values[f.id][0] === 0;
       problems.push(
-        `${m.meta.id} / ${s.name} / ${f.label}: stuck at 0 or 100 for ${months.toFixed(1)} of ${m.meta.horizon} time units` +
+        `${m.meta.id} / ${s.name} / ${f.label}: stuck at 0 or 100 for ${Math.min(months, m.meta.horizon).toFixed(1)} of ${m.meta.horizon} time units` +
           (atZero ? '; it starts at exactly 0, so it has nothing to grow from: start it a little above 0' : ''),
       );
     }
