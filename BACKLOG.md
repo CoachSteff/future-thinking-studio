@@ -6,13 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-113 Keep the checks that close an item in the repo  `P2`
-- Added: 2026-12-06 · source: SOP review, session 261206-witty-carbon
-- Done when: (1) one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs), taking the dev port and Chrome port as arguments, starting its own headless Chrome and never closing tabs it did not open; (2) the check scripts of B-103, B-104 and B-105 (ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, use the harness, and are committed; (3) each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server on current main, and exits 1 when one of its assertions is broken (shown once per script); (4) a README in scripts/checks says how to run them; screenshots stay in the ignored notes/; (5) `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: today notes/ is gitignored, so the proof behind every Done item exists only on the M5, and 34 copies of cdp.mjs drift under notes/ (LeftBrain lesson: a check that more than one worker uses gets one home in the repo).
-- Started: 2026-12-10
-- Sprint: 261210-bold-falcon · worker: 261210-keen-river · attempt: 2
-- Notes: attempt 1 failed criterion 3 on main after B-131: b105 asserts the removed visible "Enlarge" label (44/48).
 ## Ready
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
@@ -145,6 +138,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-113 Keep the checks that close an item in the repo  `P2`
+- Done: 2026-12-10 · evidence: (1) scripts/checks/cdp.mjs takes --dev/--chrome (or DEV_PORT/CHROME_PORT), starts its own headless Chrome with a temp profile, closes only its own tabs, refuses a busy Chrome port; (2) scripts/checks/b103.mjs, b104.mjs, b105.mjs committed on the harness; (3) lead re-ran on merged main (B-129, B-131 included) with dev 4110: b103 24/24, b104 92/92, b105 57/57, all exit 0; CHECK_BREAK makes b103 and b105 exit 1 (b104 shown by worker); (4) scripts/checks/README.md, screenshots in ignored notes/checks/<id>/; (5) npm test 575/575, tsc clean, build OK on merged main · commits 1ce6d53, 1127b37, merge fb6f820. Attempt 2: b105 updated for B-131's icon button.
 ### B-129 Let the Presentation tell the whole story, from driving forces to the wind tunnel  `P2`
 - Done: 2026-12-10 · evidence: (1) src/lib/presentationSlides.ts is the one slide list for Presentation, Steps panel and PDF; (2) order forces, walkthrough build-up, full map, one slide per loop highlighted with R/B and story, behaviour over time per strategy, scenarios with narratives, signposts, wind tunnel, Conclusion (16 slides on agency + forces + signposts); (3) Conclusion from model data and catalogue phrases only; (4) empty parts skipped, unit tests for plain agency, blank model, one-variable map; (5) PDF 16 pages = 16 slides, titles in order via pdf-tool; (6) NL/EN/FR, no leaked keys test; (7) npm test 575/575, tsc clean on merged main (lead); (8) notes/b129/check.mjs re-run by lead on merged main: EN+NL 50/50, FR 25/25, exit 0; screenshots looked at · commits 72c59fd..26e655d, merged into main
 ### B-125 Include the Signposts slide in the presentation PDF  `P3`
