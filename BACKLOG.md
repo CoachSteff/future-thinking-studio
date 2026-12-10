@@ -17,7 +17,8 @@ last_groomed: 2026-11-30
 - Done when: (1) one shared browser harness lives at `scripts/checks/cdp.mjs` (from notes/b020/cdp.mjs), taking the dev port and Chrome port as arguments, starting its own headless Chrome and never closing tabs it did not open; (2) the check scripts of B-103, B-104 and B-105 (ignored notes/ of worktrees future-thinking-studio-b103..b105) are moved beside it, use the harness, and are committed; (3) each exits 0 with one documented command (`node scripts/checks/<id>.mjs`) against a dev server on current main, and exits 1 when one of its assertions is broken (shown once per script); (4) a README in scripts/checks says how to run them; screenshots stay in the ignored notes/; (5) `npm test`, `npx tsc -b`, `npm run build` pass.
 - Notes: today notes/ is gitignored, so the proof behind every Done item exists only on the M5, and 34 copies of cdp.mjs drift under notes/ (LeftBrain lesson: a check that more than one worker uses gets one home in the repo).
 - Started: 2026-12-10
-- Sprint: 261210-bold-falcon · worker: 261210-keen-river · attempt: 1
+- Sprint: 261210-bold-falcon · worker: 261210-keen-river · attempt: 2
+- Notes: attempt 1 failed criterion 3 on main after B-131: b105 asserts the removed visible "Enlarge" label (44/48).
 ## Ready
 ### B-130 Make the Presentation play: loops that run and simulations that grow  `P2`
 - Added: 2026-12-10 · source: Steff (session 261210-nimble-eagle)
