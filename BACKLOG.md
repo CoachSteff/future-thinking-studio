@@ -6,11 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-127 Tell Economic and Environmental apart on the forces radar  `P2`
-- Added: 2026-12-10 · source: lead review of B-126 (both sectors are labelled "E" on the radar; only the legend below tells them apart)
-- Done when: on the Driving forces step every radar sector carries a label that identifies it on its own (full sector name, or an abbreviation that differs per sector, e.g. Ec / En) in EN, NL and FR, readable at 1440x900, iPad 820x1180 and phone 402x874 without overlapping the circle or each other (rect check in the browser); the legend matches; `npm test`, `npx tsc -b`, `npm run build` pass.
-- Started: 2026-12-10
-- Sprint: 261210-snug-summit · worker: 261210-fleet-bay · attempt: 1
 ## Ready
 ### B-123 Add a "Scenario thinking" method chapter to the user guide  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
@@ -133,6 +128,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-127 Tell Economic and Environmental apart on the forces radar  `P2`
+- Done: 2026-12-10 · evidence: full sector names on the radar from 500 px wide, distinct abbreviations below (EN Ec/En, NL Econ/Ecol, FR Éc/En; unit test that they differ per language), legend matches; notes/b127/check.mjs 66/66 re-run by lead on merged main (desktop, iPad, phone, EN/NL/FR: distinct, no overlap, outside the circle, inside the viewport); npm test 561/561, tsc clean, build ok · commit e3fca2d, merge 029b8ed
 ### B-126 Give driving forces a step of their own in the sidebar, with a large radar  `P2`
 - Done: 2026-12-10 · evidence: step `forces` before Models at #/forces (src/steps/ForcesStep.tsx), large radar beside the list from 1024 px, stacked below; Your model shows a one-line summary that opens the step; help topic, go_to and studio-guide updated; store fix so a step switch keeps the new selection; notes/b126/check.mjs 204/204 re-run by lead on merged main (desktop mouse + keyboard, iPad touch, phone 402x874, EN/NL/FR); npm test 560/560, tsc clean, build ok; fixtures unchanged · commit cf8da0a, merge 40ed398
 ### B-116 Give every scenario its signposts: the early signs that this future is arriving  `P2`
