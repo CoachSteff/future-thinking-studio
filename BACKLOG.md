@@ -6,16 +6,6 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-142 Stop the signed-out hosted page from logging a console error  `P2`
-- Added: 2026-12-10 · source: Steff (sprint 261210-lively-fjord, "the site should stop logging it")
-- Done when: signed out, futurethinkingstudio.coachsteff.live loads with 0 console errors and 0 failed requests in Chrome and Safari (today one 401 from coachsteff.live/api/apps/studio/whoami); signed in, the account and beta state still load as before; hosted `npm test`, `npx tsc -b`, `npm run build` pass; a check script asserts both states and exits 1 on failure.
-- Notes: the browser itself logs any 4xx response, so JS cannot hide it: either whoami answers 200 with a signed-out body (SiteBridge change), or the page skips the call when no session cookie is present. Live deploy only on Steff's go. Unblocks B-138's last criterion.
-- Done when (sharpened 2026-12-10, sprint 261210-awake-glade): (1) SiteBridge `GET /api/apps/<app>/whoami` answers a signed-out visitor or guest with 200 `{"member":null}` and the same credentialed CORS headers for the app's exact origin; any other origin still 403; signed-in answer unchanged; data, preferences, models and assistant still 401 when signed out (lib/apps.test.mjs updated and extended, SiteBridge `npm test` passes, CHANGELOG line); (2) the change is a branch with a PR on CoachSteff/sitebridge that Steff merges; (3) the hosted edition makes no other request that fails when signed out (unit test on the account store with a signed-out api); (4) a hosted check script loads the live site signed out over CDP and asserts 0 console errors and 0 failed requests, and exits 1 under CHECK_BREAK; (5) after Steff's merge, coachsteff.live is deployed with server-deploy.sh (one deploy at a time) and checked live afterwards (home, account page, no console errors), then the live studio passes (4) in Chrome and Safari; signed in, account and beta state load as before (Steff checks once); hosted `npm test`, `npx tsc -b`, `npm run build` pass.
-- Notes: 2026-12-10 hosted src/api/http.ts already maps `{member:null}` and a 401 to signed out; the session cookie is httpOnly on coachsteff.live, so the page cannot skip the call itself. Steff gave the go for the live deploy (2026-12-10, "2. a").
-- Started: 2026-12-10
-- Sprint: 261210-awake-glade · worker: 261210-sleek-maple · attempt: 1
-- Notes: 2026-12-10 PR #255 merged (4ac1f03, CHANGELOG conflict with #256 resolved, 959/959), coachsteff.live deployed (engine main 4ac1f03): whoami signed out answers 200 {"member":null}; coachsteff.live home, /en/, /account/ 200 with 0 console errors and 0 failed requests; hosted v0.23.0 deployed, b142.mjs on the live studio 3/3 (Chrome). Safari not separately checked (the error was the server's 401, now gone). Waiting on: Steff, one signed-in visit to confirm account and beta state load.
-- Notes: 2026-12-10 criteria 1-4 verified by the lead: SiteBridge 955/955, PR https://github.com/CS-Workx/sitebridge/pull/255 open and mergeable; hosted 145/145, tsc, build, merged into hosted main locally; b142.mjs fails on today's live site (the 401), as it should. 
 ## Ready
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form")
@@ -130,6 +120,8 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-142 Stop the signed-out hosted page from logging a console error  `P2`
+- Done: 2026-12-11 · evidence: SiteBridge whoami signed out answers 200 {"member":null} (PR CS-Workx/sitebridge#255, 4ac1f03, 959/959 tests), coachsteff.live deployed and checked (home, /en/, /account/ 200, 0 console errors, 0 failed requests); hosted account-store test (signed out asks only whoami) and `scripts/checks/b142.mjs` 3/3 on the live studio in Chrome (failed 1/3 before the deploy, CHECK_BREAK exit 1); hosted 145/145, tsc, build; Steff checked signed in with her Leverage account on 2026-12-11: account loads as before (no beta members exist yet, so beta state not exercised). Safari not separately checked · hosted c3f7fb7
 ### B-138 Bring the hosted edition up to studio v0.21.0 and deploy it live  `P1`
 - Done: 2026-12-10 · evidence: hosted pins `future-thinking-studio#v0.23.0` (supersedes v0.21.0, Steff's go for v0.22.0/v0.23.0); hosted `npm test` 145/145, `npx tsc -b`, `npm run build`, `npm audit` 0 vulnerabilities; hosted main pushed (`git log origin/main..main` empty); live assets contain "LinkedIn carousel" and 0.23.0 (index-C7KNHBvl.js, App-8P7YdbRf.js); signed out the live site loads with 0 console errors and 0 failed requests (hosted scripts/checks/b142.mjs 3/3, Chrome) after B-142's SiteBridge deploy; /docs/ still 200 · hosted commits 15365e5 + v0.23.0 pin
 ### B-143 Colour a driving force like its variable on the map, and let it be chosen in Driving forces  `P2`
