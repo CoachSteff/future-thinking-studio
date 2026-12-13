@@ -1,13 +1,16 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 152
+next_id: 153
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 
 ## Ready
+### B-152 Use "Wind tunnel" for the step in the English user guide  `P2`
+- Added: 2026-12-13 · source: B-151 (studio label changed in v0.23.5; the guide still quotes "Windtunnel")
+- Done when: no page in future-thinking-studio-docs/en quotes the English step as "Windtunnel" (01-getting-started.md x3, 08-presentation.md, image alt text in 07-wind-tunnel.md; glossary and scenario-thinking.md keep the Dutch name where it is labelled NL); the windtunnel.png screenshot retaken from v0.23.5 if its sidebar shows the old label; `npm run build` and `node scripts/check-links.mjs` pass; deployed on Steff's go.
 
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
