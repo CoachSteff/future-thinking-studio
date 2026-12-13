@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const tokens: string = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
+const tokens: string = readFileSync(new URL('../../node_modules/@coachsteff/designed-by-coachsteff/tokens/variables.css', import.meta.url), 'utf8');
 // Every rule that sets --shadow-menu, keyed by its selector.
 const rules = [...tokens.matchAll(/([^{}]+)\{[^{}]*?--shadow-menu:\s*([^;]+);/g)].map((m) => ({
   selector: m[1].trim(),
