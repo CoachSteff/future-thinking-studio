@@ -8,10 +8,6 @@ last_groomed: 2026-11-30
 ## Doing
 
 ## Ready
-### B-152 Use "Wind tunnel" for the step in the English user guide  `P2`
-- Added: 2026-12-13 · source: B-151 (studio label changed in v0.23.5; the guide still quotes "Windtunnel")
-- Done when: no English page in the docs repo quotes the English step as "Windtunnel" (01-getting-started.md x3, 08-presentation.md, image alt text in 07-wind-tunnel.md; glossary and scenario-thinking.md keep the Dutch name where it is labelled NL); the windtunnel.png screenshot retaken from v0.23.5 if its sidebar shows the old label; `npm run build` and `node scripts/check-links.mjs` pass; deployed on Steff's go.
-
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
 - Done when: (1) in hosted Settings a member can create, name, see the last use of and revoke a personal access key (shown once, stored only as a hash server-side); (2) an MCP server for the hosted edition (remote, streamable HTTP on coachsteff.live) accepts that key as a bearer token and rejects a revoked or wrong key with 401; (3) its tools cover the member's whole account: list, open, create, rename, duplicate and delete models in My models, and every model action of the studio action API (B-002) on a chosen model, saved to My models; (4) every tool call is scoped to the key's member and rate-limited; (5) an end-to-end test drives a real MCP client against a dev server: creates a model, adds variables and a loop, runs the simulation, reads the result, deletes the model, and a revoked key then fails; (6) the user guide's assistant/settings chapter explains how to connect Claude, ChatGPT or another MCP client.
@@ -121,6 +117,12 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-152 Use "Wind tunnel" for the step in the English user guide  `P2`
+- Added: 2026-12-13 · source: B-151 (studio label changed in v0.23.5; the guide still quotes "Windtunnel")
+- Done when: no English page in the docs repo quotes the English step as "Windtunnel" (01-getting-started.md x3, 08-presentation.md, image alt text in 07-wind-tunnel.md; glossary and scenario-thinking.md keep the Dutch name where it is labelled NL); the windtunnel.png screenshot retaken from v0.23.5 if its sidebar shows the old label; `npm run build` and `node scripts/check-links.mjs` pass; deployed on Steff's go.
+
+- Done: 2026-12-13 · evidence: 6 English mentions changed (getting started x3, presentation table, scenario-thinking step table, wind tunnel image alt); glossary keeps the Dutch term; windtunnel.png retaken from studio v0.23.5 with scripts/screenshots.mjs at 1920x1200 (shows "Wind tunnel" in sidebar, title and help; alt text now describes the per-indicator curves); docs `npm run build`, check-links 299/299; deployed, live /docs/en/guide/01-getting-started.html has 0 "Windtunnel" and 07-wind-tunnel.html the new alt
+- Released: docs v1.0.1 (docs repo started versioning at v1.0.0)
 ### B-151 Call the fifth step "Wind tunnel" in the English interface  `P1`
 - Added: 2026-12-13 · source: Steff, session 261211-fleet-falcon ("Windtunnel" should become "Wind tunnel", urgent)
 - Done when: no English message in src/i18n/messages says "Windtunnel" or "windtunnel" (sidebar step, help title, presentation slide, presentation help, conclusion note); NL keeps "Windtunnel", FR keeps "Soufflerie"; README and docs/studio-guide.md use "Wind tunnel" for the English name; `npm test`, `npx tsc -b`, `npm run build` pass; released and live in the hosted edition.
