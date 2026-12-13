@@ -58,7 +58,7 @@ function contrast(a: string, b: string) {
 
 describe('pill contrast', () => {
   // The pill text is the field's text colour, --color-ink; read it (and the neutral fill) from the tokens.
-  const tokens: string = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8');
+  const tokens: string = readFileSync(new URL('../../node_modules/@coachsteff/designed-by-coachsteff/tokens/variables.css', import.meta.url), 'utf8');
   const token = (name: string) => {
     const m = new RegExp(`${name}:\\s*light-dark\\((#[0-9A-Fa-f]{6}),\\s*(#[0-9A-Fa-f]{6})\\)`).exec(tokens);
     if (!m) throw new Error(name);
