@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.4] - 2026-12-13
+
+### Changed
+
+- `BACKLOG.md` and `PROGRESS.md` no longer name other apps, the server or local paths (B-150).
+
 ## [0.23.3] - 2026-12-13
 
 ### Fixed
@@ -36,7 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Versions v0.21.0 to v0.23.0 are described on the [GitHub releases page](https://github.com/CoachSteff/future-thinking-studio/releases).
 
-[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.3...HEAD
+[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.4...HEAD
+[0.23.4]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.3...v0.23.4
 [0.23.3]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...v0.23.3
 [0.23.2]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.0...v0.23.1

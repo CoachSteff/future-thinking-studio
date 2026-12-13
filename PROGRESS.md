@@ -3,7 +3,7 @@
 Chronological spine of the project. Append a block at every milestone; never rewrite earlier blocks.
 
 ## 2026-11-28 13:17 — Redo built and published (phases 1 to 6)
-- Done: review of the first (Gemini-built) attempt and a phased plan (local in `notes/`); foundation in the
+- Done: review of the first (AI-built) attempt and a phased plan (local in `notes/`); foundation in the
   CoachSteff Studio look with NL/EN/FR; Map canvas with always-curved, reshapable causal links on four
   connector bullets; Run with predict-first, pulses and a behaviour-over-time chart; Feedback loops with loop
   markers, dominance band and system archetypes; Scenarios (2x2 matrix on two exogenous variables) and Wind
@@ -12,7 +12,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
   systems thinking terminology throughout.
 - Published: clean single-commit history on `main` at https://github.com/CoachSteff/future-thinking-studio;
   full history kept locally as `archive/private-history`. Live at https://futurethinkingstudio.coachsteff.live
-  (hostinger-web, Caddy static site, rsync of `dist/`).
+  (a static site on Steff's server).
 - Verified: 44 tests pass; build passes; live site answers 200 with a valid certificate and serves the same
   build hash as local `dist/` (`index-BOJYyhk2.js`); starter link, QR dialog and loops step checked live.
 - Next: make the feast-or-famine, discount and shop starters follow the strategy rule; run a first workshop.
@@ -79,7 +79,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 - Next: deploy after Steff's go; the coachsteff.live assistant endpoint should use the `rules` field.
 
 ## 2026-11-29 11:57 — v0.3.0 live, the assistant reads the studio's rules
-- Done: hosted edition on studio v0.3.0 deployed live (build index-PZpkJmKL.js); SiteBridge PR #237 merged
+- Done: hosted edition on studio v0.3.0 deployed live (build index-PZpkJmKL.js); the site backend PR #237 merged
   (3b8c38a) so a connected app's assistant takes the app's `rules` as reference; coachsteff.live redeployed
   with it. Backlog (BACKLOG.md, started by another session) groomed: B-003 now includes multi-card
   copy and paste, B-007 (browser and touch checks) and B-008 (deferred review items) added.
@@ -96,7 +96,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
   and PNG, drawn from the model in light colours; B-001 the edition's `Aside` (was `MapAside`) sits beside
   every step and `currentView()` tells an assistant what is on screen. The freelancer starter retuned so the
   protected outreach habit also earns more cash. A multilingual lexicon (docs/lexicon.*) for translations.
-  SiteBridge v2.4.0 tagged so pinned sites get the assistant rules.
+  the site backend tagged so pinned sites get the assistant rules.
 - Steff's calls: retune the freelancer; keep the lexicon in the repo; flatter links look right.
 - Verified: 99 tests, type check and build; each item browser-checked (B-001 in the hosted mock against the
   local studio, on all five steps).
@@ -147,11 +147,11 @@ Chronological spine of the project. Append a block at every milestone; never rew
   with a schema that AI function calling accepts and each change one undo step; editions add their own through
   `Edition.actions`; a coverage test fails when a store method has no action and no reason. The interface opens
   in English on a first visit.
-- Elsewhere: SiteBridge passes the calls through, opt-in per app (CS-Workx/sitebridge#239); the hosted edition
+- Elsewhere: the site backend passes the calls through, opt-in per app (backend #239); the hosted edition
   runs them in the browser for Leverage and Leap members.
 - Verified: studio 110 tests, tsc, build; hosted 70 tests against the local checkout; in the hosted mock the
   assistant adds a variable (undone in one step) and starts a simulation.
-- Not verified yet: a live check with Gemini.
+- Not verified yet: a live check with the production model.
 
 ## 2026-11-30 — v0.6.1: arrows above loop labels, markdown for editions
 - Done: loop labels are drawn under the arrows and the selected arrow above the rest, so a label no longer
@@ -403,3 +403,6 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-13 16:00 — v0.23.3 released
 - Done: B-149 BACKLOG.md and PROGRESS.md back in the repository (Steff: the backlog belongs in the repo; v0.23.2 had untracked both on a misread answer).
 - Verified: no code change; tags and release on Steff's earlier go for this sprint.
+
+## 2026-12-13 16:05 — v0.23.4 released
+- Done: B-150 BACKLOG.md and PROGRESS.md reworded so they name no other app, server or local path (Steff, answer a). No code change.
