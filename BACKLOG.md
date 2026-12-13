@@ -122,6 +122,7 @@ last_groomed: 2026-11-30
 - Added: 2026-12-13 · source: Steff, session 261211-fleet-falcon ("Windtunnel" should become "Wind tunnel", urgent)
 - Done when: no English message in src/i18n/messages says "Windtunnel" or "windtunnel" (sidebar step, help title, presentation slide, presentation help, conclusion note); NL keeps "Windtunnel", FR keeps "Soufflerie"; README and docs/studio-guide.md use "Wind tunnel" for the English name; `npm test`, `npx tsc -b`, `npm run build` pass; released and live in the hosted edition.
 - Done: 2026-12-13 · evidence: 5 English messages changed (steps.stress.label, help.step.stress.title, present.tunnel, help.step.present, present.conclusion.note), script scan of every `en` block finds no "windtunnel"; README and studio guide updated; `npm test` 698/698, tsc, build
+- Released: v0.23.5
 ### B-150 Keep the names of Steff's other apps, her server and local paths out of BACKLOG.md and PROGRESS.md  `P2`
 - Added: 2026-12-13 · source: Steff (answer a, after the B-145 scan)
 - Done when: (1) a case-insensitive grep of both files for the other apps' names, the server and Caddy, `rsync`, `~/Developer`, `/Users/` and `CS-Workx/` finds 0 lines; (2) coachsteff.live and the hosted edition stay named; (3) history is not rewritten; (4) a changelog line and a release.

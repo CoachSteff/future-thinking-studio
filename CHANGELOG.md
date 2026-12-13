@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.5] - 2026-12-13
+
 ### Fixed
 
 - The English interface calls the fifth step "Wind tunnel" instead of "Windtunnel": sidebar, help, presentation slide and conclusion (B-151).
@@ -46,7 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Versions v0.21.0 to v0.23.0 are described on the [GitHub releases page](https://github.com/CoachSteff/future-thinking-studio/releases).
 
-[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.4...HEAD
+[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.5...HEAD
+[0.23.5]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.4...v0.23.5
 [0.23.4]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.3...v0.23.4
 [0.23.3]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...v0.23.3
 [0.23.2]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.1...v0.23.2
