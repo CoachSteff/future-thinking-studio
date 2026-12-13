@@ -128,7 +128,7 @@ last_groomed: 2026-11-30
 - Released: v0.23.5
 ### B-150 Keep the names of Steff's other apps, her server and local paths out of BACKLOG.md and PROGRESS.md  `P2`
 - Added: 2026-12-13 · source: Steff (answer a, after the B-145 scan)
-- Done when: (1) a case-insensitive grep of both files for the other apps' names, the server and Caddy, `rsync`, `~/Developer`, `/Users/` and `CS-Workx/` finds 0 lines; (2) coachsteff.live and the hosted edition stay named; (3) history is not rewritten; (4) a changelog line and a release.
+- Done when: (1) a case-insensitive grep of both files for the other apps' names, the server, its web server and deploy tool, home paths and organisation paths finds 0 lines; (2) coachsteff.live and the hosted edition stay named; (3) history is not rewritten; (4) a changelog line and a release.
 - Done: 2026-12-13 · evidence: grep 0 lines in both files, 27 lines reworded to generic words (the site backend, another CoachSteff app, the docs repo); lead
 - Released: v0.23.4
 ### B-149 Put BACKLOG.md and PROGRESS.md back in the repository  `P1`
