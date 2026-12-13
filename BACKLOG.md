@@ -1,12 +1,21 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 144
+next_id: 146
 last_groomed: 2026-11-30
 ---
 
 ## Doing
 ## Ready
+### B-144 Import the brand tokens from a pinned release of the design system  `P1`
+- Added: 2026-12-13 · source: Steff (first real consumer of the design system), session 261213-fine-eddy
+- Done when: (1) `package.json` depends on `github:CoachSteff/designed-by-coachsteff#v1.1.1` under `dependencies` and the lockfile is updated; `src/index.css` imports the tokens from the package and the copy in `src/styles/tokens.css` is gone; (2) the tests that read `tokens.css` read the package file instead; `npm test`, `npx tsc -b` and `npm run build` pass; (3) a script dumps every `--*` custom property on `:root` in the running app, light and dark, before and after: 0 values changed (tokens the package adds and the app never uses are listed, not counted); (4) headless Chrome screenshots of Projects, the map, the simulation, Scenarios and the Presentation, light and dark, before and after, compared by script: 0 differing pixels, or each difference explained and accepted by Steff; (5) every colour the app set itself (loops, charts, `app.css`) is untouched (DESIGN_RULES rule 12); (6) a line under Unreleased in a new `CHANGELOG.md` (Keep a Changelog; earlier versions point to the GitHub releases).
+- Notes: tokens were value-identical to design system v1.1.1 on 2026-12-13 (all 76). The hosted edition imports `./styles.css`, so the package must resolve as a transitive dependency there. Gaps go to the design system's backlog, not into a local patch. Merge and release on Steff's go.
+### B-145 Bring the repo to the public-repo standard and ship changes as releases  `P2`
+- Added: 2026-12-13 · source: Steff, session 261213-ivory-flint
+- Done when: the global `go-public` skill's checklist passes for an already public repo: secrets and names scan clean, AGPL-3.0 kept in Steff's name, `TRADEMARKS.md`, `CONTRIBUTING.md`, the educational-example notice and true badges at the README top, issues off, pull requests on; `CHANGELOG.md` and the release skill's pointer line in `AGENTS.md`; the next change ships as a tagged GitHub release with its changelog section (R27).
+- Notes: outward-facing (repo settings). Only in a sprint Steff names it in.
+
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
 - Done when: (1) in hosted Settings a member can create, name, see the last use of and revoke a personal access key (shown once, stored only as a hash server-side); (2) an MCP server for the hosted edition (remote, streamable HTTP on coachsteff.live) accepts that key as a bearer token and rejects a revoked or wrong key with 401; (3) its tools cover the member's whole account: list, open, create, rename, duplicate and delete models in My models, and every model action of the studio action API (B-002) on a chosen model, saved to My models; (4) every tool call is scoped to the key's member and rate-limited; (5) an end-to-end test drives a real MCP client against a dev server: creates a model, adds variables and a loop, runs the simulation, reads the result, deletes the model, and a revoked key then fails; (6) the user guide's assistant/settings chapter explains how to connect Claude, ChatGPT or another MCP client.
