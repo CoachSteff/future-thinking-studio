@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The design system package is pinned at v2.0.0 instead of v1.1.1; its tokens are unchanged and the app uses none of the components that changed, so there is no visible change (B-147).
+
 ## [0.23.1] - 2026-12-13
 
 ### Changed
