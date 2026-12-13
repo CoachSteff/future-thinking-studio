@@ -6,26 +6,32 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-
-## Ready
+### B-146 Drop the stale tokens comment and the redundant brand tokens in app.css  `P3`
+- Added: 2026-12-13 · source: B-144 worker 261213-silver-pass
+- Promoted: 2026-12-13 · by: sprint
+- Done when: (1) the first comment in `src/styles/app.css` names the design-system package instead of "tokens.css mirrored from the CoachSteff.live Studio"; (2) `--surface-raised`, `--sidebar-width`, `--sidebar-width-compact` and `--topbar-height` are removed from app.css only where the package value is identical; (3) the B-144 :root dump and screenshot diff report 0 changes; tests, tsc and build pass.
+- Started: 2026-12-13
+- Sprint: 261213-fine-eddy · worker: 261213-fine-tiger · attempt: 1
 ### B-147 Pin the design system at v2.0.0  `P2`
 - Added: 2026-12-13 · source: Steff (sprint 2, 13 Dec), design system v2.0.0 released
 - Promoted: 2026-12-13 · by: sprint
 - Done when: (1) `package.json` pins `github:CoachSteff/designed-by-coachsteff#v2.0.0`, lockfile updated; (2) the B-144 :root dump light and dark shows 0 changed values; the 10-screen pixel diff shows 0 differing pixels against the noise floor; (3) tests, tsc and build pass.
 - Notes: v2.0.0 only changes the active nav item of the package's own components, which the studio does not use.
-### B-148 Bring the hosted edition up to studio v0.23.2 and deploy it live  `P1`
-- Added: 2026-12-13 · source: Steff (go to update and deploy after sprint 2, 13 Dec)
-- Promoted: 2026-12-13 · by: sprint
-- Done when: (1) hosted pins `future-thinking-studio#v0.23.2`, lockfile updated, the design-system package resolves in hosted's node_modules; (2) hosted `npm test`, `npx tsc -b`, `npm run build` pass; (3) hosted main pushed; (4) `npm run deploy -- --live` ran and the live site loads signed out without console errors, its assets carry 0.23.2; (5) a live screenshot light and dark matches the pre-deploy look.
-### B-146 Drop the stale tokens comment and the redundant brand tokens in app.css  `P3`
-- Added: 2026-12-13 · source: B-144 worker 261213-silver-pass
-- Promoted: 2026-12-13 · by: sprint
-- Done when: (1) the first comment in `src/styles/app.css` names the design-system package instead of "tokens.css mirrored from the CoachSteff.live Studio"; (2) `--surface-raised`, `--sidebar-width`, `--sidebar-width-compact` and `--topbar-height` are removed from app.css only where the package value is identical; (3) the B-144 :root dump and screenshot diff report 0 changes; tests, tsc and build pass.
-
+- Started: 2026-12-13
+- Sprint: 261213-fine-eddy · worker: 261213-fine-tiger · attempt: 1
 ### B-145 Bring the repo to the public-repo standard and ship changes as releases  `P2`
 - Added: 2026-12-13 · source: Steff, session 261213-ivory-flint
 - Done when: the global `go-public` skill's checklist passes for an already public repo: secrets and names scan clean, AGPL-3.0 kept in Steff's name, `TRADEMARKS.md`, `CONTRIBUTING.md`, the educational-example notice and true badges at the README top, issues off, pull requests on; `CHANGELOG.md` and the release skill's pointer line in `AGENTS.md`; the next change ships as a tagged GitHub release with its changelog section (R27).
 - Notes: outward-facing (repo settings). Steff put it in sprint 2 on 13 Dec. Today issues and projects are on, no open issues or PRs; AGPL-3.0 detected; homepage set.
+- Started: 2026-12-13
+- Sprint: 261213-fine-eddy · worker: 261213-vast-glen · attempt: 1
+
+## Ready
+
+### B-148 Bring the hosted edition up to studio v0.23.2 and deploy it live  `P1`
+- Added: 2026-12-13 · source: Steff (go to update and deploy after sprint 2, 13 Dec)
+- Promoted: 2026-12-13 · by: sprint
+- Done when: (1) hosted pins `future-thinking-studio#v0.23.2`, lockfile updated, the design-system package resolves in hosted's node_modules; (2) hosted `npm test`, `npx tsc -b`, `npm run build` pass; (3) hosted main pushed; (4) `npm run deploy -- --live` ran and the live site loads signed out without console errors, its assets carry 0.23.2; (5) a live screenshot light and dark matches the pre-deploy look.
 
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
