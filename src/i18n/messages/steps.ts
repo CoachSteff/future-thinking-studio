@@ -27,7 +27,7 @@ export default defineMessages({
     'steps.map.hint': 'Which variables influence each other, and how does the system behave?',
     'steps.futures.label': 'Scenarios',
     'steps.futures.hint': 'Two critical uncertainties, four scenarios.',
-    'steps.stress.label': 'Windtunnel',
+    'steps.stress.label': 'Wind tunnel',
     'steps.stress.hint': 'Which strategy is robust in every scenario?',
     'steps.present.label': 'Presentation',
     'steps.present.hint': 'Tell the whole story, from driving forces to a conclusion.',

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The English interface calls the fifth step "Wind tunnel" instead of "Windtunnel": sidebar, help, presentation slide and conclusion (B-151).
+
 ## [0.23.4] - 2026-12-13
 
 ### Changed
