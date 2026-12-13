@@ -1,5 +1,5 @@
-/* App tokens on top of the brand tokens (tokens.css is mirrored from the CoachSteff.live Studio;
-   do not edit it here). One meaning per colour, and every meaning also has a glyph or a label.
+/* App tokens on top of the brand tokens (from the design system package
+   @coachsteff/designed-by-coachsteff, imported in index.css; change them there, not here). One meaning per colour, and every meaning also has a glyph or a label.
 
    - Blue (signature) is the only accent: selection, focus, primary buttons, the baseline scenario.
    - Link polarity is drawn, not coloured: solid arrow with "+" (or "s"), dashed arrow with "-" (or "o"), "||" for delay.
@@ -22,9 +22,4 @@
   --series-2: light-dark(var(--color-orange), #FFA266);
   --series-3: light-dark(var(--color-purple), #C4A0FF);
   --series-4: light-dark(var(--color-leaf), #9FD36A);
-
-  --sidebar-width: 15rem;
-  --sidebar-width-compact: 3.5rem;
-  --topbar-height: 3.25rem;
-  --surface-raised: light-dark(#ffffff, #424242);
 }
