@@ -6,19 +6,7 @@ last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-146 Drop the stale tokens comment and the redundant brand tokens in app.css  `P3`
-- Added: 2026-12-13 · source: B-144 worker 261213-silver-pass
-- Promoted: 2026-12-13 · by: sprint
-- Done when: (1) the first comment in `src/styles/app.css` names the design-system package instead of "tokens.css mirrored from the CoachSteff.live Studio"; (2) `--surface-raised`, `--sidebar-width`, `--sidebar-width-compact` and `--topbar-height` are removed from app.css only where the package value is identical; (3) the B-144 :root dump and screenshot diff report 0 changes; tests, tsc and build pass.
-- Started: 2026-12-13
-- Sprint: 261213-fine-eddy · worker: 261213-fine-tiger · attempt: 1
-### B-147 Pin the design system at v2.0.0  `P2`
-- Added: 2026-12-13 · source: Steff (sprint 2, 13 Dec), design system v2.0.0 released
-- Promoted: 2026-12-13 · by: sprint
-- Done when: (1) `package.json` pins `github:CoachSteff/designed-by-coachsteff#v2.0.0`, lockfile updated; (2) the B-144 :root dump light and dark shows 0 changed values; the 10-screen pixel diff shows 0 differing pixels against the noise floor; (3) tests, tsc and build pass.
-- Notes: v2.0.0 only changes the active nav item of the package's own components, which the studio does not use.
-- Started: 2026-12-13
-- Sprint: 261213-fine-eddy · worker: 261213-fine-tiger · attempt: 1
+
 ### B-145 Bring the repo to the public-repo standard and ship changes as releases  `P2`
 - Added: 2026-12-13 · source: Steff, session 261213-ivory-flint
 - Done when: the global `go-public` skill's checklist passes for an already public repo: secrets and names scan clean, AGPL-3.0 kept in Steff's name, `TRADEMARKS.md`, `CONTRIBUTING.md`, the educational-example notice and true badges at the README top, issues off, pull requests on; `CHANGELOG.md` and the release skill's pointer line in `AGENTS.md`; the next change ships as a tagged GitHub release with its changelog section (R27).
@@ -142,6 +130,17 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-147 Pin the design system at v2.0.0  `P2`
+- Added: 2026-12-13 · source: Steff (sprint 2, 13 Dec), design system v2.0.0 released
+- Promoted: 2026-12-13 · by: sprint
+- Done when: (1) `package.json` pins `github:CoachSteff/designed-by-coachsteff#v2.0.0`, lockfile updated; (2) the B-144 :root dump light and dark shows 0 changed values; the 10-screen pixel diff shows 0 differing pixels against the noise floor; (3) tests, tsc and build pass.
+- Notes: v2.0.0 only changes the active nav item of the package's own components, which the studio does not use.
+- Done: 2026-12-13 · evidence: (1) pin #v2.0.0, lockfile at 0ae066a; (2) :root 188/188 light and dark 0 changed, 10 screens 0 differing pixels; (3) 698/698 tests, tsc, build on the merge · commits ddc6b97, merge 4bc3d2e
+### B-146 Drop the stale tokens comment and the redundant brand tokens in app.css  `P3`
+- Added: 2026-12-13 · source: B-144 worker 261213-silver-pass
+- Promoted: 2026-12-13 · by: sprint
+- Done when: (1) the first comment in `src/styles/app.css` names the design-system package instead of "tokens.css mirrored from the CoachSteff.live Studio"; (2) `--surface-raised`, `--sidebar-width`, `--sidebar-width-compact` and `--topbar-height` are removed from app.css only where the package value is identical; (3) the B-144 :root dump and screenshot diff report 0 changes; tests, tsc and build pass.
+- Done: 2026-12-13 · evidence: (1) app.css comment names @coachsteff/designed-by-coachsteff; (2) the four tokens were identical to the package in light and dark, all removed; (3) :root dump 0 changes, 10 screens 0 differing pixels (lead re-ran), 698/698 tests, tsc, build on the merge · commits 5770e5b, merge 4bc3d2e
 ### B-144 Import the brand tokens from a pinned release of the design system  `P1`
 - Added: 2026-12-13 · source: Steff (first real consumer of the design system), session 261213-fine-eddy
 - Done when: (1) `package.json` depends on `github:CoachSteff/designed-by-coachsteff#v1.1.1` under `dependencies` and the lockfile is updated; `src/index.css` imports the tokens from the package and the copy in `src/styles/tokens.css` is gone; (2) the tests that read `tokens.css` read the package file instead; `npm test`, `npx tsc -b` and `npm run build` pass; (3) a script dumps every `--*` custom property on `:root` in the running app, light and dark, before and after: 0 values changed (tokens the package adds and the app never uses are listed, not counted); (4) headless Chrome screenshots of Projects, the map, the simulation, Scenarios and the Presentation, light and dark, before and after, compared by script: 0 differing pixels, or each difference explained and accepted by Steff; (5) every colour the app set itself (loops, charts, `app.css`) is untouched (DESIGN_RULES rule 12); (6) a line under Unreleased in a new `CHANGELOG.md` (Keep a Changelog; earlier versions point to the GitHub releases).
