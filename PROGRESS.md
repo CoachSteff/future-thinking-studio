@@ -391,3 +391,7 @@ Chronological spine of the project. Append a block at every milestone; never rew
 ## 2026-12-10 22:00 — v0.23.0 released
 - Done: B-143 a driving force on the map takes its variable's colour on the radar and in the list, with the same colour picker in Driving forces (one colour, shared with the variable; an unplaced force keeps its own until placed); B-133 (first version) the Export menu adds a LinkedIn carousel: a 4:5 portrait PDF in the CoachSteff house style (flat dark, top bar, Fraunces Black Italic caps headlines with one accent word, Inter body, logo and CoachSteff.live), on Steff's grid, at most 20 pages. Fonts are vendored OFL stand-ins; the logo is Steff's trademark (LICENSE-CONTENT.md).
 - Verified: 698/698 tests, tsc, build; scripts/checks b133, b134, b135, b143, b136, b130 pass on the release commit (dev 4110). Tagged and pushed on Steff's go. The carousel stays open in the backlog (B-133) for a refinement after Steff's best-practice research.
+
+## 2026-12-13 14:45 — v0.23.1 released
+- Done: B-144 the brand tokens come from the design system package `@coachsteff/designed-by-coachsteff` pinned at v1.1.1 instead of a copy; first app to consume the design system. A CHANGELOG.md now records every release (R27).
+- Verified: 698/698 tests, tsc, build on the merge; :root tokens light and dark 0 changed; 10 screens 0 differing pixels. Tagged and pushed on Steff's go (sprint 261213-fine-eddy).

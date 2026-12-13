@@ -1,18 +1,17 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 146
+next_id: 147
 last_groomed: 2026-11-30
 ---
 
 ## Doing
-### B-144 Import the brand tokens from a pinned release of the design system  `P1`
-- Added: 2026-12-13 · source: Steff (first real consumer of the design system), session 261213-fine-eddy
-- Done when: (1) `package.json` depends on `github:CoachSteff/designed-by-coachsteff#v1.1.1` under `dependencies` and the lockfile is updated; `src/index.css` imports the tokens from the package and the copy in `src/styles/tokens.css` is gone; (2) the tests that read `tokens.css` read the package file instead; `npm test`, `npx tsc -b` and `npm run build` pass; (3) a script dumps every `--*` custom property on `:root` in the running app, light and dark, before and after: 0 values changed (tokens the package adds and the app never uses are listed, not counted); (4) headless Chrome screenshots of Projects, the map, the simulation, Scenarios and the Presentation, light and dark, before and after, compared by script: 0 differing pixels, or each difference explained and accepted by Steff; (5) every colour the app set itself (loops, charts, `app.css`) is untouched (DESIGN_RULES rule 12); (6) a line under Unreleased in a new `CHANGELOG.md` (Keep a Changelog; earlier versions point to the GitHub releases).
-- Notes: tokens were value-identical to design system v1.1.1 on 2026-12-13 (all 76). The hosted edition imports `./styles.css`, so the package must resolve as a transitive dependency there. Gaps go to the design system's backlog, not into a local patch. Merge and release on Steff's go.
-- Started: 2026-12-13
-- Sprint: 261213-fine-eddy (led from designed-by-coachsteff) · worker: 261213-silver-pass · attempt: 1
+
 ## Ready
+### B-146 Drop the stale tokens comment and the redundant brand tokens in app.css  `P3`
+- Added: 2026-12-13 · source: B-144 worker 261213-silver-pass
+- Promoted: 2026-12-13 · by: sprint
+- Done when: (1) the first comment in `src/styles/app.css` names the design-system package instead of "tokens.css mirrored from the CoachSteff.live Studio"; (2) `--surface-raised`, `--sidebar-width`, `--sidebar-width-compact` and `--topbar-height` are removed from app.css only where the package value is identical; (3) the B-144 :root dump and screenshot diff report 0 changes; tests, tsc and build pass.
 
 ### B-145 Bring the repo to the public-repo standard and ship changes as releases  `P2`
 - Added: 2026-12-13 · source: Steff, session 261213-ivory-flint
@@ -128,6 +127,12 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
 ## Done
+### B-144 Import the brand tokens from a pinned release of the design system  `P1`
+- Added: 2026-12-13 · source: Steff (first real consumer of the design system), session 261213-fine-eddy
+- Done when: (1) `package.json` depends on `github:CoachSteff/designed-by-coachsteff#v1.1.1` under `dependencies` and the lockfile is updated; `src/index.css` imports the tokens from the package and the copy in `src/styles/tokens.css` is gone; (2) the tests that read `tokens.css` read the package file instead; `npm test`, `npx tsc -b` and `npm run build` pass; (3) a script dumps every `--*` custom property on `:root` in the running app, light and dark, before and after: 0 values changed (tokens the package adds and the app never uses are listed, not counted); (4) headless Chrome screenshots of Projects, the map, the simulation, Scenarios and the Presentation, light and dark, before and after, compared by script: 0 differing pixels, or each difference explained and accepted by Steff; (5) every colour the app set itself (loops, charts, `app.css`) is untouched (DESIGN_RULES rule 12); (6) a line under Unreleased in a new `CHANGELOG.md` (Keep a Changelog; earlier versions point to the GitHub releases).
+- Notes: tokens were value-identical to design system v1.1.1 on 2026-12-13 (all 76). The hosted edition imports `./styles.css`, so the package must resolve as a transitive dependency there. Gaps go to the design system's backlog, not into a local patch. Merge and release on Steff's go.
+- Done: 2026-12-13 · evidence: (1) dependency github:CoachSteff/designed-by-coachsteff#v1.1.1, lockfile at 2aa8cd2, tokens.css gone; (2) 698/698 tests, tsc, build (lead re-ran on the merge); (3) :root dump light and dark 165 -> 188 properties, 0 changed; (4) 10 screens light and dark, 0 differing pixels against the noise floor (lead re-ran the diff); (5) app.css and tints untouched; (6) CHANGELOG.md created, AGENTS.md pointer · commits c01fb75, merge 2bd04ab · worker 261213-silver-pass, sprint 261213-fine-eddy
+- Released: v0.23.1
 ### B-139 Let a member request beta access with a reviewed application form (hosted edition)  `P1`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("a banner, build a list, a form"); 2026-12-11 Steff: "make sure the beta banner is online asap" = go for SiteBridge merge, coachsteff.live deploy and hosted live deploy
 - Contract (fixed by sprint lead): `GET /api/apps/<id>/beta/request` -> 200 `{ request: null | { status: "pending"|"approved"|"declined", at } }`, 401 signed out, 404 app without beta; `POST /api/apps/<id>/beta/request` `{ name, email, organisation, role, background, linkedin }` -> 201 `{ request: { status: "pending", at } }`, 400 `{ error: "invalid", field }`, 409 already pending or approved, 429 rate (5 an hour per member); stored in `<site>/data/apps/<id>/beta-requests.json`; CLI `app-beta --requests` (list with date, status), `--approve <email> --invite <id>` (same grant path as `--grant`, status approved), `--decline <email>`.
