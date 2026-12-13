@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.2] - 2026-12-13
+
 ### Added
 
 - `TRADEMARKS.md`, `CONTRIBUTING.md`, an educational-example notice and badges at the top of the README: the code stays AGPL-3.0-or-later, the brand is reserved, and issues and pull requests are not taken (B-145).
 
 ### Changed
 
+- `BACKLOG.md` and `PROGRESS.md` are local working files and no longer published in the repository; what shipped
+  stays in this changelog (B-145).
 - The design system package is pinned at v2.0.0 instead of v1.1.1; its tokens are unchanged and the app uses none of the components that changed, so there is no visible change (B-147).
 - `src/styles/app.css` names the design system package as the source of the brand tokens and no longer repeats four of them (`--surface-raised`, `--sidebar-width`, `--sidebar-width-compact`, `--topbar-height`) with the package's own values; no visible change (B-146).
 
@@ -26,5 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Versions v0.21.0 to v0.23.0 are described on the [GitHub releases page](https://github.com/CoachSteff/future-thinking-studio/releases).
 
-[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...HEAD
+[0.23.2]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.0...v0.23.1
