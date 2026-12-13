@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TRADEMARKS.md`, `CONTRIBUTING.md`, an educational-example notice and badges at the top of the README: the code stays AGPL-3.0-or-later, the brand is reserved, and issues and pull requests are not taken (B-145).
+
 ## [0.23.1] - 2026-12-13
 
 ### Changed

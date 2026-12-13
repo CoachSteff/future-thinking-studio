@@ -1,4 +1,36 @@
-# Future Thinking Studio
+<p align="center">
+  <a href="https://futurethinkingstudio.coachsteff.live">
+    <img src="public/favicon.svg" alt="Future Thinking Studio" width="96">
+  </a>
+</p>
+
+<h1 align="center">Future Thinking Studio</h1>
+
+<p align="center">
+  A studio for systems thinking and strategic foresight. By Steff Vanhaverbeke, <a href="https://coachsteff.live">CoachSteff.live</a>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/CoachSteff/future-thinking-studio/releases"><img alt="Release" src="https://img.shields.io/github/v/release/CoachSteff/future-thinking-studio?color=00BFFF&label=release"></a>
+  <a href="LICENSE"><img alt="Licence: AGPL-3.0" src="https://img.shields.io/github/license/CoachSteff/future-thinking-studio?color=659E2E"></a>
+  <a href="LICENSE-CONTENT.md"><img alt="Content: CC BY-SA 4.0" src="https://img.shields.io/badge/content-CC%20BY--SA%204.0-659E2E"></a>
+  <a href="TRADEMARKS.md"><img alt="Brand: all rights reserved" src="https://img.shields.io/badge/brand-all%20rights%20reserved-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Purpose: educational example" src="https://img.shields.io/badge/purpose-educational%20example-393939"></a>
+  <a href="CONTRIBUTING.md"><img alt="Contributions: not accepted" src="https://img.shields.io/badge/contributions-not%20accepted-393939"></a>
+  <br>
+  <a href="CHANGELOG.md"><img alt="Keep a Changelog" src="https://img.shields.io/badge/changelog-keep%20a%20changelog-393939"></a>
+  <a href="https://semver.org"><img alt="Semantic Versioning" src="https://img.shields.io/badge/semver-2.0.0-393939"></a>
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-393939?logo=typescript&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-393939?logo=react&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-393939?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-393939?logo=tailwindcss&logoColor=white">
+  <img alt="Languages: NL, EN, FR" src="https://img.shields.io/badge/languages-NL%20%7C%20EN%20%7C%20FR-393939">
+</p>
+
+> **An educational example.** This repository is published so you can learn from it: copy and adapt it under the
+> AGPL-3.0-or-later, without the CoachSteff and Future Thinking Studio brand. Issues and pull requests are closed
+> without review; changes come from Steff's own backlog and appear in the [changelog](CHANGELOG.md). See
+> [CONTRIBUTING.md](CONTRIBUTING.md).
 
 An educational studio for systems thinking and strategic foresight. Participants frame a question, build a
 causal loop diagram, predict its behaviour over time, simulate it, identify the feedback loops that drive it,
@@ -128,3 +160,5 @@ uses to do what a person can do (`studioActions`, `actionDeclarations`, `runActi
 
 Code: [AGPL-3.0-or-later](LICENSE). If you run a modified version for others, you share your changes under
 the same licence. Starter models and documentation: [CC BY-SA 4.0](LICENSE-CONTENT.md).
+The CoachSteff and Future Thinking Studio names, logos and the "Designed by CoachSteff" signature are
+reserved: [TRADEMARKS.md](TRADEMARKS.md).
