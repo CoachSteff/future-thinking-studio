@@ -10,4 +10,4 @@ out the CoachSteff and Future Thinking Studio names, the logos and the "Designed
 ([TRADEMARKS.md](TRADEMARKS.md)).
 
 Please **do not open issues or pull requests**. They will be closed without review. Changes come only from Steff's own
-backlog and are announced in the [changelog](CHANGELOG.md).
+backlog ([BACKLOG.md](BACKLOG.md)) and are announced in the [changelog](CHANGELOG.md).

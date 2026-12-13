@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.3] - 2026-12-13
+
+### Fixed
+
+- `BACKLOG.md` and `PROGRESS.md` are back in the repository; v0.23.2 had taken them out by mistake (B-149).
+
 ## [0.23.2] - 2026-12-13
 
 ### Added
@@ -30,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Versions v0.21.0 to v0.23.0 are described on the [GitHub releases page](https://github.com/CoachSteff/future-thinking-studio/releases).
 
-[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...HEAD
+[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.3...HEAD
+[0.23.3]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...v0.23.3
 [0.23.2]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.0...v0.23.1
