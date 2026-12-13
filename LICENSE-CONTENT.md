@@ -12,9 +12,10 @@ You may share and adapt them, also commercially, as long as you credit
 
 ## Logo and fonts
 
-The CoachSteff logo (`src/assets/coachsteff.svg`) is Steff Vanhaverbeke's trademark. It is not covered by
-the AGPL or by CC BY-SA 4.0: it may be shown only to credit the studio, unchanged, and not used for anything
-else without her permission.
+The CoachSteff logo (`src/assets/coachsteff.svg`) and the Future Thinking Studio mark (`public/favicon.svg`) are
+Steff Vanhaverbeke's trademarks, with the names and the signature listed in [TRADEMARKS.md](TRADEMARKS.md). They
+are not covered by the AGPL or by CC BY-SA 4.0: they may be shown only to credit the studio, unchanged, and not
+used for anything else without her permission.
 
 The fonts the LinkedIn carousel embeds (`src/assets/fonts/`) are third-party fonts under the SIL Open Font
 License 1.1, each with its licence file beside it: Fraunces 72pt Black Italic (The Fraunces Project Authors,
