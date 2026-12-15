@@ -6,12 +6,6 @@ last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: (1) `scripts/checks/b098.mjs` at 750x338 (mobile, touch, DPR 3) on consultancy-2x2-windtunnel in EN/NL/FR: on Wind tunnel at least one whole strategy card's rect lies inside the viewport without scrolling, and on Presentation at least 200x100 px of the diagram is visible without scrolling; (2) the help is collapsed or shorter there but still opens to its full text in one tap; (3) at 1440x900 and 820x1180 the help panel's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 Pro sim in landscape: screenshots of both steps in notes/checks/b098/; finally, the committed check `scripts/checks/b098.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
-- Started: 2026-12-15
-- Sprint: 261215-agile-meadow · worker: 261215-brisk-gem · attempt: 1
-
 ## Ready
 ### B-154 Serve the web fonts in a worktree whose node_modules is a symlink  `P2`
 - Added: 2026-12-15 · source: sprint 261215-agile-meadow (B-109 review: worktree checks ran on fallback fonts, rects off by 1-3 px)
@@ -122,6 +116,10 @@ last_groomed: 2026-12-15
 - Checked: 2026-12-03
 - Checked: 2026-12-15, still waiting on Steff
 ## Done
+### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b098.mjs` at 750x338 (mobile, touch, DPR 3) on consultancy-2x2-windtunnel in EN/NL/FR: on Wind tunnel at least one whole strategy card's rect lies inside the viewport without scrolling, and on Presentation at least 200x100 px of the diagram is visible without scrolling; (2) the help is collapsed or shorter there but still opens to its full text in one tap; (3) at 1440x900 and 820x1180 the help panel's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 Pro sim in landscape: screenshots of both steps in notes/checks/b098/; finally, the committed check `scripts/checks/b098.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Done: 2026-12-15 · evidence: on short landscape screens (max-height 480px, landscape) Wind tunnel and Presentation put the side panel beside the content, help folded to a 44 px strip that opens in one tap. Lead re-ran b098.mjs on merged main with the real web fonts 42/42 (750x338 EN/NL/FR: whole strategy card in view, diagram 394x286 visible, was 694x0; help opens to full text; 1440x900 and 820x1180 help rects = main), CHECK_BREAK exit 1; Mobile Safari iPhone 17 Pro landscape screenshots show card and diagram; b099/b100/b101/b109/b104/b130/b133/b134/b135 all pass, `npm test` 698/698, tsc, build · commit d9f0b43, worker 261215-brisk-gem. Side effect accepted: any window under 480 px tall and in landscape gets this layout too.
 ### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
 - Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
 - Done when: (1) `scripts/checks/b109.mjs` at 820x1180 (touch) in Automatic range: the end label and reading of Word of mouth are not clipped (each text's bbox lies inside the chart's SVG and shows the whole name); (2) at 1280x800 in the enlarged Dutch agency chart "Werkdruk van het team" is readable in full without closing the chart; (3) wherever a name is still shortened (Timeline, chart end labels), its full name and reading come up on tap, on keyboard focus and on hover, each asserted; (4) 1440x900 non-enlarged chart unchanged from main for one starter (rect values in the check); (5) real iPad Safari, iPad Air 11-inch sim in portrait: screenshot of the chart in notes/checks/b109/; finally, the committed check `scripts/checks/b109.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.

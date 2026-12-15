@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a phone in landscape, fitting the map keeps every card clear of the map toolbar (B-100).
 - On a phone in landscape the sidebar shows a soft shadow where more icons sit out of view, and scrolling it no longer drags the page (B-099).
 - Chart end labels are no longer cut off on the iPad or in the enlarged chart: a long name wraps onto two lines, and a name that still has to be shortened shows in full on tap, keyboard focus or hover (B-109).
+- On a phone in landscape, Wind tunnel and Presentation fold the help into a strip beside the content, so a strategy card and the diagram fit on screen; one tap opens the help (B-098).
 
 ## [0.23.5] - 2026-12-13
 
