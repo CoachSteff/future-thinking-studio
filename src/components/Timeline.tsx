@@ -22,6 +22,39 @@ export interface Band {
   title?: string;
 }
 const PAD = { left: 44, right: 96, top: 10, bottom: 22 };
+/** End labels: font size, line height, and the room between a line's tip and its label plus the edge. */
+const LABEL_SIZE = 10.5;
+const LINE_H = 12;
+const LABEL_GAP = 8;
+
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+/** The width of a label in px, measured with the chart's own font; a rough estimate where there is no canvas. */
+function textWidth(text: string, weight: number, family: string): number {
+  if (measureCtx === undefined) measureCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return text.length * LABEL_SIZE * 0.56;
+  measureCtx.font = `${weight} ${LABEL_SIZE}px ${family}`;
+  return measureCtx.measureText(text).width;
+}
+
+/** The longest start of `text` that fits `room` with an ellipsis. */
+function shorten(text: string, room: number, weight: number, family: string): string {
+  for (let k = text.length - 1; k > 1; k--) {
+    const s = `${text.slice(0, k).trimEnd()}…`;
+    if (textWidth(s, weight, family) <= room) return s;
+  }
+  return `${text.slice(0, 1)}…`;
+}
+
+/** A name over two lines at a word break, when both halves fit `room`. */
+function wrapName(text: string, room: number, weight: number, family: string): [string, string] | null {
+  const words = text.split(' ');
+  for (let i = words.length - 1; i > 0; i--) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    if (textWidth(a, weight, family) <= room && textWidth(b, weight, family) <= room) return [a, b];
+  }
+  return null;
+}
 
 /**
  * Behaviour over time. Lines draw as time passes. The watched factor is the accent line, the others are quiet
@@ -86,25 +119,40 @@ export function Timeline({
   useEffect(() => () => stopScrub.current?.(), []);
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(BASE_H);
+  const [font, setFont] = useState('sans-serif');
+  const [, setFontsLoaded] = useState(0);
+  // A shortened end label shows its full name and reading on tap, focus and hover (B-109).
+  const [labelTip, setLabelTip] = useState<string | null>(null);
+  // Above the label when there is little room below it in the viewport.
+  const [tipUp, setTipUp] = useState(false);
+  const openLabelTip = (id: string, el: Element) => {
+    const r = el.getBoundingClientRect();
+    setTipUp(window.innerHeight - r.bottom < 110 && r.top > window.innerHeight - r.bottom);
+    setLabelTip(id);
+  };
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Labels are measured in the chart's own font, again once the web font has loaded.
+    setFont(getComputedStyle(el).fontFamily);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && setFontsLoaded((n) => n + 1));
     const ro = new ResizeObserver(([entry]) => {
       setWidth(Math.max(240, entry.contentRect.width));
       setHeight(entry.contentRect.height);
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
   }, []);
 
   const horizon = model.meta.horizon;
   const plotH = fill ? Math.max(BASE_H, Math.floor(height) - (bands ? BAND_H + 6 : 0)) : BASE_H;
-  // Automatic puts the real value beside each label, which needs more room at the right.
-  const innerW = width - PAD.left - (range === 'auto' ? 150 : PAD.right);
   const H = plotH + (bands ? BAND_H + 6 : 0);
   const innerH = plotH - PAD.top - PAD.bottom;
-  const sx = (time: number) => PAD.left + (time / horizon) * innerW;
   // Uploaded series shown as reference data (B-048): the rows inside the run, at most REFERENCE_DOTS per variable.
   const references = new Map(
     model.factors.flatMap((f) => {
@@ -161,19 +209,61 @@ export function Timeline({
   const last = Math.min(stepIndex, result.times.length - 1);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((u) => Math.round(u * horizon));
 
+  // B-109: end labels get room before they are shortened. Automatic puts the real value beside each name, so its
+  // base margin is wider. A label that does not fit on one line goes onto two (name, then reading); the full-screen
+  // chart widens its margin first so it stays on one line, the panel widens it only when two lines are not enough.
+  // The margin is measured over readings across the whole run, so it stays put while the lines draw.
+  const base = range === 'auto' ? 150 : PAD.right;
+  const cap = Math.max(base, Math.floor(width * (fill ? 0.4 : 0.3)));
+  const labelled = shown.filter((f) => values[f.id]);
+  const samples = Array.from(new Set([...Array.from({ length: 13 }, (_, i) => Math.round((i / 12) * (result.times.length - 1))), last]));
+  let need = base - LABEL_GAP;
+  for (const f of labelled) {
+    const nameW = textWidth(f.label, 600, font);
+    const readW = range === 'auto' ? Math.max(...samples.map((i) => textWidth(reading(f, result.values[f.id][i] ?? 0), 400, font))) : 0;
+    const one = nameW + (readW ? textWidth(' ', 400, font) + readW : 0);
+    const two = range === 'auto' ? Math.max(nameW, readW) : nameW;
+    if (fill) need = Math.max(need, one);
+    else if (one > base - LABEL_GAP) need = Math.max(need, two);
+  }
+  const margin = Math.min(cap, Math.max(base, Math.ceil(need + LABEL_GAP)));
+  const innerW = width - PAD.left - margin;
+  const sx = (time: number) => PAD.left + (time / horizon) * innerW;
+  const room = margin - LABEL_GAP;
+  // Each label as lines of [name, reading]; `short` when the name had to be shortened after all.
+  const labels = new Map<string, { lines: Array<[string, string]>; short: boolean; full: string }>();
+  if (last > 0)
+    for (const f of labelled) {
+      const weight = f.id === watchId || f.id === focusId ? 600 : 400;
+      const read = range === 'auto' ? reading(f, result.values[f.id][last]) : '';
+      const full = read ? `${f.label} ${read}` : f.label;
+      const nameW = textWidth(f.label, weight, font);
+      const readW = read ? textWidth(read, 400, font) : 0;
+      let lines: Array<[string, string]>;
+      let short = false;
+      if (nameW + (read ? textWidth(` ${read}`, 400, font) : 0) <= room) lines = [[f.label, read ? ` ${read}` : '']];
+      else if (read && nameW <= room) lines = [[f.label, ''], ['', readW <= room ? read : shorten(read, room, 400, font)]];
+      else if (!read && wrapName(f.label, room, weight, font)) lines = wrapName(f.label, room, weight, font)!.map((x): [string, string] => [x, '']);
+      else {
+        short = true;
+        lines = [[shorten(f.label, room, weight, font), '']];
+        if (read) lines.push(['', readW <= room ? read : shorten(read, room, 400, font)]);
+      }
+      labels.set(f.id, { lines, short, full });
+    }
+
   // Tip labels are pushed apart vertically so lines that end close together stay readable.
   const labelY = new Map<string, number>();
   if (last > 0) {
-    const tips = shown
-      .filter((f) => values[f.id])
-      .map((f) => ({ id: f.id, y: sy(values[f.id]![last]) + 3.5 }))
+    const tips = labelled
+      .map((f) => ({ id: f.id, y: sy(values[f.id]![last]) + 3.5, h: LINE_H * (labels.get(f.id)?.lines.length ?? 1) }))
       .sort((a, b) => a.y - b.y);
-    for (let i = 1; i < tips.length; i++) tips[i].y = Math.max(tips[i].y, tips[i - 1].y + 12);
+    for (let i = 1; i < tips.length; i++) tips[i].y = Math.max(tips[i].y, tips[i - 1].y + tips[i - 1].h);
     // Pushed below the plot, the stack is shifted up again so no label runs into the axis or the loop band.
     const floor = plotH - PAD.bottom - 2;
     const top = PAD.top + 8;
     for (let i = tips.length - 1; i >= 0; i--) {
-      const limit = i === tips.length - 1 ? floor : tips[i + 1].y - 12;
+      const limit = i === tips.length - 1 ? floor - (tips[i].h - LINE_H) : tips[i + 1].y - tips[i].h;
       tips[i].y = Math.max(top, Math.min(tips[i].y, limit));
     }
     for (const tip of tips) labelY.set(tip.id, tip.y);
@@ -207,6 +297,13 @@ export function Timeline({
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
   }, [tip]);
+
+  useEffect(() => {
+    if (!labelTip) return;
+    const close = (e: PointerEvent) => !(e.target as Element).closest?.('[data-end-label-button]') && setLabelTip(null);
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [labelTip]);
 
   const scrub = (clientX: number) => {
     const r = ref.current?.getBoundingClientRect();
@@ -351,18 +448,24 @@ export function Timeline({
                 )}
                 <text
                   {...pick}
+                  data-end-label={f.id}
+                  data-short={labels.get(f.id)?.short || undefined}
                   x={tipX + 6}
                   y={labelY.get(f.id) ?? tipY + 3.5}
-                  fontSize={10.5}
+                  fontSize={LABEL_SIZE}
                   fontWeight={watched ? 600 : 400}
                   fill={watched ? 'var(--color-ink)' : 'var(--color-ink-faint)'}
                 >
-                  {f.label.length > 16 ? `${f.label.slice(0, 15)}…` : f.label}
-                  {range === 'auto' && (
-                    <tspan fill="var(--color-ink-faint)" fontWeight={400}>
-                      {` ${reading(f, result.values[f.id][last])}`}
+                  {labels.get(f.id)?.lines.map(([name, read], i) => (
+                    <tspan key={i} x={tipX + 6} dy={i ? LINE_H : 0}>
+                      {name}
+                      {read && (
+                        <tspan fill="var(--color-ink-faint)" fontWeight={400}>
+                          {read}
+                        </tspan>
+                      )}
                     </tspan>
-                  )}
+                  ))}
                 </text>
               </g>
             );
@@ -514,6 +617,62 @@ export function Timeline({
           </span>
         );
       })}
+      {last > 0 &&
+        labelled.map((f) => {
+          const label = labels.get(f.id);
+          if (!label?.short) return null;
+          // One reachable element per shortened label: its full name and reading on tap, focus and hover (B-109).
+          const x = sx(result.times[last]) + 6;
+          const y = (labelY.get(f.id) ?? 0) - LABEL_SIZE;
+          const h = label.lines.length * LINE_H + 3;
+          const open = labelTip === f.id;
+          return (
+            <span key={f.id} className="absolute" style={{ left: x - 2, top: y, width: room + 4, height: h }}>
+              <button
+                type="button"
+                data-end-label-button={f.id}
+                aria-label={label.full}
+                aria-describedby={open ? `end-label-${f.id}` : undefined}
+                aria-expanded={open}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  openLabelTip(f.id, e.currentTarget);
+                  if (onSelectLine) setHoverId(f.id);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  setLabelTip((k) => (k === f.id ? null : k));
+                  setHoverId((k) => (k === f.id ? null : k));
+                }}
+                onFocus={(e) => openLabelTip(f.id, e.currentTarget)}
+                onBlur={() => setLabelTip((k) => (k === f.id ? null : k))}
+                onClick={(e) => {
+                  openLabelTip(f.id, e.currentTarget);
+                  onSelectLine?.(f.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && open) {
+                    e.stopPropagation();
+                    setLabelTip(null);
+                  }
+                }}
+                className="absolute inset-0 rounded-sm bg-transparent outline-offset-1"
+              />
+              {open && (
+                <span
+                  id={`end-label-${f.id}`}
+                  role="tooltip"
+                  data-end-label-tip={f.id}
+                  className={`pointer-events-none absolute right-0 z-10 w-max max-w-64 rounded-[var(--radius-md)] border border-line bg-card px-2.5 py-1.5 text-xs text-fg shadow-[var(--shadow-menu)] ${
+                    tipUp ? 'bottom-full mb-1' : 'top-full mt-1'
+                  }`}
+                >
+                  {label.full}
+                </span>
+              )}
+            </span>
+          );
+        })}
     </div>
   );
 }
