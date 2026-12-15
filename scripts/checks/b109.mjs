@@ -118,11 +118,12 @@ for (const range of ['auto', 'fit']) {
 
 // (4) 1440x900, the agency starter in English, not enlarged: the SVG and every end label keep main's rects.
 {
+  // Measured on main bc05316 with the real web fonts (a worktree with a symlinked node_modules serves none).
   const MAIN = {
     svg: { x: 256, y: 670, r: 1120, b: 840 },
     'Team workload': { x: 976, y: 718, r: 1078 },
-    'Service quality': { x: 976, y: 742, r: 1097 },
-    'Active clients': { x: 976, y: 730, r: 1073 },
+    'Service quality': { x: 976, y: 742, r: 1096 },
+    'Active clients': { x: 976, y: 730, r: 1070 },
   };
   const b = await page('en', 1440, 900, false, 'agency-growth-burnout');
   await toEnd(b);

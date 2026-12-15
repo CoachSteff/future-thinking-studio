@@ -1,17 +1,11 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 154
+next_id: 155
 last_groomed: 2026-12-15
 ---
 
 ## Doing
-### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
-- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
-- Done when: (1) `scripts/checks/b109.mjs` at 820x1180 (touch) in Automatic range: the end label and reading of Word of mouth are not clipped (each text's bbox lies inside the chart's SVG and shows the whole name); (2) at 1280x800 in the enlarged Dutch agency chart "Werkdruk van het team" is readable in full without closing the chart; (3) wherever a name is still shortened (Timeline, chart end labels), its full name and reading come up on tap, on keyboard focus and on hover, each asserted; (4) 1440x900 non-enlarged chart unchanged from main for one starter (rect values in the check); (5) real iPad Safari, iPad Air 11-inch sim in portrait: screenshot of the chart in notes/checks/b109/; finally, the committed check `scripts/checks/b109.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
-- Promoted: 2026-12-15 · by: sprint
-- Started: 2026-12-15
-- Sprint: 261215-agile-meadow · worker: 261215-active-glass · attempt: 1
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b098.mjs` at 750x338 (mobile, touch, DPR 3) on consultancy-2x2-windtunnel in EN/NL/FR: on Wind tunnel at least one whole strategy card's rect lies inside the viewport without scrolling, and on Presentation at least 200x100 px of the diagram is visible without scrolling; (2) the help is collapsed or shorter there but still opens to its full text in one tap; (3) at 1440x900 and 820x1180 the help panel's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 Pro sim in landscape: screenshots of both steps in notes/checks/b098/; finally, the committed check `scripts/checks/b098.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
@@ -19,6 +13,11 @@ last_groomed: 2026-12-15
 - Sprint: 261215-agile-meadow · worker: 261215-brisk-gem · attempt: 1
 
 ## Ready
+### B-154 Serve the web fonts in a worktree whose node_modules is a symlink  `P2`
+- Added: 2026-12-15 · source: sprint 261215-agile-meadow (B-109 review: worktree checks ran on fallback fonts, rects off by 1-3 px)
+- Done when: in a worktree made the sprint way (`git worktree add`, node_modules symlinked to the main checkout's), `npx vite --port <p>` logs no "outside of Vite serving allow list" and the page loads Inter and Fraunces (document.fonts check); `node scripts/checks/b109.mjs` gives the same 1440 rects there as in the main checkout; the built app is unchanged (`npm run build` output identical apart from hashes); `npm test`, `npx tsc -b` pass.
+- Notes: likely `server.fs.allow` with the realpath of node_modules in vite.config.ts; dev server only.
+- Promoted: 2026-12-15 · by: sprint
 ### B-153 Keep the zoom bar and Simulate button from covering a card in phone landscape  `P3`
 - Added: 2026-12-15 · source: B-100 worker 261215-vivid-bear (on main most starters have a card under the bottom zoom bar or Simulate at 750x338, e.g. consultancy-2x2 productisation and reinvestment; feast-famine cash at 750 after B-100)
 - Done when: `scripts/checks/b153.mjs`, for every starter at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the zoom bar's or the Simulate button's rect, and B-100's toolbar check still passes; 1440x900 and 820x1180 fit transforms equal main's; CHECK_BREAK exits 1; `npm test`, `npx tsc -b`, `npm run build` pass.
@@ -123,6 +122,11 @@ last_groomed: 2026-12-15
 - Checked: 2026-12-03
 - Checked: 2026-12-15, still waiting on Steff
 ## Done
+### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
+- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
+- Done when: (1) `scripts/checks/b109.mjs` at 820x1180 (touch) in Automatic range: the end label and reading of Word of mouth are not clipped (each text's bbox lies inside the chart's SVG and shows the whole name); (2) at 1280x800 in the enlarged Dutch agency chart "Werkdruk van het team" is readable in full without closing the chart; (3) wherever a name is still shortened (Timeline, chart end labels), its full name and reading come up on tap, on keyboard focus and on hover, each asserted; (4) 1440x900 non-enlarged chart unchanged from main for one starter (rect values in the check); (5) real iPad Safari, iPad Air 11-inch sim in portrait: screenshot of the chart in notes/checks/b109/; finally, the committed check `scripts/checks/b109.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Promoted: 2026-12-15 · by: sprint
+- Done: 2026-12-15 · evidence: end labels measured in the chart font, wrap to two lines, enlarged chart widens its margin first; a still-shortened name is one button with a tooltip on tap, focus and hover. Lead re-ran b109.mjs on merged main with the real web fonts 30/30 (820 touch EN/NL/FR Word of mouth inside the SVG, NL was cut at 811; 1280 enlarged NL "Werkdruk van het team Hoog" in full; tap/hover/focus/Escape; 1440 EN agency SVG and labels = bc05316 measured by the lead with real fonts), CHECK_BREAK exit 1; reference values corrected from the worker's fallback-font run (r 1097/1073 -> 1096/1070); iPad Air 11 Safari screenshot shows the label inside the chart; b104 92/92, `npm test` 698/698, tsc, build · commit b58c947, worker 261215-active-glass
 ### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b099.mjs` at 750x338 (mobile, touch) in EN/NL/FR: every rail button (each step, Presentation, guide, settings) either lies inside the viewport or sits in a rail whose scrollHeight > clientHeight and lies wholly inside the viewport after the rail scrolls; (2) each one also comes into view when it gets keyboard focus (Tab); (3) at 402x874, 820x1180 and 1440x900 every rail button's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 sim in landscape: screenshot of the rail scrolled to its end in notes/checks/b099/; finally, the committed check `scripts/checks/b099.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
