@@ -45,6 +45,7 @@ already have one.
 - B-084: a `minmax(0,1fr)` text column can collapse under its control with no overflow; measure the glyph extent with a Range too.
 - B-028: a card panned under the map tools cannot be tapped, so a "not revealed" result can be a missed tap.
 - B-113: Chrome 158 headless does not write DevToolsActivePort; poll /json/version on a port you chose.
+- B-099: `fts-locale` in localStorage is Zustand persist JSON, `{"state":{"locale":"nl"},"version":0}`; a bare `'nl'` is silently ignored, so assert `document.documentElement.lang` after the reload.
 - B-086: in zsh, `for a in "en touch"; node x.mjs $a` passes one argument; use `${=a}`.
 - B-047: the CSP exists only in a build, so check new UI under `vite preview` as well as dev.
 - B-133: `pdf-tool info` prints JSON (`pages`, `page_size` in pt) and reports the first page's size only; per-page sizes are asserted in exportCarousel.test.ts.
