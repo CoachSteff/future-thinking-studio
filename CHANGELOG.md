@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On a phone a scenario's narrative grows with its text, so the whole story shows without scrolling inside the field (B-101).
 - On a phone in landscape, fitting the map keeps every card clear of the map toolbar (B-100).
+- On a phone in landscape the sidebar shows a soft shadow where more icons sit out of view, and scrolling it no longer drags the page (B-099).
 
 ## [0.23.5] - 2026-12-13
 
