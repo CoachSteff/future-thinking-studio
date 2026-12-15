@@ -406,3 +406,8 @@ Chronological spine of the project. Append a block at every milestone; never rew
 
 ## 2026-12-13 16:05 — v0.23.4 released
 - Done: B-150 BACKLOG.md and PROGRESS.md reworded so they name no other app, server or local path (Steff, answer a). No code change.
+
+## 2026-12-15 13:20 — v0.24.0 released
+- Done: phone landscape and iPad layout (sprint 261215-agile-meadow): B-098 help folds beside the content on Wind tunnel and Presentation, B-099 the sidebar shows where icons sit out of view, B-100 map fit keeps cards clear of the toolbar, B-101 a scenario's narrative grows to show in full, B-109 chart end labels wrap instead of being cut, with the full name on tap, focus and hover.
+- Verified: browser checks b098 42/42, b099 33/33, b100 48/48, b101 28/28, b109 30/30 on merged main with the real web fonts, plus real Mobile Safari and iPad Safari screenshots; 698/698 tests, tsc, build. Tagged and pushed on Steff's go; hosted edition not updated.
+- Next: B-153 (bottom map controls cover cards in phone landscape), B-154 (worktrees serve no web fonts in dev).

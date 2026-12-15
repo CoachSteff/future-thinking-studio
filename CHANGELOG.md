@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-15
+
 ### Fixed
 
 - On a phone a scenario's narrative grows with its text, so the whole story shows without scrolling inside the field (B-101).
@@ -56,7 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Versions v0.21.0 to v0.23.0 are described on the [GitHub releases page](https://github.com/CoachSteff/future-thinking-studio/releases).
 
-[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.5...HEAD
+[Unreleased]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.5...v0.24.0
 [0.23.5]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.4...v0.23.5
 [0.23.4]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.3...v0.23.4
 [0.23.3]: https://github.com/CoachSteff/future-thinking-studio/compare/v0.23.2...v0.23.3
