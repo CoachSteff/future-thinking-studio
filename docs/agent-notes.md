@@ -58,6 +58,8 @@ already have one.
 - B-034: Device Hub's "Rotate Left/Right" shows only while Device Hub is frontmost (`tell application "DeviceHub" to activate`).
 - B-034: old tabs pile up in the sim's Safari and only the visible tab answers a probe.
 - B-020: real iPad Safari: a quick second tap arrives only as click+dblclick, a pinch ends with a click at its midpoint, innerHeight shrinks while the keyboard opens (use documentElement.clientHeight), and edge swipes cannot be blocked.
+- B-101: index.css's `(pointer: coarse)` rules are unlayered, so on touch they beat Tailwind utilities (a textarea's `min-h-*` loses to `min-height: 44px`).
+- B-101: Mobile Safari 26.5 (iOS sim) supports `field-sizing: content`; the narrative field still keeps a scrollHeight fallback for older Safari.
 - B-032: the iPhone sim has a hardware keyboard attached; `defaults write com.apple.Preferences AutomaticMinimizationEnabled -bool NO` brings up the real one.
 - B-007: Mac Safari automation needs "Allow remote automation" and "Allow JavaScript from Apple Events" in Safari's Developer settings.
 - B-135: Mac safaridriver: the setting is now "Allow remote automation and external agents" (Develop > Developer Settings); a session that times out connecting needs Safari quit and relaunched by the driver; start it as `safaridriver --port N &` in the same shell call, a `( … &)` subshell dies at once.
