@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On a phone a scenario's narrative grows with its text, so the whole story shows without scrolling inside the field (B-101).
+
 ## [0.23.5] - 2026-12-13
 
 ### Fixed
