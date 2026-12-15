@@ -1,7 +1,7 @@
 ---
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
-next_id: 153
+next_id: 154
 last_groomed: 2026-12-15
 ---
 
@@ -12,11 +12,6 @@ last_groomed: 2026-12-15
 - Promoted: 2026-12-15 · by: sprint
 - Started: 2026-12-15
 - Sprint: 261215-agile-meadow · worker: 261215-active-glass · attempt: 1
-### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: (1) `scripts/checks/b100.mjs`, for every starter, at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the top-left toolbar's rect; (2) at 1440x900 and 820x1180 the canvas transform after fit equals main's for every starter (values measured on main, written into the check); (3) real Mobile Safari, iPhone Air sim in landscape: screenshot of one starter's map after fit in notes/checks/b100/; finally, the committed check `scripts/checks/b100.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
-- Started: 2026-12-15
-- Sprint: 261215-agile-meadow · worker: 261215-vivid-bear · attempt: 1
 ### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b099.mjs` at 750x338 (mobile, touch) in EN/NL/FR: every rail button (each step, Presentation, guide, settings) either lies inside the viewport or sits in a rail whose scrollHeight > clientHeight and lies wholly inside the viewport after the rail scrolls; (2) each one also comes into view when it gets keyboard focus (Tab); (3) at 402x874, 820x1180 and 1440x900 every rail button's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 sim in landscape: screenshot of the rail scrolled to its end in notes/checks/b099/; finally, the committed check `scripts/checks/b099.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
@@ -29,6 +24,10 @@ last_groomed: 2026-12-15
 - Sprint: 261215-agile-meadow · worker: 261215-brisk-gem · attempt: 1
 
 ## Ready
+### B-153 Keep the zoom bar and Simulate button from covering a card in phone landscape  `P3`
+- Added: 2026-12-15 · source: B-100 worker 261215-vivid-bear (on main most starters have a card under the bottom zoom bar or Simulate at 750x338, e.g. consultancy-2x2 productisation and reinvestment; feast-famine cash at 750 after B-100)
+- Done when: `scripts/checks/b153.mjs`, for every starter at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the zoom bar's or the Simulate button's rect, and B-100's toolbar check still passes; 1440x900 and 820x1180 fit transforms equal main's; CHECK_BREAK exits 1; `npm test`, `npx tsc -b`, `npm run build` pass.
+- Promoted: 2026-12-15 · by: sprint
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
 - Done when: (1) in hosted Settings a member can create, name, see the last use of and revoke a personal access key (shown once, stored only as a hash server-side); (2) an MCP server for the hosted edition (remote, streamable HTTP on coachsteff.live) accepts that key as a bearer token and rejects a revoked or wrong key with 401; (3) its tools cover the member's whole account: list, open, create, rename, duplicate and delete models in My models, and every model action of the studio action API (B-002) on a chosen model, saved to My models; (4) every tool call is scoped to the key's member and rate-limited; (5) an end-to-end test drives a real MCP client against a dev server: creates a model, adds variables and a loop, runs the simulation, reads the result, deletes the model, and a revoked key then fails; (6) the user guide's assistant/settings chapter explains how to connect Claude, ChatGPT or another MCP client.
@@ -129,6 +128,10 @@ last_groomed: 2026-12-15
 - Checked: 2026-12-03
 - Checked: 2026-12-15, still waiting on Steff
 ## Done
+### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b100.mjs`, for every starter, at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the top-left toolbar's rect; (2) at 1440x900 and 820x1180 the canvas transform after fit equals main's for every starter (values measured on main, written into the check); (3) real Mobile Safari, iPhone Air sim in landscape: screenshot of one starter's map after fit in notes/checks/b100/; finally, the committed check `scripts/checks/b100.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Done: 2026-12-15 · evidence: lead re-ran b100.mjs 48/48 (7 starters x 750x338 and 844x390: 0 cards under the toolbar, was 11/14 failing on main; 1440x900 and 820x1180 fit transforms equal main's), CHECK_BREAK exit 1; real Mobile Safari iPhone Air landscape screenshot shows the toolbar clear; merged main `npm test` 698/698, tsc, build · commit 9de9a9d, worker 261215-vivid-bear
 ### B-101 Show a scenario's whole narrative on a phone  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b101.mjs` at 402x874 (mobile, touch) in EN/NL/FR: a scenario narrative of 400 characters shows in full, the field's scrollHeight <= clientHeight + 1, and it grows as text is added and shrinks when text is removed; (2) a variable name next to a scenario sparkline that is shortened keeps its full name as accessible name and shows it on tap; (3) at 1440x900 the narrative field of a starter scenario keeps main's rect (value measured on main, written into the check); (4) real Mobile Safari, iPhone 17e sim in portrait: screenshot of a 400-character narrative in notes/checks/b101/; finally, the committed check `scripts/checks/b101.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
