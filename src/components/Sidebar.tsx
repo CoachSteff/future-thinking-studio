@@ -140,7 +140,7 @@ export function Sidebar() {
           </>
         )}
       </div>
-      <ul className="m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 overflow-y-auto p-2">
+      <ul className="rail-scroll m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 overflow-y-auto p-2">
         <li>
           <button type="button" onClick={newModel} title={t('shell.new')} className={item(false)}>
             <Plus className="size-4 shrink-0 text-brand" aria-hidden />

@@ -75,6 +75,18 @@
   }
 }
 
+/* The sidebar list scrolls when it does not fit (a phone in landscape). Phones hide scrollbars, so a soft shadow
+   shows at an edge while buttons hide behind it: the "local" covers scroll with the list and hide each shadow
+   once its end is reached; a list that fits shows none. Its scroll never runs on into the page. */
+.rail-scroll {
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--color-paper-alt) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--color-paper-alt) 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(light-dark(rgba(27, 26, 23, 0.14), rgba(0, 0, 0, 0.5)), transparent) top / 100% 14px no-repeat scroll,
+    linear-gradient(transparent, light-dark(rgba(27, 26, 23, 0.14), rgba(0, 0, 0, 0.5))) bottom / 100% 14px no-repeat scroll;
+}
+
 /* A bullet's touch area (Canvas.tsx) exists for touch only; with a mouse the bullet keeps its 16 px square. */
 [data-port-hit] {
   display: none;
