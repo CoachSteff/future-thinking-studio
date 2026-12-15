@@ -9,6 +9,7 @@ import { indicatorRanges, type Robustness } from '../engine/windtunnel';
 import { type Factor, type Quadrant, QUADRANTS, type Scenario } from '../engine/types';
 import { type MessageKey, useT } from '../i18n';
 import { scaleOf } from '../engine/quantity';
+import { useShortLandscape } from '../lib/touch';
 import { useReading } from '../lib/reading';
 import { useSlider } from '../lib/useSlider';
 import { useStudio } from '../store/useStudio';
@@ -36,6 +37,10 @@ export function WindTunnelStep() {
   // The help box explains the strategy, scenario or indicators last clicked or focused, else the step.
   const [help, setHelp] = useState<string | null>(null);
   const pickHelp = (e: React.SyntheticEvent) => setHelp(helpTarget(e) ?? null);
+  // A phone on its side has no room for the help under the strategies: it starts folded to a strip beside them.
+  const short = useShortLandscape();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const fold = short ? { collapsed: !helpOpen, onCollapsedChange: (c: boolean) => setHelpOpen(!c) } : {};
 
   if (!m) {
     return (
@@ -57,12 +62,12 @@ export function WindTunnelStep() {
     .join(', ');
 
   return (
-    <div className="flex h-full flex-col lg:flex-row" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
+    <div className="short-row flex h-full flex-col lg:flex-row" onClickCapture={pickHelp} onFocusCapture={pickHelp}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 short-land:py-3">
         <div className="mx-auto flex max-w-5xl flex-col gap-6">
-          <section className="flex flex-col gap-3">
-            <div className="flex items-end gap-3">
-              <div className="flex-1">
+          <section className="flex flex-col gap-3 short-land:flex-row">
+            <div className="flex items-end gap-3 short-land:w-40 short-land:shrink-0 short-land:flex-col short-land:items-start">
+              <div className="flex-1 short-land:flex-none">
                 <h2 className="m-0 font-serif text-xl font-semibold tracking-tight">{t('tunnel.strategies')}</h2>
                 <p className="m-0 text-sm text-fg-soft">{t('tunnel.strategies.hint')}</p>
               </div>
@@ -215,7 +220,7 @@ export function WindTunnelStep() {
           )}
         </div>
       </div>
-      <SidePanel title={t('tunnel.panel')} icon={CircleHelp} className="shrink-0">
+      <SidePanel title={t('tunnel.panel')} icon={CircleHelp} className="shrink-0" {...fold}>
         <HelpBox topic={help ?? 'step.stress'} className="border-t-0 lg:flex-1" />
       </SidePanel>
     </div>

@@ -4,6 +4,10 @@
 @import "@coachsteff/designed-by-coachsteff/tokens/variables.css";
 @import "./styles/app.css";
 
+/* A phone on its side (B-098): too short to stack a panel under the content. Same query as SHORT_LANDSCAPE in
+   src/lib/touch.ts; tall narrow screens never match. */
+@custom-variant short-land (@media (max-height: 480px) and (orientation: landscape));
+
 /* Tailwind utilities read the brand tokens, so components never hard-code a colour.
    Same names and mapping as CoachSteff.live Studio. */
 @theme inline {
@@ -162,5 +166,47 @@
   [data-map]:has(> aside:not(.hidden, [data-sheet])) [data-map-tools] {
     max-width: calc(100% - 19rem - 1.5rem);
     flex-wrap: wrap;
+  }
+}
+
+/* A phone on its side (B-098): a step marked .short-row puts its side panel beside the content, as on a wide
+   screen. Folded, the panel is a narrow strip with its title running down it; opened, it lies over the content
+   instead of squeezing it, so nothing reflows. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .short-row {
+    position: relative;
+    flex-direction: row;
+  }
+  .short-row > aside[data-ui] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(20rem, 85%);
+    min-height: 0;
+    border-top-width: 0;
+    border-left-width: 1px;
+    box-shadow: var(--shadow-md);
+  }
+  .short-row > aside[data-ui] > :last-child {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .short-row > [data-collapsed-panel] {
+    flex-direction: column;
+    align-items: center;
+    width: 2.75rem;
+    border-top-width: 0;
+    border-left-width: 1px;
+    padding: 0.5rem 0;
+  }
+  .short-row > [data-collapsed-panel] > button {
+    flex-direction: column;
+    padding-inline: 0.375rem;
+  }
+  .short-row > [data-collapsed-panel] span {
+    writing-mode: vertical-rl;
   }
 }
