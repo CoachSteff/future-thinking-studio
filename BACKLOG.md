@@ -2,28 +2,41 @@
 title: Backlog — future-thinking-studio
 project: future-thinking-studio
 next_id: 153
-last_groomed: 2026-11-30
+last_groomed: 2026-12-15
 ---
 
 ## Doing
+### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
+- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
+- Done when: (1) `scripts/checks/b109.mjs` at 820x1180 (touch) in Automatic range: the end label and reading of Word of mouth are not clipped (each text's bbox lies inside the chart's SVG and shows the whole name); (2) at 1280x800 in the enlarged Dutch agency chart "Werkdruk van het team" is readable in full without closing the chart; (3) wherever a name is still shortened (Timeline, chart end labels), its full name and reading come up on tap, on keyboard focus and on hover, each asserted; (4) 1440x900 non-enlarged chart unchanged from main for one starter (rect values in the check); (5) real iPad Safari, iPad Air 11-inch sim in portrait: screenshot of the chart in notes/checks/b109/; finally, the committed check `scripts/checks/b109.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Promoted: 2026-12-15 · by: sprint
+- Started: 2026-12-15
+### B-101 Show a scenario's whole narrative on a phone  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b101.mjs` at 402x874 (mobile, touch) in EN/NL/FR: a scenario narrative of 400 characters shows in full, the field's scrollHeight <= clientHeight + 1, and it grows as text is added and shrinks when text is removed; (2) a variable name next to a scenario sparkline that is shortened keeps its full name as accessible name and shows it on tap; (3) at 1440x900 the narrative field of a starter scenario keeps main's rect (value measured on main, written into the check); (4) real Mobile Safari, iPhone 17e sim in portrait: screenshot of a 400-character narrative in notes/checks/b101/; finally, the committed check `scripts/checks/b101.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Started: 2026-12-15
+### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b100.mjs`, for every starter, at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the top-left toolbar's rect; (2) at 1440x900 and 820x1180 the canvas transform after fit equals main's for every starter (values measured on main, written into the check); (3) real Mobile Safari, iPhone Air sim in landscape: screenshot of one starter's map after fit in notes/checks/b100/; finally, the committed check `scripts/checks/b100.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Started: 2026-12-15
+### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b099.mjs` at 750x338 (mobile, touch) in EN/NL/FR: every rail button (each step, Presentation, guide, settings) either lies inside the viewport or sits in a rail whose scrollHeight > clientHeight and lies wholly inside the viewport after the rail scrolls; (2) each one also comes into view when it gets keyboard focus (Tab); (3) at 402x874, 820x1180 and 1440x900 every rail button's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 sim in landscape: screenshot of the rail scrolled to its end in notes/checks/b099/; finally, the committed check `scripts/checks/b099.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Started: 2026-12-15
+### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
+- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
+- Done when: (1) `scripts/checks/b098.mjs` at 750x338 (mobile, touch, DPR 3) on consultancy-2x2-windtunnel in EN/NL/FR: on Wind tunnel at least one whole strategy card's rect lies inside the viewport without scrolling, and on Presentation at least 200x100 px of the diagram is visible without scrolling; (2) the help is collapsed or shorter there but still opens to its full text in one tap; (3) at 1440x900 and 820x1180 the help panel's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 Pro sim in landscape: screenshots of both steps in notes/checks/b098/; finally, the committed check `scripts/checks/b098.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
+- Started: 2026-12-15
 
 ## Ready
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
 - Added: 2026-12-10 · source: Steff, session 261210-lively-orbit ("hosted only, full access to the user's account, with a key")
 - Done when: (1) in hosted Settings a member can create, name, see the last use of and revoke a personal access key (shown once, stored only as a hash server-side); (2) an MCP server for the hosted edition (remote, streamable HTTP on coachsteff.live) accepts that key as a bearer token and rejects a revoked or wrong key with 401; (3) its tools cover the member's whole account: list, open, create, rename, duplicate and delete models in My models, and every model action of the studio action API (B-002) on a chosen model, saved to My models; (4) every tool call is scoped to the key's member and rate-limited; (5) an end-to-end test drives a real MCP client against a dev server: creates a model, adds variables and a loop, runs the simulation, reads the result, deletes the model, and a revoked key then fails; (6) the user guide's assistant/settings chapter explains how to connect Claude, ChatGPT or another MCP client.
 - Notes: depends on the site backend for keys and storage. Decide in the design whether keys are beta-only.
-### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: in iPhone landscape (750x338, real Mobile Safari sim) the Windtunnel step shows at least one whole strategy card and the Presentation step shows part of the diagram without scrolling, with the help collapsed or shorter; iPad and desktop 1440x900 unchanged (screenshots); `npm test`, `npx tsc -b`, `npm run build` pass.
-### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: in iPhone landscape (750x338) the rail's Presentation, guide and settings icons are all visible or reachable by scrolling the rail, measured as rects inside the viewport or a scrollable rail; portrait, iPad and desktop unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
-### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: in iPhone landscape (750x338) on a starter's map after fit, no card's rect intersects the top-left toolbar's rect; portrait, iPad and desktop unchanged; `npm test`, `npx tsc -b`, `npm run build` pass.
-### B-101 Show a scenario's whole narrative on a phone  `P3`
-- Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
-- Done when: on a phone (402 pt portrait) a scenario narrative of 400 characters shows in full without scrolling inside the field (it grows with its text), in EN/NL/FR; desktop 1440x900 unchanged (screenshot); also consider the truncated variable names next to the scenario sparklines; `npm test`, `npx tsc -b`, `npm run build` pass.
+
+
+
+
 ### B-029 Retake the user guide's screenshots on studio v0.8.0  `P3`
 - Notes: 2026-12-10 B-110 retook presentation*, reading-at-rest and added new shots on v0.21.0; simulate-running, simulate-pulse, simulate-predict, simulate-chart-full and the reading-* curves still show the old simulation header (selector already fixed to [data-enlarge] in scripts/screenshots.mjs).
 - Notes: cards now read "As today" for 40-59 instead of "Medium" (B-107, 2026-12-04): reading-at-rest.png and other shots showing "Medium" need a retake.
@@ -66,38 +79,35 @@ last_groomed: 2026-11-30
 ### B-120 Test every model the assistant builds under extreme conditions before it is applied (hosted edition)  `P2`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD section 5, "deterministic verification gates")
 - Done when: (not yet defined)
-- Checked: 2026-12-10. Idea: after the assistant's actions and before the participant sees the result, the studio runs the model with key values at 0 and 100 and refuses or flags NaN, runaway values and a claim about a loop that does not dominate; the assistant gets the failure back once to repair. Builds on src/engine/conformance.ts and B-106.
-### B-109 Make chart end labels readable on iPad and in the enlarged desktop chart  `P3`
-- Added: 2026-12-04 · source: sprint 261204-sleek-tulip (B-104 screenshot touch-nl-820-1-flat.png: "Zoals vandaa")
-- Done when: at 820×1180 in Automatic range the full end reading for Word of mouth is available without clipping; at 1280×800 in the enlarged Dutch agency chart a participant can read “Werkdruk van het team” in full without closing the chart. If space requires shortening, the full label and reading must be reachable by touch and keyboard as well as mouse.
-- Checked: 2026-12-06, live Yab review 261206-silver-flood: Dutch agency chart showed “Werkdruk van he…” even when enlarged; Timeline shortens names over 16 characters. Original 820×1180 clipping reported 2026-12-04, not retested today.
+- Checked: 2026-12-15 (was 2026-12-10), still open, no criteria yet. Idea: after the assistant's actions and before the participant sees the result, the studio runs the model with key values at 0 and 100 and refuses or flags NaN, runaway values and a claim about a loop that does not dominate; the assistant gets the failure back once to repair. Builds on src/engine/conformance.ts and B-106.
+
 ### B-051 Connect to public statistics and other APIs (hosted edition)  `P3`
 - Added: 2026-12-01 · source: Steff ("Eurostat, Statbel and APIs later")
 - Done when: (not yet defined)
-- Checked: 2026-12-01, later than B-049; same rules as B-049 (server-side, allowlist, read-only, snapshot, pick-lists, no secrets in the model).
+- Checked: 2026-12-15 (was 2026-12-01), still open, no criteria yet, later than B-049; same rules as B-049 (server-side, allowlist, read-only, snapshot, pick-lists, no secrets in the model).
 ### B-050 Run a model many times and show the spread  `P3`
 - Added: 2026-12-01 · source: ::chief enrichment (follows from B-045)
 - Done when: (not yet defined)
-- Checked: 2026-12-01. With random inputs one run says little; modellers run it 100 times and show a band (for example 10th to 90th percentile) on the chart. Needs B-045 first; decide whether it belongs in the workshop flow or behind ƒx.
+- Checked: 2026-12-15 (was 2026-12-01), still open, no criteria yet. With random inputs one run says little; modellers run it 100 times and show a band (for example 10th to 90th percentile) on the chart. Needs B-045 first; decide whether it belongs in the workshop flow or behind ƒx.
 ### B-036 Let a variable be a subsystem  `P3`
 - Added: 2026-12-01 · source: Steff
 - Done when: (not yet defined)
-- Checked: 2026-12-01, new; open questions: does a subsystem open as its own map inside the variable, how its inside drives the variable's value in the simulation, and how it is shared and exported.
+- Checked: 2026-12-15 (was 2026-12-01), still open, no criteria yet, new; open questions: does a subsystem open as its own map inside the variable, how its inside drives the variable's value in the simulation, and how it is shared and exported.
 - Notes: 2026-12-10 foresight sources review: a lighter answer to large maps is a collapsible group of cards ("sector"), worth weighing against a full subsystem.
 ### B-008 Code-review items deferred on purpose  `P3`
 - Added: 2026-11-29 · source: code review of 28 Nov 2026, deferred in two handovers
 - Done when: (not yet defined) — decide per item to do or drop: refuse arrows into exogenous and policy variables; Canvas ref writes during render; an accessibility pass; a fallback for `light-dark()`; Biome; component tests.
-- Checked: 2026-11-29, still deferred; none of them blocks a workshop.
+- Checked: 2026-12-15 (was 2026-11-29), still open, no criteria yet, still deferred; none of them blocks a workshop.
 
 ### B-121 Export a model as XMILE so it opens in Stella, Vensim and Simlin  `P3`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel (workbench PRD: OASIS XMILE 1.0 interoperability)
 - Done when: (not yet defined)
-- Checked: 2026-12-10. Would let a quantitative modeller take a workshop model further; check first whether a plain 0-100 index model has a faithful XMILE form, and whether import is wanted too.
+- Checked: 2026-12-15 (was 2026-12-10), still open, no criteria yet. Would let a quantitative modeller take a workshop model further; check first whether a plain 0-100 index model has a faithful XMILE form, and whether import is wanted too.
 - Notes: Steff 2026-12-10: parked for later; quantitative modellers are not the audience for now.
 ### B-122 Add a futures wheel that grows from one driving force  `P3`
 - Added: 2026-12-10 · source: foresight sources review (future-thinking-studio-docs/KnowledgeBase/foresight-sources-2026-12), session 261210-deep-laurel
 - Done when: (not yet defined)
-- Checked: 2026-12-10. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
+- Checked: 2026-12-15 (was 2026-12-10), still open, no criteria yet. One focal change in the middle, first-, second- and third-order consequences around it, and one click to turn a consequence into a map variable. Needs B-117 first.
 
 ## Blocked
 ### B-133 Export the presentation as a LinkedIn carousel  `P3`
@@ -108,6 +118,7 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-10 attempt 2 (Steff: bring it in line with the slide-designer house style): flat #393939, top bar, Fraunces Black Italic caps headlines with one accent word, Inter body #C9C5BD, blue kickers, grid test, CoachSteff logo and CoachSteff.live pill; OFL fonts vendored (Grenadine/Aptos cannot ship in the AGPL repo); merged (abfe4d8), main 698/698, b133 34/34, CHECK_BREAK exit 1. Still waiting on Steff's upload.
 - Notes: 2026-12-10 all criteria but the upload verified by the lead on merged main (commit d74494f merged): Export menu item carousel, 810x1012.5 pt pages (4:5), cover first, credit last and on every page, 3..20 pages for every starter EN/NL/FR (agency 18), body >= 24 pt and <= 30 words (unit test), `scripts/checks/b133.mjs` 33/33, CHECK_BREAK exit 1, `npm test` 696/696, tsc, build; b134/b135/b143 re-run green. Waiting on: Steff, one real LinkedIn upload of notes/b133/en-agency-growth-burnout-carousel.pdf in the b133 worktree. Known limit: diagram card labels about 15 px at 1080 wide.
 - Waiting on: Steff, 2026-12-10: deferred while she researches LinkedIn carousel best practices; then refine (open points: diagrams take a third of the page, empty lower halves on text pages, CoachSteff.live twice on the cover) and her upload check. Code from attempt 2 is merged on main (worker 261210-copper-deer, commit abfe4d8).
+- Checked: 2026-12-15, still waiting on Steff
 ### B-071 Measure how well Steff predicts the simulated curves, before and after the engine fixes  `P2`
 - Added: 2026-12-03 · source: Steff, session 261203-bold-ridge
 - Done when: a fixed set of 10 cases (the B-062 archetypes in style (b)) is prepared as models in the library; Steff predicts each curve with the prediction feature before seeing the run, once on the current engine (before B-063 merges) and once after B-063..B-069 on a fresh set of 10 cases of the same kinds; both scores and every surprise she names are written to PROGRESS.md; the second score is higher, and each remaining surprise is traced to a cause.
@@ -116,6 +127,7 @@ last_groomed: 2026-11-30
 - Notes: 2026-12-03 Steff chose to predict as soon as B-062 is on main; sprint 261203-steady-ocean then prepares the 10 style (b) cases and holds B-063/B-064 merges until her first round is in PROGRESS.md.
 - Notes: 2026-12-03 round-1 cases ready: the 10 archetypes in style (a) with the B-062 disturbance baked in as a start value, titled "Case 1..10"; files, key and links in session 261203-steady-ocean data/b071/ (key.tsv names the archetypes, keep it closed while predicting).
 - Checked: 2026-12-03
+- Checked: 2026-12-15, still waiting on Steff
 ## Done
 ### B-152 Use "Wind tunnel" for the step in the English user guide  `P2`
 - Added: 2026-12-13 · source: B-151 (studio label changed in v0.23.5; the guide still quotes "Windtunnel")
