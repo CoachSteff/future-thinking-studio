@@ -68,6 +68,9 @@ interface Props {
   fitKey?: string;
   /** Pixels on the right that a floating card covers; fitting keeps the model clear of them. */
   reserveRight?: number;
+  /** A toolbar floating over the top of the canvas. When a fit would put a card under it (a short phone in
+   *  landscape), the fit reserves the band above its bottom edge instead. */
+  clearOf?: RefObject<HTMLElement | null>;
   /** Feedback loops step: links drawn in a loop colour, everything else dimmed. */
   highlight?: { links: Map<string, string>; factors: Set<string> };
   /** Present mode, while a loop plays: the one highlighted arrow lit up right now. */
@@ -216,8 +219,24 @@ export function Canvas(props: Props) {
     const minY = Math.min(...ys) - 40;
     const maxX = Math.max(...xs) + 40;
     const maxY = Math.max(...ys) + 40;
-    const k = Math.max(ZOOM_MIN, Math.min((propsRef.current.maxZoom ?? 1.1) * textScaleRef.current, (w - 32) / (maxX - minX), (h - 32) / (maxY - minY)));
-    setVp({ x: (w - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k, k });
+    const place = (top: number) => {
+      const hh = h - top;
+      const k = Math.max(ZOOM_MIN, Math.min((propsRef.current.maxZoom ?? 1.1) * textScaleRef.current, (w - 32) / (maxX - minX), (hh - 32) / (maxY - minY)));
+      return { x: (w - (maxX - minX) * k) / 2 - minX * k, y: top + (hh - (maxY - minY) * k) / 2 - minY * k, k };
+    };
+    let v = place(0);
+    const bar = propsRef.current.clearOf?.current?.getBoundingClientRect();
+    if (bar && bar.width) {
+      const r = el.getBoundingClientRect();
+      const bx = bar.left - r.left;
+      const by = bar.top - r.top;
+      const under = (x: number, y: number, cw: number, ch: number) =>
+        v.x + (x + cw) * v.k > bx && v.x + x * v.k < bx + bar.width && v.y + (y + ch) * v.k > by && v.y + y * v.k < by + bar.height;
+      const top = by + bar.height - 16 + 8;
+      if (h - top >= 120 && (fs.some((f) => under(f.position.x, f.position.y, CARD_W, CARD_H)) || ns.some((n) => under(n.position.x, n.position.y, n.width, 60))))
+        v = place(top);
+    }
+    setVp(v);
   }, []);
 
   useLayoutEffect(() => fit(), [fitKey, props.reserveRight, fit]);

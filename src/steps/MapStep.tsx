@@ -51,6 +51,7 @@ export function MapStep() {
   // Below the wide layout the selection's panel is a bottom sheet: pan the map so the selected card and the cards
   // it links to sit above it, clear of the map tools.
   const map = useRef<HTMLDivElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   const selKey = s.selection ? `${s.selection.kind}:${s.selection.id}` : '';
   useEffect(() => {
     const sel = useStudio.getState().selection;
@@ -231,6 +232,7 @@ export function MapStep() {
             onGroup={s.selectGroup}
             onPlaceCards={s.placeCards}
             fitKey={s.model.meta.id}
+            clearOf={tools}
             apiRef={api}
             markers={markers}
             highlight={highlight}
@@ -257,6 +259,7 @@ export function MapStep() {
           />
 
           <div
+            ref={tools}
             data-ui
             data-map-tools
             className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-line bg-card p-0.5 shadow-[var(--shadow-sm)]"
