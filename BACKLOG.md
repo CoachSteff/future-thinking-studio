@@ -11,22 +11,27 @@ last_groomed: 2026-12-15
 - Done when: (1) `scripts/checks/b109.mjs` at 820x1180 (touch) in Automatic range: the end label and reading of Word of mouth are not clipped (each text's bbox lies inside the chart's SVG and shows the whole name); (2) at 1280x800 in the enlarged Dutch agency chart "Werkdruk van het team" is readable in full without closing the chart; (3) wherever a name is still shortened (Timeline, chart end labels), its full name and reading come up on tap, on keyboard focus and on hover, each asserted; (4) 1440x900 non-enlarged chart unchanged from main for one starter (rect values in the check); (5) real iPad Safari, iPad Air 11-inch sim in portrait: screenshot of the chart in notes/checks/b109/; finally, the committed check `scripts/checks/b109.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
 - Promoted: 2026-12-15 · by: sprint
 - Started: 2026-12-15
+- Sprint: 261215-agile-meadow · worker: 261215-active-glass · attempt: 1
 ### B-101 Show a scenario's whole narrative on a phone  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b101.mjs` at 402x874 (mobile, touch) in EN/NL/FR: a scenario narrative of 400 characters shows in full, the field's scrollHeight <= clientHeight + 1, and it grows as text is added and shrinks when text is removed; (2) a variable name next to a scenario sparkline that is shortened keeps its full name as accessible name and shows it on tap; (3) at 1440x900 the narrative field of a starter scenario keeps main's rect (value measured on main, written into the check); (4) real Mobile Safari, iPhone 17e sim in portrait: screenshot of a 400-character narrative in notes/checks/b101/; finally, the committed check `scripts/checks/b101.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
 - Started: 2026-12-15
+- Sprint: 261215-agile-meadow · worker: 261215-swift-star · attempt: 1
 ### B-100 Keep the map toolbar from covering a card in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b100.mjs`, for every starter, at 750x338 and 844x390 (mobile, touch), after fit on the map: no card's rect intersects the top-left toolbar's rect; (2) at 1440x900 and 820x1180 the canvas transform after fit equals main's for every starter (values measured on main, written into the check); (3) real Mobile Safari, iPhone Air sim in landscape: screenshot of one starter's map after fit in notes/checks/b100/; finally, the committed check `scripts/checks/b100.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
 - Started: 2026-12-15
+- Sprint: 261215-agile-meadow · worker: 261215-vivid-bear · attempt: 1
 ### B-099 Keep every sidebar rail icon reachable in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b099.mjs` at 750x338 (mobile, touch) in EN/NL/FR: every rail button (each step, Presentation, guide, settings) either lies inside the viewport or sits in a rail whose scrollHeight > clientHeight and lies wholly inside the viewport after the rail scrolls; (2) each one also comes into view when it gets keyboard focus (Tab); (3) at 402x874, 820x1180 and 1440x900 every rail button's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 sim in landscape: screenshot of the rail scrolled to its end in notes/checks/b099/; finally, the committed check `scripts/checks/b099.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
 - Started: 2026-12-15
+- Sprint: 261215-agile-meadow · worker: 261215-coral-eclipse · attempt: 1
 ### B-098 Keep the help panel from filling the screen on Windtunnel and Presentation in phone landscape  `P3`
 - Added: 2026-12-04 · source: B-061 worker 261204-agile-vine (iPhone landscape 750x338, notes/b061/land-en-*.png in worktree future-thinking-studio-b061)
 - Done when: (1) `scripts/checks/b098.mjs` at 750x338 (mobile, touch, DPR 3) on consultancy-2x2-windtunnel in EN/NL/FR: on Wind tunnel at least one whole strategy card's rect lies inside the viewport without scrolling, and on Presentation at least 200x100 px of the diagram is visible without scrolling; (2) the help is collapsed or shorter there but still opens to its full text in one tap; (3) at 1440x900 and 820x1180 the help panel's rect equals main's (values measured on main, written into the check); (4) real Mobile Safari, iPhone 17 Pro sim in landscape: screenshots of both steps in notes/checks/b098/; finally, the committed check `scripts/checks/b098.mjs` holds every line above, and with `CHECK_BREAK` on its main assertion exits 1; `npm test`, `npx tsc -b`, `npm run build` pass; no new dependency.
 - Started: 2026-12-15
+- Sprint: 261215-agile-meadow · worker: 261215-brisk-gem · attempt: 1
 
 ## Ready
 ### B-140 Let an external AI agent work on a member's account over MCP (hosted edition)  `P2`
