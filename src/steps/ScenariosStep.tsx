@@ -19,6 +19,15 @@ const field = 'w-full rounded-[var(--radius-md)] border border-line bg-canvas px
 export const primaryButton =
   'inline-flex items-center gap-1.5 self-start rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-fg hover:text-canvas disabled:opacity-40';
 
+// The narrative grows with its text, so a phone shows all of it (B-101). `field-sizing: content` does that in
+// the browser; where it is missing, the field takes its scrollHeight on mount and on every input.
+const fieldSizing = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
+function fitNarrative(e: HTMLTextAreaElement | null) {
+  if (!e || fieldSizing) return;
+  e.style.height = 'auto';
+  e.style.height = `${e.scrollHeight}px`;
+}
+
 /** The scenario matrix: two critical uncertainties on exogenous variables, four scenarios. */
 export function ScenariosStep() {
   const { t } = useT();
@@ -98,11 +107,13 @@ export function ScenariosStep() {
                     defaultValue={m.scenarios[q].narrative}
                     placeholder={t('futures.narrative.placeholder')}
                     rows={3}
+                    ref={fitNarrative}
+                    onInput={(e) => fitNarrative(e.currentTarget)}
                     onBlur={(e) =>
                       e.currentTarget.value !== m.scenarios[q].narrative &&
                       setMatrix({ ...m, scenarios: { ...m.scenarios, [q]: { ...m.scenarios[q], narrative: e.currentTarget.value } } })
                     }
-                    className="w-full resize-none border-0 bg-transparent p-0 text-sm text-fg-soft outline-none placeholder:text-fg-faint"
+                    className="min-h-[3lh] w-full resize-none border-0 bg-transparent p-0 text-sm text-fg-soft outline-none [field-sizing:content] placeholder:text-fg-faint"
                   />
                   <SignpostEditor
                     signposts={m.scenarios[q].signposts}
