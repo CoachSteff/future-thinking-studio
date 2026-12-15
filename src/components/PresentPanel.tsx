@@ -1,6 +1,7 @@
 import { ListOrdered } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
+import { useShortLandscape } from '../lib/touch';
 import { SidePanel } from './SidePanel';
 
 export interface PresentStepInfo {
@@ -26,7 +27,9 @@ export function PresentPanel({
   const { t } = useT();
   const [openWhilePresenting, setOpenWhilePresenting] = useState(false);
   useEffect(() => setOpenWhilePresenting(false), [presenting]);
-  const fold = presenting ? { collapsed: !openWhilePresenting, onCollapsedChange: (c: boolean) => setOpenWhilePresenting(!c) } : {};
+  // A phone on its side (B-098) has no room for the list beside the diagram either: it starts folded there too.
+  const short = useShortLandscape();
+  const fold = presenting || short ? { collapsed: !openWhilePresenting, onCollapsedChange: (c: boolean) => setOpenWhilePresenting(!c) } : {};
   const current = steps[at];
 
   return (

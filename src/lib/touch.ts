@@ -1,20 +1,28 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-const query = '(pointer: coarse)';
-const media = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query) : null);
+const media = (query: string) => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query) : null);
 
-/** True on a touch screen without a mouse or trackpad, such as an iPad. Follows a keyboard case being attached. */
-export function useCoarsePointer() {
+function useMedia(query: string) {
   return useSyncExternalStore(
     (onChange) => {
-      const m = media();
+      const m = media(query);
       m?.addEventListener('change', onChange);
       return () => m?.removeEventListener('change', onChange);
     },
-    () => media()?.matches ?? false,
+    () => media(query)?.matches ?? false,
     () => false,
   );
 }
+
+/** True on a touch screen without a mouse or trackpad, such as an iPad. Follows a keyboard case being attached. */
+export const useCoarsePointer = () => useMedia('(pointer: coarse)');
+
+/**
+ * A phone on its side, or any screen too short to stack a help panel under the content (B-098). The same query as
+ * the `.short-row` rules in index.css; tall narrow screens never match.
+ */
+export const SHORT_LANDSCAPE = '(max-height: 480px) and (orientation: landscape)';
+export const useShortLandscape = () => useMedia(SHORT_LANDSCAPE);
 
 /**
  * The height left above the on-screen keyboard, or undefined while no keyboard is up. Safari on an iPad keeps the

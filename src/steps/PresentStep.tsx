@@ -163,8 +163,8 @@ export function PresentStep() {
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div className="flex h-full flex-col short-land:flex-row">
+      <div className="short-row flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative min-h-0 min-w-0 flex-1" data-present-slide={slide.kind}>
           <SlideBody model={model} slide={slide} data={data} presenting={presenting} play={play} />
         </div>
@@ -175,16 +175,16 @@ export function PresentStep() {
           onJump={setIndex}
         />
       </div>
-      <section className="shrink-0 border-t border-line bg-card px-5 py-4 lg:px-8">
-        <div className="flex items-start gap-4">
-          <div className="min-w-0 flex-1">
+      <section className="shrink-0 border-t border-line bg-card px-5 py-4 lg:px-8 short-land:flex short-land:w-64 short-land:flex-col short-land:overflow-y-auto short-land:border-l short-land:border-t-0">
+        <div className="flex items-start gap-4 short-land:flex-wrap">
+          <div className="min-w-0 flex-1 short-land:basis-full">
             <div className="mb-1 text-xs font-semibold uppercase tracking-[0.06em] text-fg-faint tabular">
               {t('present.progress', { n: at + 1, total })}
             </div>
-            <h2 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-3xl' : 'text-2xl'}`}>{slide.title}</h2>
-            <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'}`}>{slide.note}</p>
+            <h2 className={`m-0 font-serif font-semibold tracking-tight ${presenting ? 'text-3xl' : 'text-2xl'} short-land:text-xl`}>{slide.title}</h2>
+            <p className={`m-0 mt-1 text-fg-soft ${presenting ? 'text-xl' : 'text-base'} short-land:text-sm`}>{slide.note}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5 short-land:order-first short-land:flex-wrap">
             {frames > 0 && (
               <button
                 type="button"
@@ -250,7 +250,7 @@ export function PresentStep() {
             <span key={i} className={`h-1 flex-1 rounded-full ${i <= at ? 'bg-brand' : 'bg-canvas-alt'}`} />
           ))}
         </div>
-        {!presenting && <HelpBox topic="step.present" hint={t('present.keys')} className="-mx-5 -mb-4 mt-3 lg:-mx-8" />}
+        {!presenting && <HelpBox topic="step.present" hint={t('present.keys')} className="-mx-5 -mb-4 mt-3 lg:-mx-8 short-land:order-first short-land:-mt-4 short-land:mb-3 short-land:shrink-0 short-land:border-t-0 short-land:border-b" foldable />}
       </section>
     </div>
   );
@@ -330,7 +330,7 @@ function ExportMenu({
         <div
           role="menu"
           aria-label={t('present.export')}
-          className="absolute bottom-full right-0 z-30 mb-1.5 w-max min-w-56 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]"
+          className="absolute bottom-full right-0 z-30 mb-1.5 w-max min-w-56 short-land:fixed short-land:bottom-2 short-land:right-2 short-land:mb-0 rounded-[var(--radius-md)] border border-line bg-card p-1 shadow-[var(--shadow-menu)]"
         >
           <button type="button" role="menuitem" tabIndex={-1} className={item} onClick={() => choose(onPdf)} data-present-export-item="pdf" data-present-pdf="">
             <FileDown className="size-4 text-fg-soft" aria-hidden />

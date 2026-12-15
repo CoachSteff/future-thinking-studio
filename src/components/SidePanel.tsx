@@ -66,7 +66,7 @@ export function CollapsedPanel({
   const [, setCollapsed] = useFold(fold);
   const ref = useFocusWhen(true);
   return (
-    <div data-ui className={`${className} shrink-0 border-t border-line bg-card px-2 py-1 lg:flex lg:w-11 lg:flex-col lg:items-center lg:border-l lg:border-t-0 lg:px-0 lg:py-2`}>
+    <div data-ui data-collapsed-panel className={`${className} shrink-0 border-t border-line bg-card px-2 py-1 lg:flex lg:w-11 lg:flex-col lg:items-center lg:border-l lg:border-t-0 lg:px-0 lg:py-2`}>
       <button
         ref={ref}
         type="button"
